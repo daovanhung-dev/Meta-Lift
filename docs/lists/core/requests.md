@@ -1,42 +1,42 @@
 # META LIFT — Chuẩn Request toàn dự án
 
-**DocID:** ML-CORE-REQUEST-01 · **Phiên bản:** 1.0  
-**Phạm vi:** Tất cả API HTTP của Meta Lift  
+**DocID:** ML-CORE-REQUEST-01 · **Phiên bản:** 1.0
+**Phạm vi:** Tất cả API HTTP của Meta Lift
 **Response:** [`responses.md`](responses.md) · **Business code:** [`business_codes.md`](business_codes.md)
 
 ## 1. Quy ước chung
 
-| Thuộc tính | Quy tắc |
-|---|---|
-| Giao thức | HTTPS; base path `/api/v1`; JSON UTF-8 cho request body thông thường. |
-| Tên trường | `camelCase`; tên path/query thống nhất với tên trường JSON tương ứng. |
-| Định danh | Chuỗi opaque do server cấp; client coi là giá trị không thể phân tích. |
-| Ngày | `YYYY-MM-DD`. |
-| Thời điểm | ISO 8601 có offset, ví dụ `2026-12-05T09:30:00+07:00`; server chuẩn hóa lưu UTC. |
+| Thuộc tính                      | Quy tắc                                                                                                       |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Giao thức                        | HTTPS; base path `/api/v1`; JSON UTF-8 cho request body thông thường.                                     |
+| Tên trường                     | `camelCase`; tên path/query thống nhất với tên trường JSON tương ứng.                              |
+| Định danh                       | Chuỗi opaque do server cấp; client coi là giá trị không thể phân tích.                                |
+| Ngày                             | `YYYY-MM-DD`.                                                                                                |
+| Thời điểm                      | ISO 8601 có offset, ví dụ `2026-12-05T09:30:00+07:00`; server chuẩn hóa lưu UTC.                       |
 | Múi giờ nghiệp vụ mặc định | `Asia/Ho_Chi_Minh` khi client hiển thị hoặc tạo lịch mà API cho phép dùng ngày giờ địa phương. |
-| Giá trị enum | Gửi đúng chuỗi enum được endpoint công bố; phân biệt chữ hoa/thường. |
-| Số thập phân | JSON number, không gửi chuỗi định dạng theo dấu phẩy thập phân. |
+| Giá trị enum                    | Gửi đúng chuỗi enum được endpoint công bố; phân biệt chữ hoa/thường.                             |
+| Số thập phân                   | JSON number, không gửi chuỗi định dạng theo dấu phẩy thập phân.                                      |
 
 ## 2. HTTP method và body
 
-| Method | Ý nghĩa | Quy tắc body |
-|---|---|---|
-| `GET` | Đọc resource hoặc danh sách; không thay đổi trạng thái. | Không gửi body. Bộ lọc và phân trang đặt trong query. |
-| `POST` | Tạo resource hoặc thực hiện command nghiệp vụ như duyệt, phân công, xác nhận. | Gửi object JSON; endpoint công bố schema cụ thể. |
-| `PUT` | Thay toàn bộ biểu diễn resource khi endpoint định nghĩa thao tác thay thế. | Gửi đầy đủ các trường thay thế bắt buộc. |
-| `PATCH` | Cập nhật một phần resource. | Trường bị bỏ qua giữ nguyên; trường nullable gửi `null` để xóa giá trị. |
-| `DELETE` | Xóa resource chỉ khi endpoint công bố rõ thao tác này. | Không gửi body theo chuẩn chung. Xóa mềm/vĩnh viễn do endpoint quy định. |
+| Method     | Ý nghĩa                                                                                 | Quy tắc body                                                                           |
+| ---------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `GET`    | Đọc resource hoặc danh sách; không thay đổi trạng thái.                          | Không gửi body. Bộ lọc và phân trang đặt trong query.                           |
+| `POST`   | Tạo resource hoặc thực hiện command nghiệp vụ như duyệt, phân công, xác nhận. | Gửi object JSON; endpoint công bố schema cụ thể.                                   |
+| `PUT`    | Thay toàn bộ biểu diễn resource khi endpoint định nghĩa thao tác thay thế.       | Gửi đầy đủ các trường thay thế bắt buộc.                                     |
+| `PATCH`  | Cập nhật một phần resource.                                                           | Trường bị bỏ qua giữ nguyên; trường nullable gửi `null` để xóa giá trị. |
+| `DELETE` | Xóa resource chỉ khi endpoint công bố rõ thao tác này.                             | Không gửi body theo chuẩn chung. Xóa mềm/vĩnh viễn do endpoint quy định.       |
 
 API nghiệp vụ ưu tiên command `POST` cho quyết định có điều kiện trạng thái; client không dùng `PUT`/`PATCH` để tự thay đổi trạng thái nếu endpoint không định nghĩa.
 
 ## 3. Header
 
-| Header | Bắt buộc | Quy tắc |
-|---|---:|---|
-| `Authorization` | Với endpoint bảo vệ | `Bearer <accessToken>`. Endpoint đăng nhập/cấp token công khai được miễn theo hợp đồng endpoint. |
-| `Accept` | Có | `application/json`. |
-| `Content-Type` | Khi có body | `application/json; charset=utf-8`; tải file dùng `multipart/form-data` với boundary do HTTP client tạo. |
-| `X-Trace-Id` | Không | Client có thể truyền mã tương quan. Nếu bỏ trống, server tạo mã mới; response luôn trả `traceId` và header `X-Trace-Id`. |
+| Header              |                                                                      Bắt buộc | Quy tắc                                                                                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Authorization`   |                                                          Với endpoint bảo vệ | `Bearer <accessToken>`. Endpoint đăng nhập/cấp token công khai được miễn theo hợp đồng endpoint.                                                             |
+| `Accept`          |                                                                             Có | `application/json`.                                                                                                                                                      |
+| `Content-Type`    |                                                                    Khi có body | `application/json; charset=utf-8`; tải file dùng `multipart/form-data` với boundary do HTTP client tạo.                                                            |
+| `X-Trace-Id`      |                                                                          Không | Client có thể truyền mã tương quan. Nếu bỏ trống, server tạo mã mới; response luôn trả `traceId` và header `X-Trace-Id`.                                |
 | `Idempotency-Key` | Có với `POST`, `PUT` hoặc `PATCH` tạo resource hay đổi trạng thái | Chuỗi duy nhất cho một ý định ghi. Cùng key và cùng payload trong 24 giờ nhận lại kết quả đã lưu; cùng key nhưng payload khác trả `409 ML-REQ-007`. |
 
 Không gửi `Content-Type` khi request không có body. Không đưa token, CCCD, mật khẩu hoặc nội dung nhạy cảm vào `X-Trace-Id`, query string hay `Idempotency-Key`.
@@ -52,30 +52,30 @@ Endpoint JSON yêu cầu `Accept: application/json`; gửi media type không đ�
 
 ### 4.2. Query parameter
 
-| Tham số phổ biến | Kiểu | Mặc định/giới hạn |
-|---|---|---|
-| `page` | integer | Mặc định `1`; tối thiểu `1`. |
-| `pageSize` | integer | Mặc định `20`; tối thiểu `1`, tối đa `100`. |
-| `q` | string | Từ khóa; trim khoảng trắng đầu/cuối; chuỗi rỗng được xem như không truyền. |
-| `from`, `to` | DateTime | ISO 8601 có offset; bao gồm cả hai biên; `from` không được sau `to`. |
-| `sort` | string | `field:asc` hoặc `field:desc`; chỉ nhận field cho phép của endpoint. Mặc định `createdAt:desc` nếu có trường thời gian tạo. |
-| `status`, `kind`, `stage` | enum | Chỉ nhận các giá trị endpoint công bố. |
+| Tham số phổ biến             | Kiểu    | Mặc định/giới hạn                                                                                                                          |
+| ------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `page`                        | integer  | Mặc định `1`; tối thiểu `1`.                                                                                                           |
+| `pageSize`                    | integer  | Mặc định `20`; tối thiểu `1`, tối đa `100`.                                                                                        |
+| `q`                           | string   | Từ khóa; trim khoảng trắng đầu/cuối; chuỗi rỗng được xem như không truyền.                                                       |
+| `from`, `to`                | DateTime | ISO 8601 có offset; bao gồm cả hai biên; `from` không được sau `to`.                                                                |
+| `sort`                        | string   | `field:asc` hoặc `field:desc`; chỉ nhận field cho phép của endpoint. Mặc định `createdAt:desc` nếu có trường thời gian tạo. |
+| `status`, `kind`, `stage` | enum     | Chỉ nhận các giá trị endpoint công bố.                                                                                                   |
 
 Query lặp để lọc nhiều giá trị dùng cùng một key nhiều lần, ví dụ `?status=PENDING&status=NEEDS_INFO`. Endpoint có thể giới hạn filter theo một giá trị; khi đó gửi lặp trả `400 ML-REQ-004`. Không truyền page/pageSize âm, thập phân hoặc rỗng.
 
 ## 5. JSON body và trường
 
-| Trường hợp | Quy tắc |
-|---|---|
-| Trường bắt buộc | Phải có và không được `null`, trừ khi schema ghi rõ nullable. Thiếu trường trả `422 ML-REQ-002`. |
-| Trường tùy chọn | Có thể bỏ qua. Với `POST`, server áp dụng mặc định nghiệp vụ được công bố; không tự suy ra giá trị từ chuỗi rỗng. |
-| Nullable | Schema ghi `T | null`; `null` là giá trị có nghĩa khác với bỏ trường. |
-| Trường không được phép | Không gửi field ngoài schema. Field lạ trả `422 ML-REQ-003`, trừ khi endpoint cho phép metadata mở rộng. |
-| Chuỗi | UTF-8; trim đầu/cuối với trường định danh/tìm kiếm; giữ nguyên nội dung ghi chú nếu endpoint công bố. |
-| Số nguyên | JSON integer, không gửi dạng chuỗi. |
-| Boolean | JSON `true`/`false`, không gửi `0`, `1`, `"true"` hoặc `"false"`. |
-| Mảng | Gửi `[]` nếu muốn chỉ rõ danh sách rỗng; bỏ trường nếu schema cho phép bỏ qua. |
-| Ngày giờ | Có offset bắt buộc với DateTime; giá trị lịch trong quá khứ bị từ chối nếu quy tắc endpoint yêu cầu ngày tương lai. |
+| Trường hợp                 | Quy tắc                                                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Trường bắt buộc           | Phải có và không được `null`, trừ khi schema ghi rõ nullable. Thiếu trường trả `422 ML-REQ-002`.                          |
+| Trường tùy chọn           | Có thể bỏ qua. Với `POST`, server áp dụng mặc định nghiệp vụ được công bố; không tự suy ra giá trị từ chuỗi rỗng. |
+| Nullable                      | Schema ghi `T                                                                                                                              |
+| Trường không được phép | Không gửi field ngoài schema. Field lạ trả `422 ML-REQ-003`, trừ khi endpoint cho phép metadata mở rộng.                        |
+| Chuỗi                        | UTF-8; trim đầu/cuối với trường định danh/tìm kiếm; giữ nguyên nội dung ghi chú nếu endpoint công bố.                     |
+| Số nguyên                   | JSON integer, không gửi dạng chuỗi.                                                                                                    |
+| Boolean                       | JSON `true`/`false`, không gửi `0`, `1`, `"true"` hoặc `"false"`.                                                           |
+| Mảng                         | Gửi `[]` nếu muốn chỉ rõ danh sách rỗng; bỏ trường nếu schema cho phép bỏ qua.                                              |
+| Ngày giờ                    | Có offset bắt buộc với DateTime; giá trị lịch trong quá khứ bị từ chối nếu quy tắc endpoint yêu cầu ngày tương lai.     |
 
 Với `PATCH`, bỏ trường nghĩa là giữ nguyên; gửi `null` chỉ xóa giá trị nếu trường được định nghĩa nullable. Với `PUT`, body là biểu diễn đầy đủ; trường bắt buộc bị bỏ sẽ trả validation error.
 
