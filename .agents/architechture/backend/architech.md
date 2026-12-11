@@ -39,7 +39,6 @@ backend/
 │   ├── api/
 │   │   └── v1.py
 │   ├── core/
-│   │   ├── constants.py
 │   │   ├── config.py
 │   │   ├── database.py
 │   │   ├── middleware.py
@@ -86,8 +85,7 @@ Chứa các thành phần nền tảng được sử dụng xuyên suốt hệ t
 
 | Thành phần  | Trách nhiệm                                |
 | ------------- | -------------------------------------------- |
-| constants.py  | Khai báo hằng số dùng chung.             |
-| config.py     | Nạp, chuẩn hóa và quản lý cấu hình.  |
+| config.py     | Quản lý cấu hình và constants bất biến qua `Settings.constants`. |
 | database.py   | Quản lý Engine, Session và thực thi SQL. |
 | middleware.py | Xử lý request, response và exception.     |
 | responses.py  | Chuẩn hóa response.                        |
@@ -267,7 +265,6 @@ backend/
 │   │   └── v1.py
 │   ├── core/
 │   │   ├── __init__.py
-│   │   ├── constants.py
 │   │   ├── config.py
 │   │   ├── database.py
 │   │   ├── middleware.py
@@ -361,8 +358,7 @@ thức được sử dụng xuyên suốt quá trình vận hành Backend.
 
 | Thành phần  | Trách nhiệm                                                                |
 | ------------- | ---------------------------------------------------------------------------- |
-| constants.py  | Khai báo các hằng số dùng chung.                                        |
-| config.py     | Nạp, kiểm tra, chuẩn hóa và đóng gói cấu hình hệ thống.          |
+| config.py     | Nạp cấu hình và cung cấp constants bất biến qua `Settings.constants`. |
 | database.py   | Quản lý Engine, Session và cung cấp phương thức thực thi SQL.        |
 | middleware.py | Xử lý các công việc dùng chung trong vòng đời request và response. |
 | responses.py  | Chuẩn hóa cấu trúc phản hồi của API.                                  |
@@ -642,7 +638,7 @@ Core không được phụ thuộc ngược vào các tầng sử dụng Core.
 ### 1. Configuration
 
 - Mọi cấu hình hệ thống được quản lý thông qua Settings.
-- Constants chỉ chứa các giá trị cố định, không nhạy cảm.
+- Constants cố định, không nhạy cảm được đóng gói trong `Settings.constants` và không nạp từ biến môi trường.
 - Cấu hình môi trường phải được cung cấp từ nguồn phù hợp,
   chẳng hạn biến môi trường hoặc Secret Manager.
 - Không hardcode credential, token, private key hoặc URL
@@ -893,7 +889,6 @@ backend/
 │   ├── api/
 │   │   └── v1.py
 │   ├── core/
-│   │   ├── constants.py
 │   │   ├── config.py
 │   │   ├── database.py
 │   │   ├── middleware.py
@@ -953,7 +948,7 @@ Chứa các thành phần nền tảng của Backend, cung cấp các cơ chế 
 
 Các trách nhiệm chính:
 
-- Quản lý hằng số và cấu hình hệ thống.
+- Quản lý cấu hình và constants bất biến trong `Settings`.
 - Quản lý kết nối và Session database.
 - Cung cấp các phương thức thực thi SQL.
 - Chuẩn hóa cấu trúc response.

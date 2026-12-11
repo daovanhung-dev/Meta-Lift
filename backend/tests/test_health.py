@@ -9,15 +9,20 @@ from sqlalchemy.exc import OperationalError
 from app.core.database import get_db
 
 
+# Đại diện kết quả database tối thiểu cho endpoint kiểm tra trạng thái.
 class _Result:
+    # Trả về giá trị scalar giả lập của câu truy vấn readiness.
     def scalar_one(self) -> int:
         return 1
 
 
+# Giả lập Session có thể trả kết quả hoặc ném lỗi database.
 class _Session:
+    # Khởi tạo Session giả lập với lỗi tùy chọn cho từng tình huống.
     def __init__(self, error: Exception | None = None) -> None:
         self.error = error
 
+    # Trả kết quả truy vấn hoặc phát lại lỗi đã cấu hình.
     def execute(self, statement: Any, params: Any = None) -> _Result:
         del statement, params
         if self.error is not None:
@@ -25,6 +30,7 @@ class _Session:
         return _Result()
 
 
+# Kiểm tra liveness dùng envelope chuẩn và giữ trace ID an toàn từ client.
 def test_liveness_uses_envelope_and_propagates_trace_id(client: TestClient) -> None:
     response = client.get("/health/live", headers={"X-Trace-Id": "client-trace-17"})
 
@@ -38,6 +44,7 @@ def test_liveness_uses_envelope_and_propagates_trace_id(client: TestClient) -> N
     assert response.headers["X-Trace-Id"] == "client-trace-17"
 
 
+# Kiểm tra middleware thay trace ID không an toàn bằng một mã hợp lệ.
 def test_liveness_replaces_unsafe_trace_id(client: TestClient) -> None:
     response = client.get("/health/live", headers={"X-Trace-Id": "has spaces"})
 
@@ -46,6 +53,7 @@ def test_liveness_replaces_unsafe_trace_id(client: TestClient) -> None:
     assert response.headers["X-Trace-Id"] == response.json()["traceId"]
 
 
+# Kiểm tra readiness thành công khi truy vấn database hoạt động.
 def test_readiness_returns_success_when_database_query_succeeds(
     app: FastAPI,
     client: TestClient,
@@ -58,6 +66,7 @@ def test_readiness_returns_success_when_database_query_succeeds(
     assert response.json()["data"] == {"status": "ready"}
 
 
+# Kiểm tra readiness trả lỗi an toàn khi database không khả dụng.
 def test_readiness_returns_safe_503_when_database_is_unavailable(
     app: FastAPI,
     client: TestClient,
@@ -74,6 +83,7 @@ def test_readiness_returns_safe_503_when_database_is_unavailable(
     assert secret_marker not in response.text
 
 
+# Kiểm tra lỗi 404 và 405 của framework dùng envelope chung và giữ Allow.
 def test_framework_404_and_405_errors_use_shared_envelope(client: TestClient) -> None:
     missing = client.get("/does-not-exist")
     wrong_method = client.post("/health/live")

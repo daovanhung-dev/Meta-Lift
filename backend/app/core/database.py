@@ -12,6 +12,7 @@ from sqlalchemy.sql.elements import TextClause
 from app.core.config import Settings
 
 
+# Chuẩn hóa URL database để luôn dùng driver psycopg 3.
 def build_database_url(config: Settings) -> URL:
     """Return a SQLAlchemy URL using the psycopg 3 driver."""
     url = make_url(config.database_url.get_secret_value())
@@ -20,6 +21,7 @@ def build_database_url(config: Settings) -> URL:
     return url
 
 
+# Tạo SQLAlchemy Engine với cấu hình pool lấy từ Settings.
 def build_engine(config: Settings) -> Engine:
     """Create the shared SQLAlchemy engine without connecting eagerly."""
     return create_engine(
@@ -30,6 +32,7 @@ def build_engine(config: Settings) -> Engine:
     )
 
 
+# Tạo factory dùng chung để mở một Session độc lập cho mỗi request.
 def build_session_factory(database_engine: Engine) -> sessionmaker[Session]:
     """Create a reusable factory that opens an independent Session per request."""
     return sessionmaker(
@@ -40,6 +43,7 @@ def build_session_factory(database_engine: Engine) -> sessionmaker[Session]:
     )
 
 
+# Mở một Session từ factory và luôn đóng khi dependency kết thúc.
 def get_db_from_factory(
     session_factory: sessionmaker[Session],
 ) -> Generator[Session]:
@@ -51,12 +55,14 @@ def get_db_from_factory(
         db.close()
 
 
+# Cung cấp Session gắn với ứng dụng FastAPI hiện tại.
 def get_db(request: Request) -> Generator[Session]:
     """FastAPI dependency that obtains the request application's Session factory."""
     session_factory: sessionmaker[Session] = request.app.state.session_factory
     yield from get_db_from_factory(session_factory)
 
 
+# Thực thi câu SQL có tham số bind và để caller quản lý transaction.
 def execute_query(
     db: Session,
     query: str | TextClause,
@@ -67,6 +73,7 @@ def execute_query(
     return db.execute(statement, dict(params or {}))
 
 
+# Trả về hàng đầu tiên dưới dạng dictionary hoặc None nếu không có kết quả.
 def query_one(
     db: Session,
     query: str | TextClause,
@@ -77,6 +84,7 @@ def query_one(
     return dict(row) if row is not None else None
 
 
+# Trả về toàn bộ hàng phù hợp dưới dạng danh sách dictionary.
 def query_many(
     db: Session,
     query: str | TextClause,

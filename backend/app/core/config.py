@@ -1,21 +1,61 @@
-"""Validated application settings loaded from environment variables."""
+"""Cấu hình ứng dụng đã được kiểm tra và nạp từ môi trường."""
 
+import re
+from dataclasses import dataclass
 from functools import lru_cache
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
 
+# Gom các giá trị cố định dùng chung vào một cấu trúc không thể thay đổi.
+@dataclass(frozen=True, slots=True)
+class SettingsConstants:
+    """Chứa các hằng số nền tảng cố định, không lấy giá trị từ môi trường."""
+
+    success: str = "ML-COM-000"
+    malformed_request: str = "ML-REQ-001"
+    required_field_missing: str = "ML-REQ-002"
+    invalid_field: str = "ML-REQ-003"
+    method_not_allowed: str = "ML-REQ-010"
+    not_acceptable: str = "ML-REQ-011"
+    resource_not_found: str = "ML-RESOURCE-001"
+    authentication_required: str = "ML-AUTH-001"
+    invalid_credentials: str = "ML-AUTH-002"
+    permission_denied: str = "ML-AUTH-004"
+    system_error: str = "ML-SYS-001"
+    system_unavailable: str = "ML-SYS-002"
+
+    jwt_algorithm: str = "HS256"
+    jwt_reserved_claims: frozenset[str] = frozenset({"aud", "exp", "iat", "iss", "nbf"})
+
+    trace_id_header: bytes = b"x-trace-id"
+    trace_id_pattern: re.Pattern[bytes] = re.compile(rb"[A-Za-z0-9._-]{1,128}\Z")
+
+    http_error_details: tuple[tuple[int, str, str], ...] = (
+        (400, "ML-REQ-001", "Request không đúng định dạng."),
+        (401, "ML-AUTH-002", "Thông tin xác thực không hợp lệ."),
+        (403, "ML-AUTH-004", "Bạn không có quyền thực hiện thao tác này."),
+        (404, "ML-RESOURCE-001", "Không tìm thấy tài nguyên."),
+        (405, "ML-REQ-010", "HTTP method không được hỗ trợ."),
+        (406, "ML-REQ-011", "Định dạng response không được hỗ trợ."),
+        (503, "ML-SYS-002", "Hệ thống tạm thời chưa sẵn sàng."),
+    )
+
+
+# Đóng gói cấu hình chạy và cung cấp cùng một đối tượng hằng số bất biến.
 class Settings(BaseSettings):
-    """Runtime configuration. Secret fields are redacted in model output."""
+    """Quản lý cấu hình chạy và che các trường bí mật khi hiển thị."""
 
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    constants: ClassVar[SettingsConstants] = SettingsConstants()
 
     app_name: str = "Meta Lift API"
     app_env: Literal["development", "test", "production"] = "development"
@@ -33,6 +73,7 @@ class Settings(BaseSettings):
 
     cors_allowed_origins: list[str] = Field(default_factory=list)
 
+    # Kiểm tra URL database chỉ sử dụng PostgreSQL với driver psycopg 3.
     @field_validator("database_url")
     @classmethod
     def validate_database_url(cls, value: SecretStr) -> SecretStr:
@@ -43,6 +84,7 @@ class Settings(BaseSettings):
             raise ValueError("DATABASE_URL must use the psycopg 3 driver")
         return value
 
+    # Đảm bảo các bí mật ký và băm có độ dài tối thiểu an toàn.
     @field_validator("jwt_secret_key", "refresh_token_pepper")
     @classmethod
     def validate_secret_strength(cls, value: SecretStr) -> SecretStr:
@@ -50,6 +92,7 @@ class Settings(BaseSettings):
             raise ValueError("secret must contain at least 32 UTF-8 bytes")
         return value
 
+    # Từ chối cấu hình pool không có kết nối khả dụng.
     @field_validator("database_pool_size")
     @classmethod
     def validate_pool_size(cls, value: int) -> int:
@@ -57,6 +100,7 @@ class Settings(BaseSettings):
             raise ValueError("DATABASE_POOL_SIZE must be at least 1")
         return value
 
+    # Từ chối số kết nối tràn âm trong cấu hình pool.
     @field_validator("database_max_overflow")
     @classmethod
     def validate_max_overflow(cls, value: int) -> int:
@@ -64,6 +108,7 @@ class Settings(BaseSettings):
             raise ValueError("DATABASE_MAX_OVERFLOW must be zero or greater")
         return value
 
+    # Bắt buộc issuer và audience là các định danh không rỗng.
     @field_validator("jwt_issuer", "jwt_audience")
     @classmethod
     def validate_nonempty_identifier(cls, value: str) -> str:
@@ -71,6 +116,7 @@ class Settings(BaseSettings):
             raise ValueError("JWT issuer and audience must not be empty")
         return value
 
+    # Chỉ chấp nhận thời hạn access token tính bằng số phút dương.
     @field_validator("jwt_access_token_expire_minutes")
     @classmethod
     def validate_token_expiration(cls, value: int) -> int:
@@ -79,7 +125,8 @@ class Settings(BaseSettings):
         return value
 
 
+# Trả về cấu hình đã kiểm tra được dùng chung trong tiến trình.
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
-    """Return the process-wide validated settings object."""
+    """Trả về đối tượng Settings đã kiểm tra dùng chung trong tiến trình."""
     return Settings()

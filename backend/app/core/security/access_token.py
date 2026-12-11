@@ -9,14 +9,13 @@ from jwt import PyJWTError
 
 from app.core.config import Settings, get_settings
 
-JWT_ALGORITHM = "HS256"
-_RESERVED_CLAIMS = frozenset({"aud", "exp", "iat", "iss", "nbf"})
 
-
+# Đại diện lỗi an toàn khi access token không hợp lệ hoặc thiếu claim cần thiết.
 class InvalidAccessToken(ValueError):
     """Raised when an access token is missing a required claim or is invalid."""
 
 
+# Tạo access token đã ký bằng cấu hình và hằng số của ứng dụng.
 def create_access_token(
     claims: Mapping[str, Any],
     *,
@@ -25,7 +24,7 @@ def create_access_token(
 ) -> str:
     """Create an HS256 token with issuer, audience, issue and expiry claims."""
     config = settings or get_settings()
-    forbidden = _RESERVED_CLAIMS.intersection(claims)
+    forbidden = config.constants.jwt_reserved_claims.intersection(claims)
     if forbidden:
         names = ", ".join(sorted(forbidden))
         raise ValueError(f"claims may not override registered fields: {names}")
@@ -44,10 +43,11 @@ def create_access_token(
     return jwt.encode(
         payload,
         config.jwt_secret_key.get_secret_value(),
-        algorithm=JWT_ALGORITHM,
+        algorithm=config.constants.jwt_algorithm,
     )
 
 
+# Giải mã và xác thực chữ ký, thuật toán cùng các claim bắt buộc của token.
 def decode_access_token(
     token: str,
     *,
@@ -59,7 +59,7 @@ def decode_access_token(
         return jwt.decode(
             token,
             config.jwt_secret_key.get_secret_value(),
-            algorithms=[JWT_ALGORITHM],
+            algorithms=[config.constants.jwt_algorithm],
             issuer=config.jwt_issuer,
             audience=config.jwt_audience,
             options={"require": ["aud", "exp", "iat", "iss"]},

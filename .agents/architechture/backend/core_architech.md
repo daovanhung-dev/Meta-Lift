@@ -3,15 +3,14 @@
 ## I. Mô tả tổng quan
 
 - Phần này phụ trách thiết kế các đối tượng, phương thức để cả hệ thống sử dụng xuyên suốt quá trình vận hành hệ thống
-- Các phần sẽ có như sau:
-  1. constants.py: Mô tả các thuộc tính cố định dùng xuyên suốt trong hệ thống.
-  2. config.py: Cấu hình chuyển đổi các thuộc tính từ constants.py và .env hoặc từ nhiều nguồn khác để đóng gói thành một đối tượng.
-  3. response.py: Định nghĩa các hàm chuyên xử lý trả về các trường hợp xử lý data của api.
-  4. middleware.py: Nơi định nghĩa các phương thức xử lý tiếp nhận được nhận từ clients.
-  5. database.py: Cấu hình các phương thức truy vấn tới database
-  6. security/access_token.py: Tạo và xác minh JWT access token theo thuật toán, issuer và audience trong cấu hình Study.
-  7. security/password.py: Băm mật khẩu mới bằng Argon2id và xác minh cả định dạng Argon2id lẫn bcrypt cũ còn được hỗ trợ.
-  8. security/refresh_access.py: Tạo refresh token ngẫu nhiên, băm token bằng HMAC và so sánh hash theo cách an toàn trước tấn công thời gian.
+- Các thành phần Core gồm:
+  1. config.py: Nạp cấu hình môi trường và cung cấp constants cố định, bất biến qua `Settings.constants`.
+  2. responses.py: Định nghĩa các hàm chuyên xử lý response của API.
+  3. middleware.py: Định nghĩa các phương thức xử lý request và response dùng chung.
+  4. database.py: Cung cấp các phương thức quản lý session và truy vấn database.
+  5. security/access_token.py: Tạo và xác minh JWT bằng algorithm, issuer và audience từ Settings.
+  6. security/password.py: Băm và xác minh mật khẩu bằng Argon2id.
+  7. security/refresh_token.py: Tạo refresh token ngẫu nhiên, băm token bằng HMAC và so sánh hash an toàn theo thời gian.
 
 ## II. /config.py
 
@@ -473,24 +472,9 @@ users = query_many(
 
 ## V. /security/access_token.py
 
-### 1. Các hằng số
+### 1. Constants và cấu hình JWT
 
-```python
-ACCESS_TOKEN_TYPE = "access"
-
-RESERVED_CLAIMS = {
-    "sub",
-    "type",
-    "jti",
-    "iat",
-    "exp",
-    "iss",
-    "aud",
-}
-```
-
-- `ACCESS_TOKEN_TYPE`: Xác định loại token được sử dụng là access token.
-- `RESERVED_CLAIMS`: Danh sách các claim dành riêng, không cho phép ghi đè thông qua claim tùy chỉnh.
+Thuật toán JWT và các claim dành riêng được khai báo trong `Settings.constants`. Mọi hàm xử lý token phải đọc các giá trị này qua đối tượng `Settings`.
 
 ### 2. Function `create_access_token()`
 

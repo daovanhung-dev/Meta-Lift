@@ -7,11 +7,13 @@ import secrets
 from app.core.config import Settings, get_settings
 
 
+# Tạo refresh token opaque bằng bộ sinh số ngẫu nhiên an toàn.
 def generate_refresh_token() -> str:
     """Generate an opaque token from 48 bytes of cryptographic randomness."""
     return secrets.token_urlsafe(48)
 
 
+# HMAC-hash refresh token bằng pepper trong Settings để lưu trữ an toàn.
 def hash_refresh_token(token: str, *, settings: Settings | None = None) -> str:
     """Return an HMAC-SHA256 digest; the raw token must not be stored."""
     if not token:
@@ -21,6 +23,7 @@ def hash_refresh_token(token: str, *, settings: Settings | None = None) -> str:
     return hmac.new(pepper, token.encode("utf-8"), hashlib.sha256).hexdigest()
 
 
+# So sánh token đầu vào với hash đã lưu theo cách không phụ thuộc thời gian.
 def compare_refresh_token(
     token: str,
     stored_hash: str,

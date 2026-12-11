@@ -13,6 +13,8 @@ Agent phải đọc và tuân thủ các context liên quan trước khi thực 
 
 Các quy tắc và ràng buộc bắt buộc trong quá trình làm việc.
 
+- [Quy tắc Backend](./rules/backend/code-style.md): quản lý constants qua Settings và yêu cầu comment tiếng Việt cho class/hàm.
+
 ## Workflows
 
 Các quy trình thực hiện, kiểm tra và hoàn thành tác vụ.
