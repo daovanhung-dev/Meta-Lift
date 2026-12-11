@@ -21,6 +21,7 @@ from app.core.config import Settings
 from app.main import create_app
 
 
+# Cung cấp Settings hợp lệ, độc lập với file môi trường của máy kiểm thử.
 @pytest.fixture
 def settings() -> Settings:
     return Settings(
@@ -33,11 +34,13 @@ def settings() -> Settings:
     )
 
 
+# Tạo ứng dụng FastAPI dùng Settings của fixture hiện tại.
 @pytest.fixture
 def app(settings: Settings) -> FastAPI:
     return create_app(settings)
 
 
+# Mở TestClient và đảm bảo lifespan ứng dụng được khởi chạy trong kiểm thử.
 @pytest.fixture
 def client(app: FastAPI) -> Iterator[TestClient]:
     with TestClient(app) as test_client:

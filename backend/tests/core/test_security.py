@@ -18,6 +18,7 @@ from app.core.security.refresh_token import (
 )
 
 
+# Kiểm tra access token tạo ra có thể xác minh và chứa claim đăng ký.
 def test_access_token_round_trip_checks_registered_claims(settings: Settings) -> None:
     token = create_access_token({"sub": "user-123"}, settings=settings)
     payload = decode_access_token(token, settings=settings)
@@ -29,6 +30,7 @@ def test_access_token_round_trip_checks_registered_claims(settings: Settings) ->
     assert "iat" in payload
 
 
+# Từ chối token bị sửa, sai khóa, sai audience hoặc đã hết hạn.
 def test_access_token_rejects_tampering_wrong_audience_and_expiry(
     settings: Settings,
 ) -> None:
@@ -65,6 +67,7 @@ def test_access_token_rejects_tampering_wrong_audience_and_expiry(
         decode_access_token(expired, settings=settings)
 
 
+# Kiểm tra mật khẩu được băm Argon2id và sai lệch trả về kết quả an toàn.
 def test_password_hash_is_argon2id_and_verification_is_boolean() -> None:
     hashed = hash_password("correct horse battery staple")
 
@@ -75,6 +78,7 @@ def test_password_hash_is_argon2id_and_verification_is_boolean() -> None:
     assert not needs_password_rehash(hashed)
 
 
+# Kiểm tra refresh token ngẫu nhiên và xác minh bằng HMAC peppered hash.
 def test_refresh_token_is_random_and_compared_by_peppered_digest(
     settings: Settings,
 ) -> None:
