@@ -1,4 +1,3 @@
-
 Roadmap hệ thống hoạt động của công ty thang máy Meta Lift
 0. Các vai trò trong hệ thống:
 admin, kỹ thuật, sale, khách hàng.

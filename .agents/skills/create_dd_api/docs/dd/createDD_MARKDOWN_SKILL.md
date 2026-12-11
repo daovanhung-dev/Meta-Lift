@@ -67,6 +67,7 @@ allow_invalid_json_example: false
 allow_unexplained_placeholder: false
 allow_broken_relative_link: false
 allow_missing_required_file: false
+create_zip_output: false
 ```
 
 Các biến trên là mặc định bắt buộc. Chỉ thay đổi khi người dùng chỉ thị rõ và thay đổi đó không làm sai mục tiêu của task.
@@ -169,7 +170,7 @@ Ví dụ:
 Không được bắt đầu tạo file nội dung nếu chưa vượt qua tất cả các cổng sau:
 
 1. **Input Gate** — Đã kiểm kê toàn bộ Sources.
-2. **Archive Gate** — Đã giải nén đệ quy toàn bộ file nén thuộc phạm vi.
+2. **Archive Input Gate** — Nếu Sources có file nén đầu vào thuộc phạm vi, đã kiểm tra và giải nén đệ quy. Gate này chỉ áp dụng cho đầu vào; không tạo ZIP đầu ra.
 3. **Template Gate** — Đã tìm thấy và mở được bộ template Markdown hợp lệ.
 4. **Coverage Gate** — Đã đọc đủ nguồn cần thiết cho API.
 5. **Classification Gate** — Đã phân loại tài liệu và source of truth.
@@ -372,7 +373,7 @@ Bộ template baseline chuyển đổi từ `DD_API_Template.xlsx` gồm:
 - Số module.
 - Số migration.
 
-## 6.2. Quy tắc file nén
+## 6.2. Quy tắc file nén đầu vào
 
 - Giải nén đệ quy.
 - Kiểm tra ZIP lồng nhau.
@@ -382,6 +383,7 @@ Bộ template baseline chuyển đổi từ `DD_API_Template.xlsx` gồm:
 - Phát hiện file trùng hash.
 - Phát hiện backup, obsolete hoặc generated.
 - Chỉ loại trừ dependency, cache, build output sau khi ghi tiêu chí.
+- Các bước trên chỉ xử lý file nén thuộc Sources đầu vào; không nén deliverable DD thành ZIP.
 
 ## 6.3. Quy tắc đọc theo loại file
 
@@ -483,6 +485,16 @@ Khi tài liệu/contract và implementation khác nhau, không dùng thứ tự 
 status `UNWIRED`, `DECLARED_NOT_RUNNABLE`, `NOT_FOUND` hoặc `SOURCE_REQUIRED`
 khi phù hợp. Không tạo field/table/route/business rule để lấp khoảng trống.
 
+## 7.2b. Quy tắc nguồn của Meta Lift
+
+Khi tạo DD trong repository Meta Lift, quy tắc nguồn tại `.agents/rules/source-authority.md` ưu tiên hơn thứ tự chung ở mục 7.2 nếu trạng thái nguồn khác nhau:
+
+- Luôn đọc `docs/bd.md` khi cần xác nhận yêu cầu hoặc sự kiện nghiệp vụ. Đây là nguồn nghiệp vụ chính thức duy nhất hiện có trong checkout.
+- Đọc các Markdown UC/AC/Class/SD V1.1 liên quan trong `docs/diagrams/`; mở Draw.io tương ứng khi chi tiết hình vẽ cần được kiểm tra. V1.1 là ứng viên rà soát, không phải quyết định đã phê duyệt.
+- Đọc API contract, tài liệu core và DDL liên quan theo tuyến tác vụ. API là contract thiết kế; DDL là ứng viên chưa áp dụng.
+- Kiểm tra các tài liệu được liên kết từ nguồn. Nếu thiếu file hoặc link hỏng, ghi nhận giới hạn đó; không coi nội dung chưa thấy là đã xác nhận.
+- Không nâng mặc định API, mô hình hóa trong sơ đồ hoặc giả định DDL thành yêu cầu BD hay hành vi runtime.
+
 ## 7.3. Mức độ bằng chứng
 
 | Loại | Ý nghĩa | Cách ghi |
@@ -518,54 +530,73 @@ Phải chuyển yêu cầu người dùng thành:
 
 ## 8.1. Blocking question
 
-Phải hỏi nếu thiếu thông tin có thể:
+### Rà nguồn trước khi hỏi
 
-- Thay đổi contract.
-- Thay đổi nghiệp vụ.
-- Thay đổi DB.
-- Thay đổi bảo mật.
-- Thay đổi transaction.
-- Làm sai template.
-- Làm mất backward compatibility.
-- Dẫn tới nhiều phương án thiết kế đáng kể.
+Trước khi tạo câu hỏi cho người dùng:
+
+1. Đọc `docs/bd.md` để kiểm tra yêu cầu nghiệp vụ đã được xác nhận.
+2. Đọc các phần liên quan trong `docs/diagrams/`; kiểm tra Draw.io nếu cần xác nhận chi tiết trực quan.
+3. Đối chiếu API contract, chuẩn core, schema/DDL ứng viên, quyết định và tài liệu liền kề có liên quan.
+4. Tìm cách hiểu hoặc phương án thực tế phù hợp nhất với nguồn. Nếu phải suy luận, ghi rõ `Basis = DERIVED`, lý do và trạng thái bản nháp.
+
+Chỉ hỏi người dùng khi đã rà các nguồn phù hợp mà vẫn không có phương án an toàn, hợp lý và nhất quán để tiếp tục, đồng thời thiếu quyết định đó ảnh hưởng đáng kể đến:
+
+- Thay đổi contract hoặc nghiệp vụ.
+- Thay đổi DB, bảo mật hoặc transaction.
+- Làm sai template hoặc mất backward compatibility.
+- Dẫn tới nhiều phương án thiết kế khác nhau đáng kể.
+
+Một lựa chọn còn chưa được nguồn xác nhận tự nó chưa đủ lý do để hỏi. Ưu tiên phương án phù hợp nhất, đánh dấu suy luận và tiếp tục phần DD không bị ảnh hưởng. Chỉ chặn phần phụ thuộc trực tiếp vào quyết định còn thiếu.
+
+### Cách viết để người dùng dễ chọn
+
+- Mỗi câu chỉ yêu cầu quyết định một vấn đề; tách câu nếu đang gộp nhiều chủ đề.
+- Dùng tiếng Việt thông dụng. Nếu cần thuật ngữ kỹ thuật, giải thích ngắn ngay lần đầu.
+- Nêu câu hỏi trực tiếp, vì sao cần chọn, nguồn/bằng chứng, ảnh hưởng nếu chọn từng hướng và phần việc phải chờ.
+- Đưa ra bốn phương án A–D cụ thể, khác nhau và có thể thực hiện; thêm mục “Phương án khác — tự viết”. Không tạo lựa chọn giả chỉ để đủ bốn.
+- Đánh dấu một phương án “Khuyến nghị” khi có căn cứ; nói rõ vì sao. Không chọn thay người dùng và không biến khuyến nghị thành quyết định đã duyệt.
+- Chỉ tạo câu hỏi BLOCKING sau khi đã rà nguồn theo mục trên; không tạo câu hỏi NON-BLOCKING chỉ để ghi nhận lựa chọn có thể suy luận an toàn.
+- Nếu người dùng yêu cầu suy diễn, dùng phương án thực tế nhất làm mặc định DERIVED; ghi rõ đây là suy luận chưa được nguồn xác nhận.
+- Nếu công cụ hỏi tương tác giới hạn số nút chọn, vẫn trình bày đủ phương án A–D trong câu hỏi và cho người dùng trả lời tự do; không âm thầm bỏ lựa chọn.
 
 Mẫu:
 
 ```text
-Q-<ID> — <Chủ đề>
+Q-<ID> — <câu hỏi ngắn, dễ hiểu, chỉ có một quyết định>
 
-Bằng chứng:
-- <source>
+Vì sao cần chọn:
+- <ảnh hưởng thực tế nếu chọn khác nhau>
 
-Vấn đề:
-- <mô tả>
+Nguồn đã kiểm tra:
+- <đường dẫn và trạng thái nguồn>
 
-Ảnh hưởng:
-- <contract/DB/security/output>
+Tình trạng:
+- BLOCKING — <phần việc phải chờ câu trả lời>
 
-Phương án A:
-- <...>
-
-Phương án B:
-- <...>
+Lựa chọn:
+A. <phương án và ảnh hưởng>
+B. <phương án và ảnh hưởng>
+C. <phương án và ảnh hưởng>
+D. <phương án và ảnh hưởng>
+Khác — tự viết: <người dùng có thể nhập phương án riêng>
 
 Khuyến nghị:
-- <...>
+- <A/B/C/D và căn cứ; hoặc “Chưa có khuyến nghị”>
 
-Cần người dùng xác nhận:
-- <câu hỏi cụ thể>
+Câu trả lời:
+- Chọn A, B, C, D hoặc ghi phương án khác.
 ```
 
-## 8.2. Non-blocking question
+## 8.2. Assumption có thể xử lý mà không hỏi
 
-Có thể dùng assumption an toàn khi:
+Tiếp tục bằng assumption được ghi rõ thay vì hỏi người dùng khi có thể chọn phương án thực tế nhất và lựa chọn:
 
 - Dễ đảo ngược.
-- Không thay đổi contract đáng kể.
+- Không đổi contract đáng kể.
 - Không tạo bảng/cột mới.
 - Không ảnh hưởng bảo mật hoặc dữ liệu.
 
-Phải ghi assumption trong `02_Overview.md` và report.
+Ghi assumption, căn cứ và ảnh hưởng trong `02_Overview.md` và report. Chọn phương án phù hợp nhất với nguồn, ghi `Basis = DERIVED` và giữ trạng thái `Draft — Needs Confirmation` khi cần xác nhận trước khi triển khai. Không tạo mục trong `OPEN_QUESTIONS.md` cho assumption có thể xử lý theo cách này.
 
 ---
 
@@ -880,7 +911,7 @@ Items update: [07_users_update.md](./07_users_update.md)
 17. Review chéo.
 18. Kiểm tra Markdown và link.
 19. Tạo report.
-20. Đóng gói.
+20. Bàn giao thư mục DD cùng các report; không tạo ZIP đầu ra.
 
 Request có thể phác thảo trước nhưng phải review sau khi Data Mapping hoàn tất.
 
@@ -1613,23 +1644,16 @@ Used at Data Mapping step `6.4`.
 
 Không tạo table/column mới.
 
-Chọn theo source:
+Trước tiên đối chiếu `docs/bd.md`, sơ đồ liên quan trong `docs/diagrams/`, API contract và schema/DDL ứng viên. Chọn cách biểu diễn phù hợp nhất với contract hiện có, ghi rõ `DERIVED` nếu nguồn chưa xác nhận. Chỉ đưa thành câu hỏi mở khi không có cách an toàn để giữ contract và đáp ứng điều kiện ở mục 8.1.
 
-- `null`.
-- `[]`.
-- Omit.
-- Provisional field.
-- Open Question.
+Không dùng lựa chọn `null`, `[]`, omit hoặc provisional field để tự ý đổi schema/contract; chỉ dùng nếu phù hợp với nguồn hiện có.
 
 ## 24.2. Sequence và schema xung đột
 
-1. Ghi source A.
-2. Ghi source B.
-3. Ghi ảnh hưởng.
-4. Không chọn âm thầm.
-5. Nếu cần tiếp tục, dùng phương án an toàn tạm thời.
-6. Giữ trạng thái Draft.
-7. Đưa vào `OPEN_QUESTIONS.md`.
+1. Ghi rõ từng nguồn, trạng thái và ảnh hưởng của xung đột.
+2. Áp dụng quy tắc ưu tiên nguồn của repository; không xem sơ đồ V1.1 hoặc DDL ứng viên là quyết định đã duyệt.
+3. Nếu có phương án thực tế, an toàn và không làm sai contract đã xác nhận, dùng phương án đó làm `DERIVED`, nêu căn cứ và giữ trạng thái Draft.
+4. Chỉ đưa vào `OPEN_QUESTIONS.md` nếu không thể chọn phương án an toàn và xung đột đạt điều kiện BLOCKING ở mục 8.1.
 
 ## 24.3. Endpoint suy dẫn
 
@@ -1711,7 +1735,7 @@ Mỗi phần tử field là một object riêng.
 7. Kiểm tra link.
 8. Kiểm tra JSON.
 9. Kiểm tra Markdown table.
-10. Đóng gói.
+10. Kiểm tra deliverable trong thư mục đầu ra và bàn giao thư mục cùng report; không tạo ZIP.
 
 ---
 
@@ -1793,7 +1817,7 @@ Bắt buộc:
 ## 28.1. Coverage Gate
 
 - [ ] 100% file in-scope đã đọc hoặc có ngoại lệ rõ.
-- [ ] ZIP lồng nhau đã kiểm tra.
+- [ ] ZIP đầu vào lồng nhau đã kiểm tra nếu có trong Sources.
 - [ ] Tất cả sheet nguồn đã đọc nếu chuyển đổi từ Excel.
 
 ## 28.2. Template Gate
@@ -1834,13 +1858,17 @@ Bắt buộc:
 - [ ] Table hợp lệ.
 - [ ] Unicode không lỗi.
 - [ ] Không còn placeholder không giải thích.
+- [ ] Nếu có câu hỏi mở, câu hỏi dễ hiểu và chỉ yêu cầu một quyết định BLOCKING.
+- [ ] Mỗi câu hỏi có lựa chọn A–D và mục tự viết khi có đủ phương án có căn cứ.
+- [ ] Khuyến nghị và assumption DERIVED không bị trình bày như quyết định đã duyệt.
 
 ## 28.6. Delivery Gate
 
 - [ ] Đủ folder theo Plan.
 - [ ] Tên folder đúng.
 - [ ] Có reports.
-- [ ] ZIP chứa đủ deliverables.
+- [ ] Deliverable và reports nằm trong thư mục đầu ra.
+- [ ] Không tạo ZIP đầu ra.
 
 ---
 
@@ -1852,7 +1880,8 @@ Bắt buộc:
 4. `BUSINESS_CODE_DELTA.md` nếu có.
 5. `OPEN_QUESTIONS.md` nếu có.
 6. `VERIFICATION_REPORT.md`.
-7. Gói ZIP.
+
+Không tạo ZIP đầu ra. Bàn giao thư mục API và các report trong cấu trúc thư mục.
 
 ## 29.1. PLAN_RESULT.md
 
@@ -1880,18 +1909,17 @@ Mỗi code một row:
 
 ## 29.3. OPEN_QUESTIONS.md
 
-Chỉ chứa vấn đề ảnh hưởng:
+Chỉ tạo file này khi câu hỏi đạt điều kiện BLOCKING ở mục 8.1 và không thể giải quyết bằng nguồn hiện có hoặc một suy luận an toàn. Không dùng file này để liệt kê các assumption có thể ghi nhận và tiếp tục.
 
-- Endpoint.
-- Contract.
-- Business rule.
-- Security.
-- Authorization.
-- Data model.
-- Publication.
-- Concurrency.
-- Transaction.
-- Backward compatibility.
+Mỗi mục phải:
+
+- Dùng câu hỏi ngắn, dễ hiểu và chỉ hỏi một quyết định.
+- Nêu vì sao cần chọn, nguồn đã kiểm tra và phần việc bị ảnh hưởng.
+- Có trạng thái BLOCKING và nêu rõ phần DD đang phải chờ.
+- Có bốn phương án A–D khác nhau khi có đủ phương án có căn cứ; thêm “Khác — tự viết”. Không bịa lựa chọn để đủ số lượng.
+- Ghi phương án khuyến nghị và căn cứ nếu có; không đánh dấu thay người dùng.
+
+Giải thích thuật ngữ kỹ thuật bằng lời đơn giản. Nếu lựa chọn là mã lỗi, bảng hoặc claim, nêu ý nghĩa của nó bằng ngôn ngữ thông thường. Không lặp lại các nguồn không liên quan chỉ để làm dày tài liệu.
 
 ## 29.4. Verification report
 
@@ -1961,7 +1989,7 @@ START
 17. Review Request → Mapping → DB → Response → Error.
 18. Validate Markdown, JSON và link.
 19. Tạo reports.
-20. Đóng gói ZIP.
+20. Bàn giao thư mục DD và reports; không tạo ZIP đầu ra.
 21. Chỉ RETURN DONE khi mọi gate đạt.
 
 END
@@ -2275,7 +2303,10 @@ Một batch DD Markdown chỉ hoàn thành khi:
 - [ ] Relative link không hỏng.
 - [ ] Unicode không lỗi.
 - [ ] Có assumption/conflict/open question report.
-- [ ] Deliverables đã đóng gói.
+- [ ] Open questions dễ hiểu, mỗi câu hỏi một quyết định, có phương án A–D và mục tự viết khi phù hợp.
+- [ ] Chỉ còn câu hỏi BLOCKING sau khi đã rà BD, sơ đồ và nguồn liên quan.
+- [ ] Khuyến nghị và assumption DERIVED không bị ghi thành lựa chọn đã xác nhận.
+- [ ] Deliverable và reports được bàn giao trong thư mục đầu ra; không tạo ZIP.
 
 ---
 
@@ -2296,7 +2327,9 @@ Một batch DD Markdown chỉ hoàn thành khi:
 10. Tất cả biến và field phải trình bày mỗi biến/mỗi field một dòng hoặc một row.
 11. Không tự tạo nghiệp vụ, table, column, role hoặc error code.
 12. Review Request → Data Mapping → DB → Response → Error.
-13. Kiểm tra Markdown, JSON, relative link, one-line rule và đóng gói deliverables.
+13. Trước khi hỏi, đọc `docs/bd.md`, sơ đồ liên quan trong `docs/diagrams/` và các nguồn liền kề; suy luận phương án thực tế nhất, chỉ hỏi khi đạt điều kiện BLOCKING.
+14. Kiểm tra Markdown, JSON, relative link và one-line rule; bàn giao thư mục DD cùng reports, không tạo ZIP đầu ra.
+15. Nếu bắt buộc hỏi, dùng câu dễ hiểu, mỗi câu một quyết định, có lựa chọn A–D khi đủ căn cứ và ghi rõ phần việc bị chặn.
 ```
 
 ---
