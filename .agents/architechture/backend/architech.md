@@ -1,4 +1,3 @@
-
 # THIẾT KẾ KIẾN TRÚC BACKEND
 
 ## I. Kiến trúc tổng quan
