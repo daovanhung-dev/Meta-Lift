@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:metalift_mobile/app/app.dart';
+import 'package:metalift_mobile/app/theme/app_theme.dart';
 import 'package:metalift_mobile/core/config/app_config.dart';
 import 'package:metalift_mobile/core/constants/api_constants.dart';
 import 'package:metalift_mobile/core/constants/business_codes.dart';
 import 'package:metalift_mobile/features/health/data/health_repository.dart';
+import 'package:metalift_mobile/features/health/presentation/foundation_home_screen.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockHealthRepository extends Mock implements HealthRepository {}
@@ -36,7 +37,10 @@ void main() {
           appConfigProvider.overrideWithValue(testConfig),
           healthRepositoryProvider.overrideWithValue(mockRepo),
         ],
-        child: const MetaLiftApp(),
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const FoundationHomeScreen(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
