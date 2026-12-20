@@ -1,0 +1,2 @@
+- Nơi chứa các phần tử nhỏ(Class, Functions) dùng thường xuyên trong hệ thống
+- VD: Các hàm xử lý data từ server, các nghiệp vụ lõi(Khai báo sqlite, cấu hình mã hóa, cấu hình xử lý token, vvv....)
