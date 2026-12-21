@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:metalift_mobile/features/auth/data/auth_gateway.dart';
 
-/// Immutable UI state for the Meta Lift login screen.
+/// Trạng thái giao diện đăng nhập, gồm tiến trình gửi form và thông báo.
 class LoginState {
   const LoginState({
     this.isSubmitting = false,
@@ -17,6 +17,7 @@ class LoginState {
   final bool isError;
   final String? traceId;
 
+  /// Tạo trạng thái mới sau khi cập nhật các trường mà UI cần hiển thị.
   LoginState copyWith({
     bool? isSubmitting,
     bool? obscurePassword,
@@ -38,15 +39,18 @@ class LoginState {
   }
 }
 
-/// Manages form submission state and password visibility on [LoginScreen].
+/// Xử lý form đăng nhập và cập nhật trạng thái để màn hình vẽ lại.
 class LoginController extends Notifier<LoginState> {
+  /// Khởi tạo trạng thái mặc định khi mở màn hình đăng nhập.
   @override
   LoginState build() => const LoginState();
 
+  /// Đổi trạng thái hiển thị hoặc ẩn mật khẩu.
   void togglePasswordVisibility() {
     state = state.copyWith(obscurePassword: !state.obscurePassword);
   }
 
+  /// Xóa thông báo của lần nhập trước khi người dùng sửa dữ liệu.
   void clearFeedback() {
     if (state.feedbackMessage != null || state.traceId != null) {
       state = state.copyWith(
@@ -57,6 +61,7 @@ class LoginController extends Notifier<LoginState> {
     }
   }
 
+  /// Gửi thông tin đăng nhập qua gateway và cập nhật kết quả trên UI.
   Future<void> submit({
     required String identifier,
     required String password,
@@ -102,6 +107,7 @@ class LoginController extends Notifier<LoginState> {
   }
 }
 
+/// Cung cấp controller và trạng thái đăng nhập cho màn hình.
 final loginControllerProvider = NotifierProvider<LoginController, LoginState>(
   LoginController.new,
 );
