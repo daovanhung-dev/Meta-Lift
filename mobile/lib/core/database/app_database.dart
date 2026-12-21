@@ -7,8 +7,6 @@ import 'package:sqflite/sqflite.dart';
 class AppDatabase {
   AppDatabase._(this._database);
 
-  static const String metadataTable = DatabaseSchema.metadataTable;
-
   final Database _database;
 
   /// Mở database cục bộ và tạo schema nền ở lần khởi chạy đầu tiên.

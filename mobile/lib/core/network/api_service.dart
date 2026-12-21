@@ -49,7 +49,7 @@ class ApiService {
     );
   }
 
-  /// Gửi POST tới endpoint nghiệp vụ và phân tích envelope chuẩn.
+  /// Gửi POST tới endpoint nghiệp vụ, với data là JSON hoặc FormData để tải file.
   Future<ApiEnvelope<T>> post<T>(
     String path, {
     Object? data,
@@ -121,24 +121,6 @@ class ApiService {
       method: 'DELETE',
       path: path,
       queryParameters: queryParameters,
-      dataParser: dataParser,
-      options: options,
-      cancelToken: cancelToken,
-    );
-  }
-
-  /// Gửi file và các trường dữ liệu bằng multipart/form-data.
-  Future<ApiEnvelope<T>> uploadMultipart<T>(
-    String path, {
-    required FormData formData,
-    T Function(Object? rawData)? dataParser,
-    Options? options,
-    CancelToken? cancelToken,
-  }) {
-    return _send<T>(
-      method: 'POST',
-      path: path,
-      data: formData,
       dataParser: dataParser,
       options: options,
       cancelToken: cancelToken,
