@@ -38,7 +38,12 @@ Mỗi file đảm nhận một phần của luồng xử lý để có thể đ�
 | --- | --- |
 | `main.dart` | Khởi tạo cấu hình, SQLite và mở ứng dụng. |
 | `core/config/app_config.dart` | Domain `https://metalift.s2w.click`, môi trường và timeout. |
+<<<<<<< HEAD
 | `core/network/api_service.dart` | Điểm gọi API chung, chuẩn hóa đường dẫn, gửi HTTP request qua Dio và chuyển phản hồi tới ApiResponseHandler. |
+=======
+| `core/network/api_service.dart` | Điểm gọi API chung, định nghĩa GET/POST/PUT/PATCH/DELETE và chuẩn hóa đường dẫn. |
+| `core/network/api_client.dart` | Thực hiện HTTP request và chuyển response hoặc lỗi đến ApiResponseHandler. |
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
 | `core/network/dio_provider.dart` | Khởi tạo Dio và đăng ký interceptor. |
 | `core/network/interceptors/request_headers_interceptor.dart` | Gắn header, Trace ID, Idempotency Key và Bearer Access Token. |
 | `core/network/api_response_handler.dart` | Xử lý response HTTP và lỗi kết nối. |
@@ -52,6 +57,7 @@ Mỗi file đảm nhận một phần của luồng xử lý để có thể đ�
 
 ### Luồng gọi API
 
+<<<<<<< HEAD
 `LoginScreen` → `HealthViewModel.check()` → `HealthRepository.check()` → `ApiService.get()` → `ApiService._send()` → `Dio` → `RequestHeadersInterceptor.onRequest()` → server → `ApiResponseHandler.parseSuccessResponse()` → `ApiEnvelope` → `ApiService` → repository → ViewModel cập nhật state → View.
 
 Khi đọc code, mở `features/auth/presentation/login_screen.dart`, tìm lời gọi `healthViewModel.check()`. Sau đó mở `features/health/presentation/health_view_model.dart`, đọc `check()` rồi theo lời gọi sang `features/health/data/health_repository.dart`. Các bước xử lý trong `ApiService._send()` và interceptor được viết theo thứ tự gửi request và nhận response.
@@ -81,6 +87,15 @@ flutter run --dart-define=API_BASE_URL=https://metalift.s2w.click --dart-define=
 ```
 
 Tên endpoint trên chỉ là ví dụ. JSON request dự kiến gồm `identifier`, `password`; response dùng envelope chung và `data.accessToken`, `data.refreshToken`. Các tên trường phải được đối chiếu với contract backend. UI hiển thị kết quả thành công hoặc lỗi và cho phép xóa phiên trên thiết bị. Endpoint refresh, khôi phục/kiểm tra phiên khi mở lại app, thu hồi phiên trên server và màn hình chính theo role sẽ nối vào khi có hợp đồng tương ứng.
+=======
+`HealthRepository.checkLiveness()` → `ApiService.get()` → `ApiClient.get()` → `ApiClient._send()` → `Dio` → `RequestHeadersInterceptor.onRequest()` → server → `ApiResponseHandler.parseSuccessResponse()` → `ApiEnvelope` → repository và màn hình.
+
+### Luồng nhận token
+
+Khi backend trả response login hoặc refresh thành công, repository xác thực truyền `ApiEnvelope<Map<String, dynamic>>` vào `TokenService.receiveTokens(response)`. Hàm kiểm tra `data.accessToken` và `data.refreshToken`, rồi lưu vào `TokenStorage`. Request tiếp theo đọc Access Token từ kho này qua interceptor. Khi cần làm mới phiên, repository xác thực đọc Refresh Token để gửi tới endpoint refresh và có thể sử dụng lại `receiveTokens()` với response mới. Khi đăng xuất, gọi `TokenStorage.clearTokens()` để xóa phiên cục bộ.
+
+Hợp đồng endpoint login, refresh và logout còn chờ backend; `AuthGateway` hiện trả trạng thái pending. Token model đang dùng tên trường camelCase theo thiết kế app và sẽ được đối chiếu với contract xác thực khi có.
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
 
 ### Luồng SQLite
 

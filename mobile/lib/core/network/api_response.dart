@@ -65,13 +65,19 @@ class ApiEnvelope<T> {
     Map<String, dynamic> json,
     T Function(Object? rawData)? dataParser,
   ) {
+<<<<<<< HEAD
     // Metadata chứa thông tin bổ sung như phân trang.
+=======
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
     final rawMeta = json['meta'];
     final parsedMeta = rawMeta is Map<String, dynamic>
         ? Map<String, Object?>.unmodifiable(rawMeta)
         : const <String, Object?>{};
 
+<<<<<<< HEAD
     // Danh sách lỗi validation hoặc lỗi nghiệp vụ từ server.
+=======
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
     final rawErrors = json['errors'];
     final parsedErrors = rawErrors is List
         ? rawErrors
@@ -80,6 +86,7 @@ class ApiEnvelope<T> {
               .toList(growable: false)
         : const <ApiErrorDetail>[];
 
+<<<<<<< HEAD
     // Data có thể null; nếu có parser thì dùng parser của repository để tạo model.
     final rawData = json['data'];
     T? parsedData;
@@ -88,6 +95,13 @@ class ApiEnvelope<T> {
     }
 
     // Ghép lại các trường chuẩn để repository có cùng một kiểu response.
+=======
+    final rawData = json['data'];
+    final parsedData = rawData == null
+        ? null
+        : (dataParser != null ? dataParser(rawData) : rawData as T);
+
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
     return ApiEnvelope<T>(
       success: (json['success'] as bool?) ?? false,
       businessCode: (json['businessCode'] as String?) ?? '',

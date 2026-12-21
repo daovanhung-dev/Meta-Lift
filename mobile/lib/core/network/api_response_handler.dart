@@ -16,7 +16,10 @@ class ApiResponseHandler {
     Response<Object?> response,
     T Function(Object? rawData)? dataParser,
   ) {
+<<<<<<< HEAD
     // API Meta Lift phải trả một JSON object theo cấu trúc response chung.
+=======
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
     final body = response.data;
     if (body is! Map<String, dynamic>) {
       throw ApiException(
@@ -27,10 +30,14 @@ class ApiResponseHandler {
       );
     }
 
+<<<<<<< HEAD
     // Chuyển JSON thành đối tượng Dart có kiểu dữ liệu do repository chọn.
     final envelope = ApiEnvelope<T>.fromJson(body, dataParser);
 
     // HTTP thành công vẫn có thể chứa success=false do quy tắc nghiệp vụ.
+=======
+    final envelope = ApiEnvelope<T>.fromJson(body, dataParser);
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
     if (!envelope.success) {
       throw ApiException(
         statusCode: response.statusCode,
@@ -47,19 +54,28 @@ class ApiResponseHandler {
         retryAfterSeconds: _parseRetryAfter(response.headers),
       );
     }
+<<<<<<< HEAD
     // Repository nhận envelope thành công để lấy data và metadata.
+=======
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
     return envelope;
   }
 
   /// Chuyển lỗi HTTP, lỗi kết nối và timeout sang ApiException để UI xử lý.
   ApiException mapDioException(DioException error) {
+<<<<<<< HEAD
     // Lấy thông tin request để truy vết khi server trả lỗi hoặc không phản hồi.
+=======
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
     final response = error.response;
     final headerTraceId =
         response?.headers.value(ApiConstants.traceIdHeader) ??
         error.requestOptions.headers[ApiConstants.traceIdHeader]?.toString();
 
+<<<<<<< HEAD
     // Nếu server trả JSON lỗi, giữ business code, message và chi tiết lỗi.
+=======
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
     if (response != null && response.data is Map<String, dynamic>) {
       final envelope = ApiEnvelope<Object?>.fromJson(
         response.data as Map<String, dynamic>,
@@ -81,7 +97,10 @@ class ApiResponseHandler {
       return exception;
     }
 
+<<<<<<< HEAD
     // Nếu không có envelope lỗi, xác định lỗi timeout hay lỗi kết nối.
+=======
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
     final isTimeout =
         error.type == DioExceptionType.connectionTimeout ||
         error.type == DioExceptionType.sendTimeout ||

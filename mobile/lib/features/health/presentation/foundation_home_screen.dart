@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:metalift_mobile/core/config/app_config.dart';
 import 'package:metalift_mobile/core/network/api_exception.dart';
+<<<<<<< HEAD
 import 'package:metalift_mobile/features/health/data/health_model.dart';
 import 'package:metalift_mobile/features/health/presentation/health_view_model.dart';
 import 'package:metalift_mobile/shared/widgets/status_badge.dart';
@@ -17,6 +18,62 @@ class FoundationHomeScreen extends ConsumerWidget {
     final config = ref.watch(appConfigProvider);
     final healthState = ref.watch(healthViewModelProvider);
     final healthViewModel = ref.read(healthViewModelProvider.notifier);
+=======
+import 'package:metalift_mobile/features/health/data/health_repository.dart';
+import 'package:metalift_mobile/shared/widgets/status_badge.dart';
+
+/// Minimal foundation screen displaying runtime config and backend health diagnostics.
+class FoundationHomeScreen extends ConsumerStatefulWidget {
+  const FoundationHomeScreen({super.key});
+
+  @override
+  ConsumerState<FoundationHomeScreen> createState() =>
+      _FoundationHomeScreenState();
+}
+
+class _FoundationHomeScreenState extends ConsumerState<FoundationHomeScreen> {
+  bool _isChecking = false;
+  HealthCheckResult? _lastResult;
+  ApiException? _lastError;
+
+  Future<void> _runHealthCheck({required bool readiness}) async {
+    setState(() {
+      _isChecking = true;
+      _lastError = null;
+    });
+
+    try {
+      final repo = ref.read(healthRepositoryProvider);
+      final result = readiness
+          ? await repo.checkReadiness()
+          : await repo.checkLiveness();
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _lastResult = result;
+      });
+    } on ApiException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _lastResult = null;
+        _lastError = error;
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isChecking = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final config = ref.watch(appConfigProvider);
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -24,7 +81,10 @@ class FoundationHomeScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
+<<<<<<< HEAD
           // Thông tin cấu hình dùng để kiểm tra app đang kết nối domain nào.
+=======
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -56,7 +116,10 @@ class FoundationHomeScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
+<<<<<<< HEAD
           // Người dùng chọn kiểm tra tiến trình server hoặc kết nối database.
+=======
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -73,6 +136,7 @@ class FoundationHomeScreen extends ConsumerWidget {
                     runSpacing: 8,
                     children: <Widget>[
                       FilledButton(
+<<<<<<< HEAD
                         onPressed: healthState.isChecking
                             ? null
                             : () => healthViewModel.check(),
@@ -82,10 +146,22 @@ class FoundationHomeScreen extends ConsumerWidget {
                         onPressed: healthState.isChecking
                             ? null
                             : () => healthViewModel.check(readiness: true),
+=======
+                        onPressed: _isChecking
+                            ? null
+                            : () => _runHealthCheck(readiness: false),
+                        child: const Text('Kiểm tra /health/live'),
+                      ),
+                      OutlinedButton(
+                        onPressed: _isChecking
+                            ? null
+                            : () => _runHealthCheck(readiness: true),
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
                         child: const Text('Kiểm tra /health/ready'),
                       ),
                     ],
                   ),
+<<<<<<< HEAD
                   // View tự hiển thị loading, kết quả và lỗi theo state nhận được.
                   if (healthState.isChecking) ...<Widget>[
                     const SizedBox(height: 16),
@@ -98,6 +174,19 @@ class FoundationHomeScreen extends ConsumerWidget {
                   if (healthState.error != null) ...<Widget>[
                     const SizedBox(height: 16),
                     _ErrorDetails(error: healthState.error!),
+=======
+                  if (_isChecking) ...<Widget>[
+                    const SizedBox(height: 16),
+                    const LinearProgressIndicator(),
+                  ],
+                  if (_lastResult != null) ...<Widget>[
+                    const SizedBox(height: 16),
+                    _ResultDetails(result: _lastResult!),
+                  ],
+                  if (_lastError != null) ...<Widget>[
+                    const SizedBox(height: 16),
+                    _ErrorDetails(error: _lastError!),
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
                   ],
                 ],
               ),

@@ -7,16 +7,27 @@ import 'package:sqflite/sqflite.dart';
 class AppDatabase {
   AppDatabase._(this._database);
 
+<<<<<<< HEAD
+=======
+  static const String metadataTable = DatabaseSchema.metadataTable;
+
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
   final Database _database;
 
   /// Mở database cục bộ và tạo schema nền ở lần khởi chạy đầu tiên.
   static Future<AppDatabase> open() async {
+<<<<<<< HEAD
     // Xác định vị trí file SQLite trong thư mục dữ liệu của ứng dụng.
+=======
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
     final databasePath = p.join(
       await getDatabasesPath(),
       DatabaseSchema.fileName,
     );
+<<<<<<< HEAD
     // Mở kết nối với version schema hiện tại; onCreate chạy khi file chưa có.
+=======
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
     final database = await openDatabase(
       databasePath,
       version: DatabaseSchema.version,
@@ -26,7 +37,10 @@ class AppDatabase {
       },
       onCreate: DatabaseSchema.create,
     );
+<<<<<<< HEAD
     // Repository sẽ lấy lại kết nối này thông qua appDatabaseProvider.
+=======
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
     return AppDatabase._(database);
   }
 

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:metalift_mobile/core/constants/api_constants.dart';
+<<<<<<< HEAD
 import 'package:metalift_mobile/core/logging/app_logger.dart';
 import 'package:metalift_mobile/core/network/api_response.dart';
 import 'package:metalift_mobile/core/network/api_response_handler.dart';
@@ -19,6 +20,20 @@ class ApiService {
   /// Chuẩn hóa đường dẫn nghiệp vụ với /api/v1; giữ nguyên các route health.
   String _resolvePath(String path) {
     // Chuẩn hóa cả trường hợp nơi gọi truyền 'admin/session' hoặc '/admin/session'.
+=======
+import 'package:metalift_mobile/core/network/api_client.dart';
+import 'package:metalift_mobile/core/network/api_response.dart';
+
+/// Điểm gọi API chung mà các repository của mobile sử dụng.
+class ApiService {
+  /// Sử dụng ApiClient để gửi request và xử lý response.
+  const ApiService(this._client);
+
+  final ApiClient _client;
+
+  /// Chuẩn hóa đường dẫn nghiệp vụ với /api/v1; giữ nguyên các route health.
+  String _resolvePath(String path) {
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
     final normalized = path.startsWith('/') ? path : '/$path';
     if (normalized == ApiConstants.healthLivePath ||
         normalized == ApiConstants.healthReadyPath) {
@@ -39,9 +54,14 @@ class ApiService {
     Options? options,
     CancelToken? cancelToken,
   }) {
+<<<<<<< HEAD
     return _send<T>(
       method: 'GET',
       path: path,
+=======
+    return _client.get<T>(
+      _resolvePath(path),
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
       queryParameters: queryParameters,
       dataParser: dataParser,
       options: options,
@@ -49,7 +69,11 @@ class ApiService {
     );
   }
 
+<<<<<<< HEAD
   /// Gửi POST tới endpoint nghiệp vụ, với data là JSON hoặc FormData để tải file.
+=======
+  /// Gửi POST tới endpoint nghiệp vụ và phân tích envelope chuẩn.
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
   Future<ApiEnvelope<T>> post<T>(
     String path, {
     Object? data,
@@ -58,9 +82,14 @@ class ApiService {
     Options? options,
     CancelToken? cancelToken,
   }) {
+<<<<<<< HEAD
     return _send<T>(
       method: 'POST',
       path: path,
+=======
+    return _client.post<T>(
+      _resolvePath(path),
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
       data: data,
       queryParameters: queryParameters,
       dataParser: dataParser,
@@ -78,9 +107,14 @@ class ApiService {
     Options? options,
     CancelToken? cancelToken,
   }) {
+<<<<<<< HEAD
     return _send<T>(
       method: 'PUT',
       path: path,
+=======
+    return _client.put<T>(
+      _resolvePath(path),
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
       data: data,
       queryParameters: queryParameters,
       dataParser: dataParser,
@@ -98,9 +132,14 @@ class ApiService {
     Options? options,
     CancelToken? cancelToken,
   }) {
+<<<<<<< HEAD
     return _send<T>(
       method: 'PATCH',
       path: path,
+=======
+    return _client.patch<T>(
+      _resolvePath(path),
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
       data: data,
       queryParameters: queryParameters,
       dataParser: dataParser,
@@ -117,15 +156,21 @@ class ApiService {
     Options? options,
     CancelToken? cancelToken,
   }) {
+<<<<<<< HEAD
     return _send<T>(
       method: 'DELETE',
       path: path,
+=======
+    return _client.delete<T>(
+      _resolvePath(path),
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
       queryParameters: queryParameters,
       dataParser: dataParser,
       options: options,
       cancelToken: cancelToken,
     );
   }
+<<<<<<< HEAD
 
   /// Chuẩn hóa endpoint, gửi HTTP request và trả response hoặc lỗi đã xử lý.
   Future<ApiEnvelope<T>> _send<T>({
@@ -165,4 +210,11 @@ final apiServiceProvider = Provider<ApiService>((ref) {
     dio: ref.watch(dioProvider),
     logger: ref.watch(appLoggerProvider),
   );
+=======
+}
+
+/// Chia sẻ một ApiService dùng ApiClient đã cấu hình chung của ứng dụng.
+final apiServiceProvider = Provider<ApiService>((ref) {
+  return ApiService(ref.watch(apiClientProvider));
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
 });

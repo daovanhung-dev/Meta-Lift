@@ -15,7 +15,10 @@ class TokenService {
   /// Nhận response login/refresh, kiểm tra cặp token và lưu vào secure storage.
   /// Dùng cùng một hàm khi backend trả token lần đầu hoặc cấp lại token.
   Future<void> receiveTokens(ApiEnvelope<Map<String, dynamic>> response) async {
+<<<<<<< HEAD
     // Bước 1. Chỉ tiếp nhận token khi response xác thực thành công.
+=======
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
     if (!response.success) {
       throw ApiException.fromEnvelope(response);
     }
@@ -29,7 +32,10 @@ class TokenService {
       );
     }
 
+<<<<<<< HEAD
     // Bước 2. Kiểm tra đủ Access Token và Refresh Token trước khi lưu.
+=======
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
     final AuthTokens tokens;
     try {
       tokens = AuthTokens.fromJson(data);
@@ -41,15 +47,21 @@ class TokenService {
       );
     }
 
+<<<<<<< HEAD
     // Bước 3. Lưu cặp token để interceptor sử dụng ở những request tiếp theo.
+=======
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
     await _storage.saveTokens(
       accessToken: tokens.accessToken,
       refreshToken: tokens.refreshToken,
     );
   }
+<<<<<<< HEAD
 
   /// Xóa token trên thiết bị khi kết thúc phiên cục bộ.
   Future<void> clearSession() => _storage.clearTokens();
+=======
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
 }
 
 /// Cung cấp TokenService cho repository xác thực khi nhận response từ backend.

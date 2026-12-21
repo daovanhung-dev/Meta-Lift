@@ -1,5 +1,8 @@
+<<<<<<< HEAD
 import 'dart:convert';
 
+=======
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -24,23 +27,33 @@ class SecureTokenStorage implements TokenStorage {
   SecureTokenStorage({FlutterSecureStorage? storage})
     : _storage = storage ?? const FlutterSecureStorage();
 
+<<<<<<< HEAD
   // Lưu cả cặp token trong cùng một giá trị để tránh lưu dở một nửa phiên.
   static const String _sessionKey = 'metalift.auth.session';
   // Các khóa từ phiên bản app trước vẫn được đọc khi chưa có session mới.
   static const String _legacyAccessTokenKey = 'metalift.auth.access_token';
   static const String _legacyRefreshTokenKey = 'metalift.auth.refresh_token';
+=======
+  static const String _accessTokenKey = 'metalift.auth.access_token';
+  static const String _refreshTokenKey = 'metalift.auth.refresh_token';
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
 
   final FlutterSecureStorage _storage;
 
   /// Đọc Access Token từ khóa lưu trữ bảo mật.
   @override
   Future<String?> readAccessToken() {
+<<<<<<< HEAD
     return _readToken('accessToken', _legacyAccessTokenKey);
+=======
+    return _storage.read(key: _accessTokenKey);
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
   }
 
   /// Đọc Refresh Token từ khóa lưu trữ bảo mật.
   @override
   Future<String?> readRefreshToken() {
+<<<<<<< HEAD
     return _readToken('refreshToken', _legacyRefreshTokenKey);
   }
 
@@ -56,6 +69,9 @@ class SecureTokenStorage implements TokenStorage {
     }
     final value = json[field];
     return value is String ? value : null;
+=======
+    return _storage.read(key: _refreshTokenKey);
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
   }
 
   /// Ghi các token của phiên vào secure storage để dùng cho những request sau.
@@ -64,6 +80,7 @@ class SecureTokenStorage implements TokenStorage {
     required String accessToken,
     String? refreshToken,
   }) async {
+<<<<<<< HEAD
     // Khi chỉ cấp lại Access Token thì giữ Refresh Token trước đó.
     final currentRefreshToken = refreshToken ?? await readRefreshToken();
     final session = <String, Object?>{
@@ -72,15 +89,26 @@ class SecureTokenStorage implements TokenStorage {
     };
     // Một lần ghi chứa đầy đủ phiên mới. Mật khẩu không nằm trong dữ liệu lưu.
     await _storage.write(key: _sessionKey, value: jsonEncode(session));
+=======
+    await _storage.write(key: _accessTokenKey, value: accessToken);
+    if (refreshToken != null) {
+      await _storage.write(key: _refreshTokenKey, value: refreshToken);
+    }
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
   }
 
   /// Xóa Access Token và Refresh Token khỏi secure storage.
   @override
   Future<void> clearTokens() async {
+<<<<<<< HEAD
     // Xóa các khóa cũ trước để tránh đọc nhầm token cũ sau khi xóa session.
     await _storage.delete(key: _legacyAccessTokenKey);
     await _storage.delete(key: _legacyRefreshTokenKey);
     await _storage.delete(key: _sessionKey);
+=======
+    await _storage.delete(key: _accessTokenKey);
+    await _storage.delete(key: _refreshTokenKey);
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
   }
 }
 

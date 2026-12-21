@@ -30,7 +30,10 @@ class AppConfig {
     required this.apiBaseUrl,
     required this.connectTimeoutMs,
     required this.receiveTimeoutMs,
+<<<<<<< HEAD
     this.authLoginPath = '',
+=======
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
   });
 
   /// Đọc các biến môi trường, kiểm tra URL và thời gian chờ rồi tạo AppConfig.
@@ -51,6 +54,7 @@ class AppConfig {
       'RECEIVE_TIMEOUT_MS',
       defaultValue: 15000,
     ),
+<<<<<<< HEAD
     String authLoginPath = const String.fromEnvironment('AUTH_LOGIN_PATH'),
   }) {
     // Kiểm tra cấu hình ngay khi app khởi động để tránh gửi sai địa chỉ.
@@ -78,6 +82,11 @@ class AppConfig {
         );
       }
     }
+=======
+  }) {
+    final parsedEnv = AppEnvironment.parse(environment);
+    final normalizedUrl = _validateBaseUrl(apiBaseUrl);
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
     if (connectTimeoutMs < 1000) {
       throw ArgumentError.value(
         connectTimeoutMs,
@@ -97,7 +106,10 @@ class AppConfig {
       apiBaseUrl: normalizedUrl,
       connectTimeoutMs: connectTimeoutMs,
       receiveTimeoutMs: receiveTimeoutMs,
+<<<<<<< HEAD
       authLoginPath: loginPath,
+=======
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
     );
   }
 
@@ -106,9 +118,12 @@ class AppConfig {
   final int connectTimeoutMs;
   final int receiveTimeoutMs;
 
+<<<<<<< HEAD
   /// Endpoint login đã được xác nhận, hoặc chuỗi rỗng khi chưa có contract.
   final String authLoginPath;
 
+=======
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
   /// Xác định app đang chạy với cấu hình production hay không.
   bool get isProduction => environment == AppEnvironment.production;
 
@@ -132,10 +147,16 @@ class AppConfig {
         'API_BASE_URL must be an absolute HTTP/HTTPS URL.',
       );
     }
+<<<<<<< HEAD
     // Bỏ dấu / cuối URL để ApiService có thể ghép đường dẫn endpoint.
     final sanitizedPath = parsed.path.endsWith('/')
         ? parsed.path.substring(0, parsed.path.length - 1)
         : parsed.path;
+=======
+    final sanitizedPath = parsed.path.endsWith('/') && parsed.path.length > 1
+        ? parsed.path.substring(0, parsed.path.length - 1)
+        : (parsed.path == '/' ? '' : parsed.path);
+>>>>>>> 44f67b6 (feat(mobile): build app codebase)
     return parsed.replace(path: sanitizedPath);
   }
 }
