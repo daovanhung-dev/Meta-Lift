@@ -37,7 +37,7 @@ void main() {
     testWidgets('renders login UI and checks backend liveness status', (
       WidgetTester tester,
     ) async {
-      when(() => mockHealthRepo.checkLiveness()).thenAnswer(
+      when(() => mockHealthRepo.check()).thenAnswer(
         (_) async => const HealthCheckResult(
           endpoint: ApiConstants.healthLivePath,
           status: 'live',
@@ -58,7 +58,7 @@ void main() {
     testWidgets('validates empty fields and short password before submitting', (
       WidgetTester tester,
     ) async {
-      when(() => mockHealthRepo.checkLiveness()).thenThrow(
+      when(() => mockHealthRepo.check()).thenThrow(
         const ApiException(
           businessCode: BusinessCodes.clientNetworkError,
           message: 'Không thể kết nối tới máy chủ.',
@@ -99,7 +99,7 @@ void main() {
     testWidgets(
       'toggles password visibility, submits valid form, and navigates to health screen',
       (WidgetTester tester) async {
-        when(() => mockHealthRepo.checkLiveness()).thenAnswer(
+        when(() => mockHealthRepo.check()).thenAnswer(
           (_) async => const HealthCheckResult(
             endpoint: ApiConstants.healthLivePath,
             status: 'live',

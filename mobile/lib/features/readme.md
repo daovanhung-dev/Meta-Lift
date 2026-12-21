@@ -1,7 +1,10 @@
-- Nơi chứa các tính năng của hệ thống
-- Một feature chứa:
-  1. screen.dart: Giao diện của app
-  2. model.dart: Cấu hình các mo đun của màn hình
-  3. query.dart: Nơi khai báo các câu lệnh truy vấn database(Truy vấn DB_local, Truy vấn DB_server)
-     VD: String LOGIN = """SELECT * FROM acccount WHERE user == { $user} AND password={ $password} """
-  4. controller.dart: Xử lý logic của màn hình.
+# Feature theo MVVM
+
+Mỗi feature có `presentation/` (View, ViewModel) và `data/` (Model, Repository/Gateway).
+
+- `*_screen.dart`: hiển thị state và chuyển thao tác sang ViewModel.
+- `*_view_model.dart`: xử lý logic màn hình, gọi repository và cập nhật state bằng Riverpod.
+- `data/`: model nghiệp vụ và repository nhận/trả dữ liệu. Có thể tách model thành file riêng khi cần.
+- Repository gọi API qua `core/network/api_service.dart`, hoặc sử dụng SQLite qua `AppDatabase`; truyền tham số truy vấn SQL bằng bind parameters.
+
+View → ViewModel → Repository → ApiService/SQLite → Repository → ViewModel → View.

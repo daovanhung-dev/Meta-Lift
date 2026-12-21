@@ -26,18 +26,14 @@ class HealthRepository {
 
   final ApiService _apiService;
 
-  /// Kiểm tra tiến trình backend có đang hoạt động hay không.
-  Future<HealthCheckResult> checkLiveness() {
-    return _check(ApiConstants.healthLivePath);
-  }
+  /// Kiểm tra backend đang hoạt động hoặc sẵn sàng truy cập database.
+  Future<HealthCheckResult> check({bool readiness = false}) async {
+    // Chọn endpoint tùy theo nút kiểm tra mà người dùng đã bấm.
+    final path = readiness
+        ? ApiConstants.healthReadyPath
+        : ApiConstants.healthLivePath;
 
-  /// Kiểm tra backend có sẵn sàng truy cập database của server hay không.
-  Future<HealthCheckResult> checkReadiness() {
-    return _check(ApiConstants.healthReadyPath);
-  }
-
-  /// Gọi endpoint health và chuyển ApiEnvelope thành HealthCheckResult cho UI.
-  Future<HealthCheckResult> _check(String path) async {
+    // Gọi API qua service chung và nhận phần data dưới dạng Map JSON.
     final envelope = await _apiService.get<Map<String, dynamic>>(
       path,
       dataParser: (Object? raw) {
@@ -47,6 +43,7 @@ class HealthRepository {
         return const <String, dynamic>{};
       },
     );
+    // Chuyển response chung thành model mà màn hình kiểm tra server cần.
     final statusValue = envelope.data?['status']?.toString() ?? 'unknown';
     return HealthCheckResult(
       endpoint: path,

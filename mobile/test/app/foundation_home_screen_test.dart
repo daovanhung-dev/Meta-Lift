@@ -16,7 +16,7 @@ void main() {
     WidgetTester tester,
   ) async {
     final mockRepo = _MockHealthRepository();
-    when(() => mockRepo.checkLiveness()).thenAnswer(
+    when(() => mockRepo.check()).thenAnswer(
       (_) async => const HealthCheckResult(
         endpoint: ApiConstants.healthLivePath,
         status: 'live',

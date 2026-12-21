@@ -51,6 +51,7 @@ class AppConfig {
       defaultValue: 15000,
     ),
   }) {
+    // Kiểm tra cấu hình ngay khi app khởi động để tránh gửi sai địa chỉ.
     final parsedEnv = AppEnvironment.parse(environment);
     final normalizedUrl = _validateBaseUrl(apiBaseUrl);
     if (connectTimeoutMs < 1000) {
@@ -103,9 +104,10 @@ class AppConfig {
         'API_BASE_URL must be an absolute HTTP/HTTPS URL.',
       );
     }
-    final sanitizedPath = parsed.path.endsWith('/') && parsed.path.length > 1
+    // Bỏ dấu / cuối URL để ApiService có thể ghép đường dẫn endpoint.
+    final sanitizedPath = parsed.path.endsWith('/')
         ? parsed.path.substring(0, parsed.path.length - 1)
-        : (parsed.path == '/' ? '' : parsed.path);
+        : parsed.path;
     return parsed.replace(path: sanitizedPath);
   }
 }

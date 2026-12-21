@@ -2,18 +2,23 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:metalift_mobile/core/constants/api_constants.dart';
-import 'package:metalift_mobile/core/network/api_client.dart';
+import 'package:metalift_mobile/core/logging/app_logger.dart';
 import 'package:metalift_mobile/core/network/api_response.dart';
+import 'package:metalift_mobile/core/network/api_response_handler.dart';
+import 'package:metalift_mobile/core/network/dio_provider.dart';
 
 /// Điểm gọi API chung mà các repository của mobile sử dụng.
 class ApiService {
-  /// Sử dụng ApiClient để gửi request và xử lý response.
-  const ApiService(this._client);
+  /// Nhận kết nối Dio và logger để gửi request và xử lý phản hồi.
+  ApiService({required this._dio, required AppLogger logger})
+    : _responseHandler = ApiResponseHandler(logger);
 
-  final ApiClient _client;
+  final Dio _dio;
+  final ApiResponseHandler _responseHandler;
 
   /// Chuẩn hóa đường dẫn nghiệp vụ với /api/v1; giữ nguyên các route health.
   String _resolvePath(String path) {
+    // Chuẩn hóa cả trường hợp nơi gọi truyền 'admin/session' hoặc '/admin/session'.
     final normalized = path.startsWith('/') ? path : '/$path';
     if (normalized == ApiConstants.healthLivePath ||
         normalized == ApiConstants.healthReadyPath) {
@@ -34,8 +39,9 @@ class ApiService {
     Options? options,
     CancelToken? cancelToken,
   }) {
-    return _client.get<T>(
-      _resolvePath(path),
+    return _send<T>(
+      method: 'GET',
+      path: path,
       queryParameters: queryParameters,
       dataParser: dataParser,
       options: options,
@@ -52,8 +58,9 @@ class ApiService {
     Options? options,
     CancelToken? cancelToken,
   }) {
-    return _client.post<T>(
-      _resolvePath(path),
+    return _send<T>(
+      method: 'POST',
+      path: path,
       data: data,
       queryParameters: queryParameters,
       dataParser: dataParser,
@@ -71,8 +78,9 @@ class ApiService {
     Options? options,
     CancelToken? cancelToken,
   }) {
-    return _client.put<T>(
-      _resolvePath(path),
+    return _send<T>(
+      method: 'PUT',
+      path: path,
       data: data,
       queryParameters: queryParameters,
       dataParser: dataParser,
@@ -90,8 +98,9 @@ class ApiService {
     Options? options,
     CancelToken? cancelToken,
   }) {
-    return _client.patch<T>(
-      _resolvePath(path),
+    return _send<T>(
+      method: 'PATCH',
+      path: path,
       data: data,
       queryParameters: queryParameters,
       dataParser: dataParser,
@@ -108,17 +117,70 @@ class ApiService {
     Options? options,
     CancelToken? cancelToken,
   }) {
-    return _client.delete<T>(
-      _resolvePath(path),
+    return _send<T>(
+      method: 'DELETE',
+      path: path,
       queryParameters: queryParameters,
       dataParser: dataParser,
       options: options,
       cancelToken: cancelToken,
     );
   }
+
+  /// Gửi file và các trường dữ liệu bằng multipart/form-data.
+  Future<ApiEnvelope<T>> uploadMultipart<T>(
+    String path, {
+    required FormData formData,
+    T Function(Object? rawData)? dataParser,
+    Options? options,
+    CancelToken? cancelToken,
+  }) {
+    return _send<T>(
+      method: 'POST',
+      path: path,
+      data: formData,
+      dataParser: dataParser,
+      options: options,
+      cancelToken: cancelToken,
+    );
+  }
+
+  /// Chuẩn hóa endpoint, gửi HTTP request và trả response hoặc lỗi đã xử lý.
+  Future<ApiEnvelope<T>> _send<T>({
+    required String method,
+    required String path,
+    Object? data,
+    Map<String, Object?>? queryParameters,
+    T Function(Object? rawData)? dataParser,
+    Options? options,
+    CancelToken? cancelToken,
+  }) async {
+    // Bước 1. Xác định endpoint và HTTP method của request.
+    final endpoint = _resolvePath(path);
+    final requestOptions = (options ?? Options()).copyWith(method: method);
+    try {
+      // Bước 2. Gửi request qua Dio. Interceptor tự bổ sung header và token.
+      final response = await _dio.request<Object?>(
+        endpoint,
+        data: data,
+        queryParameters: queryParameters,
+        options: requestOptions,
+        cancelToken: cancelToken,
+      );
+      // Bước 3. Chuyển JSON trả về thành ApiEnvelope cho repository.
+      return _responseHandler.parseSuccessResponse<T>(response, dataParser);
+    } on DioException catch (error) {
+      // Chuẩn hóa lỗi HTTP hoặc kết nối để ViewModel có một kiểu lỗi chung.
+      throw _responseHandler.mapDioException(error);
+    }
+  }
 }
 
-/// Chia sẻ một ApiService dùng ApiClient đã cấu hình chung của ứng dụng.
+/// Cung cấp một ApiService dùng chung cho các repository của ứng dụng.
 final apiServiceProvider = Provider<ApiService>((ref) {
-  return ApiService(ref.watch(apiClientProvider));
+  // Riverpod lấy Dio và logger đã được tạo trong các provider tương ứng.
+  return ApiService(
+    dio: ref.watch(dioProvider),
+    logger: ref.watch(appLoggerProvider),
+  );
 });

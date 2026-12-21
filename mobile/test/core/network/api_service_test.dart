@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:metalift_mobile/core/constants/api_constants.dart';
 import 'package:metalift_mobile/core/constants/business_codes.dart';
 import 'package:metalift_mobile/core/logging/app_logger.dart';
-import 'package:metalift_mobile/core/network/api_client.dart';
 import 'package:metalift_mobile/core/network/api_exception.dart';
+import 'package:metalift_mobile/core/network/api_service.dart';
 import 'package:metalift_mobile/core/network/interceptors/request_headers_interceptor.dart';
 import 'package:metalift_mobile/core/storage/token_storage.dart';
 import 'package:mocktail/mocktail.dart';
@@ -58,14 +58,14 @@ void main() {
         .thenAnswer((_) async => 'jwt-token-123');
   });
 
-  ApiClient buildClient(_FakeHttpClientAdapter adapter) {
+  ApiService buildService(_FakeHttpClientAdapter adapter) {
     final dio = Dio(BaseOptions(baseUrl: 'https://api.metalift.example'))
       ..httpClientAdapter = adapter
       ..interceptors.add(RequestHeadersInterceptor(tokenStorage: tokenStorage));
-    return ApiClient(dio: dio, logger: const AppLogger());
+    return ApiService(dio: dio, logger: const AppLogger());
   }
 
-  group('ApiClient', () {
+  group('ApiService', () {
     test(
       'GET attaches Accept, Authorization, X-Trace-Id and omits Content-Type',
       () async {
@@ -80,7 +80,7 @@ void main() {
             'errors': <Object>[],
           }),
         );
-        final client = buildClient(adapter);
+        final client = buildService(adapter);
 
         final result = await client.get<Map<String, dynamic>>(
           ApiConstants.healthLivePath,
@@ -123,7 +123,7 @@ void main() {
           'errors': <Object>[],
         }, statusCode: 201),
       );
-      final client = buildClient(adapter);
+      final client = buildService(adapter);
 
       final result = await client.post<Map<String, dynamic>>(
         '/api/v1/demo',
@@ -160,7 +160,7 @@ void main() {
             ],
           }, statusCode: 422),
         );
-        final client = buildClient(adapter);
+        final client = buildService(adapter);
 
         await expectLater(
           () => client.post<Object?>('/api/v1/demo', data: <String, Object?>{}),
@@ -204,7 +204,7 @@ void main() {
             },
           ),
         );
-        final client = buildClient(adapter);
+        final client = buildService(adapter);
 
         await expectLater(
           () => client.get<Object?>(ApiConstants.healthReadyPath),

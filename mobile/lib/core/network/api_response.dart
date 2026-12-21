@@ -65,11 +65,13 @@ class ApiEnvelope<T> {
     Map<String, dynamic> json,
     T Function(Object? rawData)? dataParser,
   ) {
+    // Metadata chứa thông tin bổ sung như phân trang.
     final rawMeta = json['meta'];
     final parsedMeta = rawMeta is Map<String, dynamic>
         ? Map<String, Object?>.unmodifiable(rawMeta)
         : const <String, Object?>{};
 
+    // Danh sách lỗi validation hoặc lỗi nghiệp vụ từ server.
     final rawErrors = json['errors'];
     final parsedErrors = rawErrors is List
         ? rawErrors
@@ -78,11 +80,14 @@ class ApiEnvelope<T> {
               .toList(growable: false)
         : const <ApiErrorDetail>[];
 
+    // Data có thể null; nếu có parser thì dùng parser của repository để tạo model.
     final rawData = json['data'];
-    final parsedData = rawData == null
-        ? null
-        : (dataParser != null ? dataParser(rawData) : rawData as T);
+    T? parsedData;
+    if (rawData != null) {
+      parsedData = dataParser != null ? dataParser(rawData) : rawData as T;
+    }
 
+    // Ghép lại các trường chuẩn để repository có cùng một kiểu response.
     return ApiEnvelope<T>(
       success: (json['success'] as bool?) ?? false,
       businessCode: (json['businessCode'] as String?) ?? '',

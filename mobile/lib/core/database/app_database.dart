@@ -13,10 +13,12 @@ class AppDatabase {
 
   /// Mở database cục bộ và tạo schema nền ở lần khởi chạy đầu tiên.
   static Future<AppDatabase> open() async {
+    // Xác định vị trí file SQLite trong thư mục dữ liệu của ứng dụng.
     final databasePath = p.join(
       await getDatabasesPath(),
       DatabaseSchema.fileName,
     );
+    // Mở kết nối với version schema hiện tại; onCreate chạy khi file chưa có.
     final database = await openDatabase(
       databasePath,
       version: DatabaseSchema.version,
@@ -26,6 +28,7 @@ class AppDatabase {
       },
       onCreate: DatabaseSchema.create,
     );
+    // Repository sẽ lấy lại kết nối này thông qua appDatabaseProvider.
     return AppDatabase._(database);
   }
 

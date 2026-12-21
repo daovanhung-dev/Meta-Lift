@@ -7,7 +7,16 @@
 - `app/` — Composition root, theme, `GoRouter` và cấu hình ứng dụng.
 - `core/` — Cấu hình runtime (`AppConfig`), HTTP service/API envelope, lưu Access/Refresh Token bằng secure storage, SQLite cục bộ có version schema, hằng số và logger an toàn.
 - `shared/` — Thành phần UI và tiện ích dùng chung giữa nhiều tính năng.
-- `features/` — Các module nghiệp vụ theo từng vai trò/tính năng.
+- `features/` — Các module nghiệp vụ theo MVVM, gồm Model, View, ViewModel và Repository.
+
+## MVVM theo từng tính năng
+
+- Model: dữ liệu đầu vào, dữ liệu nghiệp vụ và kết quả API trong `data/`.
+- View: file `*_screen.dart` trong `presentation/`, phụ trách hiển thị và nhận thao tác.
+- ViewModel: file `*_view_model.dart` trong `presentation/`, dùng Riverpod quản lý state và gọi repository.
+- Repository/Gateway: truy xuất dữ liệu qua `ApiService` hoặc SQLite trong `data/`.
+
+Luồng dữ liệu: View → ViewModel → Repository → ApiService → Backend. Kết quả quay về Repository → ViewModel cập nhật state → View tự vẽ lại.
 
 ## Thiết lập môi trường
 
@@ -29,8 +38,7 @@ Mỗi file đảm nhận một phần của luồng xử lý để có thể đ�
 | --- | --- |
 | `main.dart` | Khởi tạo cấu hình, SQLite và mở ứng dụng. |
 | `core/config/app_config.dart` | Domain `https://metalift.s2w.click`, môi trường và timeout. |
-| `core/network/api_service.dart` | Điểm gọi API chung, định nghĩa GET/POST/PUT/PATCH/DELETE và chuẩn hóa đường dẫn. |
-| `core/network/api_client.dart` | Thực hiện HTTP request và chuyển response hoặc lỗi đến ApiResponseHandler. |
+| `core/network/api_service.dart` | Điểm gọi API chung, chuẩn hóa đường dẫn, gửi HTTP request qua Dio và chuyển phản hồi tới ApiResponseHandler. |
 | `core/network/dio_provider.dart` | Khởi tạo Dio và đăng ký interceptor. |
 | `core/network/interceptors/request_headers_interceptor.dart` | Gắn header, Trace ID, Idempotency Key và Bearer Access Token. |
 | `core/network/api_response_handler.dart` | Xử lý response HTTP và lỗi kết nối. |
@@ -44,7 +52,9 @@ Mỗi file đảm nhận một phần của luồng xử lý để có thể đ�
 
 ### Luồng gọi API
 
-`HealthRepository.checkLiveness()` → `ApiService.get()` → `ApiClient.get()` → `ApiClient._send()` → `Dio` → `RequestHeadersInterceptor.onRequest()` → server → `ApiResponseHandler.parseSuccessResponse()` → `ApiEnvelope` → repository và màn hình.
+`LoginScreen` → `HealthViewModel.check()` → `HealthRepository.check()` → `ApiService.get()` → `ApiService._send()` → `Dio` → `RequestHeadersInterceptor.onRequest()` → server → `ApiResponseHandler.parseSuccessResponse()` → `ApiEnvelope` → `ApiService` → repository → ViewModel cập nhật state → View.
+
+Khi đọc code, mở `features/auth/presentation/login_screen.dart`, tìm lời gọi `healthViewModel.check()`. Sau đó mở `features/health/presentation/health_view_model.dart`, đọc `check()` rồi theo lời gọi sang `features/health/data/health_repository.dart`. Các bước xử lý trong `ApiService._send()` và interceptor được viết theo thứ tự gửi request và nhận response.
 
 ### Luồng nhận token
 

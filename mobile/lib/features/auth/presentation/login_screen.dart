@@ -5,12 +5,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:metalift_mobile/app/router/app_router.dart';
 import 'package:metalift_mobile/core/config/app_config.dart';
-import 'package:metalift_mobile/core/network/api_exception.dart';
-import 'package:metalift_mobile/features/auth/presentation/login_controller.dart';
+import 'package:metalift_mobile/features/auth/presentation/login_view_model.dart';
 import 'package:metalift_mobile/features/health/data/health_repository.dart';
+import 'package:metalift_mobile/features/health/presentation/health_view_model.dart';
 import 'package:metalift_mobile/shared/widgets/status_badge.dart';
 
-/// Primary sign-in screen for Meta Lift mobile roles.
+/// Màn hình đăng nhập, hiển thị form và nhận thao tác người dùng.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -19,23 +19,25 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
+  // Form và các TextEditingController chỉ phục vụ việc nhập dữ liệu trên View.
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _identifierController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final FocusNode _passwordFocusNode = FocusNode();
 
-  bool _checkingServer = false;
-  HealthCheckResult? _serverStatus;
-  String? _serverError;
-
+  /// Kiểm tra kết nối backend sau khi màn hình được hiển thị lần đầu.
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(_checkBackendLiveness());
+      if (mounted) {
+        final healthViewModel = ref.read(loginHealthViewModelProvider.notifier);
+        unawaited(healthViewModel.check());
+      }
     });
   }
 
+  /// Giải phóng tài nguyên nhập liệu khi màn hình bị đóng.
   @override
   void dispose() {
     _identifierController.dispose();
@@ -44,53 +46,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  Future<void> _checkBackendLiveness() async {
-    if (_checkingServer) {
-      return;
-    }
-    setState(() {
-      _checkingServer = true;
-      _serverError = null;
-    });
-    try {
-      final result = await ref.read(healthRepositoryProvider).checkLiveness();
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _serverStatus = result;
-      });
-    } on ApiException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _serverStatus = null;
-        _serverError = error.message;
-      });
-    } finally {
-      if (mounted) {
-        setState(() {
-          _checkingServer = false;
-        });
-      }
-    }
-  }
-
+  /// Kiểm tra form rồi chuyển tài khoản và mật khẩu sang LoginViewModel.
   Future<void> _handleSubmit() async {
     FocusScope.of(context).unfocus();
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) {
       return;
     }
-    await ref
-        .read(loginControllerProvider.notifier)
-        .submit(
-          identifier: _identifierController.text,
-          password: _passwordController.text,
-        );
+    final loginViewModel = ref.read(loginViewModelProvider.notifier);
+
+    // View lấy dữ liệu từ ô nhập, ViewModel thực hiện xử lý đăng nhập.
+    await loginViewModel.submit(
+      identifier: _identifierController.text,
+      password: _passwordController.text,
+    );
   }
 
+  /// Hiển thị hộp thoại hướng dẫn người dùng đối với tính năng đang chờ tích hợp.
   void _showInfoDialog({required String title, required String message}) {
     unawaited(
       showDialog<void>(
@@ -111,9 +83,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
+  /// Theo dõi state của ViewModel để dựng lại giao diện khi kết quả thay đổi.
   @override
   Widget build(BuildContext context) {
-    final loginState = ref.watch(loginControllerProvider);
+    // watch dùng để hiển thị state. read lấy ViewModel để chuyển thao tác.
+    final loginState = ref.watch(loginViewModelProvider);
+    final healthState = ref.watch(loginHealthViewModelProvider);
+    final loginViewModel = ref.read(loginViewModelProvider.notifier);
+    final healthViewModel = ref.read(loginHealthViewModelProvider.notifier);
     final config = ref.watch(appConfigProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
@@ -132,6 +109,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   children: <Widget>[
                     _LoginHeader(config: config),
                     const SizedBox(height: 24),
+                    // Form nhập tài khoản, mật khẩu và thông báo đăng nhập.
                     Card(
                       child: Padding(
                         padding: const EdgeInsets.all(20),
@@ -167,9 +145,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     hintText: 'Ví dụ: 0901234567',
                                     prefixIcon: Icon(Icons.person_outline),
                                   ),
-                                  onChanged: (_) => ref
-                                      .read(loginControllerProvider.notifier)
-                                      .clearFeedback(),
+                                  onChanged: (_) =>
+                                      loginViewModel.clearFeedback(),
                                   onFieldSubmitted: (_) =>
                                       _passwordFocusNode.requestFocus(),
                                   validator: (String? value) {
@@ -197,11 +174,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       tooltip: loginState.obscurePassword
                                           ? 'Hiện mật khẩu'
                                           : 'Ẩn mật khẩu',
-                                      onPressed: () => ref
-                                          .read(
-                                            loginControllerProvider.notifier,
-                                          )
-                                          .togglePasswordVisibility(),
+                                      onPressed: loginViewModel
+                                          .togglePasswordVisibility,
                                       icon: Icon(
                                         loginState.obscurePassword
                                             ? Icons.visibility_outlined
@@ -209,9 +183,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       ),
                                     ),
                                   ),
-                                  onChanged: (_) => ref
-                                      .read(loginControllerProvider.notifier)
-                                      .clearFeedback(),
+                                  onChanged: (_) =>
+                                      loginViewModel.clearFeedback(),
                                   onFieldSubmitted: (_) =>
                                       unawaited(_handleSubmit()),
                                   validator: (String? value) {
@@ -293,11 +266,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ],
                     ),
                     const SizedBox(height: 12),
+                    // Trạng thái server được lấy từ HealthViewModel.
                     _ServerStatusStrip(
-                      isChecking: _checkingServer,
-                      status: _serverStatus,
-                      errorMessage: _serverError,
-                      onRetry: () => unawaited(_checkBackendLiveness()),
+                      isChecking: healthState.isChecking,
+                      status: healthState.result,
+                      errorMessage: healthState.error?.message,
+                      onRetry: () => unawaited(healthViewModel.check()),
                       onOpenDiagnostics: () =>
                           unawaited(context.push(AppRoutes.health)),
                     ),

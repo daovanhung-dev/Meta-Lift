@@ -20,9 +20,9 @@ class LoginFailure extends LoginSubmissionResult {
   final String? traceId;
 }
 
-/// Hợp đồng đăng nhập để controller có thể làm việc với service xác thực.
+/// Hợp đồng đăng nhập để ViewModel làm việc với nguồn dữ liệu xác thực.
 abstract interface class AuthGateway {
-  /// Nhận tài khoản và mật khẩu rồi trả kết quả đăng nhập cho controller.
+  /// Nhận tài khoản và mật khẩu rồi trả kết quả đăng nhập cho ViewModel.
   Future<LoginSubmissionResult> signIn({
     required String identifier,
     required String password,
@@ -45,7 +45,7 @@ class PendingAuthGateway implements AuthGateway {
   }
 }
 
-/// Cung cấp gateway cho controller; sẽ kết nối API và TokenService khi có contract.
+/// Cung cấp gateway cho ViewModel; sẽ kết nối API và TokenService khi có contract.
 final authGatewayProvider = Provider<AuthGateway>((ref) {
   return const PendingAuthGateway();
 });

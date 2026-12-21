@@ -45,7 +45,9 @@ class SecureTokenStorage implements TokenStorage {
     required String accessToken,
     String? refreshToken,
   }) async {
+    // Access Token phục vụ các request cần xác thực.
     await _storage.write(key: _accessTokenKey, value: accessToken);
+    // Nếu backend cấp lại Refresh Token, lưu giá trị mới cùng phiên.
     if (refreshToken != null) {
       await _storage.write(key: _refreshTokenKey, value: refreshToken);
     }
@@ -54,6 +56,7 @@ class SecureTokenStorage implements TokenStorage {
   /// Xóa Access Token và Refresh Token khỏi secure storage.
   @override
   Future<void> clearTokens() async {
+    // Xóa hai khóa của phiên trước khi kết thúc đăng nhập trên thiết bị.
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _refreshTokenKey);
   }

@@ -16,6 +16,7 @@ class ApiResponseHandler {
     Response<Object?> response,
     T Function(Object? rawData)? dataParser,
   ) {
+    // API Meta Lift phải trả một JSON object theo cấu trúc response chung.
     final body = response.data;
     if (body is! Map<String, dynamic>) {
       throw ApiException(
@@ -26,7 +27,10 @@ class ApiResponseHandler {
       );
     }
 
+    // Chuyển JSON thành đối tượng Dart có kiểu dữ liệu do repository chọn.
     final envelope = ApiEnvelope<T>.fromJson(body, dataParser);
+
+    // HTTP thành công vẫn có thể chứa success=false do quy tắc nghiệp vụ.
     if (!envelope.success) {
       throw ApiException(
         statusCode: response.statusCode,
@@ -43,16 +47,19 @@ class ApiResponseHandler {
         retryAfterSeconds: _parseRetryAfter(response.headers),
       );
     }
+    // Repository nhận envelope thành công để lấy data và metadata.
     return envelope;
   }
 
   /// Chuyển lỗi HTTP, lỗi kết nối và timeout sang ApiException để UI xử lý.
   ApiException mapDioException(DioException error) {
+    // Lấy thông tin request để truy vết khi server trả lỗi hoặc không phản hồi.
     final response = error.response;
     final headerTraceId =
         response?.headers.value(ApiConstants.traceIdHeader) ??
         error.requestOptions.headers[ApiConstants.traceIdHeader]?.toString();
 
+    // Nếu server trả JSON lỗi, giữ business code, message và chi tiết lỗi.
     if (response != null && response.data is Map<String, dynamic>) {
       final envelope = ApiEnvelope<Object?>.fromJson(
         response.data as Map<String, dynamic>,
@@ -74,6 +81,7 @@ class ApiResponseHandler {
       return exception;
     }
 
+    // Nếu không có envelope lỗi, xác định lỗi timeout hay lỗi kết nối.
     final isTimeout =
         error.type == DioExceptionType.connectionTimeout ||
         error.type == DioExceptionType.sendTimeout ||

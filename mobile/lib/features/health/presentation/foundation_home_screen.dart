@@ -4,59 +4,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:metalift_mobile/core/config/app_config.dart';
 import 'package:metalift_mobile/core/network/api_exception.dart';
 import 'package:metalift_mobile/features/health/data/health_repository.dart';
+import 'package:metalift_mobile/features/health/presentation/health_view_model.dart';
 import 'package:metalift_mobile/shared/widgets/status_badge.dart';
 
-/// Minimal foundation screen displaying runtime config and backend health diagnostics.
-class FoundationHomeScreen extends ConsumerStatefulWidget {
+/// Màn hình hiển thị cấu hình ứng dụng và kết quả kiểm tra backend.
+class FoundationHomeScreen extends ConsumerWidget {
   const FoundationHomeScreen({super.key});
 
+  /// Đọc state từ ViewModel và hiển thị kết quả tương ứng.
   @override
-  ConsumerState<FoundationHomeScreen> createState() =>
-      _FoundationHomeScreenState();
-}
-
-class _FoundationHomeScreenState extends ConsumerState<FoundationHomeScreen> {
-  bool _isChecking = false;
-  HealthCheckResult? _lastResult;
-  ApiException? _lastError;
-
-  Future<void> _runHealthCheck({required bool readiness}) async {
-    setState(() {
-      _isChecking = true;
-      _lastError = null;
-    });
-
-    try {
-      final repo = ref.read(healthRepositoryProvider);
-      final result = readiness
-          ? await repo.checkReadiness()
-          : await repo.checkLiveness();
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _lastResult = result;
-      });
-    } on ApiException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _lastResult = null;
-        _lastError = error;
-      });
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isChecking = false;
-        });
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final config = ref.watch(appConfigProvider);
+    final healthState = ref.watch(healthViewModelProvider);
+    final healthViewModel = ref.read(healthViewModelProvider.notifier);
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -64,6 +24,7 @@ class _FoundationHomeScreenState extends ConsumerState<FoundationHomeScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
+          // Thông tin cấu hình dùng để kiểm tra app đang kết nối domain nào.
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -95,6 +56,7 @@ class _FoundationHomeScreenState extends ConsumerState<FoundationHomeScreen> {
             ),
           ),
           const SizedBox(height: 16),
+          // Người dùng chọn kiểm tra tiến trình server hoặc kết nối database.
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -111,30 +73,31 @@ class _FoundationHomeScreenState extends ConsumerState<FoundationHomeScreen> {
                     runSpacing: 8,
                     children: <Widget>[
                       FilledButton(
-                        onPressed: _isChecking
+                        onPressed: healthState.isChecking
                             ? null
-                            : () => _runHealthCheck(readiness: false),
+                            : () => healthViewModel.check(),
                         child: const Text('Kiểm tra /health/live'),
                       ),
                       OutlinedButton(
-                        onPressed: _isChecking
+                        onPressed: healthState.isChecking
                             ? null
-                            : () => _runHealthCheck(readiness: true),
+                            : () => healthViewModel.check(readiness: true),
                         child: const Text('Kiểm tra /health/ready'),
                       ),
                     ],
                   ),
-                  if (_isChecking) ...<Widget>[
+                  // View tự hiển thị loading, kết quả và lỗi theo state nhận được.
+                  if (healthState.isChecking) ...<Widget>[
                     const SizedBox(height: 16),
                     const LinearProgressIndicator(),
                   ],
-                  if (_lastResult != null) ...<Widget>[
+                  if (healthState.result != null) ...<Widget>[
                     const SizedBox(height: 16),
-                    _ResultDetails(result: _lastResult!),
+                    _ResultDetails(result: healthState.result!),
                   ],
-                  if (_lastError != null) ...<Widget>[
+                  if (healthState.error != null) ...<Widget>[
                     const SizedBox(height: 16),
-                    _ErrorDetails(error: _lastError!),
+                    _ErrorDetails(error: healthState.error!),
                   ],
                 ],
               ),
