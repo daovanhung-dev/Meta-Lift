@@ -11,7 +11,7 @@
 
 ## MVVM theo từng tính năng
 
-- Model: dữ liệu đầu vào, dữ liệu nghiệp vụ và kết quả API trong `data/`.
+- Model: dữ liệu đầu vào, dữ liệu nghiệp vụ và kết quả API trong `data/*_model.dart`, gồm `auth/data/login_model.dart` và `health/data/health_model.dart`. State giao diện nằm cùng ViewModel tương ứng.
 - View: file `*_screen.dart` trong `presentation/`, phụ trách hiển thị và nhận thao tác.
 - ViewModel: file `*_view_model.dart` trong `presentation/`, dùng Riverpod quản lý state và gọi repository.
 - Repository/Gateway: truy xuất dữ liệu qua `ApiService` hoặc SQLite trong `data/`.
@@ -56,11 +56,31 @@ Mỗi file đảm nhận một phần của luồng xử lý để có thể đ�
 
 Khi đọc code, mở `features/auth/presentation/login_screen.dart`, tìm lời gọi `healthViewModel.check()`. Sau đó mở `features/health/presentation/health_view_model.dart`, đọc `check()` rồi theo lời gọi sang `features/health/data/health_repository.dart`. Các bước xử lý trong `ApiService._send()` và interceptor được viết theo thứ tự gửi request và nhận response.
 
-### Luồng nhận token
+### Feature đăng nhập (MVVM)
 
-Khi backend trả response login hoặc refresh thành công, repository xác thực truyền `ApiEnvelope<Map<String, dynamic>>` vào `TokenService.receiveTokens(response)`. Hàm kiểm tra `data.accessToken` và `data.refreshToken`, rồi lưu vào `TokenStorage`. Request tiếp theo đọc Access Token từ kho này qua interceptor. Khi cần làm mới phiên, repository xác thực đọc Refresh Token để gửi tới endpoint refresh và có thể sử dụng lại `receiveTokens()` với response mới. Khi đăng xuất, gọi `TokenStorage.clearTokens()` để xóa phiên cục bộ.
+| File | Nhiệm vụ |
+| --- | --- |
+| `features/auth/presentation/login_screen.dart` | Nhập tài khoản, mật khẩu, hiển thị loading, kết quả và phiên đăng nhập. |
+| `features/auth/data/login_model.dart` | Model `LoginRequest`, `LoginResponse` và các kết quả thành công/lỗi/chờ cấu hình. |
+| `features/auth/presentation/login_view_model.dart` | Xử lý thao tác đăng nhập, gọi gateway, cập nhật state và kết thúc phiên cục bộ. |
+| `features/auth/data/auth_gateway.dart` | Repository xác thực, gửi POST qua ApiService và lưu token từ response. |
+| `core/storage/auth_tokens.dart` | Model cặp token do API xác thực trả về. |
+| `core/storage/token_service.dart` | Kiểm tra đủ cặp token và quản lý việc lưu/xóa phiên. |
+| `core/storage/token_storage.dart` | Đọc và ghi phiên vào secure storage của thiết bị. |
 
-Hợp đồng endpoint login, refresh và logout còn chờ backend; `AuthGateway` hiện trả trạng thái pending. Token model đang dùng tên trường camelCase theo thiết kế app và sẽ được đối chiếu với contract xác thực khi có.
+Luồng chạy khi đã cấu hình endpoint:
+
+`LoginScreen._handleSubmit()` → `LoginRequest` → `LoginViewModel.submit()` → `AuthGateway.signIn()` → `ApiService.post()` → interceptor → backend → `ApiResponseHandler` → `AuthGateway` → `TokenService.receiveTokens()` → `TokenStorage.saveTokens()` → `LoginSuccess` → ViewModel cập nhật state → View hiển thị phiên.
+
+API đăng nhập công khai không gửi Access Token cũ. Gateway chỉ báo đăng nhập thành công sau khi nhận đủ và lưu được cả Access Token, Refresh Token. Token được lưu cùng một session trong secure storage. Các API được bảo vệ sau đó lấy Access Token từ kho này. Mật khẩu chỉ được truyền trong request và không được lưu trong session.
+
+**Cấu hình endpoint.** `AUTH_LOGIN_PATH` mặc định để trống trong `.env.example` vì backend chưa có hợp đồng login đã xác nhận. Khi không có endpoint, gateway trả trạng thái chờ tích hợp. Khi có contract, điền path chính thức, ví dụ giả định dưới đây:
+
+```bash
+flutter run --dart-define=API_BASE_URL=https://metalift.s2w.click --dart-define=AUTH_LOGIN_PATH=/api/v1/auth/login
+```
+
+Tên endpoint trên chỉ là ví dụ. JSON request dự kiến gồm `identifier`, `password`; response dùng envelope chung và `data.accessToken`, `data.refreshToken`. Các tên trường phải được đối chiếu với contract backend. UI hiển thị kết quả thành công hoặc lỗi và cho phép xóa phiên trên thiết bị. Endpoint refresh, khôi phục/kiểm tra phiên khi mở lại app, thu hồi phiên trên server và màn hình chính theo role sẽ nối vào khi có hợp đồng tương ứng.
 
 ### Luồng SQLite
 

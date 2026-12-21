@@ -56,8 +56,10 @@ class RequestHeadersInterceptor extends Interceptor {
       options.contentType = ApiConstants.contentTypeJsonValue;
     }
 
-    // Đọc Access Token đã lưu; request chưa đăng nhập sẽ không có Bearer token.
-    if (!options.headers.containsKey(ApiConstants.authorizationHeader)) {
+    // API công khai như login không cần gửi Access Token của phiên trước đó.
+    if (options.extra[ApiConstants.skipAuthorizationExtra] == true) {
+      options.headers.remove(ApiConstants.authorizationHeader);
+    } else if (!options.headers.containsKey(ApiConstants.authorizationHeader)) {
       try {
         final accessToken = await _tokenStorage.readAccessToken();
         if (accessToken != null && accessToken.isNotEmpty) {

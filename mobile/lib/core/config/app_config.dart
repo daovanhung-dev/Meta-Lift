@@ -30,6 +30,7 @@ class AppConfig {
     required this.apiBaseUrl,
     required this.connectTimeoutMs,
     required this.receiveTimeoutMs,
+    this.authLoginPath = '',
   });
 
   /// Đọc các biến môi trường, kiểm tra URL và thời gian chờ rồi tạo AppConfig.
@@ -50,10 +51,33 @@ class AppConfig {
       'RECEIVE_TIMEOUT_MS',
       defaultValue: 15000,
     ),
+    String authLoginPath = const String.fromEnvironment('AUTH_LOGIN_PATH'),
   }) {
     // Kiểm tra cấu hình ngay khi app khởi động để tránh gửi sai địa chỉ.
     final parsedEnv = AppEnvironment.parse(environment);
     final normalizedUrl = _validateBaseUrl(apiBaseUrl);
+    final loginPath = authLoginPath.trim();
+
+    // Chỉ nhận path API cùng server đã cấu hình. Chuỗi rỗng nghĩa là chưa tích hợp.
+    if (loginPath.isNotEmpty) {
+      final uri = Uri.tryParse(loginPath);
+      if (uri == null ||
+          uri.hasScheme ||
+          uri.hasAuthority ||
+          uri.hasQuery ||
+          uri.hasFragment ||
+          !uri.path.startsWith('/api/v1/') ||
+          uri.path.length <= '/api/v1/'.length ||
+          uri.pathSegments.any(
+            (segment) => segment == '..' || segment == '.',
+          )) {
+        throw ArgumentError.value(
+          loginPath,
+          'AUTH_LOGIN_PATH',
+          'AUTH_LOGIN_PATH must be a relative /api/v1/ endpoint.',
+        );
+      }
+    }
     if (connectTimeoutMs < 1000) {
       throw ArgumentError.value(
         connectTimeoutMs,
@@ -73,6 +97,7 @@ class AppConfig {
       apiBaseUrl: normalizedUrl,
       connectTimeoutMs: connectTimeoutMs,
       receiveTimeoutMs: receiveTimeoutMs,
+      authLoginPath: loginPath,
     );
   }
 
@@ -80,6 +105,9 @@ class AppConfig {
   final Uri apiBaseUrl;
   final int connectTimeoutMs;
   final int receiveTimeoutMs;
+
+  /// Endpoint login đã được xác nhận, hoặc chuỗi rỗng khi chưa có contract.
+  final String authLoginPath;
 
   /// Xác định app đang chạy với cấu hình production hay không.
   bool get isProduction => environment == AppEnvironment.production;

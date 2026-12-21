@@ -5,8 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:metalift_mobile/app/router/app_router.dart';
 import 'package:metalift_mobile/core/config/app_config.dart';
+import 'package:metalift_mobile/features/auth/data/login_model.dart';
 import 'package:metalift_mobile/features/auth/presentation/login_view_model.dart';
-import 'package:metalift_mobile/features/health/data/health_repository.dart';
+import 'package:metalift_mobile/features/health/data/health_model.dart';
 import 'package:metalift_mobile/features/health/presentation/health_view_model.dart';
 import 'package:metalift_mobile/shared/widgets/status_badge.dart';
 
@@ -55,11 +56,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
     final loginViewModel = ref.read(loginViewModelProvider.notifier);
 
-    // View lấy dữ liệu từ ô nhập, ViewModel thực hiện xử lý đăng nhập.
-    await loginViewModel.submit(
+    // Đóng gói dữ liệu form vào Model để chuyển sang ViewModel.
+    final request = LoginRequest(
       identifier: _identifierController.text,
       password: _passwordController.text,
     );
+    await loginViewModel.submit(request);
+    // Xóa thông tin đăng nhập khỏi form sau khi đã tạo phiên thành công.
+    if (mounted && ref.read(loginViewModelProvider).isAuthenticated) {
+      _identifierController.clear();
+      _passwordController.clear();
+    }
   }
 
   /// Hiển thị hộp thoại hướng dẫn người dùng đối với tính năng đang chờ tích hợp.
@@ -94,6 +101,45 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final config = ref.watch(appConfigProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+
+    // Khi backend xác thực thành công, hiển thị trạng thái phiên đang hoạt động.
+    if (loginState.isAuthenticated) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Meta Lift')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const Icon(Icons.check_circle_outline, size: 42),
+                const SizedBox(height: 16),
+                Text('Đăng nhập thành công', style: theme.textTheme.titleLarge),
+                if (loginState.isError &&
+                    loginState.feedbackMessage != null) ...<Widget>[
+                  const SizedBox(height: 12),
+                  Text(
+                    loginState.feedbackMessage!,
+                    style: TextStyle(color: colorScheme.error),
+                  ),
+                ],
+                const SizedBox(height: 20),
+                OutlinedButton(
+                  onPressed: () => unawaited(context.push(AppRoutes.health)),
+                  child: const Text('Kiểm tra kết nối'),
+                ),
+                FilledButton(
+                  onPressed: loginState.isSubmitting
+                      ? null
+                      : () => unawaited(loginViewModel.signOutLocally()),
+                  child: const Text('Đăng xuất trên thiết bị'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),

@@ -6,6 +6,7 @@ import 'package:metalift_mobile/core/config/app_config.dart';
 import 'package:metalift_mobile/core/constants/api_constants.dart';
 import 'package:metalift_mobile/core/constants/business_codes.dart';
 import 'package:metalift_mobile/core/network/api_exception.dart';
+import 'package:metalift_mobile/features/health/data/health_model.dart';
 import 'package:metalift_mobile/features/health/data/health_repository.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -20,6 +21,7 @@ void main() {
     testConfig = AppConfig.fromEnvironment(
       environment: 'development',
       apiBaseUrl: 'http://localhost:8000',
+      authLoginPath: '',
     );
   });
 

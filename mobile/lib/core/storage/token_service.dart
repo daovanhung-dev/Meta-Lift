@@ -47,6 +47,9 @@ class TokenService {
       refreshToken: tokens.refreshToken,
     );
   }
+
+  /// Xóa token trên thiết bị khi kết thúc phiên cục bộ.
+  Future<void> clearSession() => _storage.clearTokens();
 }
 
 /// Cung cấp TokenService cho repository xác thực khi nhận response từ backend.

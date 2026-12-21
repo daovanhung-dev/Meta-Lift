@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:metalift_mobile/core/config/app_config.dart';
 import 'package:metalift_mobile/core/network/api_exception.dart';
-import 'package:metalift_mobile/features/health/data/health_repository.dart';
+import 'package:metalift_mobile/features/health/data/health_model.dart';
 import 'package:metalift_mobile/features/health/presentation/health_view_model.dart';
 import 'package:metalift_mobile/shared/widgets/status_badge.dart';
 

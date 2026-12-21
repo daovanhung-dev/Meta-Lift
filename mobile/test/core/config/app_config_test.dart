@@ -48,5 +48,18 @@ void main() {
         throwsArgumentError,
       );
     });
+
+    test('accepts a versioned login endpoint and rejects external URLs', () {
+      final config = AppConfig.fromEnvironment(
+        authLoginPath: '/api/v1/auth/login',
+      );
+      expect(config.authLoginPath, '/api/v1/auth/login');
+      expect(
+        () => AppConfig.fromEnvironment(
+          authLoginPath: 'https://example.com/login',
+        ),
+        throwsArgumentError,
+      );
+    });
   });
 }

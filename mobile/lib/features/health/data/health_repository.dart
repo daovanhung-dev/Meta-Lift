@@ -2,23 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:metalift_mobile/core/constants/api_constants.dart';
 import 'package:metalift_mobile/core/network/api_service.dart';
-
-/// Dữ liệu kiểm tra kết nối và trạng thái sẵn sàng của backend.
-class HealthCheckResult {
-  const HealthCheckResult({
-    required this.endpoint,
-    required this.status,
-    required this.businessCode,
-    required this.message,
-    required this.traceId,
-  });
-
-  final String endpoint;
-  final String status;
-  final String businessCode;
-  final String message;
-  final String traceId;
-}
+import 'package:metalift_mobile/features/health/data/health_model.dart';
 
 /// Gọi hai API kiểm tra server thông qua ApiService dùng chung.
 class HealthRepository {

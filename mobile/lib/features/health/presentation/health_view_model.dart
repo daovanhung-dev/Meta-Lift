@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:metalift_mobile/core/constants/business_codes.dart';
 import 'package:metalift_mobile/core/network/api_exception.dart';
+import 'package:metalift_mobile/features/health/data/health_model.dart';
 import 'package:metalift_mobile/features/health/data/health_repository.dart';
 
 /// Trạng thái để màn hình hiển thị tiến trình, kết quả và lỗi kiểm tra server.

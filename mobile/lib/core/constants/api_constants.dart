@@ -15,4 +15,7 @@ abstract final class ApiConstants {
   static const String traceIdHeader = 'X-Trace-Id';
   static const String idempotencyKeyHeader = 'Idempotency-Key';
   static const String retryAfterHeader = 'Retry-After';
+
+  // Cờ của Dio Options.extra dùng cho các API công khai như đăng nhập.
+  static const String skipAuthorizationExtra = 'skipAuthorization';
 }
