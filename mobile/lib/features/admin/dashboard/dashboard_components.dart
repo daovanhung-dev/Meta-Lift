@@ -233,6 +233,14 @@ class DashboardMetricCard extends StatelessWidget {
         color: DashboardColors.surface,
         border: Border.all(color: DashboardColors.border),
         borderRadius: BorderRadius.circular(20),
+        // Bóng mờ nhẹ tạo độ nổi cho card trắng trên nền màn hình.
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x12000000),
+            blurRadius: 8,
+            offset: Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

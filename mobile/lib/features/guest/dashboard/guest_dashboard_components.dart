@@ -352,6 +352,8 @@ class GuestRatingCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(20),
       side: const BorderSide(color: DashboardColors.border),
     ),
+    elevation: 2,
+    shadowColor: const Color(0x1F000000),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: onTap,
