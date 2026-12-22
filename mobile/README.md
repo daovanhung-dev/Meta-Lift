@@ -86,6 +86,8 @@ Tên endpoint trên chỉ là ví dụ. JSON request dự kiến gồm `identifi
 
 `main()` → `AppDatabase.open()` → `DatabaseSchema.create()` khi mở lần đầu → `appDatabaseProvider` cung cấp kết nối cho repository. File `metalift_local.db` nằm trong thư mục database của app trên Android/iOS. Schema v1 có bảng `app_metadata` dùng cho trạng thái cục bộ. Khi thêm bảng ở phiên bản sau, tăng `DatabaseSchema.version` và bổ sung `onUpgrade` trong `AppDatabase`. Token được lưu trong secure storage.
 
+Khi chạy ứng dụng với API production, đặt `API_BASE_URL` thành `https://metalift.s2w.click`. Đây là base URL của API server, các đường dẫn endpoint được ghép theo API contract. Website Meta Lift cũng dùng cùng server URL qua cấu hình môi trường frontend.
+
 ## Kiểm tra chất lượng
 
 ```bash

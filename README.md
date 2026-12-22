@@ -15,6 +15,12 @@ docker compose ps
 - Health local tại http://localhost:8000/health/ready
 - Bản dev3 được phục vụ tại https://metalift.s2w.click. PostgreSQL trên dev3 chỉ nghe tại `127.0.0.1:5433`.
 
+## API server cho app và website
+
+Ứng dụng mobile và website dùng `https://metalift.s2w.click` làm production API base URL. Các API nghiệp vụ có prefix `/api/v1`; xem contract theo vai trò trong `docs/lists/apis/`. Swagger/OpenAPI có tại `https://metalift.s2w.click/docs`.
+
+Client lấy base URL từ cấu hình build hoặc runtime. Mobile dùng `API_BASE_URL`; website nên dùng cấu hình môi trường frontend tương ứng. Môi trường phát triển local có thể trỏ về backend local.
+
 Có thể đổi SERVER_PORT và POSTGRES_PORT trong .env. Docker tự khởi tạo schema 30 bảng và phần xác thực trong volume mới. Volume duy trì dữ liệu qua restart. Service backend sử dụng role `metalift_app` với quyền giới hạn trên các bảng xác thực.
 
 ## Tạo tài khoản và đăng nhập
