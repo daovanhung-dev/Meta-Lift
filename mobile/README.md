@@ -20,6 +20,8 @@ flutter run --dart-define=APP_ENV=development --dart-define=API_BASE_URL=http://
 
 > Lưu ý: Trên Android Emulator dùng `http://10.0.2.2:8000`; trên iOS Simulator dùng `http://localhost:8000`.
 
+Khi chạy ứng dụng với API production, đặt `API_BASE_URL` thành `https://metalift.s2w.click`. Đây là base URL của API server, các đường dẫn endpoint được ghép theo API contract. Website Meta Lift cũng dùng cùng server URL qua cấu hình môi trường frontend.
+
 ## Kiểm tra chất lượng
 
 ```bash
