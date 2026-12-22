@@ -1,0 +1,420 @@
+import 'package:flutter/material.dart';
+import 'package:metalift_mobile/features/auth/login/login_controller.dart';
+
+import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_strings.dart';
+
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final LoginController controller = LoginController();
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  void handleLogin() {
+    final error = controller.checkLogin();
+    if (error != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // ================= BRAND BANNER CARD =================
+                  Container(
+                    width: 260,
+                    height: 145,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0A0A0A),
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.4),
+                          blurRadius: 12,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: Stack(
+                        children: [
+                          // Dải sóng vàng ở góc trên trái và dưới phải
+                          Positioned.fill(
+                            child: CustomPaint(painter: _GoldWavePainter()),
+                          ),
+                          // Nội dung Logo ở giữa thẻ
+                          Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                // Biểu tượng khung thang máy màu vàng
+                                Container(
+                                  width: 34,
+                                  height: 38,
+                                  padding: const EdgeInsets.all(3),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: AppColors.gold,
+                                      width: 2.5,
+                                    ),
+                                    borderRadius: BorderRadius.circular(3),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Container(color: AppColors.gold),
+                                      ),
+                                      const SizedBox(width: 2),
+                                      Expanded(
+                                        child: Container(color: AppColors.gold),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                const Text(
+                                  'Cùng bạn vươn tới tầm cao',
+                                  style: TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 8.5,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                const Text(
+                                  'META',
+                                  style: TextStyle(
+                                    color: AppColors.white,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 3.5,
+                                    height: 1.1,
+                                  ),
+                                ),
+                                const Text(
+                                  'LIFT',
+                                  style: TextStyle(
+                                    color: AppColors.white,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                    letterSpacing: 5,
+                                    height: 1.1,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // ================= OPERATIONS BADGE =================
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF262626),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.08),
+                      ),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.circle, size: 8, color: AppColors.gold),
+                        SizedBox(width: 8),
+                        Text(
+                          'META LIFT OPERATIONS',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 1.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 26),
+
+                  // ================= LOGIN CARD =================
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: AppColors.white,
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Tiêu đề Đăng nhập (căn lề trái)
+                        const Text(
+                          AppStrings.login,
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        // Mô tả dưới tiêu đề (căn lề trái)
+                        const Text(
+                          'Sử dụng số điện thoại được cấp để truy cập không gian Admin, Sale, Kỹ thuật hoặc Khách hàng.',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            height: 1.45,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+
+                        const SizedBox(height: 24),
+
+                        // ================= PHONE =================
+                        const Text(
+                          AppStrings.phone,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        TextField(
+                          controller: controller.phonenumberController,
+                          keyboardType: TextInputType.phone,
+                          decoration: InputDecoration(
+                            hintText: AppStrings.phoneHint,
+                            prefixIcon: const Icon(Icons.phone_outlined),
+                            filled: true,
+                            fillColor: AppColors.input,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 18),
+
+                        // ================= PASSWORD =================
+                        const Text(
+                          AppStrings.password,
+                          style: TextStyle(
+                            fontSize: 12,
+
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: controller.passwordController,
+                          obscureText: controller.hidePassword,
+                          decoration: InputDecoration(
+                            hintText: AppStrings.passwordHint,
+                            prefixIcon: const Icon(Icons.lock_outline),
+                            suffixIcon: IconButton(
+                              onPressed: () {
+                                setState(() {
+                                  controller.hidePassword =
+                                      !controller.hidePassword;
+                                });
+                              },
+                              icon: Icon(
+                                controller.hidePassword
+                                    ? Icons.visibility_off_outlined
+                                    : Icons.visibility_outlined,
+                              ),
+                            ),
+                            filled: true,
+                            fillColor: AppColors.input,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        // ================= REMEMBER LOGIN =================
+                        Row(
+                          children: [
+                            Checkbox(
+                              value: controller.rememberLogin,
+                              activeColor: AppColors.gold,
+                              onChanged: (value) {
+                                setState(() {
+                                  controller.rememberLogin = value ?? false;
+                                });
+                              },
+                            ),
+                            const Expanded(
+                              child: Text(
+                                AppStrings.remember,
+                                style: TextStyle(fontSize: 11),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Chức năng đang được phát triển',
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: const Text(
+                                'Quên mật khẩu?',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.blue,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        // ================= LOGIN BUTTON =================
+                        SizedBox(
+                          width: double.infinity,
+                          height: 48,
+                          child: ElevatedButton(
+                            onPressed: handleLogin,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: AppColors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(25),
+                              ),
+                            ),
+                            child: const Text(
+                              'ĐĂNG NHẬP',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 22),
+                        // ================= CUSTOMER NOTICE =================
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: AppColors.notice,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.info_outline,
+                                color: AppColors.blue,
+                                size: 20,
+                              ),
+                              SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  AppStrings.customerNotice,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    height: 1.5,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  // ================= FOOTER =================
+                  const Text(
+                    AppStrings.footer,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white60, fontSize: 10),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Class vẽ dải sóng vàng trang trí cho thẻ banner logo
+class _GoldWavePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final goldGradient = const LinearGradient(
+      colors: [Color(0xFFD98A00), Color(0xFFF5B800)],
+    ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
+    final paint = Paint()
+      ..shader = goldGradient
+      ..style = PaintingStyle.fill;
+    // Dải sóng góc trên bên trái
+    final topWave = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width * 0.45, 0)
+      ..quadraticBezierTo(
+        size.width * 0.25,
+        size.height * 0.28,
+        0,
+        size.height * 0.35,
+      )
+      ..close();
+    canvas.drawPath(topWave, paint);
+    // Dải sóng góc dưới bên phải
+    final bottomWave = Path()
+      ..moveTo(size.width, size.height)
+      ..lineTo(size.width * 0.45, size.height)
+      ..quadraticBezierTo(
+        size.width * 0.72,
+        size.height * 0.75,
+        size.width,
+        size.height * 0.58,
+      )
+      ..close();
+    canvas.drawPath(bottomWave, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
