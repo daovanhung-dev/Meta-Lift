@@ -8,7 +8,7 @@ class AppStrings {
 
   static const String password = 'Mật khẩu';
 
-  static const String phoneHint = '0901 234 567';
+  static const String phoneHint = '0123456789';
 
   static const String passwordHint = 'Nhập mật khẩu';
 
