@@ -1,1 +1,44 @@
-# Meta-Lift
+# Meta Lift
+
+## Chạy backend và PostgreSQL bằng Docker
+
+Yêu cầu Docker Engine và Docker Compose. Tạo file `.env` từ `.env.example` và điền bốn bí mật khác nhau (mỗi giá trị tạo bằng `python -c "import secrets; print(secrets.token_hex(32))"`). Mật khẩu database dùng chuỗi hex để phù hợp với URL kết nối.
+
+```bash
+cp .env.example .env
+docker compose up -d --build --wait
+docker compose ps
+```
+
+- API và Swagger local tại http://localhost:8000/docs
+- PostgreSQL local tại `127.0.0.1:${POSTGRES_PORT:-5432}`, database `metalift`
+- Health local tại http://localhost:8000/health/ready
+- Bản dev3 được phục vụ tại https://metalift.s2w.click. PostgreSQL trên dev3 chỉ nghe tại `127.0.0.1:5433`.
+
+Có thể đổi SERVER_PORT và POSTGRES_PORT trong .env. Docker tự khởi tạo schema 30 bảng và phần xác thực trong volume mới. Volume duy trì dữ liệu qua restart. Service backend sử dụng role `metalift_app` với quyền giới hạn trên các bảng xác thực.
+
+## Tạo tài khoản và đăng nhập
+
+```bash
+docker compose exec server python -m app.modules.auth.create_account --username admin --display-name "Quản trị viên" --role ADMIN
+```
+
+CLI yêu cầu nhập và xác nhận mật khẩu ẩn (ít nhất 12 ký tự). Có thể cung cấp `--phone +84901234567` cùng hoặc thay cho `--username`. Vai trò hỗ trợ ADMIN, SALE, TECHNICIAN, CUSTOMER.
+
+Gọi POST /api/v1/auth/login trên Swagger với identifier và password của tài khoản đã tạo. Xem [contract AU01](docs/lists/apis/auth.md).
+
+## Database
+
+- [Schema nghiệp vụ](infra/metalift_schema.sql) gồm các bảng từ Class Diagram V1.1, theo giả định thiết kế ghi trong file.
+- [SQL xác thực](infra/001_auth.sql) bổ sung thông tin đăng nhập, unique index và bộ đếm giới hạn đăng nhập.
+
+Với volume đã khởi tạo từ schema nghiệp vụ, áp dụng SQL nâng cấp bằng tài khoản quản trị và cài đặt lại quyền ứng dụng. SQL xác thực có thể chạy lại an toàn.
+
+```bash
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/001_auth.sql
+docker compose exec postgres sh /docker-entrypoint-initdb.d/002_app_role.sh
+```
+
+Khi đổi mật khẩu role ứng dụng trên volume có sẵn, cập nhật .env, tạo lại container postgres để nạp biến môi trường mới, chạy script cấp quyền ở trên rồi tạo lại container server.
+
+Xem [README backend](backend/README.md) để chạy các quality gate bằng uv.

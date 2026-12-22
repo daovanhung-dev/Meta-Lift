@@ -24,6 +24,11 @@ class SettingsConstants:
     resource_not_found: str = "ML-RESOURCE-001"
     authentication_required: str = "ML-AUTH-001"
     invalid_credentials: str = "ML-AUTH-002"
+    invalid_login: str = "ML-AUTH-006"
+    rate_limited: str = "ML-REQ-008"
+    login_attempt_limit: int = 5
+    login_window_seconds: int = 900
+    login_roles: tuple[str, ...] = ("ADMIN", "SALE", "TECHNICIAN", "CUSTOMER")
     permission_denied: str = "ML-AUTH-004"
     system_error: str = "ML-SYS-001"
     system_unavailable: str = "ML-SYS-002"

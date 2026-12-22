@@ -1,1 +1,1 @@
-"""Reserved for approved project-specific business modules."""
+"""Các module nghiệp vụ của Meta Lift."""

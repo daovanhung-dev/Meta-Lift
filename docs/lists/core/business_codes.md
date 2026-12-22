@@ -42,6 +42,7 @@
 | `ML-AUTH-003` | 401 | Không | Tài khoản bị vô hiệu hóa hoặc không còn phiên hợp lệ. | Liên hệ quản trị tài khoản. |
 | `ML-AUTH-004` | 403 | Không | Role/permission không cho phép thao tác. | Đăng nhập bằng tài khoản có quyền; không retry tự động. |
 | `ML-AUTH-005` | 403 | Không | Resource nằm ngoài phạm vi dữ liệu được giao. | Chọn resource trong phạm vi; không dò ID ngoài quyền. |
+| `ML-AUTH-006` | 401 | Không | Thông tin đăng nhập không hợp lệ hoặc tài khoản không thể đăng nhập. | Kiểm tra thông tin đăng nhập. |
 | `ML-RESOURCE-001` | 404 | Không | Endpoint hoặc resource không tồn tại/không hiển thị trong phạm vi caller. | Kiểm tra ID và quyền truy cập. |
 | `ML-RESOURCE-002` | 409 | Không | Resource duy nhất đã tồn tại hoặc request bị gửi trùng theo quy tắc nghiệp vụ. | Đọc resource hiện có hoặc dùng command cập nhật được hỗ trợ. |
 | `ML-RESOURCE-003` | 409 | Không | Trạng thái hiện tại không cho phép command hoặc bản ghi đã xử lý. | Tải trạng thái mới; không retry cùng command. |
