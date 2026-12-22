@@ -21,3 +21,10 @@
 - Không tự ý thay đổi kiến trúc, trách nhiệm hoặc cấu trúc thư mục đã quy định.
 - Nếu context thiếu hoặc mâu thuẫn, ghi nhận và yêu cầu làm rõ trước khi thay đổi kiến trúc.
 - Không sao chép nội dung các context vào `init.md`.
+
+## 4. Server API dùng chung
+
+- API server production của Meta Lift có base URL `https://metalift.s2w.click`.
+- Ứng dụng mobile và website dùng base URL này để gọi API. Các endpoint nghiệp vụ được khai báo trong `docs/lists/apis/` và dùng prefix `/api/v1`.
+- Swagger/OpenAPI được phục vụ tại `/docs`; health check tại `/health/live` và `/health/ready`.
+- Client đọc base URL từ cấu hình build hoặc runtime. Khi phát triển local, cấu hình có thể trỏ tới backend local thay cho server production.
