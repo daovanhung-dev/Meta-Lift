@@ -39,6 +39,8 @@ API nghiệp vụ ưu tiên command `POST` cho quyết định có điều kiệ
 | `X-Trace-Id`      |                                                                          Không | Client có thể truyền mã tương quan. Nếu bỏ trống, server tạo mã mới; response luôn trả `traceId` và header `X-Trace-Id`.                                |
 | `Idempotency-Key` | Có với `POST`, `PUT` hoặc `PATCH` tạo resource hay đổi trạng thái | Chuỗi duy nhất cho một ý định ghi. Cùng key và cùng payload trong 24 giờ nhận lại kết quả đã lưu; cùng key nhưng payload khác trả `409 ML-REQ-007`. |
 
+API đăng nhập `POST /api/v1/auth/login` cấp access token mới mỗi lần xác thực thành công và không yêu cầu `Idempotency-Key`.
+
 Không gửi `Content-Type` khi request không có body. Không đưa token, CCCD, mật khẩu hoặc nội dung nhạy cảm vào `X-Trace-Id`, query string hay `Idempotency-Key`.
 Endpoint JSON yêu cầu `Accept: application/json`; gửi media type không được hỗ trợ trả `406 ML-REQ-011`. Gọi route với method không được công bố trả `405 ML-REQ-010`; server có thể nêu các method hợp lệ trong header `Allow`.
 

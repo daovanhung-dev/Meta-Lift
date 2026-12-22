@@ -1,7 +1,7 @@
 # Meta Lift Backend
 
 Backend foundation for the Meta Lift system, built as a FastAPI modular monolith.
-This package currently provides shared infrastructure and operational health routes.
+This package provides shared infrastructure, operational health routes and password login.
 
 ## Requirements
 
@@ -67,6 +67,4 @@ uv run pytest
 - `app.core.security.password` hashes and verifies Argon2id passwords.
 - `app.core.security.refresh_token` creates opaque refresh tokens and HMAC digests.
 
-All secrets and connection details come from environment configuration. The
-current package contains no business endpoints, role modules, external service
-clients, schema migrations, or database initialization scripts.
+All secrets and connection details come from environment configuration. The authentication endpoint and database bootstrap are documented in the [root README](../README.md).
