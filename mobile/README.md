@@ -5,22 +5,23 @@
 ## Kiến trúc thư mục (`lib/`)
 
 - `app/` — Composition root, theme, `GoRouter` và cấu hình ứng dụng.
-- `core/` — Cấu hình runtime (`AppConfig`), hằng số (`ML-*`), networking (`Dio`, envelope `ApiEnvelope`, `X-Trace-Id`, `Idempotency-Key`), secure token storage và logger an toàn.
+- `core/` — `Setting` gom cấu hình `.env`, màu sắc, chuỗi hiển thị và URL server; `ServiceApi` cung cấp các HTTP method qua Dio.
 - `shared/` — Thành phần UI và tiện ích dùng chung giữa nhiều tính năng.
 - `features/` — Các module nghiệp vụ theo từng vai trò/tính năng.
 
 ## Thiết lập môi trường
 
-Sao chép `.env.example` nếu dùng `--dart-define-from-file` hoặc truyền trực tiếp `--dart-define`:
+Ứng dụng tải `.env` như asset trước khi khởi chạy. File chỉ nên chứa cấu hình công khai vì nội dung được đóng gói vào ứng dụng. Sao chép file mẫu để tạo cấu hình local:
 
 ```bash
+cp .env.example .env
 flutter pub get
-flutter run --dart-define=APP_ENV=development --dart-define=API_BASE_URL=http://10.0.2.2:8000
+flutter run
 ```
 
-> Lưu ý: Trên Android Emulator dùng `http://10.0.2.2:8000`; trên iOS Simulator dùng `http://localhost:8000`.
+Trên Android Emulator dùng `http://10.0.2.2:8000`. Trên iOS Simulator dùng `http://localhost:8000`.
 
-Khi chạy ứng dụng với API production, đặt `API_BASE_URL` thành `https://metalift.s2w.click`. Đây là base URL của API server, các đường dẫn endpoint được ghép theo API contract. Website Meta Lift cũng dùng cùng server URL qua cấu hình môi trường frontend.
+Alias `metalift` lấy base URL từ `API_BASE_URL`, mặc định trong file `.env` là `https://metalift.s2w.click`. Các path endpoint được ghép theo API contract. Website Meta Lift cũng dùng cùng server URL qua cấu hình môi trường frontend.
 
 ## Kiểm tra chất lượng
 

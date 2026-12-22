@@ -1,25 +1,26 @@
-
+/// Nhóm chuỗi giao diện bất biến được dùng chung trong ứng dụng.
 class AppStrings {
-  static const String appName = 'Meta Lift Operations';
+  const AppStrings();
 
-  static const String login = 'Đăng nhập';
+  final String appName = 'Meta Lift Operations';
 
-  static const String phone = 'Số điện thoại';
+  final String login = 'Đăng nhập';
 
-  static const String password = 'Mật khẩu';
+  final String phone = 'Số điện thoại';
 
-  static const String phoneHint = '0123456789';
+  final String password = 'Mật khẩu';
 
-  static const String passwordHint = 'Nhập mật khẩu';
+  final String phoneHint = '0123456789';
 
-  static const String remember = 'Ghi nhớ đăng nhập';
+  final String passwordHint = 'Nhập mật khẩu';
 
-  static const String forgotPassword = 'Quên mật khẩu?';
+  final String remember = 'Ghi nhớ đăng nhập';
 
-  static const String customerNotice =
+  final String forgotPassword = 'Quên mật khẩu?';
+
+  final String customerNotice =
       'Khách hàng theo dõi công trình vui lòng dùng số điện thoại '
       'đã đăng ký cùng nhân viên Sale.';
 
-  static const String footer =
-      'Meta Lift • Hệ thống vận hành nội bộ & khách hàng';
+  final String footer = 'Meta Lift • Hệ thống vận hành nội bộ & khách hàng';
 }

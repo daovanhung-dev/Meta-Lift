@@ -1,1 +1,3 @@
 .env
+# This mobile environment file contains only public values and is bundled as an asset.
+!/mobile/.env

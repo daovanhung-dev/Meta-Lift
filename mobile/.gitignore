@@ -47,6 +47,5 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Local environment overrides
-.env
+# `.env` is bundled as a public app asset. Never put secrets in it.
 *.local.json

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:metalift_mobile/core/config.dart';
 import 'package:metalift_mobile/features/auth/login/login_controller.dart';
 
-import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_strings.dart';
-
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({required this.setting, super.key});
+
+  final Setting setting;
+
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
@@ -30,8 +31,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = widget.setting.colors;
+    final strings = widget.setting.strings;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -76,7 +80,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   padding: const EdgeInsets.all(3),
                                   decoration: BoxDecoration(
                                     border: Border.all(
-                                      color: AppColors.gold,
+                                      color: colors.gold,
                                       width: 2.5,
                                     ),
                                     borderRadius: BorderRadius.circular(3),
@@ -84,11 +88,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                   child: Row(
                                     children: [
                                       Expanded(
-                                        child: Container(color: AppColors.gold),
+                                        child: Container(color: colors.gold),
                                       ),
                                       const SizedBox(width: 2),
                                       Expanded(
-                                        child: Container(color: AppColors.gold),
+                                        child: Container(color: colors.gold),
                                       ),
                                     ],
                                   ),
@@ -103,20 +107,20 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                const Text(
+                                Text(
                                   'META',
                                   style: TextStyle(
-                                    color: AppColors.white,
+                                    color: colors.white,
                                     fontSize: 18,
                                     fontWeight: FontWeight.w800,
                                     letterSpacing: 3.5,
                                     height: 1.1,
                                   ),
                                 ),
-                                const Text(
+                                Text(
                                   'LIFT',
                                   style: TextStyle(
-                                    color: AppColors.white,
+                                    color: colors.white,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w500,
                                     letterSpacing: 5,
@@ -146,12 +150,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         color: Colors.white.withValues(alpha: 0.08),
                       ),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.circle, size: 8, color: AppColors.gold),
-                        SizedBox(width: 8),
-                        Text(
+                        Icon(Icons.circle, size: 8, color: colors.gold),
+                        const SizedBox(width: 8),
+                        const Text(
                           'META LIFT OPERATIONS',
                           style: TextStyle(
                             color: Colors.white70,
@@ -171,40 +175,40 @@ class _LoginScreenState extends State<LoginScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: AppColors.white,
+                      color: colors.white,
                       borderRadius: BorderRadius.circular(22),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Tiêu đề Đăng nhập (căn lề trái)
-                        const Text(
-                          AppStrings.login,
+                        Text(
+                          strings.login,
                           style: TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: colors.textPrimary,
                           ),
                         ),
 
                         const SizedBox(height: 8),
 
                         // Mô tả dưới tiêu đề (căn lề trái)
-                        const Text(
+                        Text(
                           'Sử dụng số điện thoại được cấp để truy cập không gian Admin, Sale, Kỹ thuật hoặc Khách hàng.',
                           style: TextStyle(
                             fontSize: 12.5,
                             height: 1.45,
-                            color: AppColors.textSecondary,
+                            color: colors.textSecondary,
                           ),
                         ),
 
                         const SizedBox(height: 24),
 
                         // ================= PHONE =================
-                        const Text(
-                          AppStrings.phone,
-                          style: TextStyle(
+                        Text(
+                          strings.phone,
+                          style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -216,10 +220,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           controller: controller.phonenumberController,
                           keyboardType: TextInputType.phone,
                           decoration: InputDecoration(
-                            hintText: AppStrings.phoneHint,
+                            hintText: strings.phoneHint,
                             prefixIcon: const Icon(Icons.phone_outlined),
                             filled: true,
-                            fillColor: AppColors.input,
+                            fillColor: colors.input,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: BorderSide.none,
@@ -230,9 +234,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 18),
 
                         // ================= PASSWORD =================
-                        const Text(
-                          AppStrings.password,
-                          style: TextStyle(
+                        Text(
+                          strings.password,
+                          style: const TextStyle(
                             fontSize: 12,
 
                             fontWeight: FontWeight.w600,
@@ -243,7 +247,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           controller: controller.passwordController,
                           obscureText: controller.hidePassword,
                           decoration: InputDecoration(
-                            hintText: AppStrings.passwordHint,
+                            hintText: strings.passwordHint,
                             prefixIcon: const Icon(Icons.lock_outline),
                             suffixIcon: IconButton(
                               onPressed: () {
@@ -259,7 +263,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                             filled: true,
-                            fillColor: AppColors.input,
+                            fillColor: colors.input,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: BorderSide.none,
@@ -272,17 +276,17 @@ class _LoginScreenState extends State<LoginScreen> {
                           children: [
                             Checkbox(
                               value: controller.rememberLogin,
-                              activeColor: AppColors.gold,
+                              activeColor: colors.gold,
                               onChanged: (value) {
                                 setState(() {
                                   controller.rememberLogin = value ?? false;
                                 });
                               },
                             ),
-                            const Expanded(
+                            Expanded(
                               child: Text(
-                                AppStrings.remember,
-                                style: TextStyle(fontSize: 11),
+                                strings.remember,
+                                style: const TextStyle(fontSize: 11),
                               ),
                             ),
                             TextButton(
@@ -295,11 +299,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 );
                               },
-                              child: const Text(
-                                'Quên mật khẩu?',
+                              child: Text(
+                                strings.forgotPassword,
                                 style: TextStyle(
                                   fontSize: 11,
-                                  color: AppColors.blue,
+                                  color: colors.blue,
                                 ),
                               ),
                             ),
@@ -313,8 +317,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: ElevatedButton(
                             onPressed: handleLogin,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: AppColors.white,
+                              backgroundColor: colors.primary,
+                              foregroundColor: colors.white,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(25),
                               ),
@@ -334,25 +338,25 @@ class _LoginScreenState extends State<LoginScreen> {
                           width: double.infinity,
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: AppColors.notice,
+                            color: colors.notice,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Row(
+                          child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Icon(
                                 Icons.info_outline,
-                                color: AppColors.blue,
+                                color: colors.blue,
                                 size: 20,
                               ),
-                              SizedBox(width: 10),
+                              const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  AppStrings.customerNotice,
+                                  strings.customerNotice,
                                   style: TextStyle(
                                     fontSize: 11,
                                     height: 1.5,
-                                    color: AppColors.textSecondary,
+                                    color: colors.textSecondary,
                                   ),
                                 ),
                               ),
@@ -364,10 +368,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 24),
                   // ================= FOOTER =================
-                  const Text(
-                    AppStrings.footer,
+                  Text(
+                    strings.footer,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white60, fontSize: 10),
+                    style: const TextStyle(color: Colors.white60, fontSize: 10),
                   ),
                 ],
               ),
