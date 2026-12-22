@@ -50,29 +50,24 @@ class _GuestDashboardScreenState extends State<GuestDashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: DashboardColors.background,
-      bottomNavigationBar: Center(
-        heightFactor: 1,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 390),
-          child: GuestDashboardTabBar(
-            onSelect: (index) {
-              if (index == 0) return;
-              showPending(['Dự án', 'Tiến độ', 'Kỹ thuật', 'Bảo trì'][index]);
-            },
-          ),
-        ),
+      bottomNavigationBar: GuestDashboardTabBar(
+        onSelect: (index) {
+          if (index == 0) return;
+          showPending(['Dự án', 'Tiến độ', 'Kỹ thuật', 'Bảo trì'][index]);
+        },
       ),
       body: SafeArea(
         bottom: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 390),
+            // Dùng hết chiều ngang điện thoại, chỉ giới hạn trên màn hình lớn.
+            constraints: const BoxConstraints(maxWidth: 600),
             child: ListenableBuilder(
               listenable: controller,
               builder: (context, child) {
                 final data = controller.data;
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                   children: [
                     // Header gồm tên chủ nhà, trạng thái thông báo và tiêu đề.
                     Row(

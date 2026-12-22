@@ -49,31 +49,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       backgroundColor: DashboardColors.background,
       // Thanh điều hướng luôn ở cuối màn hình, nội dung phía trên cuộn được.
-      bottomNavigationBar: Center(
-        heightFactor: 1,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 390),
-          child: DashboardTabBar(
-            onSelect: (index) {
-              if (index == 0) return;
-              showPending(
-                ['Tổng quan', 'Dự án', 'Nhân sự', 'Trợ lý AI'][index],
-              );
-            },
-          ),
-        ),
+      bottomNavigationBar: DashboardTabBar(
+        onSelect: (index) {
+          if (index == 0) return;
+          showPending(['Tổng quan', 'Dự án', 'Nhân sự', 'Trợ lý AI'][index]);
+        },
       ),
       body: SafeArea(
         bottom: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 390),
+            // Dùng hết chiều ngang điện thoại, chỉ giới hạn trên màn hình lớn.
+            constraints: const BoxConstraints(maxWidth: 600),
             child: ListenableBuilder(
               listenable: controller,
               builder: (context, child) {
                 final data = controller.data;
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                   children: [
                     // Header: avatar, tên quản trị viên, thông báo và tiêu đề.
                     Row(

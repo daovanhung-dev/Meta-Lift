@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Meta Lift — Admin & Guest (LDPlayer)",
+      "type": "dart",
+      "request": "launch",
+      "program": "${workspaceFolder}/mobile/lib/dashboard_preview.dart",
+      "cwd": "${workspaceFolder}/mobile",
+      "deviceId": "emulator-5554",
+      "flutterMode": "debug"
+    }
+  ]
+}
