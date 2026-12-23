@@ -15,3 +15,21 @@ class AppColors {
   final Color notice = const Color(0xFFF5F5F6);
   final Color blue = const Color(0xFF2465A5);
 }
+
+/// Bảng màu của hai màn Tổng quan Admin và Guest.
+class DashboardColors {
+  static const Color background = Color(0xFFF5F5F7);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color text = Color(0xFF1D1D1F);
+  static const Color secondaryText = Color(0xFF66666B);
+  static const Color border = Color(0xFFE5E5EA);
+  static const Color gold = Color(0xFFF5A623);
+  static const Color brown = Color(0xFF8A5A00);
+  static const Color danger = Color(0xFFD70015);
+  static const Color success = Color(0xFF15803D);
+  static const Color warning = Color(0xFFA16207);
+  static const Color warningSurface = Color(0xFFFEF7E6);
+  static const Color blue = Color(0xFF0066CC);
+  static const Color darkSurface = Color(0xFF3A3A3C);
+  static const Color darkSecondary = Color(0xFFAEAEB2);
+}
