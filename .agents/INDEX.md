@@ -14,6 +14,9 @@ Agent phải đọc và tuân thủ các context liên quan trước khi thực 
 Các quy tắc và ràng buộc bắt buộc trong quá trình làm việc.
 
 - [Quy tắc Backend](./rules/backend/code-style.md): quản lý constants qua Settings và yêu cầu comment tiếng Việt cho class/hàm.
+- [Quy tắc Mobile Database](./rules/mobile/database.md): schema tập trung, CRUD SQLite tổng quát và query riêng theo từng bảng.
+- [Quy tắc Mobile Configuration](./rules/mobile/configuration.md): dùng một instance `Setting` dùng chung để đọc `.env` và constant runtime.
+- [Luồng API và dữ liệu Mobile](./rules/mobile/api-flow.md): endpoint constants, service trả RAW, controller xử lý và screen hiển thị.
 
 ## Workflows
 
