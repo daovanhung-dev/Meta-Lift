@@ -1,7 +1,10 @@
-- Nơi chứa các tính năng của hệ thống
-- Một feature chứa:
-  1. screen.dart: Giao diện của app
-  2. model.dart: Cấu hình các mo đun của màn hình
-  3. query.dart: Nơi khai báo các câu lệnh truy vấn database(Truy vấn DB_local, Truy vấn DB_server)
-     VD: String LOGIN = """SELECT * FROM acccount WHERE user == { $user} AND password={ $password} """
-  4. controller.dart: Xử lý logic của màn hình.
+# Mobile Features
+
+Mỗi feature gom UI và logic của một chức năng:
+
+- `screen.dart` nhận input, gọi controller và hiển thị state/data đã xử lý.
+- `controller.dart` điều phối service API, xử lý response RAW, validation và các query SQLite.
+- `model.dart` định nghĩa dữ liệu request/state của feature.
+- Query bảng SQLite nằm trong `core/query_database/`, mỗi bảng một file; không viết SQL local trong screen/controller.
+
+Luồng server: `services/metalift_backend` → controller → screen. Luồng SQLite từ giao diện: screen → controller → query theo bảng. Tác vụ nền không cần screen gọi qua controller/session coordinator → query theo bảng.

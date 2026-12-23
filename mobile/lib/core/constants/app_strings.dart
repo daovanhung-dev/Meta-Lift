@@ -6,11 +6,11 @@ class AppStrings {
 
   final String login = 'Đăng nhập';
 
-  final String phone = 'Số điện thoại';
+  final String identifier = 'Số điện thoại hoặc tên đăng nhập';
 
   final String password = 'Mật khẩu';
 
-  final String phoneHint = '0123456789';
+  final String identifierHint = 'Nhập số điện thoại hoặc tên đăng nhập';
 
   final String passwordHint = 'Nhập mật khẩu';
 

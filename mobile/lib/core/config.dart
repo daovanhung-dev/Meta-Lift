@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:metalift_mobile/core/constants/app_colors.dart';
 import 'package:metalift_mobile/core/constants/app_strings.dart';
+import 'package:metalift_mobile/core/constants/meta_lift_api.dart';
 
 /// Gom cấu hình môi trường và các giá trị dùng chung của ứng dụng.
 class Setting {
@@ -19,6 +20,7 @@ class Setting {
       connectTimeout: connectTimeout,
       receiveTimeout: receiveTimeout,
       servers: Map<String, Uri>.unmodifiable({'metalift': apiBaseUrl}),
+      metaLiftApi: const MetaLiftApi(),
     );
   }
 
@@ -28,6 +30,7 @@ class Setting {
     required this.connectTimeout,
     required this.receiveTimeout,
     required this.servers,
+    required this.metaLiftApi,
   });
 
   final String appEnv;
@@ -35,6 +38,9 @@ class Setting {
   final Duration connectTimeout;
   final Duration receiveTimeout;
   final Map<String, Uri> servers;
+  final MetaLiftApi metaLiftApi;
+  final String databaseName = 'metalift.db';
+  final int databaseVersion = 1;
   final AppColors colors = const AppColors();
   final AppStrings strings = const AppStrings();
 
