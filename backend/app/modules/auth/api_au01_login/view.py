@@ -13,6 +13,7 @@ from app.core.database import execute_query, query_one
 from app.core.responses import ApiResponse, error_response, success_response
 from app.core.security.access_token import create_access_token
 from app.core.security.password import hash_password, needs_password_rehash, verify_password
+from app.core.security.refresh_token import generate_refresh_token, hash_refresh_token
 from app.modules.auth.api_au01_login import query
 from app.modules.auth.api_au01_login.models import LoginData, LoginRequest, LoginUser
 
@@ -76,14 +77,31 @@ def login(
             {"sub": user.id, "role": user.role, "jti": str(uuid4())},
             settings=settings,
         )
+        refresh_token = generate_refresh_token()
+        session_id = uuid4()
         password_hash = (
             hash_password(password) if needs_password_rehash(stored_hash) else stored_hash
         )
         execute_query(db, query.RECORD_LOGIN, {"id": user.id, "password_hash": password_hash})
+        execute_query(
+            db,
+            query.CREATE_REFRESH_TOKEN,
+            {
+                "token_hash": hash_refresh_token(refresh_token, settings=settings),
+                "session_id": session_id,
+                "user_id": account["id"],
+                "expires_in_days": settings.refresh_token_expire_days,
+            },
+        )
+        execute_query(db, query.DELETE_EXPIRED_REFRESH_TOKENS)
         execute_query(db, query.CLEAR_ATTEMPT, {"bucket": account_bucket})
         db.commit()
         data = LoginData(
-            accessToken=token, expiresIn=settings.jwt_access_token_expire_minutes * 60, user=user
+            accessToken=token,
+            refreshToken=refresh_token,
+            expiresIn=settings.jwt_access_token_expire_minutes * 60,
+            refreshExpiresIn=settings.refresh_token_expire_days * 24 * 60 * 60,
+            user=user,
         )
         return success_response(data=data, message="Đăng nhập thành công.", settings=settings)
     except (OperationalError, InterfaceError):

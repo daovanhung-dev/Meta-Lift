@@ -24,6 +24,7 @@ class SettingsConstants:
     resource_not_found: str = "ML-RESOURCE-001"
     authentication_required: str = "ML-AUTH-001"
     invalid_credentials: str = "ML-AUTH-002"
+    invalid_session: str = "ML-AUTH-003"
     invalid_login: str = "ML-AUTH-006"
     rate_limited: str = "ML-REQ-008"
     login_attempt_limit: int = 5
@@ -74,6 +75,7 @@ class Settings(BaseSettings):
     jwt_issuer: str = "metalift-api"
     jwt_audience: str = "metalift-client"
     jwt_access_token_expire_minutes: int = 15
+    refresh_token_expire_days: int = Field(default=30, ge=1)
     refresh_token_pepper: SecretStr
 
     cors_allowed_origins: list[str] = Field(default_factory=list)

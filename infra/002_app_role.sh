@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-# Role ứng dụng chỉ có quyền cần thiết cho API đăng nhập và CLI tạo tài khoản.
+# Role ứng dụng chỉ có quyền cần thiết cho auth API và CLI tạo tài khoản.
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<'SQL'
 \getenv app_password METALIFT_DB_PASSWORD
 SELECT format('CREATE ROLE metalift_app LOGIN PASSWORD %L', :'app_password')

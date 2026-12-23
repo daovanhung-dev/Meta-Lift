@@ -34,6 +34,21 @@ SET last_login_at = now(), updated_at = now(), password_hash = :password_hash
 WHERE id = :id
 """
 
+CREATE_REFRESH_TOKEN = """
+INSERT INTO metalift.auth_refresh_tokens (token_hash, session_id, user_id, expires_at)
+VALUES (
+    :token_hash,
+    :session_id,
+    :user_id,
+    clock_timestamp() + make_interval(days => :expires_in_days)
+)
+"""
+
+DELETE_EXPIRED_REFRESH_TOKENS = """
+DELETE FROM metalift.auth_refresh_tokens
+WHERE expires_at <= clock_timestamp()
+"""
+
 CREATE_ACCOUNT = """
 INSERT INTO metalift.user_accounts
     (username, phone, display_name, role, password_hash, is_active)

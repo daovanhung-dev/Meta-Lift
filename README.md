@@ -21,7 +21,7 @@ docker compose ps
 
 Client lấy base URL từ cấu hình build hoặc runtime. Mobile dùng `API_BASE_URL`; website nên dùng cấu hình môi trường frontend tương ứng. Môi trường phát triển local có thể trỏ về backend local.
 
-Có thể đổi SERVER_PORT và POSTGRES_PORT trong .env. Docker tự khởi tạo schema 30 bảng và phần xác thực trong volume mới. Volume duy trì dữ liệu qua restart. Service backend sử dụng role `metalift_app` với quyền giới hạn trên các bảng xác thực.
+Có thể đổi SERVER_PORT và POSTGRES_PORT trong .env. Docker tự khởi tạo schema nghiệp vụ, xác thực và bảng phiên refresh token trong volume mới. Volume duy trì dữ liệu qua restart. Service backend sử dụng role `metalift_app` với quyền giới hạn trên các bảng xác thực.
 
 ## Tạo tài khoản và đăng nhập
 
@@ -32,17 +32,21 @@ docker compose exec server python -m app.modules.auth.create_account --username 
 CLI yêu cầu nhập và xác nhận mật khẩu ẩn (ít nhất 12 ký tự). Có thể cung cấp `--phone +84901234567` cùng hoặc thay cho `--username`. Vai trò hỗ trợ ADMIN, SALE, TECHNICIAN, CUSTOMER.
 
 Gọi POST /api/v1/auth/login trên Swagger với identifier và password của tài khoản đã tạo. Xem [contract AU01](docs/lists/apis/auth.md).
+Access token có hạn mặc định 15 phút. Refresh token opaque được xoay sau mỗi lần gọi `POST /api/v1/auth/refresh`, có hạn trượt mặc định 30 ngày; backend chỉ lưu HMAC hash của token.
 
 ## Database
 
 - [Schema nghiệp vụ](infra/metalift_schema.sql) gồm các bảng từ Class Diagram V1.1, theo giả định thiết kế ghi trong file.
 - [SQL xác thực](infra/001_auth.sql) bổ sung thông tin đăng nhập, unique index và bộ đếm giới hạn đăng nhập.
+- [SQL phiên refresh token](infra/003_auth_refresh_tokens.sql) lưu hash token và lịch sử xoay để phát hiện replay.
 
-Với volume đã khởi tạo từ schema nghiệp vụ, áp dụng SQL nâng cấp bằng tài khoản quản trị và cài đặt lại quyền ứng dụng. SQL xác thực có thể chạy lại an toàn.
+Với volume đã khởi tạo từ schema nghiệp vụ, áp dụng SQL nâng cấp bằng tài khoản quản trị và cấp quyền ứng dụng cho bảng mới. Các SQL migration có thể chạy lại an toàn.
 
 ```bash
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/001_auth.sql
 docker compose exec postgres sh /docker-entrypoint-initdb.d/002_app_role.sh
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/003_auth_refresh_tokens.sql
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/004_auth_refresh_role.sql
 ```
 
 Khi đổi mật khẩu role ứng dụng trên volume có sẵn, cập nhật .env, tạo lại container postgres để nạp biến môi trường mới, chạy script cấp quyền ở trên rồi tạo lại container server.

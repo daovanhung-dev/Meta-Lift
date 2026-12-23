@@ -25,9 +25,11 @@ class LoginUser(BaseModel):
     role: str
 
 
-# Mô tả dữ liệu trả về khi cấp access token.
+# Mô tả dữ liệu đăng nhập trả về cặp token và thông tin người dùng.
 class LoginData(BaseModel):
     accessToken: str
+    refreshToken: str
     tokenType: str = "Bearer"
     expiresIn: int
+    refreshExpiresIn: int
     user: LoginUser
