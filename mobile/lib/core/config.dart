@@ -1,5 +1,4 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:metalift_mobile/core/constants/app_colors.dart';
 import 'package:metalift_mobile/core/constants/app_strings.dart';
@@ -79,8 +78,3 @@ class Setting {
     return Duration(milliseconds: milliseconds);
   }
 }
-
-/// Cung cấp cùng một cấu hình cho các feature qua Riverpod.
-final settingProvider = Provider<Setting>((ref) {
-  throw StateError('Setting chưa được nạp khi khởi tạo ứng dụng.');
-});

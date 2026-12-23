@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:metalift_mobile/core/config.dart';
 import 'package:metalift_mobile/core/constants/schema_database.dart';
 import 'package:path/path.dart' as path;
@@ -96,11 +95,6 @@ class AppDatabase {
     return _database.delete(table, where: where, whereArgs: whereArgs);
   }
 
-  /// Đóng kết nối SQLite khi ProviderScope kết thúc.
+  /// Đóng kết nối SQLite khi composition root kết thúc vòng đời.
   Future<void> close() => _database.close();
 }
-
-/// Cung cấp database đã mở trước khi khởi chạy widget tree.
-final appDatabaseProvider = Provider<AppDatabase>((ref) {
-  throw StateError('AppDatabase chưa được mở khi khởi tạo ứng dụng.');
-});

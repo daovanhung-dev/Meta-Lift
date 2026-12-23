@@ -31,6 +31,14 @@ docker compose exec server python -m app.modules.auth.create_account --username 
 
 CLI yêu cầu nhập và xác nhận mật khẩu ẩn (ít nhất 12 ký tự). Có thể cung cấp `--phone +84901234567` cùng hoặc thay cho `--username`. Vai trò hỗ trợ ADMIN, SALE, TECHNICIAN, CUSTOMER.
 
+Để tạo tài khoản Admin trên server từ máy quản trị, dùng script SSH:
+
+```bash
+bash infra/create_admin_remote.sh deploy@server.example /home/deploy/metalift
+```
+
+Thay SSH target và thư mục bằng thông tin triển khai thực tế. Script hỏi username, phone và tên hiển thị tại máy quản trị; CLI trên server sẽ hỏi mật khẩu ẩn. SSH user cần có quyền chạy `docker compose`, và service `server` phải đang chạy.
+
 Gọi POST /api/v1/auth/login trên Swagger với identifier và password của tài khoản đã tạo. Xem [contract AU01](docs/lists/apis/auth.md).
 Access token có hạn mặc định 15 phút. Refresh token opaque được xoay sau mỗi lần gọi `POST /api/v1/auth/refresh`, có hạn trượt mặc định 30 ngày; backend chỉ lưu HMAC hash của token.
 

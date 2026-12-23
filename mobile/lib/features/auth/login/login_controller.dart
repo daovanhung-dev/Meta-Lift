@@ -1,9 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:metalift_mobile/core/config.dart';
-import 'package:metalift_mobile/core/database.dart';
 import 'package:metalift_mobile/core/query_database/auth.dart';
 import 'package:metalift_mobile/core/service_api.dart';
 import 'package:metalift_mobile/features/auth/login/login_model.dart';
@@ -49,8 +45,8 @@ class AuthException implements Exception {
   String toString() => message;
 }
 
-/// Điều phối API auth, xử lý response RAW và cung cấp state cho screen.
-class LoginController extends ChangeNotifier implements AuthTokenSession {
+/// Điều phối API auth, xử lý response RAW và quản lý phiên đăng nhập.
+class LoginController implements AuthTokenSession {
   /// Tạo controller từ API service và query SQLite đã được inject.
   LoginController({
     required this.loginApi,
@@ -62,39 +58,13 @@ class LoginController extends ChangeNotifier implements AuthTokenSession {
   final PostAuthRefreshApi refreshApi;
   final AuthTokensQuery authTokensQuery;
 
-  final TextEditingController identifierController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
-
-  bool hidePassword = true;
-  bool rememberLogin = false;
-  bool isSubmitting = false;
   TokenPair? _tokens;
   bool _rememberSession = false;
   Future<void>? _loadFuture;
   Future<String?>? _refreshFuture;
 
-  /// Lấy dữ liệu form và đóng gói thành model request.
-  LoginModel get loginData => LoginModel(
-    identifier: identifierController.text.trim(),
-    password: passwordController.text,
-    rememberLogin: rememberLogin,
-  );
-
-  /// Đổi trạng thái hiển thị mật khẩu để screen dựng lại control.
-  void togglePassword() {
-    hidePassword = !hidePassword;
-    notifyListeners();
-  }
-
-  /// Đổi lựa chọn ghi nhớ phiên đăng nhập.
-  void toggleRemember(bool? value) {
-    rememberLogin = value ?? false;
-    notifyListeners();
-  }
-
-  /// Kiểm tra các trường bắt buộc trước khi gửi request đăng nhập.
-  String? checkLogin() {
-    final data = loginData;
+  /// Kiểm tra dữ liệu form trước khi gửi request đăng nhập.
+  String? checkLogin(LoginModel data) {
     if (data.identifier.isEmpty) {
       return 'Vui lòng nhập số điện thoại hoặc tên đăng nhập';
     }
@@ -105,17 +75,15 @@ class LoginController extends ChangeNotifier implements AuthTokenSession {
   }
 
   /// Gửi request, xử lý data RAW và trả kết quả đã chuẩn hóa cho screen.
-  Future<LoginResult> login() async {
+  Future<LoginResult> login(LoginModel data) async {
     await _ensureLoaded();
-    final validationError = checkLogin();
+    final validationError = checkLogin(data);
     if (validationError != null) {
       throw AuthException(validationError);
     }
 
-    isSubmitting = true;
-    notifyListeners();
     try {
-      final rawData = await loginApi.call(data: loginData.toJson());
+      final rawData = await loginApi.call(data: data.toJson());
       final responseData = _readResponseData(rawData);
       final tokens = _readTokens(responseData);
       final userData = _asMap(responseData['user']);
@@ -126,9 +94,9 @@ class LoginController extends ChangeNotifier implements AuthTokenSession {
       );
 
       _tokens = tokens;
-      _rememberSession = rememberLogin;
+      _rememberSession = data.rememberLogin;
       var persistenceWarning = false;
-      if (rememberLogin) {
+      if (data.rememberLogin) {
         try {
           await authTokensQuery.saveTokens(tokens);
         } catch (_) {
@@ -140,7 +108,6 @@ class LoginController extends ChangeNotifier implements AuthTokenSession {
         persistenceWarning = !await _clearPersistedTokens();
       }
 
-      passwordController.clear();
       return LoginResult(
         tokens: tokens,
         user: user,
@@ -148,9 +115,6 @@ class LoginController extends ChangeNotifier implements AuthTokenSession {
       );
     } on DioException catch (error) {
       throw AuthException(_errorMessage(error.response?.data));
-    } finally {
-      isSubmitting = false;
-      notifyListeners();
     }
   }
 
@@ -293,26 +257,4 @@ class LoginController extends ChangeNotifier implements AuthTokenSession {
     }
     return 'Không thể kết nối dịch vụ đăng nhập. Vui lòng thử lại.';
   }
-
-  /// Giải phóng text controller khi ProviderScope kết thúc.
-  @override
-  void dispose() {
-    identifierController.dispose();
-    passwordController.dispose();
-    super.dispose();
-  }
 }
-
-/// Cung cấp LoginController dùng chung cho screen và auth session.
-final loginControllerProvider = Provider<LoginController>((ref) {
-  final setting = ref.watch(settingProvider);
-  final rawServiceApi = ref.watch(rawServiceApiProvider);
-  final database = ref.watch(appDatabaseProvider);
-  final controller = LoginController(
-    loginApi: PostAuthLoginApi(serviceApi: rawServiceApi, setting: setting),
-    refreshApi: PostAuthRefreshApi(serviceApi: rawServiceApi, setting: setting),
-    authTokensQuery: AuthTokensQuery(database),
-  );
-  ref.onDispose(controller.dispose);
-  return controller;
-});

@@ -2,7 +2,7 @@
 
 ## Setting
 
-`Setting` gom cấu hình runtime từ `.env`, URL server, timeout, endpoint Meta Lift, màu sắc và chuỗi giao diện. `main.dart` tải file `.env` trước khi tạo duy nhất một `Setting` và cung cấp instance qua `settingProvider`.
+`Setting` gom cấu hình runtime từ `.env`, URL server, timeout, endpoint Meta Lift, màu sắc và chuỗi giao diện. `main.dart` tải file `.env` trước khi tạo duy nhất một `Setting`; composition root truyền instance này qua constructor tới các dependency và feature.
 
 Các trường môi trường bắt buộc gồm `APP_ENV`, `API_BASE_URL`, `CONNECT_TIMEOUT_MS` và `RECEIVE_TIMEOUT_MS`. Alias server ban đầu là `metalift`, được ánh xạ tới `API_BASE_URL`.
 
@@ -20,7 +20,7 @@ Các method `get`, `post`, `put`, `patch`, `delete` và `request` hỗ trợ bod
 
 ## SQLite token session
 
-`AppDatabase` mở `metalift.db` trong sandbox Android/iOS và cung cấp CRUD tổng quát `insert`, `query`, `update`, `delete`. DDL khởi tạo được gom trong `constants/schema_database.dart`; các thao tác theo bảng nằm trong `query_database/`, mỗi bảng một file.
+`AppDatabase` mở `metalift.db` trong sandbox Android/iOS và cung cấp CRUD tổng quát `insert`, `query`, `update`, `delete`. Composition root quản lý vòng đời và truyền database qua constructor. DDL khởi tạo được gom trong `constants/schema_database.dart`; các thao tác theo bảng nằm trong `query_database/`, mỗi bảng một file.
 
 `query_database/auth.dart` quản lý bảng `auth_tokens`, chỉ lưu một cặp access/refresh token hiện tại. LoginController dùng `AuthTokensQuery` để lưu, đọc và xóa phiên; không ghi password vào SQLite.
 

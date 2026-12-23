@@ -17,6 +17,6 @@
 
 ## Cấu hình database
 
-- `AppDatabase` nhận đối tượng `Setting` khi mở database.
+- Composition root mở `AppDatabase` từ đối tượng `Setting` và truyền database qua constructor tới dependency cần dùng.
 - Lấy tên file và version schema qua `setting.databaseName` và `setting.databaseVersion`.
 - Hai giá trị này là mặc định bất biến trong code, không nạp từ `.env`.

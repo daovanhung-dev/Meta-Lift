@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:metalift_mobile/core/config.dart';
 
@@ -11,11 +10,6 @@ abstract interface class AuthTokenSession {
   /// Làm mới access token và trả null nếu phiên không còn hợp lệ.
   Future<String?> refreshAccessToken();
 }
-
-/// Cung cấp coordinator xác thực cho ServiceApi.
-final authTokenSessionProvider = Provider<AuthTokenSession>((ref) {
-  throw StateError('AuthTokenSession chưa được đăng ký khi khởi tạo ứng dụng.');
-});
 
 /// Gửi request HTTP tới server được chọn và trả lại response data.
 class ServiceApi {
@@ -30,7 +24,7 @@ class ServiceApi {
   final Map<String, Dio> _clients;
   final AuthTokenSession? _authSession;
 
-  /// Đóng các client khi scope sở hữu ServiceApi kết thúc.
+  /// Đóng các client khi composition root kết thúc vòng đời.
   void close() {
     for (final client in _clients.values) {
       client.close();
@@ -206,20 +200,3 @@ class ServiceApi {
     };
   }
 }
-
-/// Tạo ServiceApi dùng chung dựa trên cấu hình ứng dụng.
-final serviceApiProvider = Provider<ServiceApi>((ref) {
-  final serviceApi = ServiceApi(
-    setting: ref.watch(settingProvider),
-    authSession: ref.watch(authTokenSessionProvider),
-  );
-  ref.onDispose(serviceApi.close);
-  return serviceApi;
-});
-
-/// Cung cấp transport RAW không gắn phiên cho login và refresh.
-final rawServiceApiProvider = Provider<ServiceApi>((ref) {
-  final serviceApi = ServiceApi(setting: ref.watch(settingProvider));
-  ref.onDispose(serviceApi.close);
-  return serviceApi;
-});
