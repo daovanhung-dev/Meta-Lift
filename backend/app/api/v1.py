@@ -73,7 +73,7 @@ from app.modules.auth.api_au01_login.view import login
 from app.modules.auth.api_au02_refresh.models import RefreshRequest
 from app.modules.auth.api_au02_refresh.view import refresh_tokens
 from app.modules.engineer.router import router as engineer_router
-from app.modules.guest.api_gu12_submit_visit_feedback.view import submit_visit_feedback
+from app.modules.guest.router import router as guest_router
 from app.modules.sale.router import router as sale_router
 
 router = APIRouter(prefix="/api/v1")
@@ -589,16 +589,7 @@ router.add_api_route(
     tags=["admin"],
 )
 
-router.add_api_route(
-    "/guest/projects/{projectId}/site-visits/{siteVisitId}/feedback",
-    submit_visit_feedback,
-    methods=["POST"],
-    response_model=ApiResponse,
-    status_code=201,
-    tags=["guest"],
-)
-
-
 # Đăng ký các command nghiệp vụ của Sale và Kỹ thuật sau nhóm Admin.
 router.include_router(sale_router)
 router.include_router(engineer_router)
+router.include_router(guest_router)

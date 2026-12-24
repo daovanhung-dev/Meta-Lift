@@ -38,6 +38,10 @@ GRANT SELECT, INSERT, UPDATE ON metalift.installation_checklist_templates, metal
 GRANT SELECT, INSERT, UPDATE ON metalift.service_schedules, metalift.service_schedule_events, metalift.service_records, metalift.service_reminder_outbox TO metalift_app;
 GRANT SELECT, INSERT, UPDATE ON metalift.technical_contacts, metalift.handover_supports TO metalift_app;
 GRANT SELECT, INSERT, UPDATE ON metalift.ai_instruction_executions, metalift.ai_instruction_execution_attempts TO metalift_app;
+GRANT SELECT, INSERT, UPDATE ON metalift.guest_registration_challenges TO metalift_app;
+GRANT SELECT, INSERT, UPDATE ON metalift.guest_sms_outbox TO metalift_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON metalift.guest_registration_idempotency TO metalift_app;
+GRANT SELECT, INSERT, UPDATE ON metalift.guest_notifications TO metalift_app;
 GRANT INSERT ON metalift.contract_creation_requests TO metalift_app;
 GRANT INSERT ON metalift.project_requests, metalift.projects TO metalift_app;
 GRANT UPDATE (stage, customer_id) ON metalift.projects TO metalift_app;

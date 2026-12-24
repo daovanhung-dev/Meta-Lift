@@ -23,6 +23,7 @@ from app.modules.admin.shared import (
     _validate_idempotency_key,
 )
 from app.modules.auth.api_au01_login.validate import normalize_identifier
+from app.modules.guest.shared import enqueue_initial_survey_notifications
 
 router = APIRouter(prefix="/sale", tags=["sale"])
 
@@ -1046,6 +1047,7 @@ def link_customer_account(
                WHERE id = :customer_id AND customer_account_id IS NULL""",
             {"account_id": account["id"], "customer_id": project["customer_id"]},
         )
+        enqueue_initial_survey_notifications(db, project_id=project_id, settings=settings)
         _audit_sale(db, principal.user_id, "CUSTOMER_PROJECT_LINKED", "PROJECT", project_id)
         if key is None:
             raise RuntimeError("Thiếu idempotency key sau validation.")

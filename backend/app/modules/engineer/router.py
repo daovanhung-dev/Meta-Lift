@@ -24,6 +24,7 @@ from app.modules.admin.shared import (
     _replayed_response,
     _validate_idempotency_key,
 )
+from app.modules.guest.shared import enqueue_initial_survey_notifications
 
 router = APIRouter(prefix="/engineer", tags=["engineer"])
 
@@ -397,6 +398,13 @@ def create_visit_schedule(
         if payload.purpose in {"PIT", "CONSTRUCTION_CHECK"}:
             _enqueue_visit_reminders(
                 db, schedule["scheduleId"], principal.user_id, payload.scheduled_at, settings
+            )
+        elif payload.purpose == "INITIAL_SURVEY":
+            enqueue_initial_survey_notifications(
+                db,
+                project_id=project_id,
+                schedule_id=schedule["scheduleId"],
+                settings=settings,
             )
         _audit_engineer(
             db,

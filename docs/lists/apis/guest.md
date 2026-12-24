@@ -18,7 +18,7 @@ Dịch vụ xác thực chung quản lý thông tin đăng nhập và access tok
 
 ### 1.1. Luồng nghiệp vụ được hỗ trợ
 
-1. Khách hàng đăng ký bằng họ tên và số điện thoại; xác minh số điện thoại trước khi tài khoản role=CUSTOMER được tạo hoặc nhận diện.
+1. Khách hàng đăng ký bằng họ tên, số điện thoại và password; xác minh số điện thoại trước khi tài khoản role=CUSTOMER được tạo hoặc nhận diện.
 2. Sale liên kết tài khoản Khách hàng đã xác minh với Project có cùng số điện thoại chủ nhà.
 3. Khách hàng xem danh sách, chi tiết, giai đoạn, tiến độ, công trình, lịch và Kỹ thuật đang phụ trách các Project được liên kết.
 4. Khách hàng nhận thông báo lịch khảo sát ban đầu; thông báo không chặn khảo sát hoặc tiến độ.
@@ -43,8 +43,9 @@ Dịch vụ xác thực chung quản lý thông tin đăng nhập và access tok
 | Chủ đề | Quy tắc chuẩn |
 |---|---|
 | Danh tính | “Guest” là nhóm API cho tài khoản Khách hàng đã đăng ký, không phải caller ẩn danh. Role trong token và UserAccount là CUSTOMER. |
-| Đăng ký | Xác minh số điện thoại bằng mã OTP gửi SMS; số điện thoại chuẩn E.164 và duy nhất trên hệ thống. |
-| Tài khoản đã tồn tại | Chỉ kiểm tra kết quả sau khi xác minh OTP. Nếu đã có tài khoản CUSTOMER, trả lại tài khoản đó; không tạo tài khoản trùng. Không chuyển role tài khoản khác sang CUSTOMER. |
+| Đăng ký | Xác minh số điện thoại bằng mã OTP; password được băm Argon2id và số điện thoại dùng E.164. |
+| Gửi OTP | API ghi payload mã hóa vào SMS outbox và trả 202; provider/worker chịu trách nhiệm gửi SMS khi được cấu hình. |
+| Tài khoản đã tồn tại | Sau khi xác minh OTP, tài khoản CUSTOMER được đặt password mới và trả accountCreated=false. Không tạo tài khoản trùng hoặc chuyển role tài khoản khác sang CUSTOMER. |
 | Cấp token | API Guest không đăng nhập, cấp mới hoặc thu hồi token. Các thao tác đó thuộc dịch vụ xác thực chung. |
 | Liên kết Project | Project chỉ xuất hiện khi có CustomerProjectLink tới userId hiện tại. Mỗi Project có tối đa một tài khoản Khách hàng được liên kết. |
 | Giai đoạn Project | Dùng chung enum HANDOVER, INITIAL_SURVEY, CONSTRUCTION_TO_OH, INSTALLATION, COMPLETED với API Sale/Kỹ thuật. |
@@ -86,6 +87,7 @@ Mọi query from/to dùng DateTime ISO 8601 có offset và bao gồm cả hai bi
 - Mọi response có traceId và errors. Response danh sách có meta.pagination; danh sách rỗng vẫn trả HTTP 200.
 - Request JSON dùng Content-Type: application/json; charset=utf-8 và Accept: application/json.
 - Mọi POST/PATCH/PUT yêu cầu Idempotency-Key. Server lưu kết quả 24 giờ; cùng key/cùng payload trả kết quả đã lưu, cùng key/khác payload trả 409 ML-REQ-007.
+- API đăng ký/gửi lại OTP chỉ xác nhận challenge đã được ghi vào outbox; 202 không khẳng định SMS đã được gửi hoặc nhận.
 - Ghi audit cho đăng ký, xác minh, đánh giá và đánh dấu thông báo đã đọc. Audit không chứa OTP, access token hoặc nội dung xác thực bí mật.
 - Client xử lý theo HTTP status và businessCode, không rẽ nhánh theo message. Không retry tự động lỗi 409/422.
 
@@ -97,9 +99,9 @@ Trong cột Request, Path là tham số đường dẫn, Query là tham số tru
 
 | STT | Tên API | Endpoint | Response | Request | Mục đích của API |
 |---:|---|---|---|---|---|
-| 1 | Bắt đầu đăng ký tài khoản Khách hàng | POST /api/v1/guest/registrations | 202 · ML-COM-002 · GuestRegistrationChallenge | Body: fullName, phone | Tạo challenge đăng ký và gửi mã OTP đến số điện thoại để xác minh quyền sở hữu. |
-| 2 | Xác minh số điện thoại và hoàn tất đăng ký | POST /api/v1/guest/registrations/{registrationId}/verification | 201 · ML-COM-001 khi tạo tài khoản; 200 · ML-COM-000 nếu CUSTOMER đã tồn tại · GuestRegistrationResult | Path: registrationId; Body: code | Xác minh OTP; tạo hoặc nhận diện tài khoản CUSTOMER để Sale có thể liên kết tài khoản với Project. |
-| 3 | Gửi lại mã xác minh | POST /api/v1/guest/registrations/{registrationId}/resend-code | 202 · ML-COM-002 · GuestRegistrationChallenge | Path: registrationId; không có body | Gửi mã mới cho challenge còn hiệu lực theo giới hạn tần suất. |
+| 1 | Bắt đầu đăng ký tài khoản Khách hàng | POST /api/v1/guest/registrations | 202 · ML-COM-002 · GuestRegistrationChallenge | Body: fullName, phone, password | Tạo challenge và lưu SMS payload mã hóa vào outbox để xác minh quyền sở hữu số điện thoại. |
+| 2 | Xác minh số điện thoại và hoàn tất đăng ký | POST /api/v1/guest/registrations/{registrationId}/verification | 201 · ML-COM-001 khi tạo tài khoản; 200 · ML-COM-000 nếu CUSTOMER đã tồn tại · GuestRegistrationResult | Path: registrationId; Body: code | Xác minh OTP; tạo Customer mới hoặc đặt lại password cho Customer hiện có để đăng nhập qua AU01. |
+| 3 | Gửi lại mã xác minh | POST /api/v1/guest/registrations/{registrationId}/resend-code | 202 · ML-COM-002 · GuestRegistrationChallenge | Path: registrationId; không có body | Ghi mã mới vào outbox cho challenge còn hiệu lực theo giới hạn tần suất. |
 | 4 | Lấy phiên Khách hàng hiện tại | GET /api/v1/guest/session | 200 · ML-COM-000 · GuestSession | Không có body | Trả danh tính CUSTOMER và số Project đã được liên kết để client dựng giao diện đúng phạm vi. |
 
 ### 4.2. Project, tiến độ, lịch và Kỹ thuật
@@ -136,7 +138,8 @@ Các object dưới đây nằm trong data của response envelope chung. ID là
 ~~~text
 CreateGuestRegistrationRequest {
   fullName: String,
-  phone: String
+  phone: String,
+  password: SecretString
 }
 
 GuestRegistrationChallenge {
@@ -170,9 +173,9 @@ GuestSession {
 }
 ~~~
 
-fullName được trim trước lưu và có độ dài 1–120 ký tự Unicode. phone phải ở dạng E.164. Mã OTP gồm 6 chữ số, hết hạn sau 5 phút; challenge hết hạn sau 15 phút. Mỗi challenge cho tối đa 5 lần xác minh; gửi lại cách nhau tối thiểu 60 giây và tối đa 5 lần trong một giờ trên cùng số điện thoại. Mã OTP chỉ được so sánh ở server và không xuất hiện trong response hoặc audit.
+fullName được trim trước lưu và có độ dài 1–120 ký tự Unicode. phone phải ở dạng E.164. Password dài 12–1024 ký tự và chỉ lưu dạng Argon2id hash. Mã OTP gồm 6 chữ số, hết hạn sau 5 phút; challenge hết hạn sau 15 phút. Mỗi challenge cho tối đa 5 lần xác minh; gửi lại cách nhau tối thiểu 60 giây và tối đa 5 lần trong một giờ trên cùng số điện thoại. Mã OTP được lưu dạng HMAC trong challenge, payload outbox được mã hóa và OTP không xuất hiện trong response hoặc audit.
 
-Nếu phone chưa có tài khoản, xác minh thành công tạo UserAccount hoạt động với role=CUSTOMER. Nếu đã có CUSTOMER, response trả accountCreated=false và thông tin tối thiểu của chính tài khoản đó. Nếu phone thuộc tài khoản role khác, challenge không tạo hoặc đổi role; sau khi xác minh hợp lệ, server trả 409 ML-RESOURCE-002. API xác minh không trả access token; client đăng nhập qua dịch vụ xác thực chung.
+Nếu phone chưa có tài khoản, xác minh thành công tạo UserAccount hoạt động với role=CUSTOMER và password đã đăng ký. Nếu đã có CUSTOMER đang hoạt động, OTP hợp lệ đặt password mới, trả accountCreated=false và giữ nguyên displayName. Tài khoản CUSTOMER đã bị vô hiệu hóa vẫn bị vô hiệu hóa. Nếu phone thuộc tài khoản role khác, challenge không tạo hoặc đổi role; sau khi xác minh hợp lệ, server trả 409 ML-RESOURCE-002. API xác minh không trả access token; client đăng nhập qua AU01 bằng phone và password.
 
 ### 5.2. Project và tiến độ
 
@@ -311,8 +314,8 @@ Thông báo chỉ được trả cho người nhận là userId hiện tại. Đ
 
 | STT | Path / Query | Body | Quy tắc xử lý |
 |---:|---|---|---|
-| 1 | — | fullName, phone | Tạo challenge cho phone E.164; không trả mã OTP. Cùng một số điện thoại chưa tạo nhiều challenge hoạt động song song. |
-| 2 | registrationId | code | Mã phải đúng challenge, còn hiệu lực, chưa bị khóa và chưa vượt 5 lần nhập. Tạo tài khoản CUSTOMER hoặc nhận diện tài khoản CUSTOMER đã xác minh. |
+| 1 | — | fullName, phone, password | Tạo challenge cho phone E.164; không trả mã OTP. Cùng một số điện thoại chưa tạo nhiều challenge hoạt động song song. |
+| 2 | registrationId | code | Mã phải đúng challenge, còn hiệu lực, chưa bị khóa và chưa vượt 5 lần nhập. Tạo tài khoản CUSTOMER hoặc đặt lại password cho CUSTOMER hiện có. |
 | 3 | registrationId | — | Chỉ gửi lại khi challenge còn hiệu lực, đã qua 60 giây và chưa vượt 5 lần/giờ. |
 | 4 | — | — | Yêu cầu token hợp lệ và role=CUSTOMER. |
 | 5 | stage?, page?, pageSize? | — | Chỉ trả liên kết Project của caller; stage dùng enum Project chung. |
@@ -350,7 +353,7 @@ Tất cả thao tác ghi gắn actor từ token nếu đã xác thực, hoặc r
 | ML-COM-000 | 200 | Đọc thành công, đánh dấu đọc hoặc xác minh đã có tài khoản CUSTOMER. |
 | ML-COM-001 | 201 | Tạo tài khoản CUSTOMER hoặc VisitFeedback mới. |
 | ML-COM-002 | 202 | Challenge OTP đã được nhận để gửi/xử lý nền. |
-| ML-REQ-002 | 422 | Thiếu fullName, phone hoặc code bắt buộc. |
+| ML-REQ-002 | 422 | Thiếu fullName, phone, password hoặc code bắt buộc. |
 | ML-REQ-003 | 422 | Phone/code sai định dạng hoặc comment quá giới hạn. |
 | ML-REQ-004 | 400 | Query filter hoặc phân trang không hợp lệ. |
 | ML-REQ-007 | 409 | Idempotency-Key đã được dùng với payload khác. |
@@ -391,14 +394,14 @@ POST /api/v1/guest/registrations
 Content-Type: application/json; charset=utf-8
 Idempotency-Key: guest-register-001
 
-{"fullName":"Trần Bình","phone":"+84901234567"}
+{"fullName":"Trần Bình","phone":"+84901234567","password":"Example-Customer-Password-123!"}
 ~~~
 
 ~~~json
 {
   "success": true,
   "businessCode": "ML-COM-002",
-  "message": "Đã gửi mã xác minh.",
+  "message": "Challenge đăng ký đã được lưu; SMS đang chờ cấu hình provider.",
   "data": {
     "registrationId": "reg_701",
     "phoneMasked": "+8490*****67",
@@ -448,7 +451,7 @@ POST /api/v1/guest/registrations/reg_701/resend-code
 Idempotency-Key: guest-resend-002
 ~~~
 
-Response thành công dùng ML-COM-002 và trả challenge mới với codeExpiresAt/resendAvailableAt mới. Không trả OTP trong response.
+Response thành công dùng ML-COM-002 và trả challenge mới với codeExpiresAt/resendAvailableAt mới. Mã được ghi vào outbox chờ provider; API không trả OTP và không khẳng định SMS đã được gửi.
 
 ### API 4 — Lấy phiên Khách hàng
 

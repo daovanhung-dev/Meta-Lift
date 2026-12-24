@@ -17,9 +17,11 @@ class SettingsConstants:
 
     success: str = "ML-COM-000"
     created: str = "ML-COM-001"
+    accepted: str = "ML-COM-002"
     malformed_request: str = "ML-REQ-001"
     required_field_missing: str = "ML-REQ-002"
     invalid_field: str = "ML-REQ-003"
+    invalid_query: str = "ML-REQ-004"
     idempotency_conflict: str = "ML-REQ-007"
     idempotency_key_required: str = "ML-REQ-009"
     method_not_allowed: str = "ML-REQ-010"
@@ -40,6 +42,12 @@ class SettingsConstants:
     system_error: str = "ML-SYS-001"
     system_unavailable: str = "ML-SYS-002"
     idempotency_ttl_hours: int = 24
+    guest_otp_ttl_seconds: int = 300
+    guest_registration_ttl_seconds: int = 900
+    guest_otp_max_attempts: int = 5
+    guest_otp_resend_interval_seconds: int = 60
+    guest_otp_max_resends_per_hour: int = 5
+    guest_password_min_length: int = 12
     business_timezone: str = "Asia/Ho_Chi_Minh"
     gps_max_distance_meters: int = 50
     media_max_upload_bytes: int = 10_485_760
@@ -90,6 +98,9 @@ class SettingsConstants:
     visit_rejected: str = "ML-VISIT-004"
     visit_feedback_created: str = "ML-VISIT-005"
     notification_read: str = "ML-NOTIFY-002"
+    guest_initial_survey_notification_message: str = (
+        "Lịch khảo sát ban đầu đã được lên lịch. Mở ứng dụng để xem chi tiết."
+    )
     ai_instruction_created: str = "ML-AI-003"
 
     jwt_algorithm: str = "HS256"

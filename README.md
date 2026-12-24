@@ -46,13 +46,17 @@ Access token có hạn mặc định 15 phút. Refresh token opaque được xoa
 
 ## Database
 
-- [Schema PostgreSQL](infra/metalift_schema.sql) tạo các bảng nền account, auth, audit và idempotency. Compose tiếp tục áp dụng [migration Admin](infra/migrations/20261225_admin_api_workflows.sql) trước khi cấp quyền cho role ứng dụng.
+- [Schema PostgreSQL](infra/metalift_schema.sql) tạo các bảng nền account, auth, audit và idempotency. Compose áp dụng các migration Admin và Guest theo thứ tự trước khi cấp quyền cho role ứng dụng.
 - Role ứng dụng được khởi tạo từ [script Compose](infra/001_app_role.sh) với quyền giới hạn trên các bảng cần dùng.
 
 Với volume đã khởi tạo, áp dụng migration tiến tới bằng tài khoản quản trị. Migration có thể chạy lại an toàn và không xóa dữ liệu account hiện hữu.
 
     docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20261224_employee_creation.sql
     docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20261225_admin_api_workflows.sql
+    docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20261226_admin_api_audit_and_read_support.sql
+    docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20261227_admin_domain_sources.sql
+    docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20261228_guest_apis.sql
+    docker compose exec -T postgres sh /docker-entrypoint-initdb.d/005_app_role.sh
 
 Init scripts chỉ chạy khi PostgreSQL tạo volume mới. Với volume hiện hữu, chạy lần lượt các migration theo thứ tự trên bằng tài khoản quản trị; chúng không xóa hoặc reset dữ liệu.
 
