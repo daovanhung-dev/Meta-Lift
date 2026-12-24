@@ -21,7 +21,7 @@ docker compose ps
 
 Client lấy base URL từ cấu hình build hoặc runtime. Mobile dùng `API_BASE_URL`; website nên dùng cấu hình môi trường frontend tương ứng. Môi trường phát triển local có thể trỏ về backend local.
 
-Có thể đổi SERVER_PORT và POSTGRES_PORT trong .env. Docker tự khởi tạo schema nghiệp vụ, xác thực và bảng phiên refresh token trong volume mới. Volume duy trì dữ liệu qua restart. Service backend sử dụng role `metalift_app` với quyền giới hạn trên các bảng xác thực.
+Có thể đổi SERVER_PORT và POSTGRES_PORT trong .env. Docker khởi tạo các bảng account, xác thực, audit và idempotency khi tạo volume mới. Volume duy trì dữ liệu qua restart. Service backend sử dụng role `metalift_app` với quyền giới hạn trên các bảng ứng dụng cần dùng.
 
 ## Tạo tài khoản và đăng nhập
 
@@ -44,19 +44,13 @@ Access token có hạn mặc định 15 phút. Refresh token opaque được xoa
 
 ## Database
 
-- [Schema nghiệp vụ](infra/metalift_schema.sql) gồm các bảng từ Class Diagram V1.1, theo giả định thiết kế ghi trong file.
-- [SQL xác thực](infra/001_auth.sql) bổ sung thông tin đăng nhập, unique index và bộ đếm giới hạn đăng nhập.
-- [SQL phiên refresh token](infra/003_auth_refresh_tokens.sql) lưu hash token và lịch sử xoay để phát hiện replay.
+- [Schema PostgreSQL](infra/metalift_schema.sql) là DDL đầy đủ dùng khi khởi tạo volume mới, gồm account, auth, audit và idempotency.
+- Role ứng dụng được khởi tạo từ [script Compose](infra/001_app_role.sh) với quyền giới hạn trên các bảng cần dùng.
 
-Với volume đã khởi tạo từ schema nghiệp vụ, áp dụng SQL nâng cấp bằng tài khoản quản trị và cấp quyền ứng dụng cho bảng mới. Các SQL migration có thể chạy lại an toàn.
+Với volume đã khởi tạo, áp dụng migration tiến tới bằng tài khoản quản trị. Migration có thể chạy lại an toàn và không xóa dữ liệu account hiện hữu.
 
-```bash
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/001_auth.sql
-docker compose exec postgres sh /docker-entrypoint-initdb.d/002_app_role.sh
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/003_auth_refresh_tokens.sql
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/004_auth_refresh_role.sql
-```
+    docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20261224_employee_creation.sql
 
-Khi đổi mật khẩu role ứng dụng trên volume có sẵn, cập nhật .env, tạo lại container postgres để nạp biến môi trường mới, chạy script cấp quyền ở trên rồi tạo lại container server.
+Init scripts chỉ chạy khi PostgreSQL tạo volume mới. Migration trên được chạy riêng với volume hiện hữu; không cần xóa volume hoặc khởi tạo lại PostgreSQL.
 
 Xem [README backend](backend/README.md) để chạy các quality gate bằng uv.

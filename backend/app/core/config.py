@@ -16,9 +16,12 @@ class SettingsConstants:
     """Chứa các hằng số nền tảng cố định, không lấy giá trị từ môi trường."""
 
     success: str = "ML-COM-000"
+    created: str = "ML-COM-001"
     malformed_request: str = "ML-REQ-001"
     required_field_missing: str = "ML-REQ-002"
     invalid_field: str = "ML-REQ-003"
+    idempotency_conflict: str = "ML-REQ-007"
+    idempotency_key_required: str = "ML-REQ-009"
     method_not_allowed: str = "ML-REQ-010"
     not_acceptable: str = "ML-REQ-011"
     resource_not_found: str = "ML-RESOURCE-001"
@@ -31,8 +34,10 @@ class SettingsConstants:
     login_window_seconds: int = 900
     login_roles: tuple[str, ...] = ("ADMIN", "SALE", "TECHNICIAN", "CUSTOMER")
     permission_denied: str = "ML-AUTH-004"
+    resource_conflict: str = "ML-RESOURCE-002"
     system_error: str = "ML-SYS-001"
     system_unavailable: str = "ML-SYS-002"
+    idempotency_ttl_hours: int = 24
 
     jwt_algorithm: str = "HS256"
     jwt_reserved_claims: frozenset[str] = frozenset({"aud", "exp", "iat", "iss", "nbf"})

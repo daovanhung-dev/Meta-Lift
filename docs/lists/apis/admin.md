@@ -1,9 +1,12 @@
 # META LIFT — Đặc tả API Admin
 
-**DocID:** ML-API-ADMIN-01 · **Phiên bản:** 1.2  
+**DocID:** ML-API-ADMIN-01 · **Phiên bản:** 1.3
+
 **Trạng thái:** Tài liệu chuẩn API Admin  
-**Ngày:** 2026-12-05  
-**Căn cứ nghiệp vụ:** [`docs/bd.md`](../../bd.md); UC, AC, Class Diagram và Sequence Diagram V1.1 trong [`docs/diagrams/`](../../diagrams/)
+
+**Ngày:** 2026-12-24
+
+**Căn cứ nghiệp vụ:** [`docs/bd/bd.md`](../../bd/bd.md); UC, AC, Class Diagram và Sequence Diagram V1.1 trong [`docs/diagrams/`](../../diagrams/)
 
 ## 1. Mục tiêu và phạm vi
 
@@ -118,7 +121,13 @@ Trong cột **Request**, `Path` là tham số đường dẫn, `Query` là tham 
 | 26 | Chi tiết yêu cầu chỉ thị AI | `GET /api/v1/admin/ai/instruction-requests/{requestId}` | `200 · ML-COM-000 · AIInstructionRequest` | `Path: requestId` | Đọc câu hỏi, tình hình AI gắn kèm và chỉ thị đã ghi nếu có. Truy vết: UC-G01, UC-G02, CL-33–CL-35. |
 | 27 | Gửi chỉ thị cho AI | `POST /api/v1/admin/ai/instruction-requests/{requestId}/instructions` | `201 · ML-AI-003 · AdminInstruction` | `Path: requestId`; `Body: AdminInstructionCommand` | Ghi một chỉ thị cho yêu cầu đang chờ và chuyển yêu cầu sang `ANSWERED`. Chỉ thị được chuyển về AI để tiếp nhận; API không ra lệnh AI tự thi hành. Truy vết: UC-G02, SD-11.09–SD-11.10, CL-32, CL-35. |
 
-### 3.10. Kết quả theo nhánh command
+### 3.10. Tạo account nhân viên
+
+| STT | Tên API | Endpoint | Response | Request | Mục đích của API |
+|---:|---|---|---|---|---|
+| 28 | Tạo account nhân viên | `POST /api/v1/admin/employees` | `201 · ML-COM-001 · EmployeeCreated` | Header: `Idempotency-Key`; Body: `CreateEmployeeRequest` | Tạo account đang hoạt động cho SALE hoặc TECHNICIAN. Người gọi phải là Admin; API không tạo ADMIN hoặc CUSTOMER. Mật khẩu ban đầu được băm Argon2id và không trả lại. |
+
+### 3.11. Kết quả theo nhánh command
 
 Các code trong bảng danh mục API là các kết quả thành công có thể trả về tùy nội dung command; quyết định nghiệp vụ bị từ chối vẫn là response thành công nếu trạng thái đã được ghi.
 
@@ -734,6 +743,18 @@ AdminInstruction {
 | 26 | Path `requestId` | string opaque | Định danh yêu cầu chỉ thị AI cần xem. |
 | 27 | Path `requestId`; body `content` | string | Nội dung chỉ thị bắt buộc, không rỗng; body theo `AdminInstructionCommand`. |
 
+### 4.10. Account nhân viên
+
+CreateEmployeeRequest gồm displayName, role, password, username tùy chọn và phone tùy chọn. Mật khẩu dài 12–1024 ký tự, chỉ được dùng để tạo Argon2id hash; server không lưu nội dung rõ.
+
+Header `Idempotency-Key` bắt buộc, dài 1–128 ký tự ASCII hiển thị. Key được giới hạn theo actor và operation; cùng request được phát lại kết quả trong 24 giờ, còn payload khác với key cũ trả `409 · ML-REQ-007`.
+
+EmployeeCreated gồm employeeId, displayName, role, username, phone, isActive và createdAt. Không trả password hoặc passwordHash.
+
+displayName phải có nội dung sau khi trim. role chỉ nhận SALE hoặc TECHNICIAN. password dài từ 12 đến 1024 ký tự. Cần ít nhất một định danh username hoặc phone. username tuân định dạng đăng nhập hiện tại; phone được chuẩn hóa E.164.
+
+Auth hiện chỉ lưu role, chưa có adminScope; endpoint yêu cầu account active có role ADMIN.
+
 ## 5. Trạng thái và quy tắc xử lý
 
 | Đối tượng | Trạng thái/quy tắc chuẩn |
@@ -774,6 +795,8 @@ Lỗi trả theo envelope tại [`responses.md`](../core/responses.md). Các mã
 | `ML-AI-103` | 422 | Nội dung chỉ thị rỗng. |
 
 Các lỗi hạ tầng và giao thức dùng mã chung từ core: `ML-REQ-001`, `ML-REQ-005`–`ML-REQ-012` cho format, header, media, dung lượng, idempotency, rate limit, method, content negotiation và timeout nhận request; `ML-AUTH-001`–`ML-AUTH-003` cho xác thực; `ML-RESOURCE-002`/`004` cho trùng resource hoặc xung đột phiên bản; `ML-SYS-001`–`ML-SYS-004` cho lỗi nội bộ và dịch vụ phụ thuộc. HTTP status, retry và envelope của từng mã được chuẩn hóa tại [`responses.md`](../core/responses.md) và [`business_codes.md`](../core/business_codes.md).
+
+Với API 28, thiếu hoặc sai Idempotency-Key trả 400 ML-REQ-009; trùng username hoặc phone trả 409 ML-RESOURCE-002; cùng key nhưng request khác trả 409 ML-REQ-007. Các lỗi xác thực và validation dùng mã chuẩn tại phần trên.
 
 ## 7. Truy vết nghiệp vụ
 
@@ -1934,6 +1957,43 @@ Idempotency-Key: 3ed2e39e-901e-4c94-9e3f-000000000027
   "errors": []
 }
 ```
+
+### API 28 — Tạo account nhân viên
+
+Request:
+
+    POST /api/v1/admin/employees
+    Authorization: Bearer <accessToken>
+    Content-Type: application/json; charset=utf-8
+    Idempotency-Key: 03c6a7f1-22f5-4aa0-b7c6-6b38f25ca028
+
+    {
+      "displayName": "Nguyễn Hoàng Nam",
+      "role": "TECHNICIAN",
+      "username": "hoang.nam",
+      "phone": "0901234567",
+      "password": "initial-password-12"
+    }
+
+Response — HTTP 201:
+
+    {
+      "success": true,
+      "businessCode": "ML-COM-001",
+      "message": "Đã tạo nhân viên.",
+      "data": {
+        "employeeId": "550e8400-e29b-41d4-a716-446655440000",
+        "displayName": "Nguyễn Hoàng Nam",
+        "role": "TECHNICIAN",
+        "username": "hoang.nam",
+        "phone": "+84901234567",
+        "isActive": true,
+        "createdAt": "2026-12-24T09:30:00+07:00"
+      },
+      "meta": {},
+      "traceId": "tr_admin_028",
+      "errors": []
+    }
 
 ## 9. Nguyên tắc triển khai
 

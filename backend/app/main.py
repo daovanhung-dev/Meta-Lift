@@ -17,6 +17,10 @@ from app.core.config import Settings, get_settings
 from app.core.database import build_engine, build_session_factory
 from app.core.middleware import TraceIdMiddleware
 from app.core.responses import ErrorDetail, error_response
+from app.core.security.authorization import (
+    AuthenticationError,
+    authentication_error_handler,
+)
 from app.core.trace import get_trace_id
 
 logger = logging.getLogger("metalift.api")
@@ -181,6 +185,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.add_exception_handler(StarletteHTTPException, _http_exception_handler)
     app.add_exception_handler(RequestValidationError, _validation_exception_handler)
+    app.add_exception_handler(AuthenticationError, authentication_error_handler)
     app.add_exception_handler(Exception, _unhandled_exception_handler)
     app.include_router(health_router)
     app.include_router(api_v1_router)
