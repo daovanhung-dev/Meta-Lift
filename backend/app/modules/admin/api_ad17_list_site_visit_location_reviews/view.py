@@ -41,7 +41,8 @@ def list_location_reviews(
         "to_at": to_at,
     }
     where = """v.review_status = :status
-        AND (v.gps_status = 'MISSING' OR v.distance_meters > :gps_threshold)
+        AND (v.gps_status = 'MISSING' OR v.distance_meters > :gps_threshold
+             OR latest_check.accuracy_meters > :gps_threshold)
         AND (CAST(:project_id AS UUID) IS NULL OR v.project_id = :project_id)
         AND (CAST(:technician_id AS UUID) IS NULL OR v.technician_id = :technician_id)
         AND (CAST(:from_at AS TIMESTAMPTZ) IS NULL OR v.visited_at >= :from_at)

@@ -72,6 +72,34 @@ from app.modules.auth.api_au01_login.models import LoginRequest
 from app.modules.auth.api_au01_login.view import login
 from app.modules.auth.api_au02_refresh.models import RefreshRequest
 from app.modules.auth.api_au02_refresh.view import refresh_tokens
+from app.modules.engineer.api_en01_get_engineer_session.view import get_engineer_session
+from app.modules.engineer.api_en02_get_engineer_overview.view import get_engineer_overview
+from app.modules.engineer.api_en03_list_engineer_projects.view import list_engineer_projects
+from app.modules.engineer.api_en04_get_engineer_project.view import get_engineer_project
+from app.modules.engineer.api_en05_get_site_location.view import get_site_location
+from app.modules.engineer.api_en06_update_site_location.view import update_site_location
+from app.modules.engineer.api_en07_list_project_visit_schedules.view import (
+    list_project_visit_schedules,
+)
+from app.modules.engineer.api_en09_get_visit_schedule.view import (
+    get_visit_schedule as get_engineer_visit_schedule,
+)
+from app.modules.engineer.api_en12_get_site_visit.view import (
+    get_site_visit as get_engineer_site_visit,
+)
+from app.modules.engineer.api_en17_get_installation_plan.view import get_installation_plan
+from app.modules.engineer.api_en23_list_service_schedules.view import (
+    list_service_schedules as list_engineer_service_schedules,
+)
+from app.modules.engineer.api_en24_get_service_schedule.view import (
+    get_service_schedule as get_engineer_service_schedule,
+)
+from app.modules.engineer.api_en25_list_engineer_notifications.view import (
+    list_engineer_notifications,
+)
+from app.modules.engineer.api_en26_mark_engineer_notification_read.view import (
+    mark_engineer_notification_read,
+)
 from app.modules.engineer.router import router as engineer_router
 from app.modules.guest.router import router as guest_router
 from app.modules.sale.media import media_router
@@ -438,7 +466,7 @@ router.add_api_route(
 )
 router.add_api_route(
     "/admin/visit-schedules/{scheduleId}",
-    get_visit_schedule,
+    get_engineer_visit_schedule,
     methods=["GET"],
     response_model=ApiResponse,
     status_code=200,
@@ -462,7 +490,7 @@ router.add_api_route(
 )
 router.add_api_route(
     "/admin/site-visits/{siteVisitId}",
-    get_site_visit,
+    get_engineer_site_visit,
     methods=["GET"],
     response_model=ApiResponse,
     status_code=200,
@@ -567,7 +595,7 @@ router.add_api_route(
 )
 router.add_api_route(
     "/admin/maintenance-schedules",
-    list_service_schedules,
+    list_engineer_service_schedules,
     methods=["GET"],
     response_model=ApiResponse,
     status_code=200,
@@ -575,7 +603,7 @@ router.add_api_route(
 )
 router.add_api_route(
     "/admin/maintenance-schedules/{scheduleId}",
-    get_service_schedule,
+    get_engineer_service_schedule,
     methods=["GET"],
     response_model=ApiResponse,
     status_code=200,
@@ -595,3 +623,117 @@ router.include_router(sale_router)
 router.include_router(media_router)
 router.include_router(engineer_router)
 router.include_router(guest_router)
+
+# Đăng ký các API Engineer đọc dữ liệu và cập nhật vị trí theo contract.
+router.add_api_route(
+    "/engineer/session",
+    get_engineer_session,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["engineer"],
+)
+router.add_api_route(
+    "/engineer/overview",
+    get_engineer_overview,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["engineer"],
+)
+router.add_api_route(
+    "/engineer/projects",
+    list_engineer_projects,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["engineer"],
+)
+router.add_api_route(
+    "/engineer/projects/{projectId}",
+    get_engineer_project,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["engineer"],
+)
+router.add_api_route(
+    "/engineer/projects/{projectId}/sites/{siteId}/location",
+    get_site_location,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["engineer"],
+)
+router.add_api_route(
+    "/engineer/projects/{projectId}/sites/{siteId}/location",
+    update_site_location,
+    methods=["PATCH"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["engineer"],
+)
+router.add_api_route(
+    "/engineer/projects/{projectId}/visit-schedules",
+    list_project_visit_schedules,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["engineer"],
+)
+router.add_api_route(
+    "/engineer/visit-schedules/{scheduleId}",
+    get_visit_schedule,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["engineer"],
+)
+router.add_api_route(
+    "/engineer/site-visits/{siteVisitId}",
+    get_site_visit,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["engineer"],
+)
+router.add_api_route(
+    "/engineer/projects/{projectId}/installation-plan",
+    get_installation_plan,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["engineer"],
+)
+router.add_api_route(
+    "/engineer/service-schedules",
+    list_service_schedules,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["engineer"],
+)
+router.add_api_route(
+    "/engineer/service-schedules/{serviceScheduleId}",
+    get_service_schedule,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["engineer"],
+)
+router.add_api_route(
+    "/engineer/notifications",
+    list_engineer_notifications,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["engineer"],
+)
+router.add_api_route(
+    "/engineer/notifications/{notificationId}/read",
+    mark_engineer_notification_read,
+    methods=["POST"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["engineer"],
+)

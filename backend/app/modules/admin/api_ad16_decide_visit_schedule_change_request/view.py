@@ -1,6 +1,6 @@
 """View điều phối API 16 Admin."""
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
 from typing import Annotated
 from uuid import UUID
 from zoneinfo import ZoneInfo
@@ -185,10 +185,13 @@ def _decide_schedule_command(
                 reminder_series = {"status": "ACTIVE", "dayCount": 3}
                 business_timezone = ZoneInfo(settings.constants.business_timezone)
                 local_date = new_time.astimezone(business_timezone).date()
-                today = datetime.now(business_timezone).date()
+                now_local = datetime.now(business_timezone)
                 for days_before in (3, 2, 1):
                     reminder_date = local_date - timedelta(days=days_before)
-                    if reminder_date >= today:
+                    reminder_time = datetime.combine(
+                        reminder_date, time(9, 0), tzinfo=business_timezone
+                    )
+                    if reminder_time > now_local:
                         execute_query(
                             db,
                             query.SQL_012,
@@ -227,6 +230,15 @@ def _decide_schedule_command(
                 "actor_id": principal.user_id,
                 "id": request_id,
             },
+        )
+        execute_query(
+            db,
+            """INSERT INTO metalift.engineer_notifications
+               (recipient_technician_id, kind, message, reference_type, reference_id)
+               VALUES (:technician_id, 'SCHEDULE_DECISION',
+                       'Admin đã xử lý yêu cầu đổi hoặc hủy lịch.',
+                       'SCHEDULE_CHANGE_REQUEST', :request_id)""",
+            {"technician_id": original["technician_id"], "request_id": request_id},
         )
         _audit(
             db,

@@ -25,7 +25,7 @@ SQL_005 = """
 SQL_006 = """
                 UPDATE metalift.reminder_outbox SET status = 'SUPERSEDED'
                 WHERE series_id IN (SELECT id FROM metalift.reminder_series
-                    WHERE schedule_id = :schedule_id)
+                    WHERE schedule_id = :schedule_id) AND status = 'PENDING'
                 """
 
 SQL_007 = """
@@ -57,7 +57,7 @@ SQL_010 = """
 SQL_011 = """
                 UPDATE metalift.reminder_outbox SET status = 'SUPERSEDED'
                 WHERE series_id IN (SELECT id FROM metalift.reminder_series
-                    WHERE schedule_id = :schedule_id)
+                    WHERE schedule_id = :schedule_id) AND status = 'PENDING'
                 """
 
 SQL_012 = """

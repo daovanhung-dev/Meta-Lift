@@ -1,6 +1,18 @@
 """Các câu SQL phục vụ API này."""
 
-SQL_001 = """SELECT * FROM metalift.site_visits WHERE id = :id FOR UPDATE"""
+SQL_001 = """
+SELECT v.*, latest_check.accuracy_meters AS latest_accuracy_meters
+FROM metalift.site_visits v
+LEFT JOIN LATERAL (
+    SELECT lc.accuracy_meters
+    FROM metalift.location_checks lc
+    WHERE lc.site_visit_id = v.id
+    ORDER BY lc.checked_at DESC, lc.id DESC
+    LIMIT 1
+) latest_check ON TRUE
+WHERE v.id = :id
+FOR UPDATE OF v
+"""
 
 SQL_002 = """
             UPDATE metalift.site_visits SET review_status = :status,
@@ -16,3 +28,13 @@ SQL_002 = """
                 visit_recognized AS "visitRecognized", decided_by AS "decidedBy",
                 decided_at AS "decidedAt", reason
             """
+
+SQL_003 = """
+UPDATE metalift.location_checks
+SET review_status = :status, reviewed_at = clock_timestamp(), review_reason = :reason
+WHERE id = (
+    SELECT id FROM metalift.location_checks
+    WHERE site_visit_id = :site_visit_id
+    ORDER BY checked_at DESC, id DESC LIMIT 1
+)
+"""

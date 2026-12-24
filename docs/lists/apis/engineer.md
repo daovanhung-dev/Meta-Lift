@@ -504,7 +504,7 @@ Body ghi nhận liên hệ:
 }
 ~~~
 
-audioRef tùy chọn và chỉ chấp nhận khi viaApp=true, thuộc cuộc gọi được phép ghi âm và quyền truy cập media được kiểm tra. Khi connected=true, contact gắn với Project và phân công hiện hành; hệ thống đóng HandoverSupport đang mở. Ghi nhận liên hệ không tự tạo cuộc gọi hoặc thu âm. audioRef là tham chiếu opaque do dịch vụ media/cuộc gọi dùng chung cấp; Engineer API chỉ gắn tham chiếu vào TechnicalContact, không nhận byte âm thanh.
+audioRef tùy chọn và chỉ chấp nhận khi viaApp=true, thuộc cuộc gọi được phép ghi âm và quyền truy cập media được kiểm tra. Khi connected=true, contact gắn với Project và phân công hiện hành; hệ thống đóng HandoverSupport đang mở. Ghi nhận liên hệ không tự tạo cuộc gọi hoặc thu âm. audioRef là tham chiếu opaque tới audio asset do dịch vụ media/cuộc gọi dùng chung cấp và phải gắn với đúng Project; Engineer API chỉ gắn tham chiếu vào TechnicalContact, không nhận byte âm thanh.
 
 Body ghi thỏa thuận lắp đặt:
 

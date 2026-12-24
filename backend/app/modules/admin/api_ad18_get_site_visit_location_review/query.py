@@ -18,7 +18,15 @@ SQL_001 = """
         JOIN metalift.visit_schedules s ON s.id = v.schedule_id
         JOIN metalift.sites site ON site.id = v.site_id
         WHERE v.id = :id
-          AND (v.gps_status = 'MISSING' OR v.distance_meters > :gps_threshold)
+          AND (v.gps_status = 'MISSING' OR v.distance_meters > :gps_threshold
+               OR EXISTS (
+                   SELECT 1 FROM metalift.location_checks lc
+                   WHERE lc.site_visit_id = v.id
+                     AND lc.id = (SELECT lc2.id FROM metalift.location_checks lc2
+                                  WHERE lc2.site_visit_id = v.id
+                                  ORDER BY lc2.checked_at DESC, lc2.id DESC LIMIT 1)
+                     AND lc.accuracy_meters > :gps_threshold
+               ))
         """
 
 SQL_002 = """

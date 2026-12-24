@@ -94,7 +94,7 @@ Trong cột **Request**, `Path` là tham số đường dẫn, `Query` là tham 
 
 | STT | Tên API | Endpoint | Response | Request | Mục đích của API |
 |---:|---|---|---|---|---|
-| 17 | Hàng đợi xác minh vị trí cần Admin xử lý | `GET /api/v1/admin/site-visit-location-reviews` | `200 · ML-COM-000 · Page<LocationReviewSummary>` | `Query: status?, projectId?, technicianId?, from?, to?, page?, pageSize?` | Liệt kê SiteVisit lệch quá 50 m hoặc thiếu GPS; SiteVisit thông thường trong ngưỡng không vào hàng đợi này. Truy vết: Q08, UC-D03, SD-08.03–SD-08.04. |
+| 17 | Hàng đợi xác minh vị trí cần Admin xử lý | `GET /api/v1/admin/site-visit-location-reviews` | `200 · ML-COM-000 · Page<LocationReviewSummary>` | `Query: status?, projectId?, technicianId?, from?, to?, page?, pageSize?` | Liệt kê SiteVisit lệch quá 50 m, GPS thiếu hoặc accuracy GPS lớn hơn 50 m; GPS đủ chính xác và trong ngưỡng không vào hàng đợi. Truy vết: Q08, UC-D03, SD-08.03–SD-08.04. |
 | 18 | Chi tiết ngoại lệ vị trí | `GET /api/v1/admin/site-visit-location-reviews/{siteVisitId}` | `200 · ML-COM-000 · LocationReview` | `Path: siteVisitId` | Xem SiteVisit, lịch, công trình, tọa độ ghi nhận, độ lệch và xác nhận của Kỹ thuật trước khi quyết định. Truy vết: Q08, CL-17, CL-18. |
 | 19 | Duyệt, từ chối hoặc ghi đè xác minh vị trí | `POST /api/v1/admin/site-visit-location-reviews/{siteVisitId}/decision` | `200 · ML-VISIT-002/003/004 · LocationDecisionResult` | `Path: siteVisitId`; `Body: LocationDecisionRequest` | Duyệt ngoại lệ, từ chối công nhận buổi hoặc ghi đè kết quả GPS. Thiếu GPS chỉ được duyệt sau khi Kỹ thuật đã xác nhận; ghi đè yêu cầu quyền Admin toàn cục và lý do. Truy vết: Q08, AC-07.05, SD-08.03–SD-08.04. |
 
@@ -438,7 +438,7 @@ VisitFeedback {
 }
 ```
 
-Khoảng cách đến công trình `<= 50 m` được công nhận tự động. Khoảng cách lớn hơn `50 m` cần quyết định Admin. Với GPS thiếu, Kỹ thuật phải xác nhận trước khi Admin duyệt. `OVERRIDE` ghi nhận ngoại lệ do Admin toàn cục quyết định và bắt buộc có `reason`; `REJECT` cũng bắt buộc có `reason`. SiteVisit chưa được duyệt hoặc bị từ chối không được tính là buổi kiểm tra hợp lệ.
+Khoảng cách đến công trình `<= 50 m` với accuracy GPS `<= 50 m` được công nhận tự động. Khoảng cách hoặc accuracy lớn hơn `50 m` cần quyết định Admin. Với GPS thiếu hoặc accuracy lớn hơn `50 m`, Kỹ thuật phải xác nhận và nêu lý do trước khi Admin duyệt. `OVERRIDE` ghi nhận ngoại lệ do Admin toàn cục quyết định và bắt buộc có `reason`; `REJECT` cũng bắt buộc có `reason`. SiteVisit chưa được duyệt hoặc bị từ chối không được tính là buổi kiểm tra hợp lệ.
 
 ### 4.7. Thông báo và trợ lý AI
 

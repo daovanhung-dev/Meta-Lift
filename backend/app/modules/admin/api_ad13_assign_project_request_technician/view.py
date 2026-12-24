@@ -146,6 +146,17 @@ def _assign_project_command(
         inserted["technicianName"] = technician["display_name"]
         execute_query(
             db,
+            """INSERT INTO metalift.engineer_notifications
+               (recipient_technician_id, kind, message, reference_type, reference_id)
+               VALUES (:technician_id, 'PROJECT_ASSIGNED',
+                       'Bạn được phân công vào một dự án mới.', 'PROJECT', :project_id)""",
+            {
+                "technician_id": payload.technicianId,
+                "project_id": project_request["project_id"],
+            },
+        )
+        execute_query(
+            db,
             query.SQL_005,
             {"id": request_id},
         )

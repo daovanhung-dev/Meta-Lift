@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
-from app.core.database import get_db, query_one
+from app.core.database import execute_query, get_db, query_one
 from app.core.responses import ApiResponse, error_response, success_response
 from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad19_decide_site_visit_location_review import query
@@ -86,8 +86,14 @@ def _decide_location_command(
         if visit is None or (
             visit["gps_status"] != "MISSING"
             and (
-                visit["distance_meters"] is None
-                or visit["distance_meters"] <= settings.constants.gps_max_distance_meters
+                (
+                    visit["distance_meters"] is None
+                    or visit["distance_meters"] <= settings.constants.gps_max_distance_meters
+                )
+                and (
+                    visit["latest_accuracy_meters"] is None
+                    or visit["latest_accuracy_meters"] <= settings.constants.gps_max_distance_meters
+                )
             )
         ):
             db.rollback()
@@ -123,6 +129,20 @@ def _decide_location_command(
                 "reason": reason,
                 "id": site_visit_id,
             },
+        )
+        execute_query(
+            db,
+            query.SQL_003,
+            {"status": status, "reason": reason, "site_visit_id": site_visit_id},
+        )
+        execute_query(
+            db,
+            """INSERT INTO metalift.engineer_notifications
+               (recipient_technician_id, kind, message, reference_type, reference_id)
+               VALUES (:technician_id, 'LOCATION_REVIEW',
+                       'Admin đã xử lý xác minh vị trí buổi công trình.',
+                       'SITE_VISIT', :site_visit_id)""",
+            {"technician_id": visit["technician_id"], "site_visit_id": site_visit_id},
         )
         _audit(
             db,
