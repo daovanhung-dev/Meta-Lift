@@ -1,0 +1,1 @@
+"""Package triển khai API AD06 GET CONTRACT CREATION REQUEST."""

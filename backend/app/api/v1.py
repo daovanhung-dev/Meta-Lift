@@ -9,10 +9,36 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.responses import ApiResponse, ErrorDetail, error_response
 from app.core.security.authorization import AuthenticatedPrincipal
-from app.modules.admin.api_ad01_create_employee.models import CreateEmployeeRequest
-from app.modules.admin.api_ad01_create_employee.view import create_employee
-from app.modules.admin.workflows import get_global_admin
-from app.modules.admin.workflows import router as admin_workflows_router
+from app.modules.admin.api_ad01_get_admin_session import view as ad01
+from app.modules.admin.api_ad02_get_admin_overview import view as ad02
+from app.modules.admin.api_ad03_list_sales import view as ad03
+from app.modules.admin.api_ad04_list_sale_care_evaluations import view as ad04
+from app.modules.admin.api_ad05_list_contract_creation_requests import view as ad05
+from app.modules.admin.api_ad06_get_contract_creation_request import view as ad06
+from app.modules.admin.api_ad07_decide_contract_creation_request import view as ad07
+from app.modules.admin.api_ad08_list_projects import view as ad08
+from app.modules.admin.api_ad09_get_project_detail import view as ad09
+from app.modules.admin.api_ad10_list_project_requests import view as ad10
+from app.modules.admin.api_ad11_get_project_request import view as ad11
+from app.modules.admin.api_ad12_list_technicians import view as ad12
+from app.modules.admin.api_ad13_assign_project_request_technician import view as ad13
+from app.modules.admin.api_ad14_list_visit_schedule_change_requests import view as ad14
+from app.modules.admin.api_ad15_get_visit_schedule_change_request import view as ad15
+from app.modules.admin.api_ad16_decide_visit_schedule_change_request import view as ad16
+from app.modules.admin.api_ad17_list_site_visit_location_reviews import view as ad17
+from app.modules.admin.api_ad18_get_site_visit_location_review import view as ad18
+from app.modules.admin.api_ad19_decide_site_visit_location_review import view as ad19
+from app.modules.admin.api_ad20_list_visit_feedback import view as ad20
+from app.modules.admin.api_ad21_list_admin_notifications import view as ad21
+from app.modules.admin.api_ad22_mark_admin_notification_read import view as ad22
+from app.modules.admin.api_ad23_list_ai_findings import view as ad23
+from app.modules.admin.api_ad24_get_ai_finding import view as ad24
+from app.modules.admin.api_ad25_list_ai_instruction_requests import view as ad25
+from app.modules.admin.api_ad26_get_ai_instruction_request import view as ad26
+from app.modules.admin.api_ad27_issue_ai_instruction import view as ad27
+from app.modules.admin.api_ad28_create_employee.models import CreateEmployeeRequest
+from app.modules.admin.api_ad28_create_employee.view import create_employee
+from app.modules.admin.shared import get_global_admin
 from app.modules.auth.api_au01_login.models import LoginRequest
 from app.modules.auth.api_au01_login.view import login
 from app.modules.auth.api_au02_refresh.models import RefreshRequest
@@ -56,6 +82,225 @@ def refresh_endpoint(
     else:
         response.headers["Cache-Control"] = "no-store"
     return result
+
+
+# Đăng ký các endpoint Admin theo thứ tự API trong contract.
+router.add_api_route(
+    "/admin/session",
+    ad01.admin_session,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/overview",
+    ad02.admin_overview,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/sales",
+    ad03.list_sales,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/sales/{saleId}/care-evaluations",
+    ad04.list_care_evaluations,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/contract-creation-requests",
+    ad05.list_contract_requests,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/contract-creation-requests/{requestId}",
+    ad06.get_contract_request,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/contract-creation-requests/{requestId}/decision",
+    ad07.decide_contract_request,
+    methods=["POST"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/projects",
+    ad08.list_projects,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/projects/{projectId}",
+    ad09.get_project_detail,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/project-requests",
+    ad10.list_project_requests,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/project-requests/{requestId}",
+    ad11.get_project_request,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/technicians",
+    ad12.list_technicians,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/project-requests/{requestId}/assignments",
+    ad13.assign_project_request,
+    methods=["POST"],
+    response_model=ApiResponse,
+    status_code=201,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/visit-schedule-change-requests",
+    ad14.list_schedule_change_requests,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/visit-schedule-change-requests/{requestId}",
+    ad15.get_schedule_change_request,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/visit-schedule-change-requests/{requestId}/decision",
+    ad16.decide_schedule_change,
+    methods=["POST"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/site-visit-location-reviews",
+    ad17.list_location_reviews,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/site-visit-location-reviews/{siteVisitId}",
+    ad18.get_location_review,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/site-visit-location-reviews/{siteVisitId}/decision",
+    ad19.decide_location_review,
+    methods=["POST"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/visit-feedback",
+    ad20.list_visit_feedback,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/notifications",
+    ad21.list_admin_notifications,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/notifications/{notificationId}/read",
+    ad22.mark_notification_read,
+    methods=["POST"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/ai/findings",
+    ad23.list_ai_findings,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/ai/findings/{findingId}",
+    ad24.get_ai_finding,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/ai/instruction-requests",
+    ad25.list_ai_instruction_requests,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/ai/instruction-requests/{requestId}",
+    ad26.get_ai_instruction_request,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/ai/instruction-requests/{requestId}/instructions",
+    ad27.issue_ai_instruction,
+    methods=["POST"],
+    response_model=ApiResponse,
+    status_code=201,
+    tags=["admin"],
+)
 
 
 # Tiếp nhận yêu cầu Admin tạo account nhân viên SALE hoặc TECHNICIAN.
@@ -107,6 +352,3 @@ def create_employee_endpoint(
 # Chỉ chấp nhận Idempotency-Key ASCII hiển thị, không có khoảng trắng điều khiển.
 def _is_valid_idempotency_key(value: str) -> bool:
     return 1 <= len(value) <= 128 and all(0x21 <= ord(char) <= 0x7E for char in value)
-
-
-router.include_router(admin_workflows_router)

@@ -8,11 +8,10 @@ from pydantic import ValidationError
 
 from app.core.config import Settings
 from app.core.security.authorization import AuthenticatedPrincipal, AuthenticationError
-from app.modules.admin.workflows import (
+from app.modules.admin.api_ad16_decide_visit_schedule_change_request.models import (
     ReplacementSchedule,
-    _sale_scope_error,
-    get_global_admin,
 )
+from app.modules.admin.shared import _sale_scope_error, get_global_admin
 
 
 # Đảm bảo toàn bộ 28 endpoint Admin được gắn vào API v1 đúng path.
@@ -47,9 +46,7 @@ def test_all_admin_contract_routes_are_registered(app: FastAPI) -> None:
         "/api/v1/admin/ai/instruction-requests/{requestId}/instructions",
         "/api/v1/admin/employees",
     }
-    registered_paths = {
-        path for path in app.openapi()["paths"] if path.startswith("/api/v1/admin")
-    }
+    registered_paths = {path for path in app.openapi()["paths"] if path.startswith("/api/v1/admin")}
 
     assert registered_paths == expected_paths
 
@@ -91,6 +88,4 @@ def test_sales_manager_cannot_read_unmanaged_sale(settings: Settings) -> None:
 # Từ chối thời điểm replacement thiếu UTC offset.
 def test_replacement_schedule_requires_explicit_utc_offset() -> None:
     with pytest.raises(ValidationError):
-        ReplacementSchedule.model_validate(
-            {"scheduledAt": "2026-12-30T09:00:00", "purpose": "PIT"}
-        )
+        ReplacementSchedule.model_validate({"scheduledAt": "2026-12-30T09:00:00", "purpose": "PIT"})

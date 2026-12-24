@@ -13,8 +13,8 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.responses import ApiResponse, ErrorDetail, error_response, success_response
 from app.core.security.password import hash_password
-from app.modules.admin.api_ad01_create_employee import query
-from app.modules.admin.api_ad01_create_employee.models import (
+from app.modules.admin.api_ad28_create_employee import query
+from app.modules.admin.api_ad28_create_employee.models import (
     CreateEmployeeRequest,
     EmployeeCreated,
 )

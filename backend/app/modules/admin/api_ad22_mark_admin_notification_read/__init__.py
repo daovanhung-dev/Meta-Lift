@@ -1,0 +1,1 @@
+"""Package triển khai API AD22 MARK ADMIN NOTIFICATION READ."""
