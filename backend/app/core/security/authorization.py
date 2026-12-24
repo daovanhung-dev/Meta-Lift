@@ -123,7 +123,7 @@ def get_active_admin(
         user_id=user_id,
         role="ADMIN",
         admin_scope=scope,
-        managed_sale_ids=tuple(row["sale_id"] for row in managed_sales),
+        managed_sale_ids=tuple(UUID(str(row["sale_id"])) for row in managed_sales),
     )
 
 
@@ -212,6 +212,64 @@ def get_active_customer(
     authorization: Annotated[str | None, Header(alias="Authorization")] = None,
 ) -> AuthenticatedPrincipal:
     return _get_active_role(request, db, authorization, "CUSTOMER")
+
+
+# Xác thực mọi role được phép đọc media dùng chung và nạp scope Admin hiện hành.
+def get_active_media_user(
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+    authorization: Annotated[str | None, Header(alias="Authorization")] = None,
+) -> AuthenticatedPrincipal:
+    settings: Settings = request.app.state.settings
+    if authorization is None:
+        raise AuthenticationError(
+            401,
+            settings.constants.authentication_required,
+            "Yêu cầu cần access token hợp lệ.",
+        )
+    scheme, separator, token = authorization.partition(" ")
+    if not separator or scheme.lower() != "bearer" or not token.strip():
+        raise AuthenticationError(
+            401,
+            settings.constants.invalid_credentials,
+            "Access token không hợp lệ.",
+        )
+    try:
+        claims = decode_access_token(token.strip(), settings=settings)
+        user_id = UUID(str(claims["sub"]))
+        role = claims.get("role")
+        if not isinstance(role, str) or role not in settings.constants.login_roles:
+            raise ValueError("role claim is invalid")
+    except (InvalidAccessToken, KeyError, TypeError, ValueError):
+        raise AuthenticationError(
+            401,
+            settings.constants.invalid_credentials,
+            "Access token không hợp lệ hoặc đã hết hạn.",
+        ) from None
+    account = query_one(
+        db,
+        "SELECT id, role, is_active, admin_scope FROM metalift.user_accounts WHERE id = :user_id",
+        {"user_id": user_id},
+    )
+    if account is None or not account["is_active"] or account["role"] != role:
+        raise AuthenticationError(
+            401,
+            settings.constants.invalid_session,
+            "Tài khoản không còn phiên đăng nhập hợp lệ.",
+        )
+    managed_sales: list[dict[str, object]] = []
+    if role == "ADMIN" and account["admin_scope"] == "SALES_MANAGER":
+        managed_sales = query_many(
+            db,
+            "SELECT sale_id FROM metalift.admin_managed_sales WHERE admin_id = :admin_id",
+            {"admin_id": user_id},
+        )
+    return AuthenticatedPrincipal(
+        user_id=user_id,
+        role=role,
+        admin_scope=account["admin_scope"] or "GLOBAL",
+        managed_sale_ids=tuple(UUID(str(row["sale_id"])) for row in managed_sales),
+    )
 
 
 # Chuyển lỗi xác thực thành response envelope mà không lộ token.

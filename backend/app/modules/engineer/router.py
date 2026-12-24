@@ -406,6 +406,17 @@ def create_visit_schedule(
                 schedule_id=schedule["scheduleId"],
                 settings=settings,
             )
+            execute_query(
+                db,
+                """INSERT INTO metalift.sale_notifications
+                   (recipient_sale_id, kind, message, reference_type, reference_id)
+                   SELECT p.sale_id, 'INITIAL_SURVEY_SCHEDULED',
+                          'Lịch khảo sát ban đầu đã được lên lịch cho dự án.',
+                          'VISIT_SCHEDULE', :schedule_id
+                   FROM metalift.projects p WHERE p.id = :project_id
+                   ON CONFLICT DO NOTHING""",
+                {"project_id": project_id, "schedule_id": schedule["scheduleId"]},
+            )
         _audit_engineer(
             db,
             principal.user_id,

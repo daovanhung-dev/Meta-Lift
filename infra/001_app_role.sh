@@ -42,6 +42,9 @@ GRANT SELECT, INSERT, UPDATE ON metalift.guest_registration_challenges TO metali
 GRANT SELECT, INSERT, UPDATE ON metalift.guest_sms_outbox TO metalift_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON metalift.guest_registration_idempotency TO metalift_app;
 GRANT SELECT, INSERT, UPDATE ON metalift.guest_notifications TO metalift_app;
+GRANT SELECT, INSERT, UPDATE ON metalift.sale_analysis_operations, metalift.sale_analysis_outbox TO metalift_app;
+GRANT SELECT, INSERT ON metalift.media_assets TO metalift_app;
+GRANT SELECT, INSERT, UPDATE ON metalift.sale_notifications TO metalift_app;
 GRANT INSERT ON metalift.contract_creation_requests TO metalift_app;
 GRANT INSERT ON metalift.project_requests, metalift.projects TO metalift_app;
 GRANT UPDATE (stage, customer_id) ON metalift.projects TO metalift_app;

@@ -74,6 +74,7 @@ from app.modules.auth.api_au02_refresh.models import RefreshRequest
 from app.modules.auth.api_au02_refresh.view import refresh_tokens
 from app.modules.engineer.router import router as engineer_router
 from app.modules.guest.router import router as guest_router
+from app.modules.sale.media import media_router
 from app.modules.sale.router import router as sale_router
 
 router = APIRouter(prefix="/api/v1")
@@ -591,5 +592,6 @@ router.add_api_route(
 
 # Đăng ký các command nghiệp vụ của Sale và Kỹ thuật sau nhóm Admin.
 router.include_router(sale_router)
+router.include_router(media_router)
 router.include_router(engineer_router)
 router.include_router(guest_router)

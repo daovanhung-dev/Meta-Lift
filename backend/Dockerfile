@@ -16,7 +16,8 @@ RUN uv sync --locked --no-dev
 COPY app ./app
 
 RUN groupadd --system app && useradd --system --gid app --home-dir /app app \
-    && chown -R app:app /app
+    && mkdir -p /var/lib/metalift/media \
+    && chown -R app:app /app /var/lib/metalift
 
 USER app
 ENV PATH="/app/.venv/bin:${PATH}"

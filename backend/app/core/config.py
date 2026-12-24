@@ -22,6 +22,8 @@ class SettingsConstants:
     required_field_missing: str = "ML-REQ-002"
     invalid_field: str = "ML-REQ-003"
     invalid_query: str = "ML-REQ-004"
+    unsupported_media_type: str = "ML-REQ-005"
+    payload_too_large: str = "ML-REQ-006"
     idempotency_conflict: str = "ML-REQ-007"
     idempotency_key_required: str = "ML-REQ-009"
     method_not_allowed: str = "ML-REQ-010"
@@ -51,6 +53,22 @@ class SettingsConstants:
     business_timezone: str = "Asia/Ho_Chi_Minh"
     gps_max_distance_meters: int = 50
     media_max_upload_bytes: int = 10_485_760
+    media_max_image_pixels: int = 25_000_000
+    sale_lead_created: str = "ML-LEAD-001"
+    sale_lead_updated: str = "ML-LEAD-002"
+    sale_care_conversation_accepted: str = "ML-CARE-003"
+    sale_care_evidence_missing: str = "ML-CARE-101"
+    sale_contact_consent_invalid: str = "ML-CONTACT-101"
+    sale_signing_scheduled: str = "ML-SIGN-001"
+    sale_signing_confirmed: str = "ML-SIGN-002"
+    sale_signing_state_conflict: str = "ML-SIGN-101"
+    sale_signing_photo_required: str = "ML-SIGN-102"
+    sale_signing_photo_invalid: str = "ML-SIGN-103"
+    sale_signing_timestamp_invalid: str = "ML-SIGN-104"
+    sale_project_linked: str = "ML-PROJECT-001"
+    sale_project_request_created: str = "ML-PROJECT-002"
+    sale_project_owner_details_required: str = "ML-PROJECT-101"
+    sale_project_handover_precondition_failed: str = "ML-PROJECT-102"
     contract_pending_error: str = "ML-CONTRACT-101"
     contract_reason_error: str = "ML-CONTRACT-102"
     assignment_not_found: str = "ML-ASSIGN-101"
@@ -148,6 +166,8 @@ class Settings(BaseSettings):
     refresh_token_pepper: SecretStr
 
     cors_allowed_origins: list[str] = Field(default_factory=list)
+    media_storage_root: str = ".data/media"
+    media_public_base_url: str = "http://127.0.0.1:8000"
 
     # Kiểm tra URL database chỉ sử dụng PostgreSQL với driver psycopg 3.
     @field_validator("database_url")

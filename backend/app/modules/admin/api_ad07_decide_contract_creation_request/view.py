@@ -113,6 +113,24 @@ def _decide_contract_command(
                 "request_id": request_id,
             },
         )
+        notification_text = {
+            "APPROVED": "Admin đã duyệt yêu cầu tạo hợp đồng.",
+            "REJECTED": "Admin đã từ chối yêu cầu tạo hợp đồng.",
+            "NEEDS_INFO": "Admin yêu cầu bổ sung thông tin hồ sơ hợp đồng.",
+        }[status]
+        execute_query(
+            db,
+            """INSERT INTO metalift.sale_notifications
+               (recipient_sale_id, kind, message, reference_type, reference_id)
+               VALUES (:sale_id, 'CONTRACT_REQUEST_DECISION', :message,
+                       'CONTRACT_REQUEST', :request_id)
+               ON CONFLICT DO NOTHING""",
+            {
+                "sale_id": record["sale_id"],
+                "message": notification_text,
+                "request_id": request_id,
+            },
+        )
         _audit(
             db,
             actor_id=principal.user_id,
