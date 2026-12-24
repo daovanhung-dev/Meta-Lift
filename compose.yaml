@@ -12,7 +12,8 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./infra/metalift_schema.sql:/docker-entrypoint-initdb.d/000_schema.sql:ro
-      - ./infra/001_app_role.sh:/docker-entrypoint-initdb.d/001_app_role.sh:ro
+      - ./infra/migrations/20261225_admin_api_workflows.sql:/docker-entrypoint-initdb.d/001_admin_api_workflows.sql:ro
+      - ./infra/001_app_role.sh:/docker-entrypoint-initdb.d/002_app_role.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U metalift_owner -d metalift"]
       interval: 5s

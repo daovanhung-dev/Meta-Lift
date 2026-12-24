@@ -10,7 +10,7 @@ from sqlalchemy.exc import InterfaceError, OperationalError
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
-from app.core.database import get_db, query_one
+from app.core.database import get_db, query_many, query_one
 from app.core.responses import error_response
 from app.core.security.access_token import InvalidAccessToken, decode_access_token
 
@@ -20,6 +20,8 @@ from app.core.security.access_token import InvalidAccessToken, decode_access_tok
 class AuthenticatedPrincipal:
     user_id: UUID
     role: str
+    admin_scope: str = "GLOBAL"
+    managed_sale_ids: tuple[UUID, ...] = ()
 
 
 # Mang trạng thái HTTP và business code an toàn tới exception handler.
@@ -79,12 +81,30 @@ def get_active_admin(
         account = query_one(
             db,
             """
-            SELECT id, role, is_active
+            SELECT id, role, is_active, admin_scope
             FROM metalift.user_accounts
             WHERE id = :user_id
             """,
             {"user_id": user_id},
         )
+        if (
+            account is not None
+            and account["is_active"]
+            and account["role"] == "ADMIN"
+            and account["admin_scope"] == "SALES_MANAGER"
+        ):
+            managed_sales = query_many(
+                db,
+                """
+                SELECT sale_id
+                FROM metalift.admin_managed_sales
+                WHERE admin_id = :admin_id
+                ORDER BY sale_id
+                """,
+                {"admin_id": user_id},
+            )
+        else:
+            managed_sales = []
     except (OperationalError, InterfaceError):
         raise AuthenticationError(
             503,
@@ -98,7 +118,13 @@ def get_active_admin(
             constants.invalid_session,
             "Tài khoản không còn phiên đăng nhập hợp lệ.",
         )
-    return AuthenticatedPrincipal(user_id=user_id, role="ADMIN")
+    scope = account["admin_scope"] or "GLOBAL"
+    return AuthenticatedPrincipal(
+        user_id=user_id,
+        role="ADMIN",
+        admin_scope=scope,
+        managed_sale_ids=tuple(row["sale_id"] for row in managed_sales),
+    )
 
 
 # Chuyển lỗi xác thực thành response envelope mà không lộ token.

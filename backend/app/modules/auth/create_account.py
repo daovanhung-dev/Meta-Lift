@@ -2,6 +2,7 @@
 
 import argparse
 from getpass import getpass
+from uuid import UUID
 
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -20,6 +21,8 @@ def main() -> None:
     parser.add_argument("--phone")
     parser.add_argument("--display-name", required=True)
     parser.add_argument("--role", required=True, choices=settings.constants.login_roles)
+    parser.add_argument("--admin-scope", choices=("GLOBAL", "SALES_MANAGER"))
+    parser.add_argument("--managed-sale-id", action="append", default=[])
     args = parser.parse_args()
     try:
         username = normalize_identifier(args.username) if args.username else None
@@ -28,8 +31,21 @@ def main() -> None:
             raise ValueError
         if not (username or phone) or not args.display_name.strip():
             raise ValueError
+        if args.role == "ADMIN":
+            admin_scope = args.admin_scope or "GLOBAL"
+            if admin_scope == "GLOBAL" and args.managed_sale_id:
+                raise ValueError
+            if admin_scope == "SALES_MANAGER" and not args.managed_sale_id:
+                raise ValueError
+        elif args.admin_scope is not None or args.managed_sale_id:
+            raise ValueError
+        else:
+            admin_scope = None
+        managed_sale_ids = [str(UUID(value)) for value in args.managed_sale_id]
+        if len(set(managed_sale_ids)) != len(managed_sale_ids):
+            raise ValueError
     except ValueError:
-        parser.error("Tên tài khoản, số điện thoại hoặc tên hiển thị không hợp lệ.")
+        parser.error("Định danh/tên hoặc cấu hình scope Admin không hợp lệ.")
 
     password = getpass("Mật khẩu (ít nhất 12 ký tự): ")
     if not 12 <= len(password) <= 1024 or password != getpass("Xác nhận mật khẩu: "):
@@ -47,9 +63,26 @@ def main() -> None:
                     "display_name": args.display_name.strip(),
                     "role": args.role,
                     "password_hash": hash_password(password),
+                    "admin_scope": admin_scope,
                 },
             ).scalar_one()
+            for sale_id in managed_sale_ids:
+                selected_sale = execute_query(
+                    db,
+                    """
+                    INSERT INTO metalift.admin_managed_sales (admin_id, sale_id)
+                    SELECT :admin_id, id
+                    FROM metalift.user_accounts
+                    WHERE id = :sale_id AND role = 'SALE' AND is_active = TRUE
+                    RETURNING sale_id
+                    """,
+                    {"admin_id": account_id, "sale_id": sale_id},
+                ).scalar_one_or_none()
+                if selected_sale is None:
+                    raise ValueError("Sale không tồn tại hoặc không hoạt động.")
         print(f"Đã tạo tài khoản {account_id}.")
+    except ValueError as exc:
+        parser.exit(2, f"Không thể tạo tài khoản: {exc}\n")
     except SQLAlchemyError:
         parser.exit(1, "Không thể tạo tài khoản. Kiểm tra kết nối và định danh trùng lặp.\n")
     finally:

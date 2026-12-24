@@ -8,9 +8,11 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.responses import ApiResponse, ErrorDetail, error_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_admin
+from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad01_create_employee.models import CreateEmployeeRequest
 from app.modules.admin.api_ad01_create_employee.view import create_employee
+from app.modules.admin.workflows import get_global_admin
+from app.modules.admin.workflows import router as admin_workflows_router
 from app.modules.auth.api_au01_login.models import LoginRequest
 from app.modules.auth.api_au01_login.view import login
 from app.modules.auth.api_au02_refresh.models import RefreshRequest
@@ -68,7 +70,7 @@ def create_employee_endpoint(
     request: Request,
     response: Response,
     db: Annotated[Session, Depends(get_db)],
-    principal: Annotated[AuthenticatedPrincipal, Depends(get_active_admin)],
+    principal: Annotated[AuthenticatedPrincipal, Depends(get_global_admin)],
     idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ) -> ApiResponse | JSONResponse:
     settings = request.app.state.settings
@@ -105,3 +107,6 @@ def create_employee_endpoint(
 # Chỉ chấp nhận Idempotency-Key ASCII hiển thị, không có khoảng trắng điều khiển.
 def _is_valid_idempotency_key(value: str) -> bool:
     return 1 <= len(value) <= 128 and all(0x21 <= ord(char) <= 0x7E for char in value)
+
+
+router.include_router(admin_workflows_router)

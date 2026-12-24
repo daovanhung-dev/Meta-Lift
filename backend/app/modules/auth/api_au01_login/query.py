@@ -51,7 +51,7 @@ WHERE expires_at <= clock_timestamp()
 
 CREATE_ACCOUNT = """
 INSERT INTO metalift.user_accounts
-    (username, phone, display_name, role, password_hash, is_active)
-VALUES (:username, :phone, :display_name, :role, :password_hash, TRUE)
+    (username, phone, display_name, role, password_hash, is_active, admin_scope)
+VALUES (:username, :phone, :display_name, :role, :password_hash, TRUE, :admin_scope)
 RETURNING id
 """

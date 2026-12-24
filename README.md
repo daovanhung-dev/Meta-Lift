@@ -31,6 +31,8 @@ docker compose exec server python -m app.modules.auth.create_account --username 
 
 CLI yêu cầu nhập và xác nhận mật khẩu ẩn (ít nhất 12 ký tự). Có thể cung cấp `--phone +84901234567` cùng hoặc thay cho `--username`. Vai trò hỗ trợ ADMIN, SALE, TECHNICIAN, CUSTOMER.
 
+Admin mới mặc định có scope `GLOBAL`. Tạo Admin theo dõi các Sale được giao bằng `--admin-scope SALES_MANAGER` và truyền `--managed-sale-id <UUID-SALE>` một lần cho mỗi Sale. Cập nhật Admin hiện hữu bằng `python -m app.modules.auth.configure_admin_scope --admin-id <UUID-ADMIN> --admin-scope SALES_MANAGER --managed-sale-id <UUID-SALE>`; khi chuyển về `GLOBAL`, bỏ các cờ `--managed-sale-id`.
+
 Để tạo tài khoản Admin trên server từ máy quản trị, dùng script SSH:
 
 ```bash
@@ -44,13 +46,14 @@ Access token có hạn mặc định 15 phút. Refresh token opaque được xoa
 
 ## Database
 
-- [Schema PostgreSQL](infra/metalift_schema.sql) là DDL đầy đủ dùng khi khởi tạo volume mới, gồm account, auth, audit và idempotency.
+- [Schema PostgreSQL](infra/metalift_schema.sql) tạo các bảng nền account, auth, audit và idempotency. Compose tiếp tục áp dụng [migration Admin](infra/migrations/20261225_admin_api_workflows.sql) trước khi cấp quyền cho role ứng dụng.
 - Role ứng dụng được khởi tạo từ [script Compose](infra/001_app_role.sh) với quyền giới hạn trên các bảng cần dùng.
 
 Với volume đã khởi tạo, áp dụng migration tiến tới bằng tài khoản quản trị. Migration có thể chạy lại an toàn và không xóa dữ liệu account hiện hữu.
 
     docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20261224_employee_creation.sql
+    docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20261225_admin_api_workflows.sql
 
-Init scripts chỉ chạy khi PostgreSQL tạo volume mới. Migration trên được chạy riêng với volume hiện hữu; không cần xóa volume hoặc khởi tạo lại PostgreSQL.
+Init scripts chỉ chạy khi PostgreSQL tạo volume mới. Với volume hiện hữu, chạy lần lượt các migration theo thứ tự trên bằng tài khoản quản trị; chúng không xóa hoặc reset dữ liệu.
 
 Xem [README backend](backend/README.md) để chạy các quality gate bằng uv.
