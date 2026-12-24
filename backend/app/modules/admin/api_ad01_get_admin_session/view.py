@@ -24,9 +24,11 @@ def admin_session(
         query.SQL_001,
         {"id": principal.user_id},
     )
-    permissions = ["admin:read", "sales:read"]
-    if principal.admin_scope == "GLOBAL":
-        permissions.append("project:assign")
+    permissions = (
+        settings.constants.admin_global_permissions
+        if principal.admin_scope == "GLOBAL"
+        else settings.constants.admin_sales_manager_permissions
+    )
     return success_response(
         data={
             "adminId": principal.user_id,
@@ -34,7 +36,7 @@ def admin_session(
             "role": "Admin",
             "adminScope": principal.admin_scope,
             "managedSaleIds": list(principal.managed_sale_ids),
-            "permissions": permissions,
+            "permissions": list(permissions),
         },
         settings=settings,
     )

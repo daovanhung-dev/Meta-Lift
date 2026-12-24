@@ -20,6 +20,10 @@ SQL_001 = """
         ) leads ON TRUE
         LEFT JOIN LATERAL (
             SELECT count(*) AS evaluation_count, avg(score) AS average_score,
+                count(*) FILTER (
+                    WHERE (CAST(:from_at AS TIMESTAMPTZ) IS NULL OR evaluated_at >= :from_at)
+                      AND (CAST(:to_at AS TIMESTAMPTZ) IS NULL OR evaluated_at < :to_at)
+                ) AS reporting_evaluation_count,
                 max(evaluated_at) AS last_evaluated
             FROM metalift.care_evaluations WHERE sale_id = a.id
         ) evaluations ON TRUE
@@ -30,6 +34,7 @@ SQL_002 = """
         SELECT a.id AS "saleId", a.display_name AS "displayName",
             leads.lead_count AS "leadCount",
             evaluations.evaluation_count AS "careEvaluationCount",
+            evaluations.reporting_evaluation_count AS "careEvaluationSampleCount",
             evaluations.average_score AS "averageCareScore",
             jsonb_build_object('HOT', leads.hot, 'WARM', leads.warm, 'COOL', leads.cool,
                 'COLD', leads.cold, 'UNKNOWN', leads.unknown,

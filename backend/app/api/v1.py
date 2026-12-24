@@ -38,11 +38,43 @@ from app.modules.admin.api_ad26_get_ai_instruction_request import view as ad26
 from app.modules.admin.api_ad27_issue_ai_instruction import view as ad27
 from app.modules.admin.api_ad28_create_employee.models import CreateEmployeeRequest
 from app.modules.admin.api_ad28_create_employee.view import create_employee
+from app.modules.admin.api_ad29_list_employees.view import list_employees
+from app.modules.admin.api_ad30_get_employee.view import get_employee
+from app.modules.admin.api_ad31_update_employee.view import update_employee
+from app.modules.admin.api_ad32_list_leads.view import list_leads
+from app.modules.admin.api_ad33_get_lead.view import get_lead
+from app.modules.admin.api_ad34_list_lead_communications.view import list_lead_communications
+from app.modules.admin.api_ad35_get_communication.view import get_communication
+from app.modules.admin.api_ad36_list_lead_follow_ups.view import list_lead_follow_ups
+from app.modules.admin.api_ad37_list_contracts.view import list_contracts
+from app.modules.admin.api_ad38_get_contract.view import get_contract
+from app.modules.admin.api_ad39_list_customers.view import list_customers
+from app.modules.admin.api_ad40_get_customer.view import get_customer
+from app.modules.admin.api_ad41_list_visit_schedules.view import list_visit_schedules
+from app.modules.admin.api_ad42_get_visit_schedule.view import get_visit_schedule
+from app.modules.admin.api_ad43_get_project_timeline.view import get_project_timeline
+from app.modules.admin.api_ad44_list_site_visits.view import list_site_visits
+from app.modules.admin.api_ad45_get_site_visit.view import get_site_visit
+from app.modules.admin.api_ad46_get_construction_progress.view import get_construction_progress
+from app.modules.admin.api_ad47_get_construction_report.view import get_construction_report
+from app.modules.admin.api_ad48_get_installation_progress.view import get_installation_progress
+from app.modules.admin.api_ad49_list_service_schedules.view import list_service_schedules
+from app.modules.admin.api_ad50_get_service_schedule.view import get_service_schedule
+from app.modules.admin.api_ad51_list_project_service_history.view import (
+    list_project_service_history,
+)
+from app.modules.admin.api_ad52_list_audit_logs.view import list_audit_logs
+from app.modules.admin.api_ad53_get_ai_instruction_execution.view import (
+    get_ai_instruction_execution,
+)
 from app.modules.admin.shared import get_global_admin
 from app.modules.auth.api_au01_login.models import LoginRequest
 from app.modules.auth.api_au01_login.view import login
 from app.modules.auth.api_au02_refresh.models import RefreshRequest
 from app.modules.auth.api_au02_refresh.view import refresh_tokens
+from app.modules.engineer.router import router as engineer_router
+from app.modules.guest.api_gu12_submit_visit_feedback.view import submit_visit_feedback
+from app.modules.sale.router import router as sale_router
 
 router = APIRouter(prefix="/api/v1")
 
@@ -352,3 +384,221 @@ def create_employee_endpoint(
 # Chỉ chấp nhận Idempotency-Key ASCII hiển thị, không có khoảng trắng điều khiển.
 def _is_valid_idempotency_key(value: str) -> bool:
     return 1 <= len(value) <= 128 and all(0x21 <= ord(char) <= 0x7E for char in value)
+
+
+# Gắn các API mới có nguồn dữ liệu thật vào router Admin v1.
+router.add_api_route(
+    "/admin/employees",
+    list_employees,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/employees/{employeeId}",
+    get_employee,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/employees/{employeeId}",
+    update_employee,
+    methods=["PATCH"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/leads",
+    list_leads,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/leads/{leadId}",
+    get_lead,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/visit-schedules",
+    list_visit_schedules,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/visit-schedules/{scheduleId}",
+    get_visit_schedule,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/projects/{projectId}/timeline",
+    get_project_timeline,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/projects/{projectId}/site-visits",
+    list_site_visits,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/site-visits/{siteVisitId}",
+    get_site_visit,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/audit-logs",
+    list_audit_logs,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/ai/instructions/{instructionId}/execution",
+    get_ai_instruction_execution,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+
+router.add_api_route(
+    "/admin/leads/{leadId}/communications",
+    list_lead_communications,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/communications/{communicationId}",
+    get_communication,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/leads/{leadId}/follow-ups",
+    list_lead_follow_ups,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/contracts",
+    list_contracts,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/contracts/{contractId}",
+    get_contract,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/customers",
+    list_customers,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/customers/{customerId}",
+    get_customer,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/projects/{projectId}/sites/{siteId}/construction",
+    get_construction_progress,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/projects/{projectId}/sites/{siteId}/construction-report",
+    get_construction_report,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/projects/{projectId}/sites/{siteId}/installation",
+    get_installation_progress,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/maintenance-schedules",
+    list_service_schedules,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/maintenance-schedules/{scheduleId}",
+    get_service_schedule,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/projects/{projectId}/maintenance-history",
+    list_project_service_history,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+
+router.add_api_route(
+    "/guest/projects/{projectId}/site-visits/{siteVisitId}/feedback",
+    submit_visit_feedback,
+    methods=["POST"],
+    response_model=ApiResponse,
+    status_code=201,
+    tags=["guest"],
+)
+
+
+# Đăng ký các command nghiệp vụ của Sale và Kỹ thuật sau nhóm Admin.
+router.include_router(sale_router)
+router.include_router(engineer_router)

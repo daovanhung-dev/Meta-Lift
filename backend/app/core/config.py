@@ -40,6 +40,9 @@ class SettingsConstants:
     system_error: str = "ML-SYS-001"
     system_unavailable: str = "ML-SYS-002"
     idempotency_ttl_hours: int = 24
+    business_timezone: str = "Asia/Ho_Chi_Minh"
+    gps_max_distance_meters: int = 50
+    media_max_upload_bytes: int = 10_485_760
     contract_pending_error: str = "ML-CONTRACT-101"
     contract_reason_error: str = "ML-CONTRACT-102"
     assignment_not_found: str = "ML-ASSIGN-101"
@@ -53,6 +56,27 @@ class SettingsConstants:
     ai_request_not_found: str = "ML-AI-101"
     ai_request_not_waiting: str = "ML-AI-102"
     ai_instruction_empty: str = "ML-AI-103"
+    admin_global_permissions: tuple[str, ...] = (
+        "admin:read",
+        "sales:read",
+        "employees:read",
+        "employees:write",
+        "leads:read",
+        "projects:read",
+        "schedules:read",
+        "site-visits:read",
+        "audit:read",
+        "ai:read",
+        "project:assign",
+    )
+    admin_sales_manager_permissions: tuple[str, ...] = (
+        "admin:read",
+        "sales:read",
+        "sales-care-evaluations:read",
+        "leads:read",
+        "lead-communications:summary-read",
+        "lead-follow-ups:read",
+    )
     contract_approved: str = "ML-CONTRACT-001"
     contract_rejected: str = "ML-CONTRACT-002"
     contract_changes_requested: str = "ML-CONTRACT-003"
@@ -64,6 +88,7 @@ class SettingsConstants:
     visit_approved: str = "ML-VISIT-002"
     visit_overridden: str = "ML-VISIT-003"
     visit_rejected: str = "ML-VISIT-004"
+    visit_feedback_created: str = "ML-VISIT-005"
     notification_read: str = "ML-NOTIFY-002"
     ai_instruction_created: str = "ML-AI-003"
 

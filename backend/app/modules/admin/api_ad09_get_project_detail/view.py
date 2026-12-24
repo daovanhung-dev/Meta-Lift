@@ -71,4 +71,37 @@ def get_project_detail(
         {"project_id": project_id},
     )
     project["assignmentHistory"] = [_assignment_resource(row) for row in assignment_rows]
+    lifecycle = query_one(db, query.SQL_LIFECYCLE_SUMMARY, {"project_id": project_id}) or {}
+    project["surveySummary"] = {
+        "siteVisitCount": lifecycle.get("siteVisitCount", 0),
+        "latestVisitAt": lifecycle.get("lastVisitAt"),
+        "nextSchedule": project["nextVisitSchedule"],
+    }
+    project["feedbackSummary"] = {
+        "count": lifecycle.get("feedbackCount", 0),
+        "average": lifecycle.get("feedbackAverage"),
+    }
+    project["contractRequestRefs"] = lifecycle.get("contractRequestRefs")
+    customer_access = query_one(db, query.SQL_CUSTOMER_ACCESS, {"project_id": project_id})
+    project["customerAccessSummary"] = (
+        {"linked": True, **customer_access} if customer_access is not None else {"linked": False}
+    )
+    project["handoverSupport"] = query_one(
+        db, query.SQL_HANDOVER_SUPPORT, {"project_id": project_id}
+    )
+    project["recentTechnicalContacts"] = query_many(
+        db, query.SQL_RECENT_TECHNICAL_CONTACTS, {"project_id": project_id}
+    )
+    project["constructionSummary"] = query_one(
+        db, query.SQL_CONSTRUCTION_SUMMARY, {"project_id": project_id}
+    )
+    project["installationSummary"] = query_one(
+        db, query.SQL_INSTALLATION_SUMMARY, {"project_id": project_id}
+    )
+    project["maintenanceSummary"] = query_one(
+        db, query.SQL_MAINTENANCE_SUMMARY, {"project_id": project_id}
+    )
+    project["openIssuesSummary"] = None
+    project["timelineSummary"] = None
+    project["updatedAt"] = None
     return success_response(data=project, settings=settings)

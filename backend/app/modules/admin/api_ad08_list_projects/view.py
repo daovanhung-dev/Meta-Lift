@@ -27,6 +27,8 @@ def list_projects(
     | None = None,
     sale_id: Annotated[UUID | None, Query(alias="saleId")] = None,
     technician_id: Annotated[UUID | None, Query(alias="technicianId")] = None,
+    site_id: Annotated[UUID | None, Query(alias="siteId")] = None,
+    is_overdue: Annotated[bool | None, Query(alias="isOverdue")] = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(alias="pageSize", ge=1, le=100)] = 20,
 ) -> ApiResponse:
@@ -36,12 +38,25 @@ def list_projects(
         "stage": stage,
         "sale_id": sale_id,
         "technician_id": technician_id,
+        "site_id": site_id,
+        "is_overdue": is_overdue,
     }
     where = """(CAST(:q AS TEXT) IS NULL OR p.owner_full_name ILIKE :q OR p.owner_address ILIKE :q
             OR sale.display_name ILIKE :q)
         AND (CAST(:stage AS TEXT) IS NULL OR p.stage = :stage)
         AND (CAST(:sale_id AS UUID) IS NULL OR p.sale_id = :sale_id)
-        AND (CAST(:technician_id AS UUID) IS NULL OR active.technician_id = :technician_id)"""
+        AND (CAST(:technician_id AS UUID) IS NULL OR active.technician_id = :technician_id)
+        AND (CAST(:site_id AS UUID) IS NULL OR EXISTS (
+            SELECT 1 FROM metalift.sites filter_site
+            WHERE filter_site.project_id = p.id AND filter_site.id = :site_id))
+        AND (CAST(:is_overdue AS BOOLEAN) IS NULL OR
+            (EXISTS (SELECT 1 FROM metalift.visit_schedules overdue_schedule
+                     WHERE overdue_schedule.project_id = p.id
+                       AND overdue_schedule.status = 'SCHEDULED'
+                       AND overdue_schedule.scheduled_at < clock_timestamp()
+                       AND NOT EXISTS (SELECT 1 FROM metalift.site_visits overdue_visit
+                                       WHERE overdue_visit.schedule_id = overdue_schedule.id)))
+             = :is_overdue)"""
     source = query.SQL_001.format(_arg0=where)
     rows_sql = query.SQL_002.format(_arg0=source)
     return _list_response(

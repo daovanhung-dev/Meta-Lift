@@ -116,6 +116,11 @@ def _issue_instruction_command(
             query.SQL_004,
             {"id": instruction["instructionId"]},
         )
+        execute_query(
+            db,
+            query.SQL_005,
+            {"id": instruction["instructionId"]},
+        )
         _audit(
             db,
             actor_id=principal.user_id,

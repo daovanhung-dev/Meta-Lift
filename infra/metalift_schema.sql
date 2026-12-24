@@ -133,7 +133,10 @@ CREATE TABLE IF NOT EXISTS metalift.audit_events (
     entity_type VARCHAR(100) NOT NULL,
     entity_id UUID NOT NULL,
     occurred_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
-    reason TEXT
+    reason TEXT,
+    changes JSONB NOT NULL DEFAULT '{}'::jsonb,
+    CONSTRAINT ck_audit_events_changes_object
+        CHECK (jsonb_typeof(changes) = 'object')
 );
 
 CREATE INDEX IF NOT EXISTS ix_audit_events_actor_occurred_at

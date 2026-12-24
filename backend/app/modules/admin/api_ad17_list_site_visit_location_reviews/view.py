@@ -34,13 +34,14 @@ def list_location_reviews(
     settings: Settings = request.app.state.settings
     params: dict[str, object] = {
         "status": status,
+        "gps_threshold": settings.constants.gps_max_distance_meters,
         "project_id": project_id,
         "technician_id": technician_id,
         "from_at": from_at,
         "to_at": to_at,
     }
     where = """v.review_status = :status
-        AND (v.gps_status = 'MISSING' OR v.distance_meters > 50)
+        AND (v.gps_status = 'MISSING' OR v.distance_meters > :gps_threshold)
         AND (CAST(:project_id AS UUID) IS NULL OR v.project_id = :project_id)
         AND (CAST(:technician_id AS UUID) IS NULL OR v.technician_id = :technician_id)
         AND (CAST(:from_at AS TIMESTAMPTZ) IS NULL OR v.visited_at >= :from_at)

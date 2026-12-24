@@ -29,7 +29,10 @@ def get_location_review(
     row = query_one(
         db,
         query.SQL_001,
-        {"id": site_visit_id},
+        {
+            "id": site_visit_id,
+            "gps_threshold": settings.constants.gps_max_distance_meters,
+        },
     )
     if row is None:
         return _resource_not_found(settings)

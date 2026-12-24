@@ -183,8 +183,9 @@ def _decide_schedule_command(
                 if series is None:
                     raise RuntimeError("Không tạo được reminder series.")
                 reminder_series = {"status": "ACTIVE", "dayCount": 3}
-                local_date = new_time.astimezone(ZoneInfo("Asia/Ho_Chi_Minh")).date()
-                today = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
+                business_timezone = ZoneInfo(settings.constants.business_timezone)
+                local_date = new_time.astimezone(business_timezone).date()
+                today = datetime.now(business_timezone).date()
                 for days_before in (3, 2, 1):
                     reminder_date = local_date - timedelta(days=days_before)
                     if reminder_date >= today:

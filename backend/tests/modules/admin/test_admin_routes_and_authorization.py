@@ -14,8 +14,8 @@ from app.modules.admin.api_ad16_decide_visit_schedule_change_request.models impo
 from app.modules.admin.shared import _sale_scope_error, get_global_admin
 
 
-# Đảm bảo toàn bộ 28 endpoint Admin được gắn vào API v1 đúng path.
-def test_all_admin_contract_routes_are_registered(app: FastAPI) -> None:
+# Đảm bảo toàn bộ API có nguồn dữ liệu thật được gắn đúng path.
+def test_implemented_admin_routes_are_registered(app: FastAPI) -> None:
     expected_paths = {
         "/api/v1/admin/session",
         "/api/v1/admin/overview",
@@ -45,10 +45,60 @@ def test_all_admin_contract_routes_are_registered(app: FastAPI) -> None:
         "/api/v1/admin/ai/instruction-requests/{requestId}",
         "/api/v1/admin/ai/instruction-requests/{requestId}/instructions",
         "/api/v1/admin/employees",
+        "/api/v1/admin/employees/{employeeId}",
+        "/api/v1/admin/leads",
+        "/api/v1/admin/leads/{leadId}",
+        "/api/v1/admin/visit-schedules",
+        "/api/v1/admin/visit-schedules/{scheduleId}",
+        "/api/v1/admin/projects/{projectId}/timeline",
+        "/api/v1/admin/projects/{projectId}/site-visits",
+        "/api/v1/admin/site-visits/{siteVisitId}",
+        "/api/v1/admin/audit-logs",
+        "/api/v1/admin/ai/instructions/{instructionId}/execution",
+        "/api/v1/admin/leads/{leadId}/communications",
+        "/api/v1/admin/communications/{communicationId}",
+        "/api/v1/admin/leads/{leadId}/follow-ups",
+        "/api/v1/admin/contracts",
+        "/api/v1/admin/contracts/{contractId}",
+        "/api/v1/admin/customers",
+        "/api/v1/admin/customers/{customerId}",
+        "/api/v1/admin/projects/{projectId}/sites/{siteId}/construction",
+        "/api/v1/admin/projects/{projectId}/sites/{siteId}/construction-report",
+        "/api/v1/admin/projects/{projectId}/sites/{siteId}/installation",
+        "/api/v1/admin/maintenance-schedules",
+        "/api/v1/admin/maintenance-schedules/{scheduleId}",
+        "/api/v1/admin/projects/{projectId}/maintenance-history",
     }
     registered_paths = {path for path in app.openapi()["paths"] if path.startswith("/api/v1/admin")}
 
     assert registered_paths == expected_paths
+    assert len(registered_paths) == 51
+
+
+# Đảm bảo các writer tối thiểu của Sale, Kỹ thuật và Guest đã được đăng ký.
+def test_minimum_domain_writer_routes_are_registered(app: FastAPI) -> None:
+    paths = app.openapi()["paths"]
+    expected_methods = {
+        ("/api/v1/sale/leads", "post"),
+        ("/api/v1/sale/leads/{leadId}/conversations", "post"),
+        ("/api/v1/sale/contract-creation-requests", "post"),
+        ("/api/v1/sale/contract-creation-requests/{requestId}/resubmissions", "post"),
+        ("/api/v1/sale/contract-creation-requests/{requestId}/signing-records", "post"),
+        ("/api/v1/sale/signing-records/{recordId}/confirm", "post"),
+        ("/api/v1/sale/projects/{projectId}/customer-links", "post"),
+        ("/api/v1/sale/project-requests", "post"),
+        ("/api/v1/engineer/projects/{projectId}/visit-schedules", "post"),
+        ("/api/v1/engineer/visit-schedules/{scheduleId}/change-requests", "post"),
+        ("/api/v1/engineer/visit-schedules/{scheduleId}/site-visits", "post"),
+        ("/api/v1/engineer/site-visits/{siteVisitId}/location-checks", "post"),
+        ("/api/v1/engineer/site-visits/{siteVisitId}/condition", "put"),
+        ("/api/v1/engineer/site-visits/{siteVisitId}/construction-report", "post"),
+        ("/api/v1/engineer/projects/{projectId}/technical-contacts", "post"),
+        ("/api/v1/engineer/projects/{projectId}/installation-plan/agreement", "put"),
+        ("/api/v1/guest/projects/{projectId}/site-visits/{siteVisitId}/feedback", "post"),
+    }
+
+    assert all(method in paths[path] for path, method in expected_methods)
 
 
 # Chặn SALES_MANAGER khỏi endpoint yêu cầu scope toàn cục.

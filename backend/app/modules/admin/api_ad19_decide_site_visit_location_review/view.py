@@ -85,7 +85,10 @@ def _decide_location_command(
         )
         if visit is None or (
             visit["gps_status"] != "MISSING"
-            and (visit["distance_meters"] is None or visit["distance_meters"] <= 50)
+            and (
+                visit["distance_meters"] is None
+                or visit["distance_meters"] <= settings.constants.gps_max_distance_meters
+            )
         ):
             db.rollback()
             return _resource_not_found(settings)

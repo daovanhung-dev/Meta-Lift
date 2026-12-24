@@ -12,3 +12,9 @@ SQL_002 = """
 SQL_003 = """UPDATE metalift.ai_instruction_requests SET status = 'ANSWERED' WHERE id = :id"""
 
 SQL_004 = """INSERT INTO metalift.ai_instruction_outbox (instruction_id) VALUES (:id)"""
+
+SQL_005 = """
+INSERT INTO metalift.ai_instruction_executions (instruction_id)
+VALUES (:id)
+ON CONFLICT (instruction_id) DO NOTHING
+"""

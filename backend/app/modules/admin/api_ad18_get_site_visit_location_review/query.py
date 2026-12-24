@@ -17,12 +17,15 @@ SQL_001 = """
         JOIN metalift.user_accounts tech ON tech.id = v.technician_id
         JOIN metalift.visit_schedules s ON s.id = v.schedule_id
         JOIN metalift.sites site ON site.id = v.site_id
-        WHERE v.id = :id AND (v.gps_status = 'MISSING' OR v.distance_meters > 50)
+        WHERE v.id = :id
+          AND (v.gps_status = 'MISSING' OR v.distance_meters > :gps_threshold)
         """
 
 SQL_002 = """
-        SELECT latitude, longitude, checked_at AS "checkedAt",
-            distance_meters AS "distanceMeters"
+        SELECT latitude, longitude, captured_at AS "capturedAt",
+            accuracy_meters AS "accuracyMeters", checked_at AS "checkedAt",
+            distance_meters AS "distanceMeters", gps_unavailable_reason AS "unavailableReason",
+            technician_confirmed_unavailable AS "technicianConfirmedUnavailable"
         FROM metalift.location_checks WHERE site_visit_id = :id
         ORDER BY checked_at, id
         """

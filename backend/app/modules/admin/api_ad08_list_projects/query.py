@@ -29,7 +29,34 @@ SQL_002 = """
              FROM metalift.visit_schedules vs
              WHERE vs.project_id = p.id AND vs.status = 'SCHEDULED'
                 AND vs.scheduled_at >= clock_timestamp()
-             ORDER BY vs.scheduled_at LIMIT 1) AS "nextVisitSchedule"
+             ORDER BY vs.scheduled_at, vs.id LIMIT 1) AS "nextVisitSchedule",
+            (SELECT count(*) FROM metalift.sites site_count
+             WHERE site_count.project_id = p.id) AS "siteCount",
+            (EXISTS (SELECT 1 FROM metalift.visit_schedules overdue_schedule
+                     WHERE overdue_schedule.project_id = p.id
+                       AND overdue_schedule.status = 'SCHEDULED'
+                       AND overdue_schedule.scheduled_at < clock_timestamp()
+                       AND NOT EXISTS (SELECT 1 FROM metalift.site_visits overdue_visit
+                                       WHERE overdue_visit.schedule_id = overdue_schedule.id)))
+                AS "isOverdue",
+            CASE WHEN EXISTS (SELECT 1 FROM metalift.visit_schedules overdue_schedule
+                              WHERE overdue_schedule.project_id = p.id
+                                AND overdue_schedule.status = 'SCHEDULED'
+                                AND overdue_schedule.scheduled_at < clock_timestamp()
+                                AND NOT EXISTS (
+                                    SELECT 1 FROM metalift.site_visits overdue_visit
+                                    WHERE overdue_visit.schedule_id = overdue_schedule.id))
+                 THEN jsonb_build_array('VISIT_SCHEDULE_OVERDUE') ELSE '[]'::jsonb END
+                AS "overdueReasonCodes",
+            GREATEST(p.created_at,
+                (SELECT max(ta.assigned_at) FROM metalift.technical_assignments ta
+                 WHERE ta.project_id = p.id),
+                (SELECT max(v.visited_at) FROM metalift.site_visits v WHERE v.project_id = p.id))
+                AS "lastActivityAt",
+            NULL::jsonb AS "progressSummary",
+            NULL::jsonb AS "constructionSummary",
+            NULL::jsonb AS "installationSummary",
+            NULL::jsonb AS "nextMaintenanceSchedule"
         {_arg0}
         ORDER BY p.created_at DESC, p.id LIMIT :limit OFFSET :offset
     """
