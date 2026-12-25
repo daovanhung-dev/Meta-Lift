@@ -1,8 +1,10 @@
 """Schema metadata của ảnh minh chứng ký hợp đồng."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+_CLOCK_SKEW_TOLERANCE = timedelta(seconds=30)
 
 
 # Kiểm tra metadata ảnh ký có thời điểm chụp hợp lệ.
@@ -16,6 +18,6 @@ class SigningPhotoMetadata(BaseModel):
     def validate_captured_at(self) -> "SigningPhotoMetadata":
         if self.captured_at.tzinfo is None or self.captured_at.utcoffset() is None:
             raise ValueError("capturedAt phải có UTC offset.")
-        if self.captured_at > datetime.now(UTC):
+        if self.captured_at > datetime.now(UTC) + _CLOCK_SKEW_TOLERANCE:
             raise ValueError("capturedAt không được ở tương lai.")
         return self

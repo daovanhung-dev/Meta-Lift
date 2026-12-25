@@ -8,7 +8,7 @@ WHERE p.id = :project_id AND pcl.customer_account_id = :customer_id
 
 SQL_EVENTS = """
 SELECT * FROM (
-  SELECT vs.id::text || ':VISIT_SCHEDULED' AS "eventId",
+  SELECT vs.id::text || '_VISIT_SCHEDULED' AS "eventId",
          'VISIT_SCHEDULED'::text AS "eventType", vs.created_at AS "occurredAt",
          s.id AS "siteId", s.address AS "siteAddress",
          'Đã lên lịch ' || vs.purpose AS title,
@@ -17,7 +17,7 @@ SELECT * FROM (
   JOIN metalift.sites s ON s.id = vs.site_id
   WHERE vs.project_id = :project_id AND vs.status = 'SCHEDULED'
   UNION ALL
-  SELECT v.id::text || ':SITE_VISIT_COMPLETED', 'SITE_VISIT_COMPLETED', v.visited_at,
+  SELECT v.id::text || '_SITE_VISIT_COMPLETED', 'SITE_VISIT_COMPLETED', v.visited_at,
          s.id, s.address, 'Buổi công trình đã hoàn tất',
          v.schedule_id, v.id, NULL::uuid
   FROM metalift.site_visits v
@@ -25,14 +25,14 @@ SELECT * FROM (
   WHERE v.project_id = :project_id AND v.status = 'COMPLETED'
     AND v.visit_recognized AND v.review_status IN ('NOT_REQUIRED', 'APPROVED', 'OVERRIDDEN')
   UNION ALL
-  SELECT cr.id::text || ':OH_REPORT_COMPLETED', 'OH_REPORT_COMPLETED', cr.completed_at,
+  SELECT cr.id::text || '_OH_REPORT_COMPLETED', 'OH_REPORT_COMPLETED', cr.completed_at,
          s.id, s.address, 'Báo cáo OH đã hoàn tất',
          NULL::uuid, cr.site_visit_id, NULL::uuid
   FROM metalift.construction_reports cr
   JOIN metalift.sites s ON s.id = cr.site_id
   WHERE cr.project_id = :project_id AND cr.completed_at IS NOT NULL
   UNION ALL
-  SELECT im.id::text || ':INSTALLATION_MILESTONE_COMPLETED',
+  SELECT im.id::text || '_INSTALLATION_MILESTONE_COMPLETED',
          'INSTALLATION_MILESTONE_COMPLETED', im.completed_at,
          im.site_id, s.address, im.name,
          NULL::uuid, NULL::uuid, im.id
@@ -41,7 +41,7 @@ SELECT * FROM (
   LEFT JOIN metalift.sites s ON s.id = im.site_id
   WHERE ip.project_id = :project_id AND im.completed_at IS NOT NULL
   UNION ALL
-  SELECT ip.id::text || ':INSTALLATION_COMPLETED', 'INSTALLATION_COMPLETED',
+  SELECT ip.id::text || '_INSTALLATION_COMPLETED', 'INSTALLATION_COMPLETED',
          ip.completed_at, NULL::uuid, NULL::text, 'Lắp đặt đã hoàn tất',
          NULL::uuid, NULL::uuid, NULL::uuid
   FROM metalift.installation_plans ip

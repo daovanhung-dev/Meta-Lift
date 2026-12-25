@@ -12,7 +12,7 @@ description: >-
   installation, maintenance, and business process automation.
 
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.2+3
 
 # ============================================================
 # ENVIRONMENT
@@ -87,6 +87,7 @@ flutter:
     - .env
 
     # Brand & Image Assets
+    - assets/logo.jpg
     - lib/assets/images/logo_banner.png
     - docs/design_screen/stitch_meta_life/logo_6371b3.jpg/screen.jpeg
 

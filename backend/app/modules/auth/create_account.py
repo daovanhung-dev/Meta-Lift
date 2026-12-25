@@ -47,8 +47,11 @@ def main() -> None:
     except ValueError:
         parser.error("Định danh/tên hoặc cấu hình scope Admin không hợp lệ.")
 
-    password = getpass("Mật khẩu (ít nhất 12 ký tự): ")
-    if not 12 <= len(password) <= 1024 or password != getpass("Xác nhận mật khẩu: "):
+    minimum_password_length = 10 if args.role == "ADMIN" else 12
+    password = getpass(f"Mật khẩu (ít nhất {minimum_password_length} ký tự): ")
+    if not minimum_password_length <= len(password) <= 1024 or password != getpass(
+        "Xác nhận mật khẩu: "
+    ):
         parser.error("Mật khẩu không hợp lệ hoặc xác nhận không khớp.")
 
     engine = build_engine(settings)

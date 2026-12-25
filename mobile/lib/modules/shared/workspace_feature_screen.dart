@@ -17,6 +17,8 @@ class WorkspaceFormField {
     this.keyboardType,
     this.initialValue,
     this.obscure = false,
+    this.autocorrect = true,
+    this.enableSuggestions = true,
   });
 
   final String keyName;
@@ -27,6 +29,8 @@ class WorkspaceFormField {
   final TextInputType? keyboardType;
   final String? initialValue;
   final bool obscure;
+  final bool autocorrect;
+  final bool enableSuggestions;
 }
 
 /// Định nghĩa hành động form cho endpoint đã đăng ký.
@@ -68,6 +72,7 @@ class RoleFeatureScreen extends StatefulWidget {
     this.emptyMessage = 'Dữ liệu sẽ xuất hiện tại đây khi có bản ghi phù hợp.',
     this.unavailableMessage,
     this.action,
+    this.headerWidgets = const [],
     this.onOpenRecord,
     this.footerWidgets = const [],
     this.searchEnabled = false,
@@ -86,6 +91,7 @@ class RoleFeatureScreen extends StatefulWidget {
   final String emptyMessage;
   final String? unavailableMessage;
   final WorkspaceFormAction? action;
+  final List<Widget> headerWidgets;
   final ValueChanged<Map<String, Object?>>? onOpenRecord;
   final List<Widget> footerWidgets;
   final bool searchEnabled;
@@ -113,7 +119,11 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
   void didUpdateWidget(covariant RoleFeatureScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.endpointKey != widget.endpointKey ||
-        !mapEquals(oldWidget.pathParameters, widget.pathParameters)) {
+        !mapEquals(oldWidget.pathParameters, widget.pathParameters) ||
+        !mapEquals(
+          oldWidget.queryParameters ?? const {},
+          widget.queryParameters ?? const {},
+        )) {
       unawaited(_load());
     }
   }
@@ -209,6 +219,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
       children: [
         WorkspaceScreenIdBadge(screenId: widget.screenId),
         const SizedBox(height: 12),
+        ...widget.headerWidgets,
         if (widget.unavailableMessage != null) ...[
           MetaLiftNotice(
             title: 'Chưa có API cho thao tác này',
@@ -447,6 +458,8 @@ class _WorkspaceActionDialogState extends State<WorkspaceActionDialog> {
                 keyboardType: field.keyboardType,
                 maxLines: field.multiline ? 3 : 1,
                 obscureText: field.obscure,
+                autocorrect: field.autocorrect,
+                enableSuggestions: field.enableSuggestions,
                 decoration: InputDecoration(
                   labelText: field.label,
                   hintText: field.hint,

@@ -183,6 +183,7 @@ async def upload_signing_photo(
             message="Metadata ảnh phải chứa capturedAt hợp lệ.",
             settings=settings,
         )
+    captured_at = min(parsed_metadata.captured_at.astimezone(UTC), datetime.now(UTC))
     content = await file.read(settings.constants.media_max_upload_bytes + 1)
     if not content:
         return error_response(
@@ -222,7 +223,7 @@ async def upload_signing_photo(
         idempotency_key,
         {
             "recordId": str(record_id),
-            "capturedAt": parsed_metadata.captured_at.isoformat(),
+            "capturedAt": captured_at.isoformat(),
             "contentType": detected_type,
             "sizeBytes": len(content),
             "sha256": file_sha256,
@@ -293,7 +294,7 @@ async def upload_signing_photo(
                     "media_ref": media_ref,
                     "content_type": detected_type,
                     "size_bytes": len(content),
-                    "captured_at": parsed_metadata.captured_at,
+                    "captured_at": captured_at,
                     "sale_id": principal.user_id,
                 },
             )

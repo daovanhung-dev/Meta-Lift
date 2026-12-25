@@ -37,25 +37,26 @@ class SaleCrmDetailScreen extends StatelessWidget {
       label: 'Ghi nhận hội thoại',
       endpointKey: 'sale.conversation.create',
       pathParameters: {'leadId': leadId},
-      fields: const [
-        WorkspaceFormField(
+      fields: [
+        const WorkspaceFormField(
           keyName: 'kind',
           label: 'Loại: CALL hoặc MESSAGE',
           required: true,
           initialValue: 'MESSAGE',
         ),
-        WorkspaceFormField(
+        const WorkspaceFormField(
           keyName: 'channel',
-          label: 'Kênh',
+          label: 'Kênh (SMS, ZALO, PHONE hoặc IN_APP_CALL)',
           required: true,
-          initialValue: 'IN_APP',
+          initialValue: 'SMS',
         ),
         WorkspaceFormField(
           keyName: 'occurredAt',
           label: 'Thời điểm ISO 8601',
           required: true,
+          initialValue: DateTime.now().toUtc().toIso8601String(),
         ),
-        WorkspaceFormField(
+        const WorkspaceFormField(
           keyName: 'contentText',
           label: 'Nội dung ghi nhận',
           multiline: true,

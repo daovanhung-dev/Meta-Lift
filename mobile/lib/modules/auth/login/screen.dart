@@ -95,7 +95,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   // ================= BRAND BANNER CARD =================
                   Container(
                     width: 260,
-                    height: 145,
+                    height: 159,
                     decoration: BoxDecoration(
                       color: const Color(0xFF0A0A0A),
                       borderRadius: BorderRadius.circular(20),
@@ -109,75 +109,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(20),
-                      child: Stack(
-                        children: [
-                          // Dải sóng vàng ở góc trên trái và dưới phải
-                          Positioned.fill(
-                            child: CustomPaint(painter: _GoldWavePainter()),
-                          ),
-                          // Nội dung Logo ở giữa thẻ
-                          Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                // Biểu tượng khung thang máy màu vàng
-                                Container(
-                                  width: 34,
-                                  height: 38,
-                                  padding: const EdgeInsets.all(3),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: colors.gold,
-                                      width: 2.5,
-                                    ),
-                                    borderRadius: BorderRadius.circular(3),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Container(color: colors.gold),
-                                      ),
-                                      const SizedBox(width: 2),
-                                      Expanded(
-                                        child: Container(color: colors.gold),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                const Text(
-                                  'Cùng bạn vươn tới tầm cao',
-                                  style: TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 8.5,
-                                    letterSpacing: 0.5,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'META',
-                                  style: TextStyle(
-                                    color: colors.white,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 3.5,
-                                    height: 1.1,
-                                  ),
-                                ),
-                                Text(
-                                  'LIFT',
-                                  style: TextStyle(
-                                    color: colors.white,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500,
-                                    letterSpacing: 5,
-                                    height: 1.1,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                      child: Image.asset(
+                        'assets/logo.jpg',
+                        fit: BoxFit.cover,
+                        semanticLabel: 'Meta Lift',
                       ),
                     ),
                   ),
@@ -461,44 +396,4 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
-}
-
-// Class vẽ dải sóng vàng trang trí cho thẻ banner logo
-class _GoldWavePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final goldGradient = const LinearGradient(
-      colors: [Color(0xFFD98A00), Color(0xFFF5B800)],
-    ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
-    final paint = Paint()
-      ..shader = goldGradient
-      ..style = PaintingStyle.fill;
-    // Dải sóng góc trên bên trái
-    final topWave = Path()
-      ..moveTo(0, 0)
-      ..lineTo(size.width * 0.45, 0)
-      ..quadraticBezierTo(
-        size.width * 0.25,
-        size.height * 0.28,
-        0,
-        size.height * 0.35,
-      )
-      ..close();
-    canvas.drawPath(topWave, paint);
-    // Dải sóng góc dưới bên phải
-    final bottomWave = Path()
-      ..moveTo(size.width, size.height)
-      ..lineTo(size.width * 0.45, size.height)
-      ..quadraticBezierTo(
-        size.width * 0.72,
-        size.height * 0.75,
-        size.width,
-        size.height * 0.58,
-      )
-      ..close();
-    canvas.drawPath(bottomWave, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

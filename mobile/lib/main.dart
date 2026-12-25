@@ -511,6 +511,7 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
                 path: '/sale',
                 builder: (context, state) => SaleDashboardScreen(
                   controller: widget.roleModules.saleDashboard,
+                  onOpenHandover: () => context.push('/sale/handover'),
                 ),
                 routes: [
                   GoRoute(

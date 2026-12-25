@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 from uuid import UUID
 
@@ -46,10 +46,11 @@ def confirm_contract_signing(
             message="Cần ít nhất một ảnh minh chứng đã lưu.",
             settings=settings,
         )
+    server_now = datetime.now(UTC)
     if (
         payload.signed_at.tzinfo is None
         or payload.signed_at.utcoffset() is None
-        or payload.signed_at > datetime.now(UTC)
+        or payload.signed_at > server_now + timedelta(seconds=30)
     ):
         db.rollback()
         return error_response(
@@ -58,6 +59,7 @@ def confirm_contract_signing(
             message="signedAt cần có UTC offset và không được ở tương lai.",
             settings=settings,
         )
+    signed_at = min(payload.signed_at.astimezone(UTC), server_now)
     try:
         signing = query_one(
             db,
@@ -153,7 +155,7 @@ def confirm_contract_signing(
                SET status = 'CONFIRMED', signed_at = :signed_at,
                    confirmed_at = clock_timestamp(), confirmed_by = :actor_id,
                    updated_at = clock_timestamp() WHERE id = :record_id""",
-            {"signed_at": payload.signed_at, "actor_id": principal.user_id, "record_id": record_id},
+            {"signed_at": signed_at, "actor_id": principal.user_id, "record_id": record_id},
         )
         execute_query(
             db,
@@ -197,7 +199,7 @@ def confirm_contract_signing(
                 "requestId": signing["request_id"],
                 "leadId": signing["lead_id"],
                 "saleId": signing["sale_id"],
-                "signedAt": payload.signed_at,
+                "signedAt": signed_at,
                 "confirmedAt": confirmed["confirmedAt"] if confirmed else None,
                 "status": "CONFIRMED",
                 "photos": photos,

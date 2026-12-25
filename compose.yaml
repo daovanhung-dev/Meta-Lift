@@ -12,12 +12,14 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./infra/metalift_schema.sql:/docker-entrypoint-initdb.d/000_schema.sql:ro
-      - ./infra/migrations/20261225_admin_api_workflows.sql:/docker-entrypoint-initdb.d/001_admin_api_workflows.sql:ro
-      - ./infra/migrations/20261226_admin_api_audit_and_read_support.sql:/docker-entrypoint-initdb.d/002_admin_api_audit_and_read_support.sql:ro
-      - ./infra/migrations/20261227_admin_domain_sources.sql:/docker-entrypoint-initdb.d/003_admin_domain_sources.sql:ro
-      - ./infra/migrations/20261228_guest_apis.sql:/docker-entrypoint-initdb.d/004_guest_apis.sql:ro
-      - ./infra/migrations/20261229_sale_apis.sql:/docker-entrypoint-initdb.d/005_sale_apis.sql:ro
-      - ./infra/001_app_role.sh:/docker-entrypoint-initdb.d/006_app_role.sh:ro
+      - ./infra/migrations/20261224_employee_creation.sql:/docker-entrypoint-initdb.d/001_employee_creation.sql:ro
+      - ./infra/migrations/20261225_admin_api_workflows.sql:/docker-entrypoint-initdb.d/002_admin_api_workflows.sql:ro
+      - ./infra/migrations/20261226_admin_api_audit_and_read_support.sql:/docker-entrypoint-initdb.d/003_admin_api_audit_and_read_support.sql:ro
+      - ./infra/migrations/20261227_admin_domain_sources.sql:/docker-entrypoint-initdb.d/004_admin_domain_sources.sql:ro
+      - ./infra/migrations/20261228_guest_apis.sql:/docker-entrypoint-initdb.d/005_guest_apis.sql:ro
+      - ./infra/migrations/20261229_sale_apis.sql:/docker-entrypoint-initdb.d/006_sale_apis.sql:ro
+      - ./infra/migrations/20261230_engineer_read_apis.sql:/docker-entrypoint-initdb.d/007_engineer_read_apis.sql:ro
+      - ./infra/001_app_role.sh:/docker-entrypoint-initdb.d/008_app_role.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U metalift_owner -d metalift"]
       interval: 5s

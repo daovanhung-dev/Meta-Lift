@@ -7,7 +7,7 @@ import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
 
 /// Quản lý yêu cầu hợp đồng và trạng thái ký do API Sale trả về.
-class SaleContractScreen extends StatelessWidget {
+class SaleContractScreen extends StatefulWidget {
   const SaleContractScreen({
     required this.controller,
     required this.onOpenRecord,
@@ -21,13 +21,42 @@ class SaleContractScreen extends StatelessWidget {
   final VoidCallback onOpenSigningRecords;
 
   @override
+  State<SaleContractScreen> createState() => _SaleContractScreenState();
+}
+
+class _SaleContractScreenState extends State<SaleContractScreen> {
+  static const _statuses = [
+    ('PENDING', 'Chờ duyệt'),
+    ('APPROVED', 'Đã duyệt'),
+    ('NEEDS_INFO', 'Cần bổ sung'),
+    ('REJECTED', 'Từ chối'),
+  ];
+
+  String _status = 'PENDING';
+
+  @override
   Widget build(BuildContext context) => RoleFeatureScreen(
-    controller: controller,
+    controller: widget.controller,
     title: 'Hợp đồng',
     subtitle: 'Theo dõi yêu cầu hợp đồng, lịch ký và trạng thái xử lý.',
     screenId: 'S03',
     endpointKey: 'sale.contract.requests',
-    queryParameters: const {'page': 1, 'pageSize': 100},
+    queryParameters: {'page': 1, 'pageSize': 100, 'status': _status},
+    headerWidgets: [
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final (status, label) in _statuses)
+            ChoiceChip(
+              label: Text(label),
+              selected: _status == status,
+              onSelected: (_) => setState(() => _status = status),
+            ),
+        ],
+      ),
+      const SizedBox(height: 12),
+    ],
     searchEnabled: true,
     unavailableMessage: 'Backend chưa có API đổi hoặc hủy lịch ký. Yêu cầu sai lịch cần xử lý qua quy trình Admin hiện hành.',
     emptyMessage: 'Chưa có yêu cầu hợp đồng trong phạm vi tài khoản này.',
@@ -35,9 +64,9 @@ class SaleContractScreen extends StatelessWidget {
       final recordId = WorkspaceData.idFrom(row, 'recordId');
       final requestId = WorkspaceData.idFrom(row, 'requestId');
       if (recordId.isNotEmpty) {
-        onOpenRecord(recordId);
+        widget.onOpenRecord(recordId);
       } else if (requestId.isNotEmpty) {
-        onOpenRequest(requestId);
+        widget.onOpenRequest(requestId);
       }
     },
     action: const WorkspaceFormAction(
@@ -62,7 +91,7 @@ class SaleContractScreen extends StatelessWidget {
     footerWidgets: [
       const SizedBox(height: 10),
       OutlinedButton.icon(
-        onPressed: onOpenSigningRecords,
+        onPressed: widget.onOpenSigningRecords,
         icon: const Icon(Icons.event_note_outlined),
         label: const Text('Xem lịch ký'),
       ),

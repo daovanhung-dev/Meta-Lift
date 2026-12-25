@@ -106,7 +106,7 @@ class _SaleContractConfirmationScreenState
         data: FormData.fromMap({
           'file': await MultipartFile.fromFile(photo.path),
           'metadata': jsonEncode({
-            'capturedAt': DateTime.now().toIso8601String(),
+            'capturedAt': DateTime.now().toUtc().toIso8601String(),
           }),
         }),
       );
@@ -174,7 +174,7 @@ class _SaleContractConfirmationScreenState
         'sale.signing.confirm',
         pathParameters: {'recordId': widget.recordId},
         data: {
-          'signedAt': _signedAt.toIso8601String(),
+          'signedAt': _signedAt.toUtc().toIso8601String(),
           'photoIds': [photoId],
         },
       );

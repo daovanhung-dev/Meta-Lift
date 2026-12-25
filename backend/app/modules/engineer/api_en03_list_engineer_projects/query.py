@@ -6,7 +6,8 @@ WITH latest_assignment AS (
            ta.id, ta.project_id, ta.technician_id, ta.status, ta.assigned_at
     FROM metalift.technical_assignments ta
     WHERE ta.technician_id = :technician_id
-      AND (:assignment_status IS NULL OR ta.status = :assignment_status)
+      AND (CAST(:assignment_status AS TEXT) IS NULL
+           OR ta.status = CAST(:assignment_status AS TEXT))
     ORDER BY ta.project_id, ta.assigned_at DESC, ta.id DESC
 )
 """
@@ -15,12 +16,12 @@ SQL_FROM = """
 FROM latest_assignment la
 JOIN metalift.projects p ON p.id = la.project_id
 LEFT JOIN metalift.customers cu ON cu.id = p.customer_id
-WHERE (:stage IS NULL OR p.stage = :stage)
-  AND (:search IS NULL OR p.id::text ILIKE '%' || :search || '%'
+WHERE (CAST(:stage AS TEXT) IS NULL OR p.stage = CAST(:stage AS TEXT))
+  AND (CAST(:search AS TEXT) IS NULL OR p.id::text ILIKE '%' || CAST(:search AS TEXT) || '%'
        OR coalesce(p.owner_service_name, cu.service_name, p.owner_full_name, cu.full_name, '')
-          ILIKE '%' || :search || '%'
-       OR coalesce(p.owner_full_name, cu.full_name, '') ILIKE '%' || :search || '%'
-       OR coalesce(p.owner_address, cu.address, '') ILIKE '%' || :search || '%')
+          ILIKE '%' || CAST(:search AS TEXT) || '%'
+       OR coalesce(p.owner_full_name, cu.full_name, '') ILIKE '%' || CAST(:search AS TEXT) || '%'
+       OR coalesce(p.owner_address, cu.address, '') ILIKE '%' || CAST(:search AS TEXT) || '%')
 """
 
 SQL_ROWS = (

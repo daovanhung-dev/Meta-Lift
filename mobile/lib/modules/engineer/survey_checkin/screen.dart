@@ -121,7 +121,7 @@ class _EngineerSurveyCheckinScreenState
         final visit = await widget.controller.submit(
           'engineer.site.visit.create',
           pathParameters: {'scheduleId': widget.scheduleId},
-          data: {'visitedAt': DateTime.now().toIso8601String()},
+          data: {'visitedAt': DateTime.now().toUtc().toIso8601String()},
         );
         final visitMap = WorkspaceData.asMap(visit);
         visitId = WorkspaceData.firstValue(visitMap, const [
@@ -197,7 +197,7 @@ class _EngineerSurveyCheckinScreenState
         data: {
           'capturedAt': position == null
               ? null
-              : DateTime.now().toIso8601String(),
+              : DateTime.now().toUtc().toIso8601String(),
           'latitude': position?.latitude,
           'longitude': position?.longitude,
           'accuracyMeters': position?.accuracy,

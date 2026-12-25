@@ -13,11 +13,11 @@ class SaleCreateLeadScreen extends StatelessWidget {
     title: 'Tiếp nhận khách mới',
     subtitle: 'Hồ sơ sẽ được gắn với tài khoản Sale đang đăng nhập.',
     screenId: 'S07',
-    unavailableMessage: 'Lead API chưa nhận nguồn data, lịch chăm sóc hoặc endpoint kiểm tra trùng. Backend tự kiểm tra trùng số điện thoại khi lưu.',
     action: const WorkspaceFormAction(
       label: 'Lưu khách hàng',
       endpointKey: 'sale.lead.create',
       icon: Icons.person_add_alt_1_rounded,
+      notice: 'Backend kiểm tra trùng số điện thoại khi lưu. Nguồn Lead và lịch chăm sóc tự động chưa được tích hợp.',
       fields: [
         WorkspaceFormField(
           keyName: 'fullName',

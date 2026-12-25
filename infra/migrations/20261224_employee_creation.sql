@@ -48,8 +48,13 @@ CREATE INDEX IF NOT EXISTS ix_audit_events_actor_occurred_at
 CREATE INDEX IF NOT EXISTS ix_audit_events_entity_occurred_at
     ON metalift.audit_events (entity_type, entity_id, occurred_at DESC);
 
-GRANT SELECT, INSERT, UPDATE, DELETE
-    ON metalift.api_idempotency TO metalift_app;
-GRANT INSERT ON metalift.audit_events TO metalift_app;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'metalift_app') THEN
+        EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON metalift.api_idempotency TO metalift_app';
+        EXECUTE 'GRANT INSERT ON metalift.audit_events TO metalift_app';
+    END IF;
+END;
+$$;
 
 COMMIT;

@@ -46,16 +46,20 @@ def main() -> None:
                 raise ValueError("Tài khoản Admin không tồn tại hoặc không hoạt động.")
             sale_rows: list[UUID] = []
             if sale_ids:
-                sale_rows = list(execute_query(
-                    db,
-                    """
+                sale_rows = list(
+                    execute_query(
+                        db,
+                        """
                     SELECT id
                     FROM metalift.user_accounts
                     WHERE id = ANY(:sale_ids) AND role = 'SALE' AND is_active = TRUE
                     FOR SHARE
                     """,
-                    {"sale_ids": sale_ids},
-                ).scalars().all())
+                        {"sale_ids": sale_ids},
+                    )
+                    .scalars()
+                    .all()
+                )
             if set(sale_rows) != set(sale_ids):
                 raise ValueError("Danh sách chứa Sale không tồn tại hoặc không hoạt động.")
             execute_query(

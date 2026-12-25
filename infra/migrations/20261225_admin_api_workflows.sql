@@ -159,6 +159,9 @@ CREATE TABLE IF NOT EXISTS metalift.sites (
     created_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp()
 );
 
+ALTER TABLE metalift.sites
+    ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp();
+
 CREATE INDEX IF NOT EXISTS ix_sites_project_id ON metalift.sites (project_id, id);
 
 CREATE TABLE IF NOT EXISTS metalift.technical_assignments (
