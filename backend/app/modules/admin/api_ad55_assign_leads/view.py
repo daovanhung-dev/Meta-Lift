@@ -1,4 +1,5 @@
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import Depends, Header, Request
 from fastapi.responses import JSONResponse
@@ -26,7 +27,7 @@ def assign_leads(
     if invalid_key is not None:
         return invalid_key
     if idempotency_key is None:
-        return shared._validate_idempotency_key(None, settings)
+        raise RuntimeError("Thiếu khóa sau kiểm tra.")
     sale = query.find_sale(db, payload.sale_id)
     if sale is None or sale.get("is_active") is not True:
         return error_response(
@@ -51,7 +52,7 @@ def assign_leads(
         principal.user_id,
         "admin.assign_leads",
         idempotency_key,
-        {"leadIds": payload.lead_ids, "saleId": payload.sale_id},
+        payload.model_dump(mode="json", by_alias=True),
         settings,
     )
     if isinstance(started, JSONResponse):
@@ -81,7 +82,7 @@ def assign_leads(
             db,
             actor_id=principal.user_id,
             actor_role=principal.role,
-            lead_id=row["leadId"],
+            lead_id=UUID(str(row["leadId"])),
             sale_id=payload.sale_id,
         )
     data = {

@@ -22,6 +22,7 @@ import 'package:metalift_mobile/modules/common/init.dart';
 import 'package:metalift_mobile/modules/customer/init.dart';
 import 'package:metalift_mobile/modules/engineer/init.dart';
 import 'package:metalift_mobile/modules/sale/init.dart';
+import 'package:metalift_mobile/modules/sale/project_handover/owner.dart';
 import 'package:metalift_mobile/modules/shared/init.dart';
 import 'package:metalift_mobile/modules/shared/role_feature_screens.dart';
 import 'package:metalift_mobile/modules/shared/role_workspace_controller.dart';
@@ -66,7 +67,6 @@ class MetaLiftRouterDependencies {
     required this.onUseAnotherAccount,
     required this.onAuthenticated,
     required this.onLogout,
-    required this.onAccountActivated,
   });
 
   final Setting setting;
@@ -82,7 +82,6 @@ class MetaLiftRouterDependencies {
   final VoidCallback onUseAnotherAccount;
   final Future<void> Function(LoginResult result) onAuthenticated;
   final VoidCallback onLogout;
-  final VoidCallback onAccountActivated;
 }
 
 GoRouter createMetaLiftRouter(
@@ -95,15 +94,11 @@ GoRouter createMetaLiftRouter(
       return path == '/bootstrap' ? null : '/bootstrap';
     }
     if (!dependencies.readState().authorized) {
-      return path == '/login' ||
-              path == '/bootstrap' ||
-              path == '/common/activate'
+      return path == '/login' || path == '/bootstrap' || path == '/guest-chat'
           ? null
           : '/login';
     }
-    if (path == '/login' ||
-        path == '/bootstrap' ||
-        path == '/common/activate') {
+    if (path == '/login' || path == '/bootstrap') {
       return dependencies.readState().homePath;
     }
     if (path.startsWith('/admin') &&
@@ -144,13 +139,6 @@ GoRouter createMetaLiftRouter(
       ),
     ),
     GoRoute(
-      path: '/common/activate',
-      builder: (context, state) => AccountActivationScreen(
-        controller: dependencies.common.accountActivation,
-        onActivated: () => dependencies.onAccountActivated(),
-      ),
-    ),
-    GoRoute(
       path: '/shared/call',
       builder: (context, state) => SharedVoiceCallScreen(
         controller: dependencies.shared.voiceCall,
@@ -159,6 +147,11 @@ GoRouter createMetaLiftRouter(
         leadId: state.uri.queryParameters['leadId'],
         projectId: state.uri.queryParameters['projectId'],
       ),
+    ),
+    GoRoute(
+      path: '/guest-chat',
+      builder: (context, state) =>
+          SharedChatScreen(controller: dependencies.shared.chat, guest: true),
     ),
     GoRoute(
       path: '/shared/chat',
@@ -349,7 +342,7 @@ GoRouter createMetaLiftRouter(
                   routes: [
                     GoRoute(
                       path: 'link',
-                      builder: (context, state) => SaleCustomerLinkScreen(
+                      builder: (context, state) => SaleOwnerScreen(
                         controller: dependencies.sale.projectHandover,
                       ),
                     ),

@@ -2,7 +2,6 @@
 // File này chỉ gom tên màn hình; controller và implementation vẫn thuộc
 // module nghiệp vụ sở hữu screen.
 // Common: kích hoạt tài khoản và hồ sơ cá nhân.
-export '../common/account_activation/screen.dart' show AccountActivationScreen;
 export '../common/profile/screen.dart' show CommonProfileScreen;
 // Customer: workspace khách hàng, dù API backend dùng namespace guest.
 export '../customer/dashboard/screen.dart' show CustomerDashboardScreen;
@@ -52,10 +51,7 @@ export '../sale/dashboard/screen.dart' show SaleDashboardScreen;
 export '../sale/lead_intake/screen.dart' show SaleCreateLeadScreen;
 export '../sale/performance/screen.dart' show SalePerformanceScreen;
 export '../sale/project_handover/screen.dart'
-    show
-        SaleProjectHandoverScreen,
-        SaleCustomerLinkScreen,
-        SaleProjectRequestDetailScreen;
+    show SaleProjectHandoverScreen, SaleProjectRequestDetailScreen;
 // Shared: liên lạc, thông báo và component dùng bởi nhiều role.
 export '../shared/chat/screen.dart' show SharedChatScreen;
 export '../shared/conversation_analysis/screen.dart'

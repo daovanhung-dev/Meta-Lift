@@ -10,10 +10,11 @@ class CustomerProjectProgressController extends RoleFeatureController {
   Set<String> get readEndpointKeys => const {
     'guest.project.progress',
     'guest.projects',
+    'guest.address',
   };
 
   @override
-  Set<String> get writeEndpointKeys => const {};
+  Set<String> get writeEndpointKeys => const {'guest.address.decision'};
 
   /// Tải data đã unwrap và tạo state của module.
   @override

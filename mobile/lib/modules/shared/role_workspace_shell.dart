@@ -99,6 +99,11 @@ class RoleWorkspaceShell extends StatelessWidget {
                   ),
                 ),
                 IconButton(
+                  tooltip: 'Tin nhắn',
+                  onPressed: () => context.push('/shared/chat'),
+                  icon: const Icon(Icons.chat_bubble_outline),
+                ),
+                IconButton(
                   tooltip: 'Thông báo',
                   onPressed: onNotifications,
                   icon: const Icon(Icons.notifications_none_rounded),

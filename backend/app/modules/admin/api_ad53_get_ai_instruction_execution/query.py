@@ -7,7 +7,7 @@ SELECT i.id AS "instructionId", i.request_id AS "requestId",
        o.acknowledged_at AS "acknowledgedAt",
        coalesce(e.status, CASE WHEN o.id IS NULL THEN 'NOT_STARTED' ELSE 'PENDING' END)
            AS "executionStatus",
-       'UNAVAILABLE'::text AS "workerExecutionStatus",
+       coalesce(e.status, 'NOT_STARTED') AS "workerExecutionStatus",
        e.id AS "executionId", coalesce(e.attempt_count, 0) AS "attemptCount",
        e.started_at AS "startedAt", e.finished_at AS "finishedAt",
        e.result_summary AS "resultSummary", e.failure_code AS "failureCode",

@@ -1,9 +1,9 @@
 """Các câu lệnh SQL phục vụ đăng nhập."""
 
 FIND_ACCOUNT = """
-SELECT id, display_name, role, password_hash, is_active
+SELECT id, display_name, role, password_hash, is_active, first_login_pending
 FROM metalift.user_accounts
-WHERE lower(username) = :identifier OR phone = :identifier
+WHERE lower(username) = :identifier OR (phone = :identifier AND NOT first_login_pending)
 FOR UPDATE
 """
 

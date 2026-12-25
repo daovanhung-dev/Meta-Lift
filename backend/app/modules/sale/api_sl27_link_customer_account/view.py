@@ -40,12 +40,12 @@ def link_customer_account(
         return replay
     project = query_one(
         db,
-        """SELECT p.id, p.customer_id, c.phone
+        """SELECT p.id, p.customer_id, c.phone, p.address_status
            FROM metalift.projects p JOIN metalift.customers c ON c.id = p.customer_id
            WHERE p.id = :project_id AND p.sale_id = :sale_id FOR UPDATE OF p""",
         {"project_id": project_id, "sale_id": principal.user_id},
     )
-    if project is None:
+    if project is None or project.get("address_status") != "LEGACY":
         db.rollback()
         return error_response(status_code=404, settings=settings)
     account = query_one(

@@ -50,6 +50,7 @@ class AdminAssignmentPageData {
   const AdminAssignmentPageData({
     required this.request,
     required this.technicians,
+    required this.templates,
   });
 
   /// Hồ sơ bàn giao.
@@ -57,4 +58,5 @@ class AdminAssignmentPageData {
 
   /// Kỹ thuật đang hoạt động có thể chọn.
   final List<AdminTechnicianModel> technicians;
+  final List<AdminJson> templates;
 }

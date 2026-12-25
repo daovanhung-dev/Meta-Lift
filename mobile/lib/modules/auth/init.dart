@@ -3,6 +3,7 @@ import 'package:metalift_mobile/core/database.dart';
 import 'package:metalift_mobile/core/query_database/auth.dart';
 import 'package:metalift_mobile/core/service_api.dart';
 import 'package:metalift_mobile/modules/auth/login/controller.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_auth_first_password_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_auth_login_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_auth_refresh_api.dart';
 
@@ -14,6 +15,10 @@ class AuthModule {
     required Setting setting,
   }) : login = LoginController(
          loginApi: PostAuthLoginApi(
+           serviceApi: authServiceApi,
+           setting: setting,
+         ),
+         firstPasswordApi: PostAuthFirstPasswordApi(
            serviceApi: authServiceApi,
            setting: setting,
          ),

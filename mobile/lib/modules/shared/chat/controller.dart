@@ -1,53 +1,37 @@
-import 'package:metalift_mobile/modules/shared/chat/model.dart';
-import 'package:metalift_mobile/modules/shared/role_feature_controller.dart';
+import 'package:dio/dio.dart';
+import 'package:metalift_mobile/services/metalift_backend/role_workflow_api.dart';
 
-/// Điều phối endpoint và validation API cho feature shared/chat.
-class SharedChatController extends RoleFeatureController {
-  /// Tạo controller từ workflow API dùng chung.
-  SharedChatController({required super.api});
-
-  @override
-  Set<String> get readEndpointKeys => const {'sale.lead.conversations'};
-
-  @override
-  Set<String> get writeEndpointKeys => const {'sale.conversation.create'};
-
-  /// Tải data đã unwrap và tạo state của module.
-  @override
-  Future<SharedChatModel> loadFeature(
-    String endpointKey, {
-    Map<String, String> pathParameters = const {},
-    Map<String, Object?>? queryParameters,
+class SharedChatController {
+  SharedChatController({required this.api});
+  final RoleWorkflowApi api;
+  Future<Object?> request(
+    String key, {
+    String? lead,
+    String? code,
+    String? peer,
+    Map<String, Object?>? body,
+    bool revoke = false,
+    int? before,
   }) async {
     try {
-      final data = await read(
-        endpointKey,
-        pathParameters: pathParameters,
-        queryParameters: queryParameters,
+      final raw = await api.call(
+        key,
+        pathParameters: {'leadId': ?lead},
+        headers: {'X-Chat-Invite': ?code},
+        queryParameters: {
+          'peer': ?peer,
+          if (revoke) 'revoke': true,
+          'before': ?before,
+        },
+        data: body,
       );
-      return SharedChatModel(data: data, records: rows(data));
-    } catch (error) {
-      return SharedChatModel(error: error.toString());
-    }
-  }
-
-  /// Gửi command của module và trả state đã chuẩn hóa cho UI.
-  Future<SharedChatModel> submitModel(
-    String endpointKey, {
-    Map<String, String> pathParameters = const {},
-    Map<String, Object?>? queryParameters,
-    Object? data,
-  }) async {
-    try {
-      final response = await submit(
-        endpointKey,
-        pathParameters: pathParameters,
-        queryParameters: queryParameters,
-        data: data,
-      );
-      return SharedChatModel(data: response, records: rows(response));
-    } catch (error) {
-      return SharedChatModel(error: error.toString());
+      return (raw as Map)['data'];
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) throw 'Phiên hoặc mã mời đã hết hạn.';
+      if (e.response?.statusCode == 403) {
+        throw 'Bạn không còn quyền trao đổi trong hồ sơ này.';
+      }
+      throw 'Không thể kết nối. Vui lòng thử lại.';
     }
   }
 }

@@ -4,6 +4,18 @@ class MetaLiftApi {
   const MetaLiftApi();
 
   /// Endpoint kiểm tra tiến trình sống của server.
+  final String authFirstPassword = '/api/v1/auth/first-password';
+  final String saleOwner = '/api/v1/sale/projects/{projectId}/owner';
+  final String guestAddress = '/api/v1/guest/projects/{projectId}/address';
+  final String guestAddressDecision =
+      '/api/v1/guest/projects/{projectId}/address';
+  final String adminTemplates = '/api/v1/admin/installation-templates';
+  final String chatThreads = '/api/v1/chat/threads';
+  final String chatHistory = '/api/v1/chat/leads/{leadId}/messages';
+  final String chatSend = '/api/v1/chat/leads/{leadId}/messages';
+  final String chatInvite = '/api/v1/chat/leads/{leadId}/invite';
+  final String chatGuest = '/api/v1/chat/guest';
+  final String chatGuestSend = '/api/v1/chat/guest';
   final String healthLive = '/health/live';
 
   /// Endpoint kiểm tra server đã sẵn sàng nhận request.
@@ -133,16 +145,19 @@ class MetaLiftApi {
   final String engineerServiceSchedules = '/api/v1/engineer/service-schedules';
   final String engineerServiceScheduleDetail =
       '/api/v1/engineer/service-schedules/{serviceScheduleId}';
+  final String engineerServiceCheckin =
+      '/api/v1/engineer/service-schedules/{serviceScheduleId}/checkin';
+  final String engineerServiceComplete =
+      '/api/v1/engineer/service-schedules/{serviceScheduleId}/complete';
+  final String adminSiteMaintenance =
+      '/api/v1/admin/sites/{siteId}/maintenance';
+  final String guestProjectMaintenance =
+      '/api/v1/guest/projects/{projectId}/maintenance';
   final String engineerNotifications = '/api/v1/engineer/notifications';
   final String engineerNotificationRead =
       '/api/v1/engineer/notifications/{notificationId}/read';
 
   /// Guest: đăng ký tài khoản, theo dõi dự án và gửi đánh giá.
-  final String guestRegistrations = '/api/v1/guest/registrations';
-  final String guestRegistrationVerification =
-      '/api/v1/guest/registrations/{registrationId}/verification';
-  final String guestRegistrationResend =
-      '/api/v1/guest/registrations/{registrationId}/resend-code';
   final String guestSession = '/api/v1/guest/session';
   final String guestProjects = '/api/v1/guest/projects';
   final String guestProjectDetail = '/api/v1/guest/projects/{projectId}';

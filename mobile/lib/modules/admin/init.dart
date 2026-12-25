@@ -25,11 +25,13 @@ import 'package:metalift_mobile/services/metalift_backend/get_admin_sale_care_ev
 import 'package:metalift_mobile/services/metalift_backend/get_admin_sales_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_session_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_technicians_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_templates_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_visit_feedback_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_media_access_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_ai_instruction_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_assignment_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_notification_read_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_admin_site_maintenance_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/role_workflow_api.dart';
 
 /// Controllers thuộc module Admin, khởi tạo từ các client dùng chung.
@@ -65,8 +67,20 @@ class AdminModule {
            serviceApi: serviceApi,
            setting: setting,
          ),
+         techniciansApi: GetAdminTechniciansApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         maintenanceApi: PostAdminSiteMaintenanceApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
        ),
        assignment = AdminAssignmentController(
+         templatesApi: GetAdminTemplatesApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
          projectRequestDetailApi: GetAdminProjectRequestDetailApi(
            serviceApi: serviceApi,
            setting: setting,

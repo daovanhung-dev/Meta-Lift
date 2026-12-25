@@ -131,9 +131,11 @@ def confirm_contract_signing(
         project = query_one(
             db,
             """INSERT INTO metalift.projects
-               (sale_id, customer_id, stage, owner_full_name, owner_phone, owner_address,
+               (sale_id, customer_id, stage, address_status, owner_full_name,
+                owner_phone, owner_address,
                 owner_age, owner_national_id, owner_service_name)
-               VALUES (:sale_id, :customer_id, 'HANDOVER', :owner_full_name, :owner_phone,
+               VALUES (:sale_id, :customer_id, 'HANDOVER', 'PENDING', :owner_full_name,
+                       :owner_phone,
                        :owner_address, :owner_age, :owner_national_id, :owner_service_name)
                RETURNING id AS "projectId", stage, created_at AS "createdAt\"""",
             {

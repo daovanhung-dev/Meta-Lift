@@ -19,8 +19,7 @@ class AppStrings {
   final String forgotPassword = 'Quên mật khẩu?';
 
   final String customerNotice =
-      'Khách hàng theo dõi công trình vui lòng dùng số điện thoại '
-      'đã đăng ký cùng nhân viên Sale.';
+      'Lần đầu, hãy nhập tên đăng nhập do Sale bàn giao và đổi mật khẩu.';
 
   final String footer = 'Meta Lift • Hệ thống vận hành nội bộ & khách hàng';
 }

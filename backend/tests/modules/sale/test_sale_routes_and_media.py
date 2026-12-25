@@ -62,7 +62,7 @@ def test_sale_contract_routes_are_registered(app: FastAPI) -> None:
         for path, definition in paths.items()
         if path.startswith("/api/v1/sale")
     )
-    assert sale_methods == 31
+    assert sale_methods == 32
 
 
 # Nhận dạng định dạng ảnh bằng magic bytes và từ chối MIME giả.

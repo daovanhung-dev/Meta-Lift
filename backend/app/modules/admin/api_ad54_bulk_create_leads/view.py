@@ -1,4 +1,5 @@
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import Depends, Header, Request
 from fastapi.responses import JSONResponse
@@ -28,7 +29,7 @@ def bulk_create_leads(
     if invalid_key is not None:
         return invalid_key
     if idempotency_key is None:
-        return shared._validate_idempotency_key(None, settings)
+        raise RuntimeError("Thiếu khóa sau kiểm tra.")
     started = shared._command_start(
         db,
         principal.user_id,
@@ -83,7 +84,7 @@ def bulk_create_leads(
             db,
             actor_id=principal.user_id,
             actor_role=principal.role,
-            lead_id=created["leadId"],
+            lead_id=UUID(str(created["leadId"])),
             row=row_number,
         )
         results.append({"rowNumber": row_number, "status": "CREATED", **created})

@@ -40,7 +40,8 @@ def create_project_request(
     try:
         project = query_one(
             db,
-            """SELECT p.id, p.customer_id, c.phone FROM metalift.projects p
+            """SELECT p.id, p.customer_id, c.phone, p.owner_address, p.address_status
+               FROM metalift.projects p
                JOIN metalift.customers c ON c.id = p.customer_id
                WHERE p.id = :project_id AND p.sale_id = :sale_id FOR UPDATE OF p""",
             {"project_id": payload.project_id, "sale_id": principal.user_id},
@@ -79,6 +80,17 @@ def create_project_request(
                 status_code=409,
                 business_code=settings.constants.sale_project_handover_precondition_failed,
                 message="Cần liên kết tài khoản Customer trước khi bàn giao Project.",
+                settings=settings,
+            )
+        if project["address_status"] != "LEGACY" and (
+            project["address_status"] != "CONFIRMED"
+            or project["owner_address"] != payload.owner_details.address
+        ):
+            db.rollback()
+            return error_response(
+                status_code=409,
+                business_code=settings.constants.resource_conflict,
+                message="Cần địa chỉ đã được khách xác nhận.",
                 settings=settings,
             )
         if payload.owner_details.phone != project["phone"]:

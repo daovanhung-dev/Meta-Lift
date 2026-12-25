@@ -69,7 +69,9 @@ class AdminProjectModel {
       stage: (json['stage'] ?? 'UNKNOWN').toString(),
       saleName: adminOptionalString(sale['displayName']),
       technicianName: adminOptionalString(technician['displayName']),
-      siteCount: adminInt(json['siteCount']),
+      siteCount: json['siteCount'] == null && json['sites'] is List
+          ? adminJsonList(json['sites']).length
+          : adminInt(json['siteCount']),
       isOverdue: json['isOverdue'] == true,
       nextVisitAt: adminOptionalString(visit['scheduledAt']),
       requestId: requests.isEmpty

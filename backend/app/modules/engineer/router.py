@@ -402,7 +402,7 @@ def create_visit_schedule(
             "SELECT stage FROM metalift.projects WHERE id = :project_id FOR UPDATE",
             {"project_id": project_id},
         )
-        if project is None or project["stage"] in {"COMPLETED", "HANDOVER"}:
+        if project is None or project["stage"] in {"COMPLETED", "HANDOVER", "INSTALLATION"}:
             db.rollback()
             return error_response(
                 status_code=409,
@@ -1103,6 +1103,13 @@ def upsert_site_condition(
                  visit_recognized = :recognized WHERE id = :site_visit_id""",
             {"status": new_status, "recognized": accepted, "site_visit_id": site_visit_id},
         )
+        if accepted and visit["purpose"] == "INITIAL_SURVEY":
+            execute_query(
+                db,
+                """UPDATE metalift.projects SET stage='CONSTRUCTION_TO_OH'
+                   WHERE id=:project AND stage='INITIAL_SURVEY' """,
+                {"project": visit["project_id"]},
+            )
         result = {
             **condition,
             "siteVisitId": site_visit_id,

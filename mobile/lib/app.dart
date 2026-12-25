@@ -101,7 +101,6 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
       onUseAnotherAccount: _showLogin,
       onAuthenticated: _acceptLogin,
       onLogout: _logout,
-      onAccountActivated: () => _router.go('/login'),
     ),
   );
 

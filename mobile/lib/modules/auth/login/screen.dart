@@ -29,24 +29,35 @@ class _LoginScreenState extends State<LoginScreen> {
   bool hidePassword = true;
   bool rememberLogin = false;
   bool isSubmitting = false;
+  bool changing = false;
+  final confirmation = TextEditingController();
 
   @override
   void dispose() {
     identifierController.dispose();
     passwordController.dispose();
+    confirmation.dispose();
     super.dispose();
   }
 
   Future<void> handleLogin() async {
     setState(() => isSubmitting = true);
     try {
-      final result = await widget.controller.login(
-        LoginModel(
-          identifier: identifierController.text.trim(),
-          password: passwordController.text,
-          rememberLogin: rememberLogin,
-        ),
+      if (changing &&
+          (passwordController.text.length < 12 ||
+              passwordController.text != confirmation.text)) {
+        throw const AuthException(
+          'Mật khẩu cần ít nhất 12 ký tự và hai lần nhập phải khớp.',
+        );
+      }
+      final input = LoginModel(
+        identifier: identifierController.text.trim(),
+        password: passwordController.text,
+        rememberLogin: rememberLogin,
       );
+      final result = changing
+          ? await widget.controller.changePassword(input)
+          : await widget.controller.login(input);
       if (!mounted) {
         return;
       }
@@ -61,6 +72,13 @@ class _LoginScreenState extends State<LoginScreen> {
           : 'Đăng nhập thành công, ${result.user.displayName}.';
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));
+    } on FirstLoginRequired {
+      if (mounted) {
+        setState(() {
+          changing = true;
+          passwordController.clear();
+        });
+      }
     } catch (error) {
       if (!mounted) {
         return;
@@ -82,6 +100,42 @@ class _LoginScreenState extends State<LoginScreen> {
     final colors = widget.setting.colors;
     final strings = widget.setting.strings;
 
+    if (changing) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Đổi mật khẩu lần đầu')),
+        body: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            const Text('Đặt mật khẩu mới gồm ít nhất 12 ký tự để tiếp tục.'),
+            TextField(
+              controller: passwordController,
+              obscureText: true,
+              decoration: const InputDecoration(labelText: 'Mật khẩu mới'),
+            ),
+            TextField(
+              controller: confirmation,
+              obscureText: true,
+              decoration: const InputDecoration(labelText: 'Nhập lại mật khẩu'),
+            ),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: isSubmitting ? null : handleLogin,
+              child: const Text('Đổi mật khẩu và đăng nhập'),
+            ),
+            TextButton(
+              onPressed: isSubmitting
+                  ? null
+                  : () => setState(() {
+                      changing = false;
+                      passwordController.clear();
+                      confirmation.clear();
+                    }),
+              child: const Text('Quay lại đăng nhập'),
+            ),
+          ],
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: colors.background,
       body: SafeArea(
@@ -357,19 +411,14 @@ class _LoginScreenState extends State<LoginScreen> {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Align(
-                          alignment: Alignment.center,
-                          child: TextButton.icon(
-                            onPressed: () => context.push('/common/activate'),
-                            icon: const Icon(Icons.person_add_alt_1_rounded),
-                            label: const Text('Đăng ký tài khoản Khách hàng'),
-                          ),
-                        ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 24),
+                  TextButton(
+                    onPressed: () => context.push('/guest-chat'),
+                    child: const Text('Nhắn tin bằng mã mời'),
+                  ),
                   // ================= FOOTER =================
                   Text(
                     strings.footer,

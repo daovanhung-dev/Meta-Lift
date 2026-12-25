@@ -9,13 +9,14 @@ class SaleProjectHandoverController extends RoleFeatureController {
   @override
   Set<String> get readEndpointKeys => const {
     'sale.projects',
+    'sale.project.detail',
     'sale.project.requests',
     'sale.project.request.detail',
   };
 
   @override
   Set<String> get writeEndpointKeys => const {
-    'sale.customer.link',
+    'sale.owner',
     'sale.project.request.create',
   };
 

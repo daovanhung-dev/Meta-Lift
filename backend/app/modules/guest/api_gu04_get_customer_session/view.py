@@ -11,8 +11,7 @@ from app.core.database import get_db, query_one
 from app.core.responses import ApiResponse, success_response
 from app.core.security.authorization import AuthenticatedPrincipal, get_active_customer
 from app.modules.guest.api_gu04_get_customer_session import query
-from app.modules.guest.registration import mask_registration_phone
-from app.modules.guest.shared import not_found
+from app.modules.guest.shared import mask_phone, not_found
 
 
 # Trả danh tính Customer hiện tại và số Project đã được Sale liên kết.
@@ -31,7 +30,7 @@ def get_customer_session(
             "userId": account["userId"],
             "displayName": account["displayName"],
             "role": "CUSTOMER",
-            "phoneMasked": mask_registration_phone(account["phone"]),
+            "phoneMasked": mask_phone(account["phone"]) if account["phone"] else None,
             "phoneVerifiedAt": account["phoneVerifiedAt"],
             "linkedProjectCount": int(account["linkedProjectCount"]),
         },

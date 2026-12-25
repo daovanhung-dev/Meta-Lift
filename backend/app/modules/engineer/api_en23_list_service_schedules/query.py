@@ -5,9 +5,6 @@ FROM metalift.service_schedules ss
 JOIN metalift.projects p ON p.id = ss.project_id
 JOIN metalift.sites s ON s.id = ss.site_id AND s.project_id = ss.project_id
 JOIN metalift.customers cu ON cu.id = ss.customer_id
-JOIN metalift.technical_assignments ta
-  ON ta.project_id = ss.project_id AND ta.technician_id = :technician_id
- AND ta.status = 'ACTIVE'
 WHERE ss.technician_id = :technician_id
   AND (CAST(:service_kind AS TEXT) IS NULL OR ss.service_kind = :service_kind)
   AND (CAST(:from_date AS DATE) IS NULL OR ss.scheduled_at >= :from_date)
@@ -18,7 +15,7 @@ SQL_ROWS = (
     """
 SELECT ss.id AS "serviceScheduleId", ss.project_id AS "projectId",
        ss.site_id AS "siteId", ss.technician_id AS "technicianId",
-       ss.scheduled_at AS "serviceDate", ss.service_kind AS "serviceKind",
+       ss.scheduled_at AS "serviceDate", ss.service_kind AS "serviceKind", ss.status,
        s.address AS "siteAddress",
        jsonb_build_object('displayName', cu.full_name, 'phone', cu.phone) AS owner,
        (SELECT CASE WHEN count(*) = 0 THEN NULL ELSE jsonb_build_object(

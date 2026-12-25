@@ -7,7 +7,7 @@ SELECT
     token.expires_at,
     token.consumed_at,
     token.revoked_at,
-    account.is_active,
+    account.is_active AND NOT account.first_login_pending AS is_active,
     account.role,
     token.expires_at <= clock_timestamp() AS is_expired
 FROM metalift.auth_refresh_tokens AS token

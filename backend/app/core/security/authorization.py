@@ -169,7 +169,8 @@ def _get_active_role(
     try:
         account = query_one(
             db,
-            "SELECT id, role, is_active FROM metalift.user_accounts WHERE id = :user_id",
+            "SELECT id, role, is_active FROM metalift.user_accounts "
+            "WHERE id = :user_id AND NOT first_login_pending",
             {"user_id": user_id},
         )
     except (OperationalError, InterfaceError):
@@ -248,7 +249,8 @@ def get_active_media_user(
         ) from None
     account = query_one(
         db,
-        "SELECT id, role, is_active, admin_scope FROM metalift.user_accounts WHERE id = :user_id",
+        "SELECT id, role, is_active, admin_scope FROM metalift.user_accounts "
+        "WHERE id = :user_id AND NOT first_login_pending",
         {"user_id": user_id},
     )
     if account is None or not account["is_active"] or account["role"] != role:

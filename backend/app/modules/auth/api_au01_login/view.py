@@ -1,6 +1,7 @@
 """Xử lý đăng nhập và giới hạn số lần xác thực thất bại."""
 
 import hashlib
+from datetime import timedelta
 from functools import lru_cache
 from uuid import uuid4
 
@@ -70,6 +71,19 @@ def login(
                 settings=settings,
             )
 
+        if account["first_login_pending"]:
+            ticket = create_access_token(
+                {"sub": str(account["id"]), "purpose": "first_login", "jti": str(uuid4())},
+                expires_delta=timedelta(minutes=constants.first_login_minutes),
+                settings=settings,
+            )
+            execute_query(db, query.CLEAR_ATTEMPT, {"bucket": account_bucket})
+            db.commit()
+            return success_response(
+                data={"mustChangePassword": True, "changeTicket": ticket},
+                message="Vui lòng đổi mật khẩu trước khi tiếp tục.",
+                settings=settings,
+            )
         user = LoginUser(
             id=str(account["id"]), displayName=account["display_name"], role=account["role"]
         )

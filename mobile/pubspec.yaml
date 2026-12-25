@@ -76,6 +76,8 @@ dev_dependencies:
 
   # Mocking & Unit Testing
   mocktail: ^1.0.5
+  integration_test:
+    sdk: flutter
 
 # ============================================================
 # FLUTTER CONFIGURATION

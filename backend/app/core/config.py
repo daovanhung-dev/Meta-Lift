@@ -44,11 +44,8 @@ class SettingsConstants:
     system_error: str = "ML-SYS-001"
     system_unavailable: str = "ML-SYS-002"
     idempotency_ttl_hours: int = 24
-    guest_otp_ttl_seconds: int = 300
-    guest_registration_ttl_seconds: int = 900
-    guest_otp_max_attempts: int = 5
-    guest_otp_resend_interval_seconds: int = 60
-    guest_otp_max_resends_per_hour: int = 5
+    customer_initial_password: str = "1234567890"
+    first_login_minutes: int = 5
     guest_password_min_length: int = 12
     business_timezone: str = "Asia/Ho_Chi_Minh"
     gps_max_distance_meters: int = 50
@@ -146,6 +143,7 @@ class SettingsConstants:
         (404, "ML-RESOURCE-001", "Không tìm thấy tài nguyên."),
         (405, "ML-REQ-010", "HTTP method không được hỗ trợ."),
         (406, "ML-REQ-011", "Định dạng response không được hỗ trợ."),
+        (409, "ML-REQ-009", "Yêu cầu xung đột với trạng thái hiện tại."),
         (503, "ML-SYS-002", "Hệ thống tạm thời chưa sẵn sàng."),
     )
 
@@ -163,6 +161,8 @@ class Settings(BaseSettings):
     constants: ClassVar[SettingsConstants] = SettingsConstants()
 
     app_name: str = "Meta Lift API"
+    ollama_url: str = "http://127.0.0.1:11434"
+    ollama_model: str = "qwen2.5:1.5b"
     app_env: Literal["development", "test", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
 

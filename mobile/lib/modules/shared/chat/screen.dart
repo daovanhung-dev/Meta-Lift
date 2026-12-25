@@ -1,15 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:metalift_mobile/modules/shared/chat/controller.dart';
-import 'package:metalift_mobile/modules/shared/meta_lift_components.dart';
-import 'package:metalift_mobile/modules/shared/workspace_data.dart';
-import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
+import 'package:uuid/uuid.dart';
 
-/// Chat dùng để ghi bằng chứng Sale; backend không chuyển phát tin trực tiếp.
+import 'controller.dart';
+
 class SharedChatScreen extends StatefulWidget {
   const SharedChatScreen({
     required this.controller,
+    this.guest = false,
     this.leadId,
     this.projectId,
     this.customerMode = false,
@@ -17,280 +16,281 @@ class SharedChatScreen extends StatefulWidget {
     super.key,
   });
   final SharedChatController controller;
-  final String? leadId;
-  final String? projectId;
-  final bool customerMode;
-  final String? customerName;
-
+  final bool guest, customerMode;
+  final String? leadId, projectId, customerName;
   @override
-  State<SharedChatScreen> createState() => _SharedChatScreenState();
+  State<SharedChatScreen> createState() => _ChatState();
 }
 
-class _SharedChatScreenState extends State<SharedChatScreen> {
-  final _text = TextEditingController();
-  List<Map<String, Object?>> _conversations = const [];
-  bool _loading = false;
-  bool _busy = false;
-  String? _notice;
-  String? _error;
-
+class _ChatState extends State<SharedChatScreen> {
+  final input = TextEditingController();
+  Timer? timer;
+  String? code, lead, peer, error, title, invite, clientId;
+  bool loading = false, sending = false, more = false;
+  List<Map<String, dynamic>> rows = [];
+  bool get opened => lead != null || code != null;
   @override
   void initState() {
     super.initState();
-    if (!widget.customerMode && widget.leadId?.isNotEmpty == true) {
-      unawaited(_load());
-    }
+    if (!widget.guest) load();
+    timer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (opened) load();
+    });
   }
 
   @override
   void dispose() {
-    _text.dispose();
+    timer?.cancel();
+    input.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
-    final leadId = widget.leadId;
-    if (widget.customerMode || leadId == null || leadId.isEmpty) return;
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  Future<void> load({bool older = false}) async {
+    if (loading) return;
+    setState(() => loading = true);
     try {
-      final state = await widget.controller.loadFeature(
-        'sale.lead.conversations',
-        pathParameters: {'leadId': leadId},
-        queryParameters: const {'page': 1, 'pageSize': 100},
+      final data = await widget.controller.request(
+        code != null
+            ? 'chat.guest'
+            : opened
+            ? 'chat.history'
+            : 'chat.threads',
+        code: code,
+        lead: lead,
+        peer: peer,
+        before: older ? rows.last['id'] as int : null,
       );
-      if (mounted) {
-        setState(() {
-          _conversations = state.records;
-          _error = state.error;
-        });
-      }
-    } catch (error) {
-      if (mounted) setState(() => _error = error.toString());
+      if (!mounted) return;
+      final list = (data is Map ? data['messages'] : data) as List;
+      final items = list.cast<Map<String, dynamic>>();
+      setState(() {
+        if (data is Map) title = data['name'].toString();
+        if (!opened) {
+          rows = items
+              .where(
+                (row) =>
+                    (widget.projectId == null ||
+                        row['projectId'] == widget.projectId) &&
+                    (widget.leadId == null || row['leadId'] == widget.leadId),
+              )
+              .toList();
+        } else {
+          if (older || rows.isEmpty) more = items.length == 50;
+          final ids = items.map((e) => e['id']).toSet();
+          rows = older
+              ? [...rows, ...items]
+              : [...items, ...rows.where((e) => !ids.contains(e['id']))];
+        }
+        error = null;
+      });
+    } catch (e) {
+      if (mounted) setState(() => error = e.toString());
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) setState(() => loading = false);
     }
   }
 
-  Future<void> _saveEvidence() async {
-    final leadId = widget.leadId;
-    if (leadId == null || leadId.isEmpty) {
-      setState(
-        () => _notice = widget.customerMode
-            ? 'Khách hàng hiện chưa có API chat trực tiếp; không có tin nhắn nào được gửi.'
-            : 'Cần mở hồ sơ Lead Sale để ghi nhận hội thoại.',
-      );
-      return;
-    }
-    if (_text.text.trim().isEmpty) {
-      setState(() => _notice = 'Nhập nội dung cần lưu.');
-      return;
-    }
-    setState(() {
-      _busy = true;
-      _notice = null;
-    });
+  Future<void> send() async {
+    if (sending || input.text.trim().isEmpty) return;
+    setState(() => sending = true);
+    clientId ??= const Uuid().v4();
     try {
-      await widget.controller.submit(
-        'sale.conversation.create',
-        pathParameters: {'leadId': leadId},
-        data: {
-          'kind': 'MESSAGE',
-          'channel': 'IN_APP',
-          'occurredAt': DateTime.now().toIso8601String(),
-          'contentText': _text.text.trim(),
-          'audioRef': null,
-          'consentCaptured': false,
-          'consentedAt': null,
+      await widget.controller.request(
+        code == null ? 'chat.send' : 'chat.guest.send',
+        code: code,
+        lead: lead,
+        body: {
+          'clientId': clientId,
+          'recipientId': peer,
+          'text': input.text.trim(),
         },
       );
+      if (!mounted) return;
+      input.clear();
+      clientId = null;
+      await load();
+    } catch (e) {
+      if (mounted) setState(() => error = e.toString());
+    } finally {
+      if (mounted) setState(() => sending = false);
+    }
+  }
+
+  Future<void> issue(bool revoke) async {
+    try {
+      final result = await widget.controller.request(
+        'chat.invite',
+        lead: lead,
+        revoke: revoke,
+      ) as Map;
       if (mounted) {
         setState(() {
-          _text.clear();
-          _notice = 'Bằng chứng đã được API tiếp nhận để xử lý nền.';
+          invite = result['code'] as String?;
+          error = revoke ? 'Đã thu hồi mã.' : null;
         });
       }
-      await _load();
-    } catch (error) {
-      if (mounted) setState(() => _notice = error.toString());
-    } finally {
-      if (mounted) setState(() => _busy = false);
+    } catch (e) {
+      if (mounted) setState(() => error = e.toString());
     }
   }
 
   @override
-  Widget build(BuildContext context) => MetaLiftPage(
-    title: widget.customerName ?? 'Tin nhắn',
-    subtitle: widget.customerMode
-        ? 'Trao đổi với kỹ thuật phụ trách dự án'
-        : 'Ghi nhận tương tác chăm sóc',
-    children: [
-      WorkspaceHeroCard(
-        eyebrow: widget.customerMode ? 'Hỗ trợ dự án' : 'Hồ sơ chăm sóc',
-        title: widget.customerName ?? 'Trao đổi với khách hàng',
-        message: widget.customerMode
-            ? 'Thông tin dự án ${widget.projectId ?? ''}'.trim()
-            : 'Các mục bên dưới là bằng chứng hội thoại đã được lưu.',
-      ),
-      const SizedBox(height: 12),
-      MetaLiftNotice(
-        title: widget.customerMode
-            ? 'Chat trực tiếp chưa được tích hợp'
-            : 'Ghi nhận bằng chứng, không gửi tin',
-        message: widget.customerMode
-            ? 'Guest API chưa có endpoint gửi tin nhắn. Màn hình không tạo bằng chứng Sale hoặc hiển thị tin nhắn giả.'
-            : 'POST conversations không gửi tin tới khách. Hãy dùng kênh liên lạc đã được doanh nghiệp phê duyệt để trao đổi trực tiếp.',
-        kind: MetaLiftStatusKind.warning,
-      ),
-      const SizedBox(height: 16),
-      const MetaLiftSectionTitle('Hội thoại đã ghi nhận'),
-      const SizedBox(height: 8),
-      if (widget.customerMode)
-        const MetaLiftEmptyState(
-          title: 'Chưa có lịch sử tin nhắn',
-          message:
-              'Tài khoản Khách hàng chưa có API đọc hoặc gửi chat trực tiếp.',
-          icon: Icons.chat_bubble_outline_rounded,
-        )
-      else if (widget.leadId == null || widget.leadId!.isEmpty)
-        const MetaLiftEmptyState(
-          title: 'Mở một hồ sơ Lead',
-          message:
-              'Hội thoại chỉ hiển thị trong phạm vi Lead Sale được phân công.',
-          icon: Icons.person_search_outlined,
-        )
-      else if (_loading && _conversations.isEmpty)
-        const MetaLiftLoadingState(label: 'Đang tải bằng chứng…')
-      else if (_error != null && _conversations.isEmpty)
-        MetaLiftNotice(
-          title: 'Không tải được lịch sử',
-          message: _error!,
-          kind: MetaLiftStatusKind.error,
-        )
-      else if (_conversations.isEmpty)
-        const MetaLiftEmptyState(
-          title: 'Chưa có bằng chứng hội thoại',
-          message: 'Các tương tác đã lưu sẽ xuất hiện tại đây.',
-          icon: Icons.forum_outlined,
-        )
-      else
-        for (final conversation in _conversations) ...[
-          _ConversationEvidenceBubble(data: conversation),
-          const SizedBox(height: 8),
-        ],
-      const SizedBox(height: 18),
-      MetaLiftCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(title ?? 'Tin nhắn'),
+      actions: [
+        if (!widget.guest)
+          IconButton(onPressed: load, icon: const Icon(Icons.refresh)),
+      ],
+    ),
+    body: SafeArea(
+      child: Column(
+        children: [
+          if (error != null)
             Text(
-              widget.customerMode ? 'Gửi tin nhắn' : 'Nội dung đã trao đổi',
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
-            const SizedBox(height: 9),
-            if (widget.customerMode)
-              const TextField(
-                enabled: false,
-                minLines: 3,
-                maxLines: 5,
-                decoration: InputDecoration(
-                  labelText: 'Tin nhắn',
-                  hintText: 'Chat trực tiếp chưa được hỗ trợ',
-                  border: OutlineInputBorder(),
-                ),
-              )
-            else
-              MetaLiftTextField(
-                controller: _text,
-                label: 'Ghi bằng chứng',
-                hint: 'Nội dung này chỉ được lưu cho hồ sơ và phân tích sau.',
-                maxLines: 5,
+          if (loading && rows.isEmpty) const LinearProgressIndicator(),
+          if (!opened && widget.guest)
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  TextField(
+                    controller: input,
+                    autocorrect: false,
+                    decoration: const InputDecoration(
+                      labelText: 'Mã mời từ Sale',
+                    ),
+                  ),
+                  FilledButton(
+                    onPressed: () {
+                      if (input.text.trim().isEmpty) return;
+                      setState(() {
+                        code = input.text.trim();
+                        input.clear();
+                      });
+                      load();
+                    },
+                    child: const Text('Mở trò chuyện'),
+                  ),
+                ],
               ),
-            const SizedBox(height: 11),
-            MetaLiftPrimaryButton(
-              label: widget.customerMode
-                  ? 'Gửi tin nhắn chưa hỗ trợ'
-                  : 'Lưu bằng chứng hội thoại',
-              icon: widget.customerMode
-                  ? Icons.lock_outline_rounded
-                  : Icons.save_outlined,
-              isBusy: _busy,
-              onPressed:
-                  widget.customerMode ||
-                      widget.leadId == null ||
-                      widget.leadId!.isEmpty
-                  ? null
-                  : _saveEvidence,
+            )
+          else if (!opened)
+            Expanded(
+              child: ListView(
+                children: [
+                  if (rows.isEmpty && !loading)
+                    const Center(child: Text('Chưa có hội thoại')),
+                  for (final row in rows)
+                    ExpansionTile(
+                      title: Text(row['name'].toString()),
+                      initiallyExpanded: rows.length == 1,
+                      children: [
+                        for (final person in row['peers'] as List)
+                          ListTile(
+                            title: Text(person['displayName'].toString()),
+                            subtitle: Text(switch (person['role']) {
+                              'GUEST' => 'Khách mời',
+                              'CUSTOMER' => 'Khách hàng',
+                              'TECHNICIAN' => 'Kỹ thuật',
+                              'SALE' => 'Sale',
+                              _ => 'Admin',
+                            }),
+                            onTap: () {
+                              setState(() {
+                                lead = row['leadId'].toString();
+                                peer = person['id']?.toString();
+                                title = person['displayName'].toString();
+                                rows = [];
+                              });
+                              load();
+                            },
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+            )
+          else ...[
+            if (lead != null && peer == null)
+              Wrap(
+                children: [
+                  TextButton(
+                    onPressed: () => issue(false),
+                    child: const Text('Tạo mã mời 7 ngày'),
+                  ),
+                  TextButton(
+                    onPressed: () => issue(true),
+                    child: const Text('Thu hồi mã'),
+                  ),
+                ],
+              ),
+            if (invite != null) SelectableText(invite!),
+            Expanded(
+              child: ListView.builder(
+                reverse: true,
+                itemCount: rows.length + (more ? 1 : 0),
+                itemBuilder: (context, index) {
+                  if (index == rows.length) {
+                    return TextButton(
+                      onPressed: () => load(older: true),
+                      child: const Text('Xem tin trước'),
+                    );
+                  }
+                  final row = rows[index];
+                  final mine = row['mine'] == true;
+                  return Align(
+                    alignment: mine
+                        ? Alignment.centerRight
+                        : Alignment.centerLeft,
+                    child: Card(
+                      color: mine
+                          ? Theme.of(context).colorScheme.primaryContainer
+                          : null,
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(row['body'].toString()),
+                            if (mine)
+                              Text(
+                                row['readAt'] == null ? 'Đã gửi' : 'Đã đọc',
+                                style: Theme.of(context).textTheme.labelSmall,
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: input,
+                    enabled: !sending,
+                    onChanged: (_) => clientId = null,
+                    maxLength: 4000,
+                    decoration: const InputDecoration(
+                      hintText: 'Nhập tin nhắn',
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: sending ? null : send,
+                  icon: const Icon(Icons.send),
+                ),
+              ],
             ),
           ],
-        ),
+        ],
       ),
-      const SizedBox(height: 10),
-      const MetaLiftNotice(
-        title: 'Tệp đính kèm',
-        message: 'Backend hiện chưa có API upload tệp hội thoại dùng chung.',
-        icon: Icons.attach_file_rounded,
-      ),
-      if (_notice != null) ...[
-        const SizedBox(height: 12),
-        MetaLiftNotice(title: 'Trạng thái', message: _notice!),
-      ],
-    ],
+    ),
   );
 }
-
-class _ConversationEvidenceBubble extends StatelessWidget {
-  const _ConversationEvidenceBubble({required this.data});
-
-  final Map<String, Object?> data;
-
-  @override
-  Widget build(BuildContext context) {
-    final direction = WorkspaceData.firstValue(data, const ['direction']);
-    final isOutgoing = direction.toUpperCase().contains('OUT');
-    final content = WorkspaceData.firstValue(data, const [
-      'contentText',
-      'transcriptText',
-      'contentPreview',
-      'summary',
-    ]);
-    final time = WorkspaceData.firstValue(data, const [
-      'occurredAt',
-      'createdAt',
-    ]);
-    final channel = WorkspaceData.firstValue(data, const ['channel', 'kind']);
-    return Align(
-      alignment: isOutgoing ? Alignment.centerRight : Alignment.centerLeft,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 320),
-        child: MetaLiftCard(
-          color: isOutgoing ? const Color(0xFFF0E9D9) : Colors.white,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (content.isNotEmpty)
-                Text(content, style: const TextStyle(height: 1.4))
-              else
-                Text(
-                  'Bằng chứng ${WorkspaceData.humanizeValue(channel).toLowerCase()}',
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-              const SizedBox(height: 7),
-              Text(
-                [
-                  if (channel.isNotEmpty) WorkspaceData.humanizeValue(channel),
-                  if (time.isNotEmpty) WorkspaceData.humanizeValue(time),
-                ].join(' • '),
-                style: const TextStyle(color: Color(0xFF68686D), fontSize: 10),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Phân tích hội thoại dùng API Sale và trình phát audio cho mediaRef có quyền.

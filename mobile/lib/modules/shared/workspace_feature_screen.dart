@@ -1408,135 +1408,148 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
       foregroundColor: MetaLiftDesignTokens.text,
     ),
     body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 600),
-          child: Form(
-            key: _formKey,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
-              children: [
-                WorkspaceHeroCard(
-                  eyebrow: 'Biểu mẫu Meta Lift',
-                  title: widget.action.label,
-                  message:
-                      widget.action.notice ??
-                      'Kiểm tra thông tin trước khi gửi yêu cầu.',
-                ),
-                const SizedBox(height: 18),
-                for (final entry in widget.action.fields.asMap().entries) ...[
-                  if (entry.value.section != null &&
-                      (entry.key == 0 ||
-                          widget.action.fields[entry.key - 1].section !=
-                              entry.value.section)) ...[
-                    if (entry.key > 0) const SizedBox(height: 5),
-                    MetaLiftSectionTitle(entry.value.section!),
-                    const SizedBox(height: 9),
-                  ],
-                  if (entry.value.options != null)
-                    DropdownButtonFormField<String>(
-                      initialValue: _selections[entry.value.keyName],
-                      decoration: InputDecoration(
-                        labelText: entry.value.required
-                            ? '${entry.value.label} *'
-                            : entry.value.label,
-                        filled: true,
-                        fillColor: MetaLiftDesignTokens.surface,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            MetaLiftDesignTokens.inputRadius,
-                          ),
-                          borderSide: const BorderSide(
-                            color: MetaLiftDesignTokens.border,
-                          ),
-                        ),
-                      ),
-                      items: [
-                        for (final option in entry.value.options!)
-                          DropdownMenuItem<String>(
-                            value: option.$1,
-                            child: Text(option.$2),
-                          ),
-                      ],
-                      onChanged: (value) => setState(
-                        () => _selections[entry.value.keyName] = value,
-                      ),
-                      validator: (value) =>
-                          entry.value.required && value == null
-                          ? 'Vui lòng chọn ${entry.value.label.toLowerCase()}.'
-                          : null,
-                    )
-                  else if (entry.value.keyName == 'rating')
-                    _WorkspaceRatingInput(
-                      label: entry.value.label,
-                      selected: _rating,
-                      error: _ratingError,
-                      onSelected: (value) => setState(() {
-                        _rating = value;
-                        _ratingError = null;
-                      }),
-                    )
-                  else
-                    TextFormField(
-                      controller: _controllers[entry.value.keyName],
-                      readOnly: entry.value.dateOnly || entry.value.dateTime,
-                      onTap: entry.value.dateOnly
-                          ? () => _chooseDate(entry.value.keyName)
-                          : entry.value.dateTime
-                          ? () => _chooseDateTime(entry.value.keyName)
-                          : null,
-                      keyboardType: entry.value.keyboardType,
-                      maxLines: entry.value.multiline ? 4 : 1,
-                      minLines: entry.value.multiline ? 3 : 1,
-                      obscureText: entry.value.obscure,
-                      autocorrect: entry.value.autocorrect,
-                      enableSuggestions: entry.value.enableSuggestions,
-                      textInputAction: entry.value.multiline
-                          ? TextInputAction.newline
-                          : TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: entry.value.required
-                            ? '${entry.value.label} *'
-                            : entry.value.label,
-                        hintText: entry.value.hint,
-                        suffixIcon: entry.value.dateOnly || entry.value.dateTime
-                            ? const Icon(Icons.calendar_month_outlined)
-                            : null,
-                        filled: true,
-                        fillColor: MetaLiftDesignTokens.surface,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            MetaLiftDesignTokens.inputRadius,
-                          ),
-                          borderSide: const BorderSide(
-                            color: MetaLiftDesignTokens.border,
-                          ),
-                        ),
-                      ),
-                      validator: (value) {
-                        final text = value?.trim() ?? '';
-                        if (text.isEmpty && entry.value.required) {
-                          return 'Vui lòng nhập ${entry.value.label.toLowerCase()}.';
-                        }
-                        if (text.isEmpty) return null;
-                        if (entry.value.keyName == 'nationalId' &&
-                            !RegExp(r'^(\d{9}|\d{12})$').hasMatch(text)) {
-                          return 'CCCD phải gồm 9 hoặc 12 chữ số.';
-                        }
-                        if (entry.value.keyboardType == TextInputType.number &&
-                            entry.value.keyName != 'nationalId' &&
-                            int.tryParse(text) == null) {
-                          return 'Nhập một số nguyên hợp lệ.';
-                        }
-                        return null;
-                      },
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final contentWidth = constraints.maxWidth > 600
+              ? 600.0
+              : constraints.maxWidth;
+          return Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: contentWidth,
+              height: constraints.maxHeight,
+              child: Form(
+                key: _formKey,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+                  children: [
+                    WorkspaceHeroCard(
+                      eyebrow: 'Biểu mẫu Meta Lift',
+                      title: widget.action.label,
+                      message:
+                          widget.action.notice ??
+                          'Kiểm tra thông tin trước khi gửi yêu cầu.',
                     ),
-                  const SizedBox(height: 14),
-                ],
-              ],
+                    const SizedBox(height: 18),
+                    for (final entry
+                        in widget.action.fields.asMap().entries) ...[
+                      if (entry.value.section != null &&
+                          (entry.key == 0 ||
+                              widget.action.fields[entry.key - 1].section !=
+                                  entry.value.section)) ...[
+                        if (entry.key > 0) const SizedBox(height: 5),
+                        MetaLiftSectionTitle(entry.value.section!),
+                        const SizedBox(height: 9),
+                      ],
+                      if (entry.value.options != null)
+                        DropdownButtonFormField<String>(
+                          initialValue: _selections[entry.value.keyName],
+                          decoration: InputDecoration(
+                            labelText: entry.value.required
+                                ? '${entry.value.label} *'
+                                : entry.value.label,
+                            filled: true,
+                            fillColor: MetaLiftDesignTokens.surface,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                MetaLiftDesignTokens.inputRadius,
+                              ),
+                              borderSide: const BorderSide(
+                                color: MetaLiftDesignTokens.border,
+                              ),
+                            ),
+                          ),
+                          items: [
+                            for (final option in entry.value.options!)
+                              DropdownMenuItem<String>(
+                                value: option.$1,
+                                child: Text(option.$2),
+                              ),
+                          ],
+                          onChanged: (value) => setState(
+                            () => _selections[entry.value.keyName] = value,
+                          ),
+                          validator: (value) =>
+                              entry.value.required && value == null
+                              ? 'Vui lòng chọn ${entry.value.label.toLowerCase()}.'
+                              : null,
+                        )
+                      else if (entry.value.keyName == 'rating')
+                        _WorkspaceRatingInput(
+                          label: entry.value.label,
+                          selected: _rating,
+                          error: _ratingError,
+                          onSelected: (value) => setState(() {
+                            _rating = value;
+                            _ratingError = null;
+                          }),
+                        )
+                      else
+                        TextFormField(
+                          controller: _controllers[entry.value.keyName],
+                          readOnly:
+                              entry.value.dateOnly || entry.value.dateTime,
+                          onTap: entry.value.dateOnly
+                              ? () => _chooseDate(entry.value.keyName)
+                              : entry.value.dateTime
+                              ? () => _chooseDateTime(entry.value.keyName)
+                              : null,
+                          keyboardType: entry.value.keyboardType,
+                          maxLines: entry.value.multiline ? 4 : 1,
+                          minLines: entry.value.multiline ? 3 : 1,
+                          obscureText: entry.value.obscure,
+                          autocorrect: entry.value.autocorrect,
+                          enableSuggestions: entry.value.enableSuggestions,
+                          textInputAction: entry.value.multiline
+                              ? TextInputAction.newline
+                              : TextInputAction.next,
+                          decoration: InputDecoration(
+                            labelText: entry.value.required
+                                ? '${entry.value.label} *'
+                                : entry.value.label,
+                            hintText: entry.value.hint,
+                            suffixIcon:
+                                entry.value.dateOnly || entry.value.dateTime
+                                ? const Icon(Icons.calendar_month_outlined)
+                                : null,
+                            filled: true,
+                            fillColor: MetaLiftDesignTokens.surface,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                MetaLiftDesignTokens.inputRadius,
+                              ),
+                              borderSide: const BorderSide(
+                                color: MetaLiftDesignTokens.border,
+                              ),
+                            ),
+                          ),
+                          validator: (value) {
+                            final text = value?.trim() ?? '';
+                            if (text.isEmpty && entry.value.required) {
+                              return 'Vui lòng nhập ${entry.value.label.toLowerCase()}.';
+                            }
+                            if (text.isEmpty) return null;
+                            if (entry.value.keyName == 'nationalId' &&
+                                !RegExp(r'^(\d{9}|\d{12})$').hasMatch(text)) {
+                              return 'CCCD phải gồm 9 hoặc 12 chữ số.';
+                            }
+                            if (entry.value.keyboardType ==
+                                    TextInputType.number &&
+                                entry.value.keyName != 'nationalId' &&
+                                int.tryParse(text) == null) {
+                              return 'Nhập một số nguyên hợp lệ.';
+                            }
+                            return null;
+                          },
+                        ),
+                      const SizedBox(height: 14),
+                    ],
+                  ],
+                ),
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     ),
     bottomNavigationBar: SafeArea(

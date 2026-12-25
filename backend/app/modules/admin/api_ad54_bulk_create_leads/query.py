@@ -7,6 +7,7 @@ from app.core.database import execute_query, query_one
 
 # Tìm Lead dùng số điện thoại đã chuẩn hóa trong toàn hệ thống.
 def find_lead_by_phone(db: Session, phone: str) -> dict[str, object] | None:
+    execute_query(db, "SELECT pg_advisory_xact_lock(hashtext(:phone))", {"phone": phone})
     return query_one(
         db,
         "SELECT id FROM metalift.leads WHERE phone = :phone LIMIT 1",
@@ -22,7 +23,7 @@ def insert_unassigned_lead(db: Session, row: dict[str, object]) -> dict[str, obj
             """INSERT INTO metalift.leads
            (sale_id, phone, full_name, age, address, objective, initial_potential)
            VALUES (NULL, :phone, :full_name, :age, :address, :objective, :potential)
-           RETURNING id AS "leadId", phone, full_name AS "fullName""",
+           RETURNING id AS "leadId", phone, full_name AS "fullName" """,
             row,
         )
         or {}

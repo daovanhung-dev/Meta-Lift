@@ -10,6 +10,7 @@ class CustomerMaintenanceController extends RoleFeatureController {
   Set<String> get readEndpointKeys => const {
     'guest.project.detail',
     'guest.projects',
+    'guest.maintenance',
   };
 
   @override

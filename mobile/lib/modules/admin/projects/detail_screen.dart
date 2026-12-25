@@ -29,6 +29,26 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
   String? _error;
   bool _loading = true;
 
+  Future<void> _openMaintenance(String siteId) async {
+    final assigned = await showDialog<bool>(
+      context: context,
+      builder: (_) => _AssignMaintenanceDialog(
+        controller: widget.controller,
+        siteId: siteId,
+      ),
+    );
+    if (assigned == true && mounted) {
+      await _load();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Đã giao kỹ thuật và tạo lịch bảo trì.'),
+          ),
+        );
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -137,20 +157,39 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
             const SizedBox(height: 9),
             for (final site in detail.sites) ...[
               AdminCard(
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
-                      Icons.location_on_outlined,
-                      color: AdminDesignColors.gold,
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.location_on_outlined,
+                          color: AdminDesignColors.gold,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            adminOptionalString(site['address']) ??
+                                'Chưa có địa chỉ Site',
+                            style: const TextStyle(
+                              color: AdminDesignColors.text,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        adminOptionalString(site['address']) ??
-                            'Chưa có địa chỉ Site',
-                        style: const TextStyle(color: AdminDesignColors.text),
+                    if (project.stage == 'COMPLETED') ...[
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: adminOptionalString(site['siteId']) == null
+                            ? null
+                            : () => _openMaintenance(
+                                adminOptionalString(site['siteId'])!,
+                              ),
+                        icon: const Icon(Icons.build_circle_outlined),
+                        label: const Text('Giao lịch bảo trì'),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
@@ -217,6 +256,131 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
       ],
     );
   }
+}
+
+class _AssignMaintenanceDialog extends StatefulWidget {
+  const _AssignMaintenanceDialog({
+    required this.controller,
+    required this.siteId,
+  });
+
+  final AdminProjectsController controller;
+  final String siteId;
+
+  @override
+  State<_AssignMaintenanceDialog> createState() =>
+      _AssignMaintenanceDialogState();
+}
+
+class _AssignMaintenanceDialogState extends State<_AssignMaintenanceDialog> {
+  List<AdminTechnicianModel> _technicians = const [];
+  AdminTechnicianModel? _selected;
+  final TextEditingController _days = TextEditingController(text: '60');
+  bool _loading = true;
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _days.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final rows = await widget.controller.loadTechnicians();
+      if (mounted) setState(() => _technicians = rows);
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _save() async {
+    final days = int.tryParse(_days.text);
+    final technician = _selected;
+    if (technician == null || days == null || days < 1 || days > 88) {
+      setState(() => _error = 'Chọn kỹ thuật và nhập chu kỳ từ 1 đến 88 ngày.');
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await widget.controller.assignMaintenance(
+        siteId: widget.siteId,
+        technicianId: technician.technicianId,
+        intervalDays: days,
+      );
+      if (mounted) Navigator.pop(context, true);
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Lập lịch bảo trì'),
+    content: _loading
+        ? const SizedBox(
+            height: 70,
+            child: Center(child: CircularProgressIndicator()),
+          )
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_technicians.isEmpty)
+                const Text('Không có kỹ thuật đang hoạt động.')
+              else
+                DropdownButtonFormField<AdminTechnicianModel>(
+                  initialValue: _selected,
+                  decoration: const InputDecoration(labelText: 'Kỹ thuật'),
+                  items: [
+                    for (final technician in _technicians)
+                      DropdownMenuItem(
+                        value: technician,
+                        child: Text(technician.displayName),
+                      ),
+                  ],
+                  onChanged: _saving
+                      ? null
+                      : (value) => setState(() => _selected = value),
+                ),
+              TextField(
+                controller: _days,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Chu kỳ (ngày)',
+                  helperText: 'Từ 1 đến 88 ngày',
+                ),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 8),
+                Text(_error!, style: const TextStyle(color: Colors.red)),
+              ],
+            ],
+          ),
+    actions: [
+      TextButton(
+        onPressed: _saving ? null : () => Navigator.pop(context, false),
+        child: const Text('Đóng'),
+      ),
+      FilledButton(
+        onPressed: _loading || _saving || _technicians.isEmpty ? null : _save,
+        child: Text(_saving ? 'Đang lưu…' : 'Tạo lịch'),
+      ),
+    ],
+  );
 }
 
 class _ProjectHeroCard extends StatelessWidget {

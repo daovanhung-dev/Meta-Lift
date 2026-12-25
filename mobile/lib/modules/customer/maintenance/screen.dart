@@ -3,7 +3,7 @@ import 'package:metalift_mobile/modules/customer/maintenance/controller.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
 
-/// Danh sách bảo trì khách hàng có quyền đọc; chưa có endpoint bảo trì Guest.
+/// Danh sách công trình và lịch sử bảo trì thuộc tài khoản khách.
 class CustomerMaintenanceScreen extends StatelessWidget {
   const CustomerMaintenanceScreen({
     required this.controller,
@@ -19,12 +19,12 @@ class CustomerMaintenanceScreen extends StatelessWidget {
   Widget build(BuildContext context) => RoleFeatureScreen(
     controller: controller,
     title: 'Bảo trì',
-    subtitle: 'Thông tin hiển thị theo phạm vi API Khách hàng.',
+    subtitle: 'Lịch hẹn, kỹ thuật phụ trách và kết quả đã ghi nhận.',
     screenId: 'G05',
-    endpointKey: projectId == null ? 'guest.projects' : 'guest.project.detail',
+    endpointKey: projectId == null ? 'guest.projects' : 'guest.maintenance',
     pathParameters: projectId == null ? const {} : {'projectId': projectId!},
     emptyMessage: 'Chưa có dữ liệu dự án được liên kết.',
-    unavailableMessage: 'Guest API hiện chưa cung cấp lịch sử, xác nhận đổi lịch hoặc báo cáo sự cố bảo trì.',
+    unavailableMessage: 'Chưa thể tải lịch sử bảo trì của công trình này.',
     onOpenRecord: projectId == null
         ? (row) {
             final id = WorkspaceData.idFrom(row, 'projectId');

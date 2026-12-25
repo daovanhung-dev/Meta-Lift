@@ -12,7 +12,10 @@ class EngineerMaintenanceExecutionController extends RoleFeatureController {
   };
 
   @override
-  Set<String> get writeEndpointKeys => const {};
+  Set<String> get writeEndpointKeys => const {
+    'engineer.service.checkin',
+    'engineer.service.complete',
+  };
 
   /// Tải data đã unwrap và tạo state của module.
   @override

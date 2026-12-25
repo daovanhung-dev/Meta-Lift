@@ -74,6 +74,8 @@ from app.modules.auth.api_au01_login.models import LoginRequest
 from app.modules.auth.api_au01_login.view import login
 from app.modules.auth.api_au02_refresh.models import RefreshRequest
 from app.modules.auth.api_au02_refresh.view import refresh_tokens
+from app.modules.auth.first_login import router as first_login_router
+from app.modules.chat import router as chat_router
 from app.modules.engineer.api_en01_get_engineer_session.view import get_engineer_session
 from app.modules.engineer.api_en02_get_engineer_overview.view import get_engineer_overview
 from app.modules.engineer.api_en03_list_engineer_projects.view import list_engineer_projects
@@ -104,10 +106,16 @@ from app.modules.engineer.api_en26_mark_engineer_notification_read.view import (
 )
 from app.modules.engineer.router import router as engineer_router
 from app.modules.guest.router import router as guest_router
+from app.modules.maintenance.service import router as service_router
 from app.modules.sale.media import media_router
+from app.modules.sale.onboarding import router as owner_router
 from app.modules.sale.router import router as sale_router
 
 router = APIRouter(prefix="/api/v1")
+router.include_router(first_login_router)
+router.include_router(owner_router)
+router.include_router(chat_router)
+router.include_router(service_router)
 
 
 # Tiếp nhận yêu cầu đăng nhập công khai và chuyển cho View xác thực.
@@ -613,7 +621,7 @@ router.add_api_route(
 )
 router.add_api_route(
     "/admin/maintenance-schedules",
-    list_engineer_service_schedules,
+    list_service_schedules,
     methods=["GET"],
     response_model=ApiResponse,
     status_code=200,
@@ -621,7 +629,7 @@ router.add_api_route(
 )
 router.add_api_route(
     "/admin/maintenance-schedules/{scheduleId}",
-    get_engineer_service_schedule,
+    get_service_schedule,
     methods=["GET"],
     response_model=ApiResponse,
     status_code=200,
@@ -725,7 +733,7 @@ router.add_api_route(
 )
 router.add_api_route(
     "/engineer/service-schedules",
-    list_service_schedules,
+    list_engineer_service_schedules,
     methods=["GET"],
     response_model=ApiResponse,
     status_code=200,
@@ -733,7 +741,7 @@ router.add_api_route(
 )
 router.add_api_route(
     "/engineer/service-schedules/{serviceScheduleId}",
-    get_service_schedule,
+    get_engineer_service_schedule,
     methods=["GET"],
     response_model=ApiResponse,
     status_code=200,

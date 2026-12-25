@@ -79,65 +79,19 @@ class SaleProjectHandoverScreen extends StatelessWidget {
             if (values[key] != null) key: values[key],
         },
       },
-      notice: 'Tài khoản khách phải được xác minh và liên kết trước khi backend chấp nhận bàn giao.',
+      notice: 'Khách cần xác nhận địa chỉ trước khi bàn giao.',
     ),
     footerWidgets: [
       const SizedBox(height: 10),
       OutlinedButton.icon(
         onPressed: onLinkCustomer,
         icon: const Icon(Icons.link_rounded),
-        label: const Text('Liên kết tài khoản khách hàng'),
+        label: const Text('Tạo tài khoản và chốt địa chỉ'),
       ),
     ],
   );
 }
 
-/// Màn con S06 liên kết tài khoản Customer đã xác minh với Project.
-
-/// Màn con S06 liên kết tài khoản Customer đã xác minh với Project.
-class SaleCustomerLinkScreen extends StatelessWidget {
-  /// Tạo form link account và project theo API Sale.
-  const SaleCustomerLinkScreen({required this.controller, super.key});
-
-  final SaleProjectHandoverController controller;
-
-  @override
-  Widget build(BuildContext context) => RoleFeatureScreen(
-    controller: controller,
-    title: 'Liên kết tài khoản khách',
-    subtitle: 'Customer phải hoạt động, xác minh điện thoại và khớp Lead.',
-    screenId: 'S06',
-    endpointKey: 'sale.projects',
-    queryParameters: const {'page': 1, 'pageSize': 100},
-    searchEnabled: true,
-    action: const WorkspaceFormAction(
-      label: 'Liên kết Customer với Project',
-      endpointKey: 'sale.customer.link',
-      fields: [
-        WorkspaceFormField(
-          keyName: 'projectId',
-          label: 'Mã dự án',
-          required: true,
-          autocorrect: false,
-          enableSuggestions: false,
-        ),
-        WorkspaceFormField(
-          keyName: 'customerAccountId',
-          label: 'Mã tài khoản Customer',
-          required: true,
-          autocorrect: false,
-          enableSuggestions: false,
-        ),
-      ],
-      pathParameterFields: {'projectId': 'projectId'},
-      notice: 'Lấy mã account sau khi khách đăng ký và xác minh. Backend kiểm tra quyền sở hữu và số điện thoại.',
-    ),
-  );
-}
-
-/// Chi tiết yêu cầu bàn giao và kỹ thuật đang được phân công.
-
-/// Chi tiết yêu cầu bàn giao và kỹ thuật đang được phân công.
 class SaleProjectRequestDetailScreen extends StatelessWidget {
   /// Tạo màn đọc ProjectRequest trong phạm vi Sale hiện tại.
   const SaleProjectRequestDetailScreen({

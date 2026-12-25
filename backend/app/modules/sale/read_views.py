@@ -640,6 +640,8 @@ def list_sale_projects(
     rows, meta = _list_response(
         db,
         rows_sql="""SELECT p.id AS \"projectId\", p.stage,
+          p.address_status AS "addressStatus",
+          p.address_note AS "addressNote",
           coalesce(pr.owner_details->>'fullName', p.owner_full_name) AS \"ownerName\",
           coalesce(pr.owner_details->>'address', p.owner_address) AS address,
           CASE WHEN active.id IS NULL THEN NULL ELSE jsonb_build_object(
@@ -676,6 +678,8 @@ def get_sale_project(
     project = query_one(
         db,
         """SELECT p.id AS \"projectId\", p.sale_id AS \"saleId\", p.stage,
+          p.address_status AS "addressStatus",
+          p.address_note AS "addressNote",
           coalesce(pr.owner_details->>'fullName', p.owner_full_name) AS \"ownerName\",
           coalesce(pr.owner_details->>'address', p.owner_address) AS address,
           CASE WHEN active.id IS NULL THEN NULL ELSE jsonb_build_object(

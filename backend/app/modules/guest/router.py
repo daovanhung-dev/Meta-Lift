@@ -3,9 +3,6 @@
 from fastapi import APIRouter
 
 from app.core.responses import ApiResponse
-from app.modules.guest.api_gu01_start_registration.view import start_registration
-from app.modules.guest.api_gu02_verify_registration.view import verify_registration
-from app.modules.guest.api_gu03_resend_registration_code.view import resend_registration_code
 from app.modules.guest.api_gu04_get_customer_session.view import get_customer_session
 from app.modules.guest.api_gu05_list_customer_projects.view import list_customer_projects
 from app.modules.guest.api_gu06_get_customer_project.view import get_customer_project
@@ -30,31 +27,6 @@ from app.modules.guest.api_gu14_mark_customer_notification_read.view import (
 
 router = APIRouter(prefix="/guest")
 
-router.add_api_route(
-    "/registrations",
-    start_registration,
-    methods=["POST"],
-    response_model=ApiResponse,
-    status_code=202,
-    tags=["guest"],
-)
-router.add_api_route(
-    "/registrations/{registrationId}/verification",
-    verify_registration,
-    methods=["POST"],
-    response_model=ApiResponse,
-    status_code=200,
-    responses={201: {"model": ApiResponse}},
-    tags=["guest"],
-)
-router.add_api_route(
-    "/registrations/{registrationId}/resend-code",
-    resend_registration_code,
-    methods=["POST"],
-    response_model=ApiResponse,
-    status_code=202,
-    tags=["guest"],
-)
 router.add_api_route(
     "/session",
     get_customer_session,

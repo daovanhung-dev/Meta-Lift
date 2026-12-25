@@ -3,6 +3,9 @@ import 'package:metalift_mobile/core/service_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_leads_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_sales_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_session_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_chat_guest_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_chat_history_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_chat_threads_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_engineer_installation_plan_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_engineer_notifications_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_engineer_overview_api.dart';
@@ -14,6 +17,8 @@ import 'package:metalift_mobile/services/metalift_backend/get_engineer_session_a
 import 'package:metalift_mobile/services/metalift_backend/get_engineer_site_visit_detail_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_engineer_visit_schedule_detail_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_engineer_visit_schedules_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_guest_address_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_guest_maintenance_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_guest_notifications_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_guest_project_detail_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_guest_project_progress_api.dart';
@@ -44,20 +49,24 @@ import 'package:metalift_mobile/services/metalift_backend/get_sale_signing_recor
 import 'package:metalift_mobile/services/metalift_backend/metalift_backend_endpoint.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_bulk_leads_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_lead_assignments_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_admin_site_maintenance_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_chat_guest_send_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_chat_invite_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_chat_send_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_checklist_completion_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_construction_report_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_installation_progress_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_location_check_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_engineer_maintenance_checkin_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_engineer_maintenance_complete_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_milestone_completion_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_notification_read_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_plan_completion_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_site_visit_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_visit_schedule_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_visit_schedule_change_request_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_guest_address_decision_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_guest_notification_read_api.dart';
-import 'package:metalift_mobile/services/metalift_backend/post_guest_registration_api.dart';
-import 'package:metalift_mobile/services/metalift_backend/post_guest_registration_resend_api.dart';
-import 'package:metalift_mobile/services/metalift_backend/post_guest_registration_verification_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_guest_visit_feedback_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_sale_contract_request_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_sale_contract_request_resubmission_api.dart';
@@ -65,6 +74,7 @@ import 'package:metalift_mobile/services/metalift_backend/post_sale_conversation
 import 'package:metalift_mobile/services/metalift_backend/post_sale_customer_link_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_sale_lead_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_sale_notification_read_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_sale_owner_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_sale_project_request_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_sale_signing_confirmation_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_sale_signing_photo_api.dart';
@@ -273,6 +283,22 @@ class RoleWorkflowApi {
           serviceApi: serviceApi,
           setting: setting,
         ),
+        'admin.maintenance.assign': PostAdminSiteMaintenanceApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'engineer.service.checkin': PostEngineerMaintenanceCheckinApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'engineer.service.complete': PostEngineerMaintenanceCompleteApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'guest.maintenance': GetGuestMaintenanceApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
         'engineer.notifications': GetEngineerNotificationsApi(
           serviceApi: serviceApi,
           setting: setting,
@@ -281,15 +307,33 @@ class RoleWorkflowApi {
           serviceApi: serviceApi,
           setting: setting,
         ),
-        'guest.registration.create': PostGuestRegistrationApi(
+        'sale.owner': PostSaleOwnerApi(
           serviceApi: serviceApi,
           setting: setting,
         ),
-        'guest.registration.verify': PostGuestRegistrationVerificationApi(
+        'guest.address': GetGuestAddressApi(
           serviceApi: serviceApi,
           setting: setting,
         ),
-        'guest.registration.resend': PostGuestRegistrationResendApi(
+        'guest.address.decision': PostGuestAddressDecisionApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'chat.threads': GetChatThreadsApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'chat.history': GetChatHistoryApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'chat.send': PostChatSendApi(serviceApi: serviceApi, setting: setting),
+        'chat.invite': PostChatInviteApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'chat.guest': GetChatGuestApi(serviceApi: serviceApi, setting: setting),
+        'chat.guest.send': PostChatGuestSendApi(
           serviceApi: serviceApi,
           setting: setting,
         ),

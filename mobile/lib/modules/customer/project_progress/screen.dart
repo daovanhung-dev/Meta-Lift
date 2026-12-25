@@ -22,6 +22,10 @@ class CustomerProjectProgressScreen extends StatelessWidget {
     controller: controller,
     title: 'Tiến độ dự án',
     screenId: 'G02',
+    headerWidgets: [
+      if (projectId != null)
+        AddressPanel(controller: controller, id: projectId!),
+    ],
     endpointKey: projectId == null
         ? 'guest.projects'
         : 'guest.project.progress',
@@ -50,3 +54,107 @@ class CustomerProjectProgressScreen extends StatelessWidget {
 }
 
 /// Thông tin kỹ thuật hiện hành lấy từ assignment ACTIVE.
+
+class AddressPanel extends StatefulWidget {
+  const AddressPanel({super.key, required this.controller, required this.id});
+  final CustomerProjectProgressController controller;
+  final String id;
+  @override
+  State<AddressPanel> createState() => _AddressPanelState();
+}
+
+class _AddressPanelState extends State<AddressPanel> {
+  late final params = {'projectId': widget.id};
+  late var request = widget.controller.loadFeature(
+    'guest.address',
+    pathParameters: params,
+  );
+  bool busy = false;
+  Future<void> decide(int revision, bool confirmed) async {
+    String? note;
+    if (!confirmed) {
+      final input = TextEditingController();
+      note = await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Địa chỉ cần sửa'),
+          content: TextField(controller: input),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Hủy'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, input.text.trim()),
+              child: const Text('Gửi'),
+            ),
+          ],
+        ),
+      );
+      input.dispose();
+      if (!mounted || note == null || note.isEmpty) return;
+    }
+    setState(() => busy = true);
+    final result = await widget.controller.submitModel(
+      'guest.address.decision',
+      pathParameters: params,
+      data: {'revision': revision, 'confirmed': confirmed, 'note': note ?? ''},
+    );
+    if (!mounted) return;
+    if (result.error != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(result.error!)));
+    }
+    setState(() {
+      busy = false;
+      request = widget.controller.loadFeature(
+        'guest.address',
+        pathParameters: params,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+    future: request,
+    builder: (context, snapshot) {
+      final result = snapshot.data;
+      if (result == null) return const LinearProgressIndicator();
+      if (result.error != null) return Text(result.error!);
+      final row = result.data as Map;
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Địa chỉ công trình'),
+              Text(row['address'].toString()),
+              if (row['status'] == 'PENDING')
+                Wrap(
+                  children: [
+                    FilledButton(
+                      onPressed: busy
+                          ? null
+                          : () => decide(row['revision'] as int, true),
+                      child: const Text('Xác nhận'),
+                    ),
+                    TextButton(
+                      onPressed: busy
+                          ? null
+                          : () => decide(row['revision'] as int, false),
+                      child: const Text('Yêu cầu sửa'),
+                    ),
+                  ],
+                )
+              else if (row['status'] == 'CHANGES_REQUESTED')
+                const Text('Đang chờ Sale cập nhật')
+              else if (row['status'] == 'CONFIRMED')
+                const Text('Đã xác nhận'),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}

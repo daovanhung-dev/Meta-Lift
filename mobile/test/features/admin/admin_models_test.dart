@@ -47,6 +47,19 @@ void main() {
       expect(request.activeTechnicianName, 'Kỹ thuật A');
     });
 
+    test('counts project sites when detail omits siteCount', () {
+      final project = AdminProjectModel.fromJson({
+        'projectId': 'project-1',
+        'stage': 'INITIAL_SURVEY',
+        'sites': [
+          {'siteId': 'site-1'},
+          {'siteId': 'site-2'},
+        ],
+      });
+
+      expect(project.siteCount, 2);
+    });
+
     test('reads pagination metadata from the registered list envelope', () {
       final page = adminResponsePage({
         'success': true,

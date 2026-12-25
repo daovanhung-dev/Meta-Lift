@@ -230,12 +230,14 @@ class AdminTopHeader extends StatelessWidget {
           PopupMenuButton<String>(
             tooltip: 'Tài khoản',
             onSelected: (value) {
+              if (value == 'chat') context.push('/shared/chat');
               if (value == 'profile') context.go('/admin/profile');
               if (value == 'logout') {
                 onLogout!();
               }
             },
             itemBuilder: (context) => const [
+              PopupMenuItem<String>(value: 'chat', child: Text('Tin nhắn')),
               PopupMenuItem<String>(
                 value: 'profile',
                 child: Row(

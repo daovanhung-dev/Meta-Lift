@@ -27,6 +27,7 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
   final _reasonController = TextEditingController();
   AdminAssignmentPageData? _data;
   String? _selectedTechnicianId;
+  String? _template;
   String? _error;
   bool _loading = true;
   bool _submitting = false;
@@ -53,6 +54,9 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
       if (mounted) {
         setState(() {
           _data = data;
+          _template = data.templates.length == 1
+              ? data.templates.first['templateId'].toString()
+              : null;
           _selectedTechnicianId ??= data.request.activeTechnicianId;
         });
       }
@@ -84,6 +88,10 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
       return;
     }
     final isReplacement = activeTechnicianId != null;
+    if (!isReplacement && _template == null) {
+      setState(() => _error = 'Hãy chọn mẫu lắp đặt.');
+      return;
+    }
     final reason = _reasonController.text.trim();
     if (isReplacement && reason.isEmpty) {
       setState(
@@ -100,6 +108,7 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
         requestId: widget.requestId,
         technicianId: technicianId,
         reason: isReplacement ? reason : null,
+        templateId: isReplacement ? null : _template,
       );
       if (mounted) {
         context.pop(true);
@@ -146,6 +155,20 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
                     ),
                   ),
           ),
+          if (data != null && request?.activeTechnicianId == null)
+            DropdownButtonFormField<String>(
+              key: ValueKey(data),
+              initialValue: _template,
+              decoration: const InputDecoration(labelText: 'Mẫu lắp đặt'),
+              items: [
+                for (final row in data.templates)
+                  DropdownMenuItem(
+                    value: row['templateId'].toString(),
+                    child: Text("${row['shaftType']} · v${row['version']}"),
+                  ),
+              ],
+              onChanged: (value) => setState(() => _template = value),
+            ),
           const SizedBox(height: 12),
           const Text(
             'Phân công kỹ thuật',

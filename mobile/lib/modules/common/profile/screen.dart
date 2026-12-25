@@ -24,5 +24,3 @@ class CommonProfileScreen extends StatelessWidget {
     onLogout: onLogout,
   );
 }
-
-/// C02 gửi mã kích hoạt OTP và xác minh qua Guest registration API.

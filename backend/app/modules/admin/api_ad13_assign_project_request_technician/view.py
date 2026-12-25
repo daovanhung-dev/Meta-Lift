@@ -130,6 +130,27 @@ def _assign_project_command(
                 query.SQL_006,
                 {"id": current["id"]},
             )
+        if payload.templateId:
+            template = query_one(
+                db,
+                """SELECT id FROM metalift.installation_checklist_templates
+                WHERE id=:template AND status='ACTIVE' FOR SHARE""",
+                {"template": payload.templateId},
+            )
+            if not template:
+                db.rollback()
+                return _resource_not_found(settings)
+            execute_query(
+                db,
+                """INSERT INTO metalift.project_installation_template_assignments
+                (project_id,template_id,assigned_by) VALUES (:project,:template,:actor)
+                ON CONFLICT (project_id) DO NOTHING""",
+                {
+                    "project": project_request["project_id"],
+                    "template": payload.templateId,
+                    "actor": principal.user_id,
+                },
+            )
         inserted = query_one(
             db,
             query.SQL_004,
@@ -159,6 +180,13 @@ def _assign_project_command(
             db,
             query.SQL_005,
             {"id": request_id},
+        )
+        execute_query(
+            db,
+            """UPDATE metalift.projects SET stage = 'INITIAL_SURVEY'
+               WHERE id = :project_id AND stage = 'HANDOVER'
+                 AND EXISTS (SELECT 1 FROM metalift.sites WHERE project_id = :project_id)""",
+            {"project_id": project_request["project_id"]},
         )
         _audit(
             db,

@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
-
 import 'package:metalift_mobile/core/query_database/auth.dart';
 import 'package:metalift_mobile/core/service_api.dart';
 import 'package:metalift_mobile/modules/auth/login/model.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_auth_first_password_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_auth_login_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_auth_refresh_api.dart';
 
@@ -23,11 +23,31 @@ class LoginController implements AuthTokenSession {
   LoginController({
     required this.loginApi,
     required this.refreshApi,
+    required this.firstPasswordApi,
     required this.authTokensQuery,
   });
 
   final PostAuthLoginApi loginApi;
   final PostAuthRefreshApi refreshApi;
+  final PostAuthFirstPasswordApi firstPasswordApi;
+  String? _ticket;
+
+  Future<LoginResult> changePassword(LoginModel data) async {
+    final ticket = _ticket;
+    if (ticket == null) throw const AuthException('Vui lòng đăng nhập lại.');
+    try {
+      _readResponseData(
+        await firstPasswordApi.call(
+          data: {'changeTicket': ticket, 'newPassword': data.password},
+        ),
+      );
+      _ticket = null;
+      return await login(data);
+    } on DioException catch (error) {
+      throw AuthException(_errorMessage(error.response?.data));
+    }
+  }
+
   final AuthTokensQuery authTokensQuery;
 
   TokenPair? _tokens;
@@ -57,6 +77,11 @@ class LoginController implements AuthTokenSession {
     try {
       final rawData = await loginApi.call(data: data.toJson());
       final responseData = _readResponseData(rawData);
+      if (responseData['mustChangePassword'] == true) {
+        await clearSession();
+        _ticket = _requiredString(responseData, 'changeTicket');
+        throw const FirstLoginRequired();
+      }
       final tokens = _readTokens(responseData);
       final userData = _asMap(responseData['user']);
       final user = AuthUser(
@@ -232,4 +257,8 @@ class LoginController implements AuthTokenSession {
     }
     return 'Không thể kết nối dịch vụ đăng nhập. Vui lòng thử lại.';
   }
+}
+
+class FirstLoginRequired implements Exception {
+  const FirstLoginRequired();
 }

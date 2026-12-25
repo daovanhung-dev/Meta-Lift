@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.database import get_db, query_one
+from app.core.database import execute_query, get_db, query_one
 from app.core.responses import ApiResponse, error_response, success_response
 from app.core.security.authorization import AuthenticatedPrincipal, get_active_sale
 from app.modules.admin.shared import _command_complete
@@ -36,10 +36,13 @@ def create_lead(
     if replay is not None:
         return replay
     try:
+        execute_query(
+            db, "SELECT pg_advisory_xact_lock(hashtext(:phone))", {"phone": payload.phone}
+        )
         duplicate = query_one(
             db,
             """SELECT id FROM metalift.leads
-               WHERE sale_id = :sale_id AND phone = :phone
+               WHERE phone = :phone
                LIMIT 1 FOR UPDATE""",
             {"sale_id": principal.user_id, "phone": payload.phone},
         )
@@ -48,7 +51,7 @@ def create_lead(
             return error_response(
                 status_code=409,
                 business_code=settings.constants.resource_conflict,
-                message="Sale đã có Lead dùng số điện thoại này.",
+                message="Hệ thống đã có Lead dùng số điện thoại này.",
                 settings=settings,
             )
         lead = query_one(

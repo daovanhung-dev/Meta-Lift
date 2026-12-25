@@ -19,11 +19,13 @@ def enqueue_service_reminders(
     technician_id: UUID,
     service_date: date,
     settings: Settings,
+    *,
+    include_service_day: bool = False,
 ) -> int:
     business_timezone = ZoneInfo(settings.constants.business_timezone)
     today = datetime.now(business_timezone).date()
     inserted_count = 0
-    for days_before in (3, 2, 1):
+    for days_before in (3, 2, 1, 0) if include_service_day else (3, 2, 1):
         reminder_date = service_date - timedelta(days=days_before)
         if reminder_date < today:
             continue
