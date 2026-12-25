@@ -2,11 +2,11 @@
 
 ## Setting
 
-`Setting` gom cấu hình runtime từ `.env`, URL server, timeout, endpoint Meta Lift, màu sắc và chuỗi giao diện. `main.dart` tải file `.env` trước khi tạo duy nhất một `Setting`; composition root truyền instance này qua constructor tới các dependency và feature.
+`Setting` gom cấu hình runtime từ `app.env`, URL server, timeout, endpoint Meta Lift, màu sắc và chuỗi giao diện. `main.dart` tải file `app.env` trước khi tạo duy nhất một `Setting`; composition root truyền instance này qua constructor tới các dependency và feature.
 
 Các trường môi trường bắt buộc gồm `APP_ENV`, `API_BASE_URL`, `CONNECT_TIMEOUT_MS` và `RECEIVE_TIMEOUT_MS`. Alias server ban đầu là `metalift`, được ánh xạ tới `API_BASE_URL`.
 
-`.env` được đóng gói trong ứng dụng. Chỉ đặt cấu hình công khai trong file này, không lưu secret hoặc token.
+`app.env` được đóng gói trong ứng dụng. Chỉ đặt cấu hình công khai trong file này, không lưu secret hoặc token.
 
 `MetaLiftApi` chỉ khai báo các endpoint đã được triển khai trong backend cùng hai health check; feature truy cập qua `setting.metaLiftApi` thay vì tự ghi path.
 

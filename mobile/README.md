@@ -12,17 +12,17 @@
 
 ## Thiết lập môi trường
 
-Ứng dụng tải `.env` như asset trước khi khởi chạy. File chỉ nên chứa cấu hình công khai vì nội dung được đóng gói vào ứng dụng. Sao chép file mẫu để tạo cấu hình local:
+Ứng dụng tải `app.env` như asset trước khi khởi chạy. File chỉ nên chứa cấu hình công khai vì nội dung được đóng gói vào ứng dụng. Sao chép file mẫu để tạo cấu hình local:
 
 ```bash
-cp .env.example .env
+cp .env.example app.env
 flutter pub get
 flutter run
 ```
 
 Trên Android Emulator dùng `http://10.0.2.2:8000`. Trên iOS Simulator dùng `http://localhost:8000`.
 
-Alias `metalift` lấy base URL từ `API_BASE_URL`, mặc định trong file `.env` là `https://metalift.s2w.click`. Các path endpoint được ghép theo API contract. Website Meta Lift cũng dùng cùng server URL qua cấu hình môi trường frontend.
+Alias `metalift` lấy base URL từ `API_BASE_URL`, mặc định trong file mẫu `.env.example` là `https://metalift.s2w.click`. Các path endpoint được ghép theo API contract. Website Meta Lift cũng dùng cùng server URL qua cấu hình môi trường frontend.
 
 SQLite lưu một cặp access/refresh token trong sandbox ứng dụng trên Android và iOS. Cặp token chỉ được ghi bền vững khi bật **Ghi nhớ đăng nhập**; Web chưa hỗ trợ lưu phiên bằng SQLite.
 

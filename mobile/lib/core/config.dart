@@ -47,7 +47,7 @@ class Setting {
   static String _requiredValue(Map<String, String> values, String key) {
     final value = values[key]?.trim();
     if (value == null || value.isEmpty) {
-      throw FormatException('Thiếu cấu hình $key trong file .env.');
+      throw FormatException('Thiếu cấu hình $key trong file app.env.');
     }
     return value;
   }

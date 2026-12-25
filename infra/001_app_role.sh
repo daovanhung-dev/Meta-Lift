@@ -18,6 +18,9 @@ GRANT SELECT, INSERT ON metalift.audit_events TO metalift_app;
 GRANT SELECT ON metalift.leads, metalift.customer_insights, metalift.care_evaluations TO metalift_app;
 GRANT SELECT, UPDATE ON metalift.contract_creation_requests TO metalift_app;
 GRANT SELECT ON metalift.projects, metalift.sites TO metalift_app;
+GRANT UPDATE (address, latitude, longitude, location_updated_at, location_updated_by)
+    ON metalift.sites TO metalift_app;
+GRANT SELECT, INSERT ON metalift.site_location_history TO metalift_app;
 GRANT SELECT, UPDATE ON metalift.project_requests TO metalift_app;
 GRANT SELECT, INSERT, UPDATE ON metalift.technical_assignments TO metalift_app;
 GRANT SELECT, INSERT, UPDATE ON metalift.visit_schedules TO metalift_app;
@@ -26,6 +29,7 @@ GRANT SELECT, UPDATE ON metalift.site_visits TO metalift_app;
 GRANT SELECT ON metalift.location_checks, metalift.visit_feedback TO metalift_app;
 GRANT INSERT ON metalift.visit_feedback TO metalift_app;
 GRANT SELECT, INSERT, UPDATE ON metalift.admin_notifications TO metalift_app;
+GRANT SELECT, INSERT, UPDATE ON metalift.engineer_notifications TO metalift_app;
 GRANT SELECT ON metalift.ai_review_findings TO metalift_app;
 GRANT SELECT, UPDATE ON metalift.ai_instruction_requests TO metalift_app;
 GRANT SELECT, INSERT ON metalift.admin_instructions TO metalift_app;

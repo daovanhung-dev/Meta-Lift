@@ -47,5 +47,5 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# `.env` is bundled as a public app asset. Never put secrets in it.
+# `app.env` is bundled as a public app asset. Never put secrets in it.
 *.local.json

@@ -16,7 +16,7 @@ import 'package:metalift_mobile/modules/shared/init.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: '.env');
+  await dotenv.load(fileName: 'app.env');
 
   final setting = Setting();
   final database = await AppDatabase.open(setting: setting);

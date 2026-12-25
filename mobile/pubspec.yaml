@@ -84,7 +84,7 @@ flutter:
 
   assets:
     # Environment Configuration
-    - .env
+    - app.env
 
     # Brand & Image Assets
     - assets/logo.jpg

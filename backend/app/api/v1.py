@@ -466,7 +466,7 @@ router.add_api_route(
 )
 router.add_api_route(
     "/admin/visit-schedules/{scheduleId}",
-    get_engineer_visit_schedule,
+    get_visit_schedule,
     methods=["GET"],
     response_model=ApiResponse,
     status_code=200,
@@ -490,7 +490,7 @@ router.add_api_route(
 )
 router.add_api_route(
     "/admin/site-visits/{siteVisitId}",
-    get_engineer_site_visit,
+    get_site_visit,
     methods=["GET"],
     response_model=ApiResponse,
     status_code=200,
@@ -595,7 +595,7 @@ router.add_api_route(
 )
 router.add_api_route(
     "/admin/maintenance-schedules",
-    list_engineer_service_schedules,
+    list_service_schedules,
     methods=["GET"],
     response_model=ApiResponse,
     status_code=200,
@@ -603,7 +603,7 @@ router.add_api_route(
 )
 router.add_api_route(
     "/admin/maintenance-schedules/{scheduleId}",
-    get_engineer_service_schedule,
+    get_service_schedule,
     methods=["GET"],
     response_model=ApiResponse,
     status_code=200,
@@ -683,7 +683,7 @@ router.add_api_route(
 )
 router.add_api_route(
     "/engineer/visit-schedules/{scheduleId}",
-    get_visit_schedule,
+    get_engineer_visit_schedule,
     methods=["GET"],
     response_model=ApiResponse,
     status_code=200,
@@ -691,7 +691,7 @@ router.add_api_route(
 )
 router.add_api_route(
     "/engineer/site-visits/{siteVisitId}",
-    get_site_visit,
+    get_engineer_site_visit,
     methods=["GET"],
     response_model=ApiResponse,
     status_code=200,
@@ -707,7 +707,7 @@ router.add_api_route(
 )
 router.add_api_route(
     "/engineer/service-schedules",
-    list_service_schedules,
+    list_engineer_service_schedules,
     methods=["GET"],
     response_model=ApiResponse,
     status_code=200,
@@ -715,7 +715,7 @@ router.add_api_route(
 )
 router.add_api_route(
     "/engineer/service-schedules/{serviceScheduleId}",
-    get_service_schedule,
+    get_engineer_service_schedule,
     methods=["GET"],
     response_model=ApiResponse,
     status_code=200,
