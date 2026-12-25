@@ -1841,11 +1841,28 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     _ => 'Lịch sử cập nhật',
   };
 
-  /// Nhận biết payload là list kể cả khi list hiện không có row nào.
+  /// Nhận biết collection ở cấp response, không nhầm list lồng trong detail.
   bool _isListResponse(Object? data) {
     if (data is List) return true;
     if (data is Map) {
-      return data.values.any((value) => value is List);
+      const collectionKeys = {
+        'items',
+        'records',
+        'projects',
+        'leads',
+        'employees',
+        'notifications',
+        'schedules',
+        'visitSchedules',
+        'upcomingVisits',
+        'siteVisits',
+        'milestones',
+        'requests',
+        'signingRecords',
+      };
+      return data.entries.any(
+        (entry) => collectionKeys.contains(entry.key) && entry.value is List,
+      );
     }
     return false;
   }

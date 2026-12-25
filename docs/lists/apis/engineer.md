@@ -481,6 +481,7 @@ ChecklistItem {
   code: String,
   description: String,
   required: Boolean,
+  applicable: Boolean,
   completedAt: DateTime | null
 }
 

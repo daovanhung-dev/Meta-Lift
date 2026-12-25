@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:metalift_mobile/core/constants/meta_lift_design_tokens.dart';
 import 'package:metalift_mobile/modules/engineer/installation/controller.dart';
 import 'package:metalift_mobile/modules/shared/meta_lift_components.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
@@ -84,6 +85,27 @@ class _EngineerInstallationScreenState
   bool _complete(Map<String, Object?> value) =>
       WorkspaceData.firstValue(value, const ['completedAt']).isNotEmpty;
 
+  bool _isApplicable(Map<String, Object?> value) =>
+      value['applicable'] != false;
+
+  bool _hasIncompleteRequiredItems(Map<String, Object?> milestone) {
+    final items = milestone['checklistItems'];
+    if (items is! List) return true;
+    return items
+        .map(WorkspaceData.asMap)
+        .any(
+          (item) =>
+              item['required'] == true &&
+              _isApplicable(item) &&
+              !_complete(item),
+        );
+  }
+
+  bool _canCompleteMilestone(Map<String, Object?> milestone) =>
+      !_complete(milestone) &&
+      _busyKey == null &&
+      !_hasIncompleteRequiredItems(milestone);
+
   Future<void> _saveAgreement() async {
     final start = _agreedStart.text.trim();
     final days = int.tryParse(_agreedDays.text.trim());
@@ -161,13 +183,7 @@ class _EngineerInstallationScreenState
   Future<void> _completeMilestone(Map<String, Object?> milestone) async {
     final id = WorkspaceData.firstValue(milestone, const ['milestoneId']);
     if (id.isEmpty) return;
-    final items = milestone['checklistItems'];
-    if (items is List &&
-        items
-            .map(WorkspaceData.asMap)
-            .any(
-              (item) => item['required'] == true && item['completedAt'] == null,
-            )) {
+    if (_hasIncompleteRequiredItems(milestone)) {
       setState(
         () => _error = 'Hoàn tất mọi checklist bắt buộc trước khi chốt mốc.',
       );
@@ -239,10 +255,21 @@ class _EngineerInstallationScreenState
     });
     try {
       await work();
-      if (mounted) setState(() => _notice = success);
+      if (mounted) {
+        setState(() => _notice = success);
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(success)));
+      }
       await _load();
     } catch (error) {
-      if (mounted) setState(() => _error = error.toString());
+      if (mounted) {
+        final message = error.toString();
+        setState(() => _error = message);
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+      }
     } finally {
       if (mounted) setState(() => _busyKey = null);
     }
@@ -285,13 +312,14 @@ class _EngineerInstallationScreenState
                   .whereType<Map<String, Object?>>(),
         )
         .toList(growable: false);
-    final completedItems = checklistItems.where(_complete).length;
+    final applicableItems = checklistItems.where(_isApplicable).toList();
+    final completedItems = applicableItems.where(_complete).length;
     final rawProgress = plan['progressPercent'];
     final progress = rawProgress is num
         ? rawProgress.toDouble()
-        : checklistItems.isEmpty
+        : applicableItems.isEmpty
         ? null
-        : completedItems * 100 / checklistItems.length;
+        : completedItems * 100 / applicableItems.length;
     return MetaLiftPage(
       title: 'Lắp đặt',
       subtitle: 'Project ${widget.projectId}',
@@ -381,9 +409,17 @@ class _EngineerInstallationScreenState
             label: 'Số ngày dự kiến',
             keyboardType: TextInputType.number,
           ),
+          if (!isComplete) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _busyKey == null ? _saveAgreement : null,
+              icon: const Icon(Icons.save_outlined),
+              label: const Text('Lưu thời gian thống nhất'),
+            ),
+          ],
           const SizedBox(height: 18),
           MetaLiftSectionTitle(
-            'Checklist lắp đặt ($completedItems/${checklistItems.length} đạt)',
+            'Checklist lắp đặt ($completedItems/${applicableItems.length} đạt)',
           ),
           const SizedBox(height: 10),
           for (final milestone in milestones) ...[
@@ -427,9 +463,9 @@ class _EngineerInstallationScreenState
                       ),
                   const SizedBox(height: 6),
                   OutlinedButton.icon(
-                    onPressed: _complete(milestone) || _busyKey != null
-                        ? null
-                        : () => _completeMilestone(milestone),
+                    onPressed: _canCompleteMilestone(milestone)
+                        ? () => _completeMilestone(milestone)
+                        : null,
                     icon: const Icon(Icons.task_alt_rounded),
                     label: Text(
                       _complete(milestone)
@@ -437,6 +473,18 @@ class _EngineerInstallationScreenState
                           : 'Chốt milestone',
                     ),
                   ),
+                  if (!_complete(milestone) &&
+                      _hasIncompleteRequiredItems(milestone))
+                    const Padding(
+                      padding: EdgeInsets.only(top: 2),
+                      child: Text(
+                        'Hoàn thành checklist bắt buộc trước khi chốt mốc.',
+                        style: TextStyle(
+                          color: MetaLiftDesignTokens.secondaryText,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -558,6 +606,7 @@ class _InstallationChecklistRow extends StatelessWidget {
     final complete = WorkspaceData.firstValue(item, const [
       'completedAt',
     ]).isNotEmpty;
+    final applicable = item['applicable'] != false;
     final evidence = item['evidenceRefs'];
     final hasEvidence = evidence is List && evidence.isNotEmpty;
     return Container(
@@ -571,7 +620,9 @@ class _InstallationChecklistRow extends StatelessWidget {
         children: [
           Checkbox(
             value: complete,
-            onChanged: complete || busy ? null : (_) => onToggle(),
+            onChanged: complete || !applicable || busy
+                ? null
+                : (_) => onToggle(),
             visualDensity: VisualDensity.compact,
           ),
           Expanded(
@@ -590,11 +641,17 @@ class _InstallationChecklistRow extends StatelessWidget {
                   [
                     WorkspaceData.firstValue(item, const ['code']),
                     item['required'] == true ? 'Bắt buộc' : 'Tùy chọn',
-                    complete ? 'Đã hoàn thành' : 'Chờ thực hiện',
+                    !applicable
+                        ? 'Không áp dụng'
+                        : complete
+                        ? 'Đã hoàn thành'
+                        : 'Chờ thực hiện',
                     if (hasEvidence) 'Có chứng cứ',
                   ].where((value) => value.isNotEmpty).join(' • '),
                   style: TextStyle(
-                    color: complete
+                    color: !applicable
+                        ? MetaLiftDesignTokens.secondaryText
+                        : complete
                         ? const Color(0xFF15803D)
                         : const Color(0xFF68686D),
                     fontSize: 11,
@@ -604,10 +661,16 @@ class _InstallationChecklistRow extends StatelessWidget {
             ),
           ),
           Icon(
-            complete
+            !applicable
+                ? Icons.do_not_disturb_on_outlined
+                : complete
                 ? Icons.check_circle_rounded
                 : Icons.radio_button_unchecked_rounded,
-            color: complete ? const Color(0xFF15803D) : const Color(0xFF9A9AA0),
+            color: !applicable
+                ? MetaLiftDesignTokens.secondaryText
+                : complete
+                ? const Color(0xFF15803D)
+                : const Color(0xFF9A9AA0),
             size: 19,
           ),
         ],

@@ -426,7 +426,8 @@ def create_visit_schedule(
                VALUES (:site_id, :project_id, :technician_id, :scheduled_at, :purpose)
                RETURNING id AS "scheduleId", site_id AS "siteId", project_id AS "projectId",
                          technician_id AS "technicianId", scheduled_at AS "scheduledAt",
-                         purpose, status, created_at AS "createdAt""",
+                         purpose, status, created_at AS "createdAt""
+            """,
             {
                 "site_id": payload.site_id,
                 "project_id": project_id,
@@ -596,7 +597,8 @@ def create_schedule_change_request(
                          project_id AS "projectId", requested_action AS "requestedAction",
                          status, requested_at AS "requestedAt",
                          requested_datetime AS "requestedDateTime", reason,
-                         decision_reason AS "decisionReason""",
+                         decision_reason AS "decisionReason""
+            """,
             {
                 "schedule_id": schedule_id,
                 "project_id": schedule["project_id"],
@@ -887,7 +889,8 @@ def create_location_check(
                          technician_confirmed_unavailable AS "technicianConfirmedUnavailable",
                          distance_meters AS "distanceMeters",
                          target_latitude AS "targetLatitude", target_longitude AS "targetLongitude",
-                         review_status AS "reviewStatus", reviewed_at AS "reviewedAt""",
+                         review_status AS "reviewStatus", reviewed_at AS "reviewedAt""
+            """,
             {
                 "site_visit_id": site_visit_id,
                 "latitude": payload.latitude,
@@ -1050,7 +1053,8 @@ def upsert_site_condition(
                    VALUES (:site_visit_id, :project_id, :site_id, :technician_id,
                            CAST(:measurements AS jsonb), :notes)
                    RETURNING id AS "conditionId", recorded_at AS "recordedAt",
-                             updated_at AS "updatedAt""",
+                             updated_at AS "updatedAt""
+                """,
                 {
                     "site_visit_id": site_visit_id,
                     "project_id": visit["project_id"],
@@ -1068,7 +1072,8 @@ def upsert_site_condition(
                        updated_at = clock_timestamp()
                    WHERE id = :condition_id
                    RETURNING id AS "conditionId", recorded_at AS "recordedAt",
-                             updated_at AS "updatedAt""",
+                             updated_at AS "updatedAt""
+                """,
                 {
                     "condition_id": current["id"],
                     "measurements": json.dumps(measurements, ensure_ascii=False),
@@ -1210,7 +1215,8 @@ def create_construction_report(
                RETURNING id AS "reportId", project_id AS "projectId", site_id AS "siteId",
                          site_visit_id AS "siteVisitId", oh_completed_at AS "ohCompletedAt",
                          report_content AS "reportContent", submitted_by AS "technicianId",
-                         completed_at AS "completedAt""",
+                         completed_at AS "completedAt""
+            """,
             {
                 "project_id": visit["project_id"],
                 "site_id": visit["site_id"],
@@ -1341,7 +1347,8 @@ def create_technical_contact(
                RETURNING id AS "contactId", project_id AS "projectId",
                          customer_account_id AS "customerId", technician_id AS "technicianId",
                          channel, via_app AS "viaApp", occurred_at AS "occurredAt",
-                         connected, audio_ref AS "audioRef", created_at AS "createdAt""",
+                         connected, audio_ref AS "audioRef", created_at AS "createdAt""
+            """,
             {
                 "project_id": project_id,
                 "customer_id": project["customerId"],
@@ -1476,7 +1483,8 @@ def create_installation_agreement(
                    WHERE id = :plan_id
                    RETURNING id AS "installationPlanId", project_id AS "projectId",
                              agreed_start AS "agreedStart", agreed_days AS "agreedDays",
-                             completed_at AS "completedAt", updated_at AS "updatedAt""",
+                             completed_at AS "completedAt", updated_at AS "updatedAt""
+                """,
                 {
                     "plan_id": existing_plan["installationPlanId"],
                     "agreed_start": payload.agreed_start,
@@ -1561,7 +1569,8 @@ def create_installation_agreement(
                VALUES (:project_id, :template_id, :agreed_start, :agreed_days, :actor_id)
                RETURNING id AS "installationPlanId", project_id AS "projectId",
                          agreed_start AS "agreedStart", agreed_days AS "agreedDays",
-                         created_at AS "createdAt""",
+                         created_at AS "createdAt""
+            """,
             {
                 "project_id": project_id,
                 "template_id": template["template_id"],
@@ -1722,7 +1731,8 @@ def create_installation_progress_update(
         """INSERT INTO metalift.installation_progress_updates (plan_id, technician_id, details)
            VALUES (:plan_id, :technician_id, :details)
            RETURNING id AS "progressUpdateId", details, recorded_at AS "recordedAt",
-                     technician_id AS "technicianId""",
+                     technician_id AS "technicianId""
+        """,
         {"plan_id": plan_id, "technician_id": principal.user_id, "details": payload.details},
     )
     if update is None or key is None:
@@ -1819,7 +1829,8 @@ def complete_installation_checklist_item(
                    completed_by = coalesce(completed_by, :actor_id)
                WHERE id = :item_id
                RETURNING id AS "itemId", code, description, required,
-                         completed_at AS "completedAt""",
+                         completed_at AS "completedAt""
+            """,
             {"item_id": item_id, "actor_id": principal.user_id},
         )
         if completed is None or key is None:
@@ -1929,7 +1940,8 @@ def complete_installation_milestone(
                SET completed_at = coalesce(completed_at, clock_timestamp()),
                    completed_by = coalesce(completed_by, :actor_id)
                WHERE id = :milestone_id
-               RETURNING id AS "milestoneId", name, completed_at AS "completedAt""",
+               RETURNING id AS "milestoneId", name, completed_at AS "completedAt""
+            """,
             {"milestone_id": milestone_id, "actor_id": principal.user_id},
         )
         if completed is None or key is None:
@@ -2045,7 +2057,8 @@ def complete_installation_plan(
                             AND im.completed_at IS NOT NULL) AS "completedMilestoneCount",
                          (SELECT count(*) FROM metalift.installation_milestones im
                           WHERE im.plan_id = :plan_id AND im.required)
-                            AS "requiredMilestoneCount""",
+                            AS "requiredMilestoneCount""
+            """,
             {"plan_id": plan_id, "completed_by": principal.user_id},
         )
         execute_query(
