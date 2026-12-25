@@ -336,6 +336,10 @@ class _EngineerInstallationScreenState
           status: isComplete ? 'COMPLETED' : null,
         ),
         const SizedBox(height: 14),
+        if (plan.isNotEmpty) ...[
+          _InstallationScheduleCard(plan: plan),
+          const SizedBox(height: 12),
+        ],
         if (_loading)
           const MetaLiftLoadingState(label: 'Đang tải kế hoạch lắp đặt…')
         else if (_error != null && _plan == null) ...[
@@ -475,6 +479,65 @@ class _EngineerInstallationScreenState
           ),
         ],
       ],
+    );
+  }
+}
+
+class _InstallationScheduleCard extends StatelessWidget {
+  const _InstallationScheduleCard({required this.plan});
+
+  final Map<String, Object?> plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final owner = WorkspaceData.asMap(plan['owner']);
+    final customerValue = WorkspaceData.firstValue(plan, const [
+      'customerName',
+      'ownerName',
+    ]);
+    final customer = customerValue.isEmpty
+        ? WorkspaceData.firstValue(owner, const ['displayName', 'fullName'])
+        : customerValue;
+    final address = WorkspaceData.firstValue(plan, const [
+      'siteAddress',
+      'address',
+    ]);
+    final start = WorkspaceData.firstValue(plan, const [
+      'agreedStartDate',
+      'startDate',
+    ]);
+    final end = WorkspaceData.firstValue(plan, const [
+      'expectedCompletionDate',
+      'targetEndDate',
+    ]);
+    final days = WorkspaceData.firstValue(plan, const ['agreedDurationDays']);
+    final confirmed = WorkspaceData.firstValue(plan, const [
+      'customerConfirmedAt',
+      'scheduleConfirmedAt',
+    ]).isNotEmpty;
+    return MetaLiftCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const MetaLiftSectionTitle('Thông tin lắp đặt'),
+          if (customer.isNotEmpty) Text(customer),
+          if (address.isNotEmpty) Text(address),
+          if (start.isNotEmpty || end.isNotEmpty) ...[
+            const SizedBox(height: 5),
+            Text(
+              'Thời gian: ${start.isEmpty ? 'Chưa chốt' : start}${end.isEmpty ? '' : ' → $end'}',
+            ),
+          ],
+          if (days.isNotEmpty) Text('Thời lượng dự kiến: $days ngày'),
+          const SizedBox(height: 7),
+          MetaLiftStatusBadge(
+            label: confirmed ? 'Khách đã xác nhận lịch' : 'Chờ xác nhận lịch',
+            kind: confirmed
+                ? MetaLiftStatusKind.success
+                : MetaLiftStatusKind.warning,
+          ),
+        ],
+      ),
     );
   }
 }

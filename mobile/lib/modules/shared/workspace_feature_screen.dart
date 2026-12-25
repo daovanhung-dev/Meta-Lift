@@ -502,6 +502,8 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     }
     if (widget.screenId == 'E08') return _renderOhCompletionReport(detail);
     if (widget.screenId == 'E09') return _renderMaintenanceExecution(detail);
+    if (widget.screenId == 'E06')
+      return _renderEngineerMaintenanceList(filteredRows);
     if (const {'G02', 'E03', 'E08'}.contains(widget.screenId)) {
       return hasList
           ? _renderTimelineList(filteredRows)
@@ -826,6 +828,9 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     final measurements = rawMeasurements is List
         ? rawMeasurements.map(WorkspaceData.asMap).toList(growable: false)
         : const <Map<String, Object?>>[];
+    final site = WorkspaceData.asMap(detail['site']);
+    final owner = WorkspaceData.asMap(detail['owner']);
+    final reportStatus = WorkspaceData.firstValue(report, const ['status']);
     List<Map<String, Object?>> section(String key) => measurements
         .where((item) {
           final name = WorkspaceData.firstValue(item, const [
@@ -859,6 +864,50 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
         ).ifEmpty('Đối chiếu số đo khảo sát trước khi gửi báo cáo hoàn thiện.'),
         status: report.isNotEmpty ? 'SUBMITTED' : detail['status']?.toString(),
       ),
+      const SizedBox(height: 12),
+      MetaLiftCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const MetaLiftSectionTitle('Công trình & khách hàng'),
+            const SizedBox(height: 8),
+            for (final value in [
+              WorkspaceData.firstValue(detail, const [
+                'projectName',
+                'projectCode',
+              ]),
+              WorkspaceData.firstValue(owner, const [
+                'displayName',
+                'fullName',
+              ]),
+              WorkspaceData.firstValue(site, const ['address']).ifEmpty(
+                WorkspaceData.firstValue(detail, const ['siteAddress']),
+              ),
+            ])
+              if (value.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Text(value),
+                ),
+          ],
+        ),
+      ),
+      if (reportStatus.isEmpty && measurements.isEmpty) ...[
+        const SizedBox(height: 10),
+        const WorkspaceUnavailableCard(
+          title: 'Chưa có số đo để lập báo cáo',
+          message: 'Hãy hoàn tất check-in và nhập số đo khảo sát trước khi gửi báo cáo OH.',
+        ),
+      ],
+      if (report.isEmpty && measurements.isNotEmpty) ...[
+        const SizedBox(height: 10),
+        const MetaLiftNotice(
+          title: 'Kiểm tra trước khi gửi',
+          message: 'Đối chiếu các số đo PIT, tầng và OH với hiện trạng. Báo cáo chỉ gửi sau khi điền kết luận.',
+          kind: MetaLiftStatusKind.warning,
+          icon: Icons.report_problem_outlined,
+        ),
+      ],
       const SizedBox(height: 16),
       _ohMeasurementSection('A. Hố PIT (mm)', section('pit')),
       const SizedBox(height: 10),
@@ -875,8 +924,39 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
         const SizedBox(height: 8),
         WorkspaceSummaryCard(fields: _scalarFields(report)),
       ],
+      if (report.isEmpty) ...[
+        const SizedBox(height: 10),
+        const WorkspaceUnavailableCard(
+          title: 'Ảnh và xác nhận khắc phục',
+          message: 'API hiện chưa hỗ trợ đính kèm ảnh lỗi hoặc xác nhận từng mục khắc phục trong báo cáo OH.',
+        ),
+      ],
     ];
   }
+
+  List<Widget> _renderEngineerMaintenanceList(
+    List<Map<String, Object?>> rows,
+  ) => [
+    if (rows.isEmpty)
+      const MetaLiftEmptyState(
+        title: 'Chưa có lịch bảo trì',
+        message: 'Lịch bảo trì được giao sẽ hiển thị ở đây.',
+        icon: Icons.event_busy_outlined,
+      )
+    else ...[
+      MetaLiftSectionTitle('Lịch bảo trì (${rows.length})'),
+      const SizedBox(height: 8),
+      for (final row in rows) ...[
+        _EngineerMaintenanceCard(
+          data: row,
+          onTap: widget.onOpenRecord == null
+              ? null
+              : () => widget.onOpenRecord!(row),
+        ),
+        const SizedBox(height: 9),
+      ],
+    ],
+  ];
 
   Widget _ohMeasurementSection(
     String title,
@@ -920,7 +1000,20 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     final ownerName = WorkspaceData.firstValue(owner, const ['displayName']);
     final siteAddress = WorkspaceData.firstValue(detail, const ['siteAddress']);
     final status = WorkspaceData.firstValue(detail, const ['status']);
-    const checklist = [
+    final cycle = WorkspaceData.firstValue(detail, const [
+      'serviceCycle',
+      'cycleLabel',
+      'frequency',
+    ]);
+    final nextService = WorkspaceData.firstValue(detail, const [
+      'nextServiceDate',
+      'nextServiceAt',
+    ]);
+    final rawItems = detail['checklistItems'] ?? detail['checklist'];
+    final items = rawItems is List
+        ? rawItems.map(WorkspaceData.asMap).toList(growable: false)
+        : const <Map<String, Object?>>[];
+    const defaultChecklist = [
       'Hệ thống cửa tầng và cảm biến',
       'Cabin và nút bấm gọi tầng',
       'Hệ thống điều khiển và ARD',
@@ -929,6 +1022,19 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
       'Động cơ và cáp tải cơ khí',
       'Kiểm tra vận hành toàn trình',
     ];
+    final completed = items.where((item) {
+      final itemStatus = WorkspaceData.firstValue(item, const [
+        'status',
+        'result',
+      ]).toUpperCase();
+      return itemStatus == 'COMPLETED' ||
+          itemStatus == 'PASSED' ||
+          WorkspaceData.firstValue(item, const ['completedAt']).isNotEmpty;
+    }).length;
+    final gpsStatus = WorkspaceData.firstValue(detail, const [
+      'locationStatus',
+      'gpsStatus',
+    ]);
 
     return [
       WorkspaceHeroCard(
@@ -937,25 +1043,62 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
         message: siteAddress,
         status: status.isEmpty ? null : status,
       ),
+      const SizedBox(height: 10),
+      MetaLiftCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const MetaLiftSectionTitle('Thông tin lịch bảo trì'),
+            if (cycle.isNotEmpty)
+              Text('Chu kỳ: ${WorkspaceData.humanizeValue(cycle)}'),
+            if (nextService.isNotEmpty) Text('Kỳ tiếp theo: $nextService'),
+            if (gpsStatus.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              MetaLiftStatusBadge(
+                label: WorkspaceData.humanizeValue(gpsStatus),
+                kind: gpsStatus.toUpperCase().contains('APPROVED')
+                    ? MetaLiftStatusKind.success
+                    : MetaLiftStatusKind.warning,
+              ),
+            ],
+          ],
+        ),
+      ),
       const SizedBox(height: 16),
-      const MetaLiftSectionTitle('Checklist bảo trì'),
+      MetaLiftSectionTitle(
+        items.isEmpty
+            ? 'Checklist bảo trì'
+            : 'Checklist bảo trì ($completed/${items.length})',
+      ),
       const SizedBox(height: 8),
-      for (var index = 0; index < checklist.length; index++)
+      for (
+        var index = 0;
+        index < (items.isEmpty ? defaultChecklist.length : items.length);
+        index++
+      )
         Padding(
           padding: const EdgeInsets.only(bottom: 7),
           child: MetaLiftCard(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
               children: [
-                const Icon(
-                  Icons.lock_outline_rounded,
+                Icon(
+                  items.isEmpty
+                      ? Icons.lock_outline_rounded
+                      : Icons.check_circle_outline_rounded,
                   size: 19,
-                  color: MetaLiftDesignTokens.secondaryText,
+                  color: items.isEmpty
+                      ? MetaLiftDesignTokens.secondaryText
+                      : MetaLiftDesignTokens.success,
                 ),
                 const SizedBox(width: 9),
-                Expanded(child: Text('${index + 1}. ${checklist[index]}')),
-                const Text(
-                  'Chưa có API',
+                Expanded(
+                  child: Text(
+                    '${index + 1}. ${items.isEmpty ? defaultChecklist[index] : WorkspaceData.firstValue(items[index], const ['name', 'title', 'description']).ifEmpty('Hạng mục ${index + 1}')}',
+                  ),
+                ),
+                Text(
+                  items.isEmpty ? 'Chưa có API' : 'Chưa cập nhật',
                   style: TextStyle(
                     color: MetaLiftDesignTokens.secondaryText,
                     fontSize: 10,
@@ -972,8 +1115,14 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
       ),
       const SizedBox(height: 10),
       const _DisabledScreenAction(
-        label: 'Hoàn thành bảo trì',
-        reason: 'Nút sẽ mở khi backend có API ghi nhận kết quả bảo trì.',
+        label: 'Lưu tiến độ',
+        reason:
+            'Backend chưa có API cập nhật trạng thái từng hạng mục bảo trì.',
+      ),
+      const SizedBox(height: 8),
+      const _DisabledScreenAction(
+        label: 'Báo cáo sự cố',
+        reason: 'Backend chưa có API tạo báo cáo sự cố bảo trì.',
       ),
     ];
   }
@@ -2984,6 +3133,122 @@ class WorkspaceRecordCard extends StatelessWidget {
     'S03' => 'Xem hợp đồng',
     _ => 'Xem chi tiết',
   };
+}
+
+class _EngineerMaintenanceCard extends StatelessWidget {
+  const _EngineerMaintenanceCard({required this.data, this.onTap});
+
+  final Map<String, Object?> data;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final owner = WorkspaceData.asMap(data['owner']);
+    final name =
+        WorkspaceData.firstValue(data, const [
+              'customerName',
+              'ownerName',
+              'displayName',
+              'projectName',
+              'siteName',
+            ])
+            .ifEmpty(
+              WorkspaceData.firstValue(owner, const [
+                'displayName',
+                'fullName',
+              ]),
+            )
+            .ifEmpty('Lịch bảo trì');
+    final phone = WorkspaceData.firstValue(data, const [
+      'phone',
+      'customerPhone',
+    ]).ifEmpty(WorkspaceData.firstValue(owner, const ['phone']));
+    final address =
+        WorkspaceData.firstValue(data, const [
+          'siteAddress',
+          'address',
+        ]).ifEmpty(
+          WorkspaceData.firstValue(WorkspaceData.asMap(data['site']), const [
+            'address',
+          ]),
+        );
+    final date = WorkspaceData.firstValue(data, const [
+      'serviceDate',
+      'scheduledAt',
+      'dueDate',
+    ]);
+    final cycle = WorkspaceData.firstValue(data, const [
+      'serviceCycle',
+      'cycleLabel',
+      'frequency',
+    ]);
+    final status = WorkspaceData.firstValue(data, const ['status']);
+
+    return MetaLiftCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  name,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+              if (status.isNotEmpty)
+                MetaLiftStatusBadge(label: WorkspaceData.humanizeValue(status)),
+            ],
+          ),
+          if (address.isNotEmpty) ...[
+            const SizedBox(height: 5),
+            Text(
+              address,
+              style: const TextStyle(color: MetaLiftDesignTokens.secondaryText),
+            ),
+          ],
+          if (phone.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              phone,
+              style: const TextStyle(color: MetaLiftDesignTokens.secondaryText),
+            ),
+          ],
+          if (cycle.isNotEmpty || date.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                if (cycle.isNotEmpty)
+                  Text('Chu kỳ: ${WorkspaceData.humanizeValue(cycle)}'),
+                if (date.isNotEmpty) Text('Kỳ bảo trì: $date'),
+              ],
+            ),
+          ],
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: onTap,
+                  icon: const Icon(Icons.build_outlined),
+                  label: const Text('Bắt đầu bảo trì'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                onPressed: null,
+                icon: const Icon(Icons.directions_outlined),
+                label: const Text('Chỉ đường'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _DisabledScreenAction extends StatelessWidget {

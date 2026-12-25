@@ -28,14 +28,15 @@ class EngineerSurveyScheduleScreen extends StatelessWidget {
     queryParameters: const {'page': 1, 'pageSize': 100},
     headerWidgets: [
       WorkspaceHeroCard(
-        eyebrow: 'Công trình kỹ thuật',
-        title: 'Lịch khảo sát',
-        message: 'Project $projectId',
+        eyebrow: 'Project $projectId',
+        title: 'Lên lịch khảo sát',
+        message:
+            'Chọn công trình, loại khảo sát và thời gian hẹn với khách hàng.',
       ),
       const SizedBox(height: 10),
       const MetaLiftNotice(
         title: 'Nhắc lịch tự động',
-        message: 'Máy chủ sẽ gửi nhắc lịch theo cấu hình sau khi lịch được xác nhận.',
+        message: 'Sau khi lịch được xác nhận, máy chủ gửi thông báo cho Sale và chủ nhà theo cấu hình nhắc lịch.',
         kind: MetaLiftStatusKind.neutral,
         icon: Icons.notifications_active_outlined,
       ),
@@ -46,14 +47,14 @@ class EngineerSurveyScheduleScreen extends StatelessWidget {
       if (id.isNotEmpty) onOpenSchedule(id);
     },
     action: WorkspaceFormAction(
-      label: 'Xác nhận lịch',
+      label: 'Xác nhận lịch & gửi thông báo',
       endpointKey: 'engineer.visit.schedule.create',
       pathParameters: {'projectId': projectId},
       icon: Icons.event_available_rounded,
       fields: const [
         WorkspaceFormField(
           keyName: 'siteId',
-          label: 'Mã công trình',
+          label: 'Công trình / Mã công trình',
           required: true,
         ),
         WorkspaceFormField(
@@ -74,7 +75,7 @@ class EngineerSurveyScheduleScreen extends StatelessWidget {
           ],
         ),
       ],
-      notice: 'Backend tạo chuỗi nhắc lịch; client không tự tạo nhắc ngoài máy chủ.',
+      notice: 'Backend hiện hỗ trợ khảo sát ban đầu, PIT và kiểm tra công trình. Nhắc lịch được gửi từ máy chủ sau khi tạo lịch.',
     ),
   );
 }

@@ -376,6 +376,12 @@ class _EngineerSurveyCheckinScreenState
                 isBusy: _busy || _loadingSchedule,
                 onPressed: _checkIn,
               ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: null,
+                icon: const Icon(Icons.directions_outlined),
+                label: const Text('Chỉ đường đến công trình'),
+              ),
               if (reviewStatus.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 MetaLiftStatusBadge(
@@ -464,6 +470,11 @@ class _EngineerSurveyCheckinScreenState
           message: 'Backend hiện chưa đăng ký API upload ảnh khảo sát. Form không gắn ảnh cục bộ vào hồ sơ.',
           kind: MetaLiftStatusKind.warning,
           icon: Icons.photo_camera_outlined,
+        ),
+        const SizedBox(height: 10),
+        const WorkspaceUnavailableCard(
+          title: 'Lịch kiểm tra tiếp theo',
+          message: 'API khảo sát hiện chưa hỗ trợ tạo lịch kiểm tra lại và nhắc lịch tự động từ màn này.',
         ),
         if (_notice != null) ...[
           const SizedBox(height: 12),
