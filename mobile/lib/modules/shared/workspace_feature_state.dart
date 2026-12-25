@@ -1,6 +1,9 @@
-/// State dữ liệu chuẩn hóa mà các feature role screen có thể render.
+/// Snapshot immutable chứa dữ liệu đã chuẩn hóa để role screen render.
+///
+/// Loading, lỗi và dữ liệu được giữ thành các thuộc tính riêng; danh sách rỗng
+/// không tự mang nghĩa là đang tải hoặc tải lỗi.
 class RoleFeatureState {
-  /// Tạo state dữ liệu, loading hoặc lỗi.
+  /// Tạo snapshot cho trạng thái đã tải, đang tải hoặc lỗi.
   const RoleFeatureState({
     this.data,
     this.records = const [],
@@ -20,6 +23,6 @@ class RoleFeatureState {
   /// Lỗi đã được controller chuẩn hóa.
   final String? error;
 
-  /// Cho biết state hiện có dữ liệu để render.
+  /// Cho biết payload hoặc danh sách có dữ liệu để render.
   bool get hasData => data != null || records.isNotEmpty;
 }

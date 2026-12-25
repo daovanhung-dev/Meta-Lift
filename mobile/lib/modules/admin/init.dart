@@ -1,0 +1,153 @@
+import 'package:metalift_mobile/core/config.dart';
+import 'package:metalift_mobile/core/service_api.dart';
+import 'package:metalift_mobile/modules/admin/ai/controller.dart';
+import 'package:metalift_mobile/modules/admin/assignment/controller.dart';
+import 'package:metalift_mobile/modules/admin/dashboard/controller.dart';
+import 'package:metalift_mobile/modules/admin/employees/controller.dart';
+import 'package:metalift_mobile/modules/admin/lead_management/controller.dart';
+import 'package:metalift_mobile/modules/admin/notifications/controller.dart';
+import 'package:metalift_mobile/modules/admin/projects/controller.dart';
+import 'package:metalift_mobile/modules/admin/system_configuration/controller.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_ai_findings_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_ai_instruction_requests_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_communication_detail_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_employee_detail_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_employees_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_lead_communications_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_notifications_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_overview_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_project_detail_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_project_request_detail_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_project_requests_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_project_timeline_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_projects_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_sale_care_evaluations_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_sales_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_session_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_technicians_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_visit_feedback_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_media_access_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_admin_ai_instruction_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_admin_assignment_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_admin_notification_read_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/role_workflow_api.dart';
+
+/// Controllers thuộc module Admin, khởi tạo từ các client dùng chung.
+class AdminModule {
+  AdminModule({
+    required ServiceApi serviceApi,
+    required Setting setting,
+    required RoleWorkflowApi roleApi,
+  }) : dashboard = AdminDashboardController(
+         sessionApi: GetAdminSessionApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         overviewApi: GetAdminOverviewApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+       ),
+       projects = AdminProjectsController(
+         projectsApi: GetAdminProjectsApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         projectDetailApi: GetAdminProjectDetailApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         projectTimelineApi: GetAdminProjectTimelineApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         projectRequestsApi: GetAdminProjectRequestsApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+       ),
+       assignment = AdminAssignmentController(
+         projectRequestDetailApi: GetAdminProjectRequestDetailApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         techniciansApi: GetAdminTechniciansApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         assignmentApi: PostAdminAssignmentApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+       ),
+       employees = AdminEmployeesController(
+         employeesApi: GetAdminEmployeesApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         employeeDetailApi: GetAdminEmployeeDetailApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         salesApi: GetAdminSalesApi(serviceApi: serviceApi, setting: setting),
+         techniciansApi: GetAdminTechniciansApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         saleCareEvaluationsApi: GetAdminSaleCareEvaluationsApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         visitFeedbackApi: GetAdminVisitFeedbackApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         leadCommunicationsApi: GetAdminLeadCommunicationsApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         communicationDetailApi: GetAdminCommunicationDetailApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         mediaAccessApi: GetMediaAccessApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+       ),
+       notifications = AdminNotificationsController(
+         notificationsApi: GetAdminNotificationsApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         notificationReadApi: PostAdminNotificationReadApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+       ),
+       ai = AdminAiController(
+         aiFindingsApi: GetAdminAiFindingsApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         aiInstructionRequestsApi: GetAdminAiInstructionRequestsApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         aiInstructionApi: PostAdminAiInstructionApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+       ),
+       leadManagement = AdminLeadManagementController(api: roleApi),
+       systemConfiguration = const AdminSystemConfigurationController();
+
+  final AdminDashboardController dashboard;
+  final AdminProjectsController projects;
+  final AdminAssignmentController assignment;
+  final AdminEmployeesController employees;
+  final AdminNotificationsController notifications;
+  final AdminAiController ai;
+  final AdminLeadManagementController leadManagement;
+  final AdminSystemConfigurationController systemConfiguration;
+}

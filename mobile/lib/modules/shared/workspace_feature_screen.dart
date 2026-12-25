@@ -9,7 +9,10 @@ import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Định nghĩa field cho một form tạo/cập nhật được backend hỗ trợ.
+///
+/// `keyName` phải trùng field payload; các cờ ngày, giờ và options quyết định UI.
 class WorkspaceFormField {
+  /// Tạo cấu hình một field và các quy tắc nhập liệu/hiển thị tương ứng.
   const WorkspaceFormField({
     required this.keyName,
     required this.label,
@@ -27,24 +30,54 @@ class WorkspaceFormField {
     this.dateTime = false,
   });
 
+  /// Tên field dùng làm key khi dựng payload gửi controller.
   final String keyName;
+
+  /// Nhãn người dùng nhìn thấy trong form.
   final String label;
+
+  /// Gợi ý tùy chọn về giá trị mong đợi.
   final String? hint;
+
+  /// Bắt buộc có text hoặc selection trước khi submit.
   final bool required;
+
+  /// Cờ cho biết field có hỗ trợ nhập nhiều dòng.
   final bool multiline;
+
+  /// Kiểu bàn phím phù hợp với nội dung field.
   final TextInputType? keyboardType;
+
+  /// Giá trị ban đầu trước khi người dùng chỉnh sửa.
   final String? initialValue;
+
+  /// Cờ cho biết nội dung nhập có được che như mật khẩu.
   final bool obscure;
+
+  /// Cờ cho biết bộ gõ có được tự sửa nội dung.
   final bool autocorrect;
+
+  /// Cờ cho biết gợi ý từ bàn phím có được bật.
   final bool enableSuggestions;
+
+  /// Tiêu đề nhóm; các field liên tiếp cùng section được gom về mặt trình bày.
   final String? section;
+
+  /// Các cặp giá trị API và nhãn hiển thị cho dropdown.
   final List<(String, String)>? options;
+
+  /// Chỉ chọn ngày và serialize thành YYYY-MM-DD.
   final bool dateOnly;
+
+  /// Chọn cả ngày/giờ và serialize kèm timezone offset.
   final bool dateTime;
 }
 
 /// Định nghĩa hành động form cho endpoint đã đăng ký.
+///
+/// Có thể trộn dữ liệu cố định, field gửi trong path và mapper payload.
 class WorkspaceFormAction {
+  /// Tạo cấu hình submit; endpoint phải nằm trong write allowlist controller.
   const WorkspaceFormAction({
     required this.label,
     required this.endpointKey,
@@ -57,19 +90,35 @@ class WorkspaceFormAction {
     this.notice,
   });
 
+  /// Nhãn thao tác hiển thị trên CTA.
   final String label;
+
+  /// Endpoint key đã đăng ký trong API contract.
   final String endpointKey;
+
+  /// Các field tạo thành form nhập liệu.
   final List<WorkspaceFormField> fields;
+
+  /// Path parameter tĩnh gửi kèm request.
   final Map<String, String> pathParameters;
+
+  /// Giá trị cố định được trộn vào payload sau khi đọc form.
   final Map<String, Object?> dataOverrides;
+
+  /// Chuyển field form thành path parameter rồi loại field đó khỏi body.
   final Map<String, String> pathParameterFields;
+
+  /// Mapper tùy chọn để chuẩn hóa hoặc đổi shape body trước khi gửi.
   final Map<String, Object?> Function(Map<String, Object?> values)? mapValues;
   final IconData icon;
   final String? notice;
 }
 
 /// Trang API-backed dùng chung cho danh sách, dashboard và chi tiết.
+///
+/// Cách render được suy ra từ screenId, còn endpoint và thao tác được inject.
 class RoleFeatureScreen extends StatefulWidget {
+  /// Tạo màn dùng chung với controller, route data và callback điều hướng.
   const RoleFeatureScreen({
     required this.controller,
     required this.title,
@@ -94,31 +143,72 @@ class RoleFeatureScreen extends StatefulWidget {
     super.key,
   });
 
+  /// Controller giới hạn endpoint theo feature và gọi API workflow.
   final RoleFeatureController controller;
+
+  /// Tiêu đề chính của màn hình.
   final String title;
+
+  /// ID thiết kế dùng để chọn renderer và nội dung đặc thù.
   final String screenId;
+
+  /// Mô tả ngắn tùy chọn bên dưới tiêu đề.
   final String? subtitle;
+
+  /// Endpoint dùng để tải dữ liệu; null nếu màn chỉ dựng UI tĩnh.
   final String? endpointKey;
+
+  /// Path parameter thay thế trong endpoint.
   final Map<String, String> pathParameters;
+
+  /// Query parameter gửi cùng request đọc.
   final Map<String, Object?>? queryParameters;
+
+  /// Tiêu đề hiển thị khi API trả danh sách rỗng.
   final String emptyTitle;
+
+  /// Mô tả hiển thị khi API trả danh sách rỗng.
   final String emptyMessage;
+
+  /// Giải thích khi thao tác hoặc endpoint chưa được backend hỗ trợ.
   final String? unavailableMessage;
+
+  /// Cấu hình form action tùy chọn cho màn.
   final WorkspaceFormAction? action;
+
+  /// Nội dung bổ sung nằm trước phần dữ liệu API.
   final List<Widget> headerWidgets;
+
+  /// Callback nhận record khi người dùng mở chi tiết.
   final ValueChanged<Map<String, Object?>>? onOpenRecord;
+
+  /// Callback nhận record khi người dùng chọn thao tác phụ.
   final ValueChanged<Map<String, Object?>>? onSecondaryRecord;
+
+  /// Nhãn của thao tác phụ trên record card.
   final String? secondaryRecordLabel;
+
+  /// Widget hiển thị sau nội dung chính trong vùng cuộn.
   final List<Widget> footerWidgets;
+
+  /// Footer tùy chỉnh cố định; được ưu tiên khi màn cần hành động riêng.
   final Widget? stickyFooter;
+
+  /// Hiển thị CTA cấu hình ở bottom bar thay vì trong phần nội dung.
   final bool stickyAction;
+
+  /// Cờ cho biết renderer có cung cấp ô tìm kiếm cho danh sách.
   final bool searchEnabled;
+
+  /// Callback đăng xuất tùy chọn trong header của một số màn.
   final VoidCallback? onLogout;
 
+  /// Tạo state giữ dữ liệu API và filter cục bộ của màn.
   @override
   State<RoleFeatureScreen> createState() => _RoleFeatureScreenState();
 }
 
+/// Tải response, lọc record và dựng renderer dùng chung theo screen ID.
 class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
   Object? _data;
   List<Map<String, Object?>> _records = const [];
@@ -133,12 +223,14 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
   String _selectedEngineerProjectFilter = 'Tất cả';
   String _selectedEngineerServiceFilter = 'Hôm nay';
 
+  /// Tải endpoint đầu tiên sau khi state được gắn vào cây widget.
   @override
   void initState() {
     super.initState();
     unawaited(_load());
   }
 
+  /// Tải lại khi endpoint hoặc path/query params đổi giữa hai cấu hình route.
   @override
   void didUpdateWidget(covariant RoleFeatureScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -152,6 +244,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     }
   }
 
+  /// Đọc endpoint nếu có và chép state chuẩn hóa vào state giao diện.
   Future<void> _load() async {
     if (widget.endpointKey == null) {
       if (mounted) {
@@ -188,6 +281,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     }
   }
 
+  /// Mở form, tách path fields, map body rồi submit và tải lại danh sách.
   Future<void> _runAction() async {
     final action = widget.action;
     if (action == null || _submitting) return;
@@ -227,6 +321,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     }
   }
 
+  /// Kết hợp loading/error/filter với renderer tương ứng screenId.
   @override
   Widget build(BuildContext context) {
     final rows = _records;
@@ -486,6 +581,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     );
   }
 
+  /// Chọn renderer theo screen ID và hình dạng data/list response.
   List<Widget> _renderData(
     List<Map<String, Object?>> rows,
     List<Map<String, Object?>> filteredRows,
@@ -527,6 +623,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     };
   }
 
+  /// Dựng danh sách timeline từ các row do controller chuẩn hóa.
   List<Widget> _renderTimelineList(List<Map<String, Object?>> rows) {
     if (rows.isEmpty) {
       return const [
@@ -548,6 +645,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     ];
   }
 
+  /// Dựng danh sách record và nối callback mở hành động chính/phụ.
   List<Widget> _renderList(List<Map<String, Object?>> rows) {
     if (rows.isEmpty) {
       return const [
@@ -704,6 +802,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     };
   }
 
+  /// Dựng hero, metrics và danh sách phụ từ overview payload thật.
   List<Widget> _renderDashboard(
     Map<String, Object?> detail,
     List<Map<String, Object?>> rows,
@@ -769,6 +868,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     return widgets;
   }
 
+  /// Dựng hồ sơ buổi làm việc cùng rating/comment đã lưu.
   List<Widget> _renderFeedback(Map<String, Object?> detail) {
     final fields = _scalarFields(detail);
     final nested = _nestedFields(detail);
@@ -1127,6 +1227,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     ];
   }
 
+  /// Dựng chi tiết generic gồm scalar summary và object/list lồng.
   List<Widget> _renderDetail(Map<String, Object?> detail) {
     final fields = _scalarFields(detail);
     final nested = _nestedFields(detail);
@@ -1164,6 +1265,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     ];
   }
 
+  /// Dựng overview tiến độ và timeline từ nested payload của API.
   List<Widget> _renderTimelineDetail(Map<String, Object?> detail) {
     if (widget.screenId == 'E03') return _renderEngineerProjectDetail(detail);
     final timeline = _nestedFields(detail);
@@ -1288,6 +1390,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
       ? value.map(WorkspaceData.asMap).toList(growable: false)
       : const [];
 
+  /// Dựng thông tin liên hệ kỹ thuật và các scalar field có sẵn.
   List<Widget> _renderContactDetail(Map<String, Object?> detail) {
     final fields = _scalarFields(detail);
     final contact = WorkspaceData.firstValue(detail, const [
@@ -1316,6 +1419,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     ];
   }
 
+  /// Dựng hồ sơ tài khoản và nêu rõ tùy chọn chưa có endpoint.
   List<Widget> _renderProfile(Map<String, Object?> detail) {
     final fields = _scalarFields(detail);
     final name = WorkspaceData.firstValue(detail, const [
@@ -1366,6 +1470,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     ];
   }
 
+  /// Dựng màn chỉ đọc; không tạo affordance giả cho thao tác chưa hỗ trợ.
   List<Widget> _renderReadOnly(Map<String, Object?> detail) {
     final fields = _scalarFields(detail);
     final nested = _nestedFields(detail);
@@ -1405,6 +1510,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     ];
   }
 
+  /// Dựng hero/context và lối vào form được cấu hình cho screen.
   List<Widget> _renderForm(Map<String, Object?> detail) {
     final fields = _scalarFields(detail);
     return [
@@ -1431,11 +1537,13 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     ];
   }
 
+  /// Lấy metrics numeric để dashboard chỉ hiển thị số thực từ payload.
   List<MapEntry<String, Object?>> _numericFields(Map<String, Object?> value) =>
       value.entries
           .where((entry) => entry.value is num)
           .toList(growable: false);
 
+  /// Tạo lựa chọn filter status từ các row hiện có và thêm mục tất cả.
   List<String> _statusValues(List<Map<String, Object?>> rows) {
     final values = <String>{'Tất cả'};
     for (final row in rows) {
@@ -1445,6 +1553,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     return values.toList(growable: false);
   }
 
+  /// Chọn field status phù hợp với loại record của screen hiện hành.
   List<String> get _statusKeys => switch (widget.screenId) {
     'A09' => const ['status'],
     'S02' => const [
@@ -1459,6 +1568,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     _ => const ['status', 'stage'],
   };
 
+  /// Lấy giá trị khác nhau cho facet như Sale phụ trách hoặc nguồn Lead.
   List<String> _facetValues(
     List<Map<String, Object?>> rows,
     List<String> keys,
@@ -1471,6 +1581,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     return values.toList(growable: false)..sort();
   }
 
+  /// Chọn percent phù hợp và giới hạn giá trị hiển thị trong 0..100.
   double? _progressValue(Map<String, Object?> detail) {
     final value =
         detail['progressPercent'] ??
@@ -1480,6 +1591,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     return null;
   }
 
+  /// Gợi ý tìm kiếm theo nhóm dữ liệu đang hiển thị.
   String get _searchHint => switch (widget.screenId) {
     'A09' || 'S02' || 'S08' => 'Tìm khách hàng',
     'S03' || 'S06' => 'Tìm hợp đồng hoặc yêu cầu',
@@ -1488,6 +1600,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     _ => 'Tìm kiếm',
   };
 
+  /// Eyebrow dashboard theo ID, không suy ra dữ liệu mới.
   String get _dashboardEyebrow => switch (widget.screenId) {
     'S01' => 'Hiệu quả chăm sóc khách hàng',
     'S04' => 'Hiệu suất cá nhân',
@@ -1496,6 +1609,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     _ => 'Tổng quan vận hành',
   };
 
+  /// Empty/list summary text theo nhóm dashboard.
   String get _dashboardMessage => switch (widget.screenId) {
     'S01' => 'Lịch chăm sóc, khách hàng và hợp đồng trong phạm vi tài khoản.',
     'S04' => 'Các chỉ số được lấy từ dữ liệu Sale hiện có.',
@@ -1504,6 +1618,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     _ => 'Số liệu tổng hợp từ API hiện có.',
   };
 
+  /// Tiêu đề cho collection chính của dashboard.
   String get _dashboardListTitle => switch (widget.screenId) {
     'S01' => 'Lịch chăm sóc hôm nay',
     'S04' => 'Bằng chứng và đánh giá',
@@ -1512,6 +1627,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     _ => 'Dữ liệu gần đây',
   };
 
+  /// Eyebrow của detail theo screen ID.
   String get _detailEyebrow => switch (widget.screenId) {
     'S08' => 'Hồ sơ khách hàng',
     'S06' => 'Bàn giao dự án',
@@ -1519,6 +1635,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     _ => 'Thông tin chi tiết',
   };
 
+  /// Tiêu đề section scalar trong trang detail.
   String get _detailSectionTitle => switch (widget.screenId) {
     'S08' => 'Thông tin khách hàng',
     'S06' => 'Thông tin bàn giao',
@@ -1526,6 +1643,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     _ => 'Chi tiết',
   };
 
+  /// Tiêu đề timeline theo nghiệp vụ của screen.
   String get _timelineTitle => switch (widget.screenId) {
     'G02' => 'Tiến độ thi công',
     'E03' => 'Nhật ký công trình',
@@ -1533,6 +1651,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     _ => 'Lịch sử cập nhật',
   };
 
+  /// Nhận biết payload là list kể cả khi list hiện không có row nào.
   bool _isListResponse(Object? data) {
     if (data is List) return true;
     if (data is Map) {
@@ -1541,6 +1660,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     return false;
   }
 
+  /// Giữ scalar để summary card, loại ID kỹ thuật và nested collection.
   Map<String, Object?> _scalarFields(Object? value) {
     if (value is! Map) return const {};
     final hidden = {
@@ -1574,6 +1694,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     };
   }
 
+  /// Gom map và map trong list thành row cho timeline/summary lồng.
   List<Map<String, Object?>> _nestedFields(Map<String, Object?> value) {
     final result = <Map<String, Object?>>[];
     for (final entry in value.entries) {
@@ -1589,6 +1710,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
   }
 }
 
+/// Hàng filter cuộn ngang, giữ label mô tả nhóm chip.
 class _ChoiceFilterRow extends StatelessWidget {
   const _ChoiceFilterRow({
     required this.label,
@@ -1602,6 +1724,7 @@ class _ChoiceFilterRow extends StatelessWidget {
   final String selected;
   final ValueChanged<String> onSelected;
 
+  /// Dựng label và chip filter trong một hàng có thể cuộn.
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1646,18 +1769,22 @@ class _ChoiceFilterRow extends StatelessWidget {
 
 /// Dialog form dùng controller do chính dialog sở hữu và dispose.
 class WorkspaceActionDialog extends StatefulWidget {
+  /// Tạo dialog nhập field ngắn theo [action].
   const WorkspaceActionDialog({required this.action, super.key});
 
   final WorkspaceFormAction action;
 
+  /// Tạo state giữ controller của các field trong dialog.
   @override
   State<WorkspaceActionDialog> createState() => _WorkspaceActionDialogState();
 }
 
+/// Sở hữu và giải phóng input controllers của dialog form.
 class _WorkspaceActionDialogState extends State<WorkspaceActionDialog> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final Map<String, TextEditingController> _controllers = {};
 
+  /// Tạo controller khớp mỗi field trước khi dialog render.
   @override
   void initState() {
     super.initState();
@@ -1668,6 +1795,7 @@ class _WorkspaceActionDialogState extends State<WorkspaceActionDialog> {
     }
   }
 
+  /// Giải phóng controller do state này sở hữu.
   @override
   void dispose() {
     for (final controller in _controllers.values) {
@@ -1676,6 +1804,7 @@ class _WorkspaceActionDialogState extends State<WorkspaceActionDialog> {
     super.dispose();
   }
 
+  /// Hiển thị form trong dialog và trả map values khi hợp lệ.
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: Text(widget.action.label),
@@ -1744,6 +1873,7 @@ class _WorkspaceActionDialogState extends State<WorkspaceActionDialog> {
     ],
   );
 
+  /// Chuyển field số thành int, giữ CCCD và field khác ở dạng string.
   Object _parseFieldValue(WorkspaceFormField field, String value) =>
       field.keyboardType == TextInputType.number &&
           field.keyName != 'nationalId'
@@ -1753,14 +1883,17 @@ class _WorkspaceActionDialogState extends State<WorkspaceActionDialog> {
 
 /// Form toàn màn hình cho thao tác có backend contract.
 class _WorkspaceActionPage extends StatefulWidget {
+  /// Tạo trang form nhận cấu hình action từ màn gọi.
   const _WorkspaceActionPage({required this.action});
 
   final WorkspaceFormAction action;
 
+  /// Tạo state quản lý input, selection, rating và date picker.
   @override
   State<_WorkspaceActionPage> createState() => _WorkspaceActionPageState();
 }
 
+/// Quản lý giá trị form và serialize payload cho action endpoint.
 class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final Map<String, TextEditingController> _controllers = {};
@@ -1769,6 +1902,7 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
   int? _rating;
   String? _ratingError;
 
+  /// Khởi tạo text controller và giá trị option/date mặc định.
   @override
   void initState() {
     super.initState();
@@ -1789,6 +1923,7 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
     }
   }
 
+  /// Giải phóng toàn bộ text controller do trang form tạo.
   @override
   void dispose() {
     for (final controller in _controllers.values) {
@@ -1797,6 +1932,7 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
     super.dispose();
   }
 
+  /// Dựng form responsive cùng footer Hủy/Gửi cố định.
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: MetaLiftDesignTokens.background,
@@ -1973,6 +2109,7 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
     ),
   );
 
+  /// Validate required fields rồi trả payload đã parse về màn gọi.
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     if (widget.action.fields.any((field) => field.keyName == 'rating') &&
@@ -1998,12 +2135,14 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
     });
   }
 
+  /// Giữ CCCD dạng chuỗi, parse các field number còn lại thành int.
   Object _parseFieldValue(WorkspaceFormField field, String value) =>
       field.keyboardType == TextInputType.number &&
           field.keyName != 'nationalId'
       ? int.parse(value)
       : value;
 
+  /// Chọn ngày không kèm giờ và cập nhật text hiển thị của field.
   Future<void> _chooseDate(String key) async {
     final controller = _controllers[key];
     if (controller == null) return;
@@ -2020,6 +2159,7 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
     controller.text = _displayDate(_dateValues[key]!);
   }
 
+  /// Ghép ngày và giờ từ hai picker thành local DateTime.
   Future<void> _chooseDateTime(String key) async {
     final controller = _controllers[key];
     if (controller == null) return;
@@ -2050,6 +2190,7 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
     controller.text = _displayDate(value, includeTime: true);
   }
 
+  /// Format ngày cho người dùng; tùy chọn thêm giờ/phút.
   String _displayDate(DateTime value, {bool includeTime = false}) {
     final date =
         '${value.day.toString().padLeft(2, '0')}/'
@@ -2060,11 +2201,13 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
         '${value.minute.toString().padLeft(2, '0')}';
   }
 
+  /// Serialize lịch date-only theo định dạng ISO không có timezone.
   String _dateOnlyValue(DateTime value) =>
       '${value.year.toString().padLeft(4, '0')}-'
       '${value.month.toString().padLeft(2, '0')}-'
       '${value.day.toString().padLeft(2, '0')}';
 
+  /// Serialize local date-time kèm offset hiện hành của thiết bị.
   String _dateTimeValue(DateTime value) {
     final offset = value.timeZoneOffset;
     final sign = offset.isNegative ? '-' : '+';
@@ -2075,7 +2218,9 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
   }
 }
 
+/// Bộ chọn sao cho form đánh giá, đồng thời hiển thị lỗi required.
 class _WorkspaceRatingInput extends StatelessWidget {
+  /// Nhận rating hiện tại và callback khi người dùng chọn sao.
   const _WorkspaceRatingInput({
     required this.label,
     required this.selected,
@@ -2088,6 +2233,7 @@ class _WorkspaceRatingInput extends StatelessWidget {
   final String? error;
   final ValueChanged<int> onSelected;
 
+  /// Dựng các nút sao có semantics và thông báo lỗi tùy chọn.
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -2140,6 +2286,7 @@ class _WorkspaceRatingInput extends StatelessWidget {
 
 /// Thẻ hero tối dùng cho dự án, công việc và tài khoản.
 class WorkspaceHeroCard extends StatelessWidget {
+  /// Tạo phần mở đầu có tiêu đề, trạng thái và progress tùy chọn.
   const WorkspaceHeroCard({
     required this.eyebrow,
     required this.title,
@@ -2155,6 +2302,7 @@ class WorkspaceHeroCard extends StatelessWidget {
   final String? status;
   final double? progress;
 
+  /// Chỉ dựng progress bar khi response có giá trị progress hợp lệ.
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
@@ -2236,10 +2384,12 @@ class WorkspaceHeroCard extends StatelessWidget {
 
 /// Lưới metric chỉ hiển thị số liệu thật có trong response.
 class WorkspaceMetricGrid extends StatelessWidget {
+  /// Tạo lưới responsive từ cặp label/value đã được renderer chọn.
   const WorkspaceMetricGrid({required this.fields, super.key});
 
   final List<MapEntry<String, Object?>> fields;
 
+  /// Chọn số cột theo chiều rộng khả dụng thay vì giả định kích thước thiết bị.
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
@@ -2265,6 +2415,7 @@ class WorkspaceMetricGrid extends StatelessWidget {
 
 /// Trạng thái API chưa hỗ trợ được nêu ngay cạnh phần thao tác bị khóa.
 class WorkspaceUnavailableCard extends StatelessWidget {
+  /// Tạo card giải thích giới hạn backend cho thao tác chưa khả dụng.
   const WorkspaceUnavailableCard({
     required this.message,
     this.title = 'Tính năng chưa được hỗ trợ',
@@ -2274,6 +2425,7 @@ class WorkspaceUnavailableCard extends StatelessWidget {
   final String title;
   final String message;
 
+  /// Trình bày lý do khóa cùng biểu tượng trạng thái trung tính.
   @override
   Widget build(BuildContext context) => MetaLiftCard(
     color: MetaLiftDesignTokens.warningContainer,
@@ -2302,10 +2454,12 @@ class WorkspaceUnavailableCard extends StatelessWidget {
 
 /// Dòng timeline theo dữ liệu mốc do backend trả về.
 class WorkspaceTimeline extends StatelessWidget {
+  /// Tạo timeline từ các map đã được controller chuẩn hóa.
   const WorkspaceTimeline({required this.items, super.key});
 
   final List<Map<String, Object?>> items;
 
+  /// Giữ thứ tự API và đánh dấu row cuối để bỏ connector thừa.
   @override
   Widget build(BuildContext context) => Column(
     children: [
@@ -2318,12 +2472,15 @@ class WorkspaceTimeline extends StatelessWidget {
   );
 }
 
+/// Một node timeline có title, metadata và connector theo vị trí trong list.
 class _WorkspaceTimelineRow extends StatelessWidget {
+  /// Nhận payload mốc và cờ node cuối để dựng connector đúng.
   const _WorkspaceTimelineRow({required this.item, required this.isLast});
 
   final Map<String, Object?> item;
   final bool isLast;
 
+  /// Ưu tiên label/time có trong payload, fallback bằng field scalar còn lại.
   @override
   Widget build(BuildContext context) {
     final title = WorkspaceData.firstValue(item, const [
@@ -2441,6 +2598,7 @@ class _WorkspaceTimelineRow extends StatelessWidget {
 
 /// CTA mở form riêng toàn màn hình để hỗ trợ bàn phím và nội dung dài.
 class WorkspaceFormLaunchCard extends StatelessWidget {
+  /// Tạo CTA mở action page và nhận busy state từ màn gọi.
   const WorkspaceFormLaunchCard({
     required this.action,
     required this.onPressed,
@@ -2452,6 +2610,7 @@ class WorkspaceFormLaunchCard extends StatelessWidget {
   final VoidCallback onPressed;
   final bool isBusy;
 
+  /// Hiển thị label/action notice và khóa CTA trong lúc submit.
   @override
   Widget build(BuildContext context) => MetaLiftCard(
     child: Column(
@@ -2478,11 +2637,14 @@ class WorkspaceFormLaunchCard extends StatelessWidget {
   );
 }
 
+/// Card trình bày một đánh giá đã có trong response API.
 class _WorkspaceFeedbackCard extends StatelessWidget {
+  /// Tạo card từ rating/comment của một record feedback.
   const _WorkspaceFeedbackCard({required this.data});
 
   final Map<String, Object?> data;
 
+  /// Hiển thị sao, nhận xét và metadata nếu response có cung cấp.
   @override
   Widget build(BuildContext context) {
     final rating = data['rating'];
@@ -2537,10 +2699,12 @@ class _WorkspaceFeedbackCard extends StatelessWidget {
 
 /// Thẻ tóm tắt trường scalar trả trực tiếp từ API.
 class WorkspaceSummaryCard extends StatelessWidget {
+  /// Tạo summary từ map field đã được lọc khỏi ID/nested data.
   const WorkspaceSummaryCard({required this.fields, super.key});
 
   final Map<String, Object?> fields;
 
+  /// Chuyển mỗi entry thành label/value có thể đọc trên màn hẹp.
   @override
   Widget build(BuildContext context) => MetaLiftCard(
     child: Column(
@@ -2860,6 +3024,7 @@ class _EngineerServiceCard extends StatelessWidget {
 
 /// Thẻ danh sách ưu tiên tên, định danh và trạng thái từ payload thật.
 class WorkspaceRecordCard extends StatelessWidget {
+  /// Tạo record card với callback mở chính/phụ tùy chọn.
   const WorkspaceRecordCard({
     required this.data,
     this.screenId = '',
@@ -2875,6 +3040,7 @@ class WorkspaceRecordCard extends StatelessWidget {
   final VoidCallback? onSecondaryTap;
   final String? secondaryActionLabel;
 
+  /// Chọn title/status và action label theo payload cùng screenId.
   @override
   Widget build(BuildContext context) {
     final title = WorkspaceData.firstValue(data, const [
@@ -3251,12 +3417,15 @@ class _EngineerMaintenanceCard extends StatelessWidget {
   }
 }
 
+/// CTA bị khóa có giải thích rõ vì sao chưa thể thực hiện thao tác.
 class _DisabledScreenAction extends StatelessWidget {
+  /// Nhận nhãn action và lý do hiển thị cho người dùng.
   const _DisabledScreenAction({required this.label, required this.reason});
 
   final String label;
   final String reason;
 
+  /// Render nút vô hiệu hóa kèm phần giải thích giới hạn API.
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -3284,10 +3453,12 @@ class _DisabledScreenAction extends StatelessWidget {
 
 /// Nhãn Screen ID hỗ trợ trace giữa Stitch và mã Flutter.
 class WorkspaceScreenIdBadge extends StatelessWidget {
+  /// Tạo badge trace cho màn theo ID trong design review.
   const WorkspaceScreenIdBadge({required this.screenId, super.key});
 
   final String screenId;
 
+  /// Hiển thị ID nhỏ gọn, không tham gia vào dữ liệu nghiệp vụ.
   @override
   Widget build(BuildContext context) => Align(
     alignment: Alignment.centerLeft,
@@ -3295,7 +3466,9 @@ class WorkspaceScreenIdBadge extends StatelessWidget {
   );
 }
 
+/// Tiện ích chuỗi dùng để fallback khi API trả string rỗng.
 extension on String {
+  /// Trả [fallback] nếu chuỗi sau trim rỗng, nếu không giữ giá trị gốc.
   String ifEmpty(String fallback) => trim().isEmpty ? fallback : this;
 }
 

@@ -1,7 +1,10 @@
 import 'package:intl/intl.dart';
 
-/// Helpers for values returned by role workflow endpoints.
+/// Chuẩn hóa payload role workflow thành giá trị an toàn cho UI.
+///
+/// Các bảng nhãn chỉ phục vụ trình bày; chúng không thay đổi giá trị gửi lên API.
 abstract final class WorkspaceData {
+  /// Nhãn tiếng Việt cho field thường xuất hiện trong màn dùng chung.
   static const Map<String, String> _labels = {
     'displayName': 'Họ tên',
     'fullName': 'Họ tên',
@@ -73,6 +76,7 @@ abstract final class WorkspaceData {
     'dueAt': 'Hạn xử lý',
   };
 
+  /// Nhãn hiển thị cho enum/status phổ biến do backend trả về.
   static const Map<String, String> _values = {
     'ACTIVE': 'Đang hoạt động',
     'INACTIVE': 'Ngừng hoạt động',
@@ -110,7 +114,7 @@ abstract final class WorkspaceData {
     'ADMIN': 'Admin',
   };
 
-  /// Reads a JSON map without exposing a cast failure to a screen.
+  /// Chuyển map JSON động sang map có khóa chuỗi; input khác trả map rỗng.
   static Map<String, Object?> asMap(Object? value) {
     if (value is Map) {
       return {
@@ -120,11 +124,11 @@ abstract final class WorkspaceData {
     return const {};
   }
 
-  /// Returns the preferred identifier or the generic `id` fallback.
+  /// Lấy ID theo key ưu tiên rồi mới dùng key chung `id`.
   static String idFrom(Map<String, Object?> value, String preferred) =>
       firstValue(value, [preferred, 'id']);
 
-  /// Returns the first non-empty value in the given field order.
+  /// Trả giá trị đầu tiên khác null/rỗng theo đúng thứ tự key được truyền vào.
   static String firstValue(Map<String, Object?> value, List<String> keys) {
     for (final key in keys) {
       final candidate = value[key];
@@ -135,7 +139,10 @@ abstract final class WorkspaceData {
     return '';
   }
 
-  /// Converts scalar response values into readable text for UI labels.
+  /// Chuyển scalar, list, map, enum và ngày giờ thành text dùng trong UI.
+  ///
+  /// Enum được tra theo bảng đã biết trước; giá trị chưa biết chỉ thay `_`
+  /// bằng khoảng trắng để không làm mất nội dung backend trả về.
   static String humanizeValue(Object? value) {
     if (value == null) return '—';
     if (value is bool) return value ? 'Có' : 'Không';
@@ -155,7 +162,7 @@ abstract final class WorkspaceData {
     return raw.replaceAll('_', ' ');
   }
 
-  /// Returns a Vietnamese label for a backend field name.
+  /// Ưu tiên nhãn tiếng Việt đã khai báo, fallback tách camelCase/snake_case.
   static String labelFor(String key) {
     final known = _labels[key];
     if (known != null) return known;
@@ -166,7 +173,7 @@ abstract final class WorkspaceData {
     return separated.replaceAll('_', ' ').trim();
   }
 
-  /// Selects scalar fields suitable for a compact summary card.
+  /// Lọc field scalar để summary card không lộ ID kỹ thuật hoặc object lồng.
   static Map<String, Object?> visibleScalarFields(Object? value) {
     final map = asMap(value);
     const hidden = {

@@ -25,7 +25,7 @@ modules/
 └── shared/<feature>/
 ```
 
-Sale, Engineer và Customer inject controller riêng qua `RoleModuleControllers`. `RoleFeatureController` dùng transport/envelope parser chung và giới hạn endpoint theo module; state trả về cho màn nằm trong model của feature. Admin controller theo từng feature nhận các endpoint cụ thể và trả domain model đã parse. `customer/` là tên module giao diện; API backend vẫn giữ namespace `guest.*`.
+Mỗi module cấp cao có `init.dart` để khởi tạo và gom controller của module. `main.dart` tạo shared clients một lần, tạo các module bundle rồi inject chúng vào app và router. `RoleWorkflowApi` được tạo trong `shared/init.dart` và dùng chung cho các module dùng role workflow. `RoleFeatureController` tiếp tục giới hạn endpoint theo module; state trả về cho màn nằm trong model của feature. `customer/` là tên module giao diện; API backend vẫn giữ namespace `guest.*`.
 
 UI và transport dùng chung nằm trong `modules/shared/`. Mọi truy vấn SQLite theo bảng tiếp tục nằm trong `core/query_database/`; screen và feature controller không tự viết SQL.
 

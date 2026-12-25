@@ -1,0 +1,911 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:metalift_mobile/core/config.dart';
+import 'package:metalift_mobile/modules/admin/admin_models.dart';
+import 'package:metalift_mobile/modules/admin/ai/screen.dart';
+import 'package:metalift_mobile/modules/admin/assignment/screen.dart';
+import 'package:metalift_mobile/modules/admin/dashboard/screen.dart';
+import 'package:metalift_mobile/modules/admin/employees/detail_screen.dart';
+import 'package:metalift_mobile/modules/admin/employees/screen.dart';
+import 'package:metalift_mobile/modules/admin/init.dart';
+import 'package:metalift_mobile/modules/admin/lead_management/screen.dart';
+import 'package:metalift_mobile/modules/admin/notifications/screen.dart';
+import 'package:metalift_mobile/modules/admin/projects/detail_screen.dart';
+import 'package:metalift_mobile/modules/admin/projects/screen.dart';
+import 'package:metalift_mobile/modules/admin/shared/widgets.dart';
+import 'package:metalift_mobile/modules/admin/system_configuration/controller.dart';
+import 'package:metalift_mobile/modules/admin/system_configuration/screen.dart';
+import 'package:metalift_mobile/modules/auth/init.dart';
+import 'package:metalift_mobile/modules/auth/login/model.dart';
+import 'package:metalift_mobile/modules/auth/login/screen.dart';
+import 'package:metalift_mobile/modules/common/init.dart';
+import 'package:metalift_mobile/modules/customer/init.dart';
+import 'package:metalift_mobile/modules/engineer/init.dart';
+import 'package:metalift_mobile/modules/sale/init.dart';
+import 'package:metalift_mobile/modules/shared/init.dart';
+import 'package:metalift_mobile/modules/shared/role_feature_screens.dart';
+import 'package:metalift_mobile/modules/shared/role_workspace_controller.dart';
+import 'package:metalift_mobile/modules/shared/role_workspace_shell.dart';
+
+/// Snapshot of mutable auth and bootstrap state used by route builders.
+class MetaLiftRouterState {
+  const MetaLiftRouterState({
+    required this.bootstrapComplete,
+    required this.authorized,
+    required this.homePath,
+    required this.adminSession,
+    required this.workspaceSession,
+    required this.loginNotice,
+    required this.bootstrapError,
+    required this.checkingSession,
+  });
+
+  final bool bootstrapComplete;
+  final bool authorized;
+  final String homePath;
+  final AdminSessionModel? adminSession;
+  final WorkspaceSession? workspaceSession;
+  final String? loginNotice;
+  final String? bootstrapError;
+  final bool checkingSession;
+}
+
+/// Typed dependencies for the application router factory.
+class MetaLiftRouterDependencies {
+  const MetaLiftRouterDependencies({
+    required this.setting,
+    required this.admin,
+    required this.auth,
+    required this.common,
+    required this.customer,
+    required this.engineer,
+    required this.sale,
+    required this.shared,
+    required this.readState,
+    required this.onRetryBootstrap,
+    required this.onUseAnotherAccount,
+    required this.onAuthenticated,
+    required this.onLogout,
+    required this.onAccountActivated,
+  });
+
+  final Setting setting;
+  final AdminModule admin;
+  final AuthModule auth;
+  final CommonModule common;
+  final CustomerModule customer;
+  final EngineerModule engineer;
+  final SaleModule sale;
+  final SharedModule shared;
+  final MetaLiftRouterState Function() readState;
+  final Future<void> Function() onRetryBootstrap;
+  final VoidCallback onUseAnotherAccount;
+  final Future<void> Function(LoginResult result) onAuthenticated;
+  final VoidCallback onLogout;
+  final VoidCallback onAccountActivated;
+}
+
+GoRouter createMetaLiftRouter(
+  MetaLiftRouterDependencies dependencies,
+) => GoRouter(
+  initialLocation: '/bootstrap',
+  redirect: (context, state) {
+    final path = state.uri.path;
+    if (!dependencies.readState().bootstrapComplete) {
+      return path == '/bootstrap' ? null : '/bootstrap';
+    }
+    if (!dependencies.readState().authorized) {
+      return path == '/login' ||
+              path == '/bootstrap' ||
+              path == '/common/activate'
+          ? null
+          : '/login';
+    }
+    if (path == '/login' ||
+        path == '/bootstrap' ||
+        path == '/common/activate') {
+      return dependencies.readState().homePath;
+    }
+    if (path.startsWith('/admin') &&
+        dependencies.readState().homePath != '/admin') {
+      return dependencies.readState().homePath;
+    }
+    if (path.startsWith('/sale') &&
+        dependencies.readState().homePath != '/sale') {
+      return dependencies.readState().homePath;
+    }
+    if (path.startsWith('/engineer') &&
+        dependencies.readState().homePath != '/engineer') {
+      return dependencies.readState().homePath;
+    }
+    if (path.startsWith('/customer') &&
+        dependencies.readState().homePath != '/customer') {
+      return dependencies.readState().homePath;
+    }
+    return null;
+  },
+  routes: [
+    GoRoute(
+      path: '/bootstrap',
+      builder: (context, state) => SessionBootstrapScreen(
+        error: dependencies.readState().bootstrapError,
+        isChecking: dependencies.readState().checkingSession,
+        onRetry: dependencies.onRetryBootstrap,
+        onUseAnotherAccount: dependencies.onUseAnotherAccount,
+      ),
+    ),
+    GoRoute(
+      path: '/login',
+      builder: (context, state) => LoginScreen(
+        setting: dependencies.setting,
+        controller: dependencies.auth.login,
+        notice: dependencies.readState().loginNotice,
+        onAuthenticated: dependencies.onAuthenticated,
+      ),
+    ),
+    GoRoute(
+      path: '/common/activate',
+      builder: (context, state) => AccountActivationScreen(
+        controller: dependencies.common.accountActivation,
+        onActivated: () => dependencies.onAccountActivated(),
+      ),
+    ),
+    GoRoute(
+      path: '/shared/call',
+      builder: (context, state) => SharedVoiceCallScreen(
+        controller: dependencies.shared.voiceCall,
+        phoneNumber: state.uri.queryParameters['phone'],
+        contactName: state.uri.queryParameters['name'],
+        leadId: state.uri.queryParameters['leadId'],
+        projectId: state.uri.queryParameters['projectId'],
+      ),
+    ),
+    GoRoute(
+      path: '/shared/chat',
+      builder: (context, state) => SharedChatScreen(
+        controller: dependencies.shared.chat,
+        leadId: state.uri.queryParameters['leadId'],
+        projectId: state.uri.queryParameters['projectId'],
+        customerMode: state.uri.queryParameters['mode'] == 'customer',
+        customerName: state.uri.queryParameters['name'],
+      ),
+    ),
+    GoRoute(
+      path: '/shared/notifications',
+      builder: (context, state) => RoleNotificationsScreen(
+        controller: dependencies.shared.notifications,
+        role:
+            state.uri.queryParameters['role'] ??
+            dependencies.readState().workspaceSession?.role ??
+            'SALE',
+      ),
+    ),
+    GoRoute(
+      path: '/shared/analysis/:leadId',
+      builder: (context, state) => SharedAiConversationAnalysisScreen(
+        controller: dependencies.shared.conversationAnalysis,
+        leadId: state.pathParameters['leadId']!,
+      ),
+    ),
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) =>
+          AdminWorkspaceShell(navigationShell: navigationShell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/admin',
+              builder: (context, state) => AdminOverviewScreen(
+                controller: dependencies.admin.dashboard,
+                session: dependencies.readState().adminSession!,
+                onLogout: dependencies.onLogout,
+              ),
+              routes: [
+                GoRoute(
+                  path: 'notifications',
+                  builder: (context, state) => AdminNotificationsScreen(
+                    controller: dependencies.admin.notifications,
+                    session: dependencies.readState().adminSession!,
+                  ),
+                ),
+                GoRoute(
+                  path: 'leads',
+                  builder: (context, state) => AdminLeadManagementScreen(
+                    controller: dependencies.admin.leadManagement,
+                  ),
+                ),
+                GoRoute(
+                  path: 'settings',
+                  builder: (context, state) =>
+                      const AdminSystemConfigurationScreen(
+                        controller: AdminSystemConfigurationController(),
+                      ),
+                ),
+                GoRoute(
+                  path: 'profile',
+                  builder: (context, state) => CommonProfileScreen(
+                    controller: dependencies.common.profile,
+                    endpointKey: 'admin.session',
+                    onLogout: dependencies.onLogout,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/admin/projects',
+              builder: (context, state) => AdminProjectsScreen(
+                controller: dependencies.admin.projects,
+                session: dependencies.readState().adminSession!,
+                onLogout: dependencies.onLogout,
+              ),
+              routes: [
+                GoRoute(
+                  path: 'assignment/:requestId',
+                  builder: (context, state) => AdminAssignmentScreen(
+                    controller: dependencies.admin.assignment,
+                    requestId: state.pathParameters['requestId']!,
+                  ),
+                ),
+                GoRoute(
+                  path: ':projectId',
+                  builder: (context, state) => AdminProjectDetailScreen(
+                    controller: dependencies.admin.projects,
+                    projectId: state.pathParameters['projectId']!,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/admin/employees',
+              builder: (context, state) => AdminEmployeesScreen(
+                controller: dependencies.admin.employees,
+                session: dependencies.readState().adminSession!,
+                onLogout: dependencies.onLogout,
+              ),
+              routes: [
+                GoRoute(
+                  path: ':employeeId',
+                  builder: (context, state) => AdminEmployeeDetailScreen(
+                    controller: dependencies.admin.employees,
+                    employeeId: state.pathParameters['employeeId']!,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/admin/ai',
+              builder: (context, state) => AdminAiScreen(
+                controller: dependencies.admin.ai,
+                session: dependencies.readState().adminSession!,
+                onLogout: dependencies.onLogout,
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) => RoleWorkspaceShell(
+        navigationShell: navigationShell,
+        roleLabel: 'Sale',
+        onProfile: () => context.go('/sale/profile'),
+        onLogout: dependencies.onLogout,
+        onNotifications: () => context.push(
+          '/shared/notifications?role=${dependencies.readState().workspaceSession?.role ?? 'SALE'}',
+        ),
+        destinations: const [
+          RoleWorkspaceDestination(
+            label: 'Tổng quan',
+            icon: Icons.dashboard_outlined,
+            selectedIcon: Icons.dashboard_rounded,
+          ),
+          RoleWorkspaceDestination(
+            label: 'Khách hàng',
+            icon: Icons.person_search_outlined,
+            selectedIcon: Icons.person_search_rounded,
+          ),
+          RoleWorkspaceDestination(
+            label: 'Hợp đồng',
+            icon: Icons.description_outlined,
+            selectedIcon: Icons.description_rounded,
+          ),
+          RoleWorkspaceDestination(
+            label: 'Hiệu suất',
+            icon: Icons.insights_outlined,
+            selectedIcon: Icons.insights_rounded,
+          ),
+        ],
+      ),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/sale',
+              builder: (context, state) => SaleDashboardScreen(
+                controller: dependencies.sale.dashboard,
+                onOpenHandover: () => context.push('/sale/handover'),
+              ),
+              routes: [
+                GoRoute(
+                  path: 'handover',
+                  builder: (context, state) => SaleProjectHandoverScreen(
+                    controller: dependencies.sale.projectHandover,
+                    onOpenRequest: (requestId) =>
+                        context.push('/sale/handover/request/$requestId'),
+                    onLinkCustomer: () => context.push('/sale/handover/link'),
+                  ),
+                  routes: [
+                    GoRoute(
+                      path: 'link',
+                      builder: (context, state) => SaleCustomerLinkScreen(
+                        controller: dependencies.sale.projectHandover,
+                      ),
+                    ),
+                    GoRoute(
+                      path: 'request/:requestId',
+                      builder: (context, state) =>
+                          SaleProjectRequestDetailScreen(
+                            controller: dependencies.sale.projectHandover,
+                            requestId: state.pathParameters['requestId']!,
+                          ),
+                    ),
+                  ],
+                ),
+                GoRoute(
+                  path: 'profile',
+                  builder: (context, state) => CommonProfileScreen(
+                    controller: dependencies.common.profile,
+                    endpointKey: 'sale.session',
+                    onLogout: dependencies.onLogout,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/sale/customers',
+              builder: (context, state) => SaleCustomerListScreen(
+                controller: dependencies.sale.customers,
+                onCreateLead: () => context.push('/sale/customers/new'),
+                onOpenLead: (leadId) => context.push('/sale/customers/$leadId'),
+              ),
+              routes: [
+                GoRoute(
+                  path: 'new',
+                  builder: (context, state) => SaleCreateLeadScreen(
+                    controller: dependencies.sale.leadIntake,
+                  ),
+                ),
+                GoRoute(
+                  path: ':leadId',
+                  builder: (context, state) => SaleCrmDetailScreen(
+                    controller: dependencies.sale.crmDetail,
+                    leadId: state.pathParameters['leadId']!,
+                    onCall: () => context.push(
+                      '/shared/call?leadId=${state.pathParameters['leadId']}',
+                    ),
+                    onChat: () => context.push(
+                      '/shared/chat?leadId=${state.pathParameters['leadId']}',
+                    ),
+                    onAnalysis: () => context.push(
+                      '/shared/analysis/${state.pathParameters['leadId']}',
+                    ),
+                    onConversations: () => context.push(
+                      '/sale/customers/${state.pathParameters['leadId']}/conversations',
+                    ),
+                    onCareEvaluations: () => context.push(
+                      '/sale/customers/${state.pathParameters['leadId']}/care',
+                    ),
+                    onCreateContractRequest: () => context.push(
+                      '/sale/customers/${state.pathParameters['leadId']}/contract-request',
+                    ),
+                  ),
+                  routes: [
+                    GoRoute(
+                      path: 'conversations',
+                      builder: (context, state) => SaleLeadConversationsScreen(
+                        controller: dependencies.sale.crmDetail,
+                        leadId: state.pathParameters['leadId']!,
+                        onOpenConversation: (conversationId) => context.push(
+                          '/sale/customers/${state.pathParameters['leadId']}/conversations/$conversationId',
+                        ),
+                      ),
+                      routes: [
+                        GoRoute(
+                          path: ':conversationId',
+                          builder: (context, state) =>
+                              SaleConversationDetailScreen(
+                                controller: dependencies.sale.crmDetail,
+                                conversationId:
+                                    state.pathParameters['conversationId']!,
+                              ),
+                        ),
+                      ],
+                    ),
+                    GoRoute(
+                      path: 'care',
+                      builder: (context, state) =>
+                          SaleLeadCareEvaluationsScreen(
+                            controller: dependencies.sale.crmDetail,
+                            leadId: state.pathParameters['leadId']!,
+                          ),
+                    ),
+                    GoRoute(
+                      path: 'contract-request',
+                      builder: (context, state) =>
+                          SaleContractRequestCreateScreen(
+                            controller: dependencies.sale.crmDetail,
+                            leadId: state.pathParameters['leadId']!,
+                          ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/sale/contracts',
+              builder: (context, state) => SaleContractScreen(
+                controller: dependencies.sale.contracts,
+                onOpenRecord: (recordId) =>
+                    context.push('/sale/contracts/signing/$recordId'),
+                onOpenRequest: (requestId) =>
+                    context.push('/sale/contracts/request/$requestId'),
+                onOpenSigningRecords: () =>
+                    context.push('/sale/contracts/records'),
+              ),
+              routes: [
+                GoRoute(
+                  path: 'records',
+                  builder: (context, state) => SaleSigningRecordsScreen(
+                    controller: dependencies.sale.contracts,
+                    onOpenRecord: (recordId) =>
+                        context.push('/sale/contracts/signing/$recordId'),
+                  ),
+                ),
+                GoRoute(
+                  path: 'request/:requestId',
+                  builder: (context, state) => SaleContractRequestDetailScreen(
+                    controller: dependencies.sale.contracts,
+                    requestId: state.pathParameters['requestId']!,
+                    onScheduleSigning: () => context.push(
+                      '/sale/contracts/request/${state.pathParameters['requestId']}/schedule',
+                    ),
+                  ),
+                  routes: [
+                    GoRoute(
+                      path: 'schedule',
+                      builder: (context, state) => SaleSigningScheduleScreen(
+                        controller: dependencies.sale.contracts,
+                        requestId: state.pathParameters['requestId']!,
+                      ),
+                    ),
+                  ],
+                ),
+                GoRoute(
+                  path: 'signing/:recordId',
+                  builder: (context, state) => SaleContractConfirmationScreen(
+                    controller: dependencies.sale.contractConfirmation,
+                    recordId: state.pathParameters['recordId']!,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/sale/performance',
+              builder: (context, state) => SalePerformanceScreen(
+                controller: dependencies.sale.performance,
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) => RoleWorkspaceShell(
+        navigationShell: navigationShell,
+        roleLabel: 'Kỹ thuật',
+        onProfile: () => context.go('/engineer/profile'),
+        onLogout: dependencies.onLogout,
+        onNotifications: () => context.push(
+          '/shared/notifications?role=${dependencies.readState().workspaceSession?.role ?? 'TECHNICIAN'}',
+        ),
+        destinations: const [
+          RoleWorkspaceDestination(
+            label: 'Lịch trình',
+            icon: Icons.dashboard_outlined,
+            selectedIcon: Icons.dashboard_rounded,
+          ),
+          RoleWorkspaceDestination(
+            label: 'Công trình',
+            icon: Icons.apartment_outlined,
+            selectedIcon: Icons.apartment_rounded,
+          ),
+          RoleWorkspaceDestination(
+            label: 'Lắp đặt',
+            icon: Icons.precision_manufacturing_outlined,
+            selectedIcon: Icons.precision_manufacturing,
+          ),
+          RoleWorkspaceDestination(
+            label: 'Bảo trì',
+            icon: Icons.build_outlined,
+            selectedIcon: Icons.build_rounded,
+          ),
+        ],
+      ),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/engineer',
+              builder: (context, state) => EngineerDashboardScreen(
+                controller: dependencies.engineer.dashboard,
+                maintenanceController: dependencies.engineer.maintenanceList,
+                onOpenVisit: (scheduleId) =>
+                    context.push('/engineer/schedule-detail/$scheduleId'),
+                onCheckIn: (scheduleId) =>
+                    context.push('/engineer/survey/$scheduleId'),
+              ),
+              routes: [
+                GoRoute(
+                  path: 'schedule/:projectId',
+                  builder: (context, state) => EngineerSurveyScheduleScreen(
+                    controller: dependencies.engineer.surveySchedule,
+                    projectId: state.pathParameters['projectId']!,
+                    onOpenSchedule: (scheduleId) =>
+                        context.push('/engineer/schedule-detail/$scheduleId'),
+                  ),
+                ),
+                GoRoute(
+                  path: 'schedule-detail/:scheduleId',
+                  builder: (context, state) => EngineerVisitScheduleDetailScreen(
+                    controller: dependencies.engineer.surveySchedule,
+                    scheduleId: state.pathParameters['scheduleId']!,
+                    onCheckIn: () => context.push(
+                      '/engineer/survey/${state.pathParameters['scheduleId']}',
+                    ),
+                  ),
+                ),
+                GoRoute(
+                  path: 'survey/:scheduleId',
+                  builder: (context, state) => EngineerSurveyCheckinScreen(
+                    controller: dependencies.engineer.surveyCheckin,
+                    scheduleId: state.pathParameters['scheduleId']!,
+                    onOpenReport: (siteVisitId) =>
+                        context.push('/engineer/oh/$siteVisitId'),
+                  ),
+                ),
+                GoRoute(
+                  path: 'oh/:siteVisitId',
+                  builder: (context, state) => EngineerOhCompletionReportScreen(
+                    controller: dependencies.engineer.constructionReport,
+                    siteVisitId: state.pathParameters['siteVisitId']!,
+                  ),
+                ),
+                GoRoute(
+                  path: 'profile',
+                  builder: (context, state) => CommonProfileScreen(
+                    controller: dependencies.common.profile,
+                    endpointKey: 'engineer.session',
+                    onLogout: dependencies.onLogout,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/engineer/projects',
+              builder: (context, state) => EngineerProjectListScreen(
+                controller: dependencies.engineer.projects,
+                onOpenProject: (projectId) =>
+                    context.push('/engineer/projects/$projectId'),
+              ),
+              routes: [
+                GoRoute(
+                  path: ':projectId',
+                  builder: (context, state) => EngineerProjectDetailScreen(
+                    controller: dependencies.engineer.projects,
+                    projectId: state.pathParameters['projectId']!,
+                    onSchedule: () => context.push(
+                      '/engineer/schedule/${state.pathParameters['projectId']}',
+                    ),
+                    onInstallation: () => context.push(
+                      '/engineer/installation/${state.pathParameters['projectId']}',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/engineer/installation',
+              builder: (context, state) => EngineerInstallationPickerScreen(
+                controller: dependencies.engineer.projects,
+                onOpenProject: (projectId) =>
+                    context.push('/engineer/installation/$projectId'),
+              ),
+              routes: [
+                GoRoute(
+                  path: ':projectId',
+                  builder: (context, state) => EngineerInstallationScreen(
+                    controller: dependencies.engineer.installation,
+                    projectId: state.pathParameters['projectId']!,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/engineer/maintenance',
+              builder: (context, state) => EngineerMaintenanceListScreen(
+                controller: dependencies.engineer.maintenanceList,
+                onOpenTask: (scheduleId) =>
+                    context.push('/engineer/maintenance/$scheduleId'),
+              ),
+              routes: [
+                GoRoute(
+                  path: ':scheduleId',
+                  builder: (context, state) =>
+                      EngineerMaintenanceExecutionScreen(
+                        controller: dependencies.engineer.maintenanceExecution,
+                        scheduleId: state.pathParameters['scheduleId']!,
+                      ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    ),
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) => RoleWorkspaceShell(
+        navigationShell: navigationShell,
+        roleLabel: 'Khách hàng',
+        onProfile: () => context.go('/customer/profile'),
+        onLogout: dependencies.onLogout,
+        onNotifications: () => context.push(
+          '/shared/notifications?role=${dependencies.readState().workspaceSession?.role ?? 'CUSTOMER'}',
+        ),
+        destinations: const [
+          RoleWorkspaceDestination(
+            label: 'Dự án',
+            icon: Icons.home_outlined,
+            selectedIcon: Icons.home_rounded,
+          ),
+          RoleWorkspaceDestination(
+            label: 'Tiến độ',
+            icon: Icons.timeline_outlined,
+            selectedIcon: Icons.timeline_rounded,
+          ),
+          RoleWorkspaceDestination(
+            label: 'Kỹ thuật',
+            icon: Icons.engineering_outlined,
+            selectedIcon: Icons.engineering_rounded,
+          ),
+          RoleWorkspaceDestination(
+            label: 'Bảo trì',
+            icon: Icons.build_outlined,
+            selectedIcon: Icons.build_rounded,
+          ),
+        ],
+      ),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/customer',
+              builder: (context, state) => CustomerDashboardScreen(
+                controller: dependencies.customer.dashboard,
+                onOpenProject: (projectId) =>
+                    context.push('/customer/progress/$projectId'),
+                onOpenTechnician: (projectId) =>
+                    context.push('/customer/engineer/$projectId'),
+              ),
+              routes: [
+                GoRoute(
+                  path: 'feedback/:projectId/:siteVisitId',
+                  builder: (context, state) => CustomerServiceFeedbackScreen(
+                    controller: dependencies.customer.serviceFeedback,
+                    projectId: state.pathParameters['projectId']!,
+                    siteVisitId: state.pathParameters['siteVisitId']!,
+                  ),
+                ),
+                GoRoute(
+                  path: 'profile',
+                  builder: (context, state) => CommonProfileScreen(
+                    controller: dependencies.common.profile,
+                    endpointKey: 'guest.session',
+                    onLogout: dependencies.onLogout,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/customer/progress',
+              builder: (context, state) => CustomerProjectProgressScreen(
+                controller: dependencies.customer.projectProgress,
+                onOpenProject: (projectId) =>
+                    context.push('/customer/progress/$projectId'),
+                onOpenFeedback: (siteVisitId) => context.push(
+                  '/customer/feedback/${state.pathParameters['projectId'] ?? ''}/$siteVisitId',
+                ),
+              ),
+              routes: [
+                GoRoute(
+                  path: ':projectId',
+                  builder: (context, state) => CustomerProjectProgressScreen(
+                    controller: dependencies.customer.projectProgress,
+                    projectId: state.pathParameters['projectId'],
+                    onOpenProject: (_) {},
+                    onOpenFeedback: (siteVisitId) => context.push(
+                      '/customer/feedback/${state.pathParameters['projectId']}/$siteVisitId',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/customer/engineer',
+              builder: (context, state) => CustomerEngineerContactScreen(
+                controller: dependencies.customer.engineerContact,
+                onOpenProject: (projectId) =>
+                    context.push('/customer/engineer/$projectId'),
+                onCall: () => context.push('/shared/call'),
+                onChat: () => context.push('/shared/chat?mode=customer'),
+              ),
+              routes: [
+                GoRoute(
+                  path: ':projectId',
+                  builder: (context, state) => CustomerEngineerContactScreen(
+                    controller: dependencies.customer.engineerContact,
+                    projectId: state.pathParameters['projectId'],
+                    onOpenProject: (_) {},
+                    onCall: () => context.push(
+                      '/shared/call?projectId=${state.pathParameters['projectId']}',
+                    ),
+                    onChat: () => context.push(
+                      '/shared/chat?mode=customer&projectId=${state.pathParameters['projectId']}',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/customer/maintenance',
+              builder: (context, state) => CustomerMaintenanceScreen(
+                controller: dependencies.customer.maintenance,
+                onOpenProject: (projectId) =>
+                    context.push('/customer/maintenance/$projectId'),
+              ),
+              routes: [
+                GoRoute(
+                  path: ':projectId',
+                  builder: (context, state) => CustomerMaintenanceScreen(
+                    controller: dependencies.customer.maintenance,
+                    projectId: state.pathParameters['projectId'],
+                    onOpenProject: (_) {},
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    ),
+  ],
+);
+
+/// Trạng thái khi app xác thực lại phiên Admin đã lưu trên thiết bị.
+class SessionBootstrapScreen extends StatelessWidget {
+  const SessionBootstrapScreen({
+    required this.error,
+    required this.isChecking,
+    required this.onRetry,
+    required this.onUseAnotherAccount,
+    super.key,
+  });
+
+  final String? error;
+  final bool isChecking;
+  final Future<void> Function() onRetry;
+  final VoidCallback onUseAnotherAccount;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AdminDesignColors.background,
+    body: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 380),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.elevator_outlined,
+                size: 42,
+                color: AdminDesignColors.gold,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                error == null
+                    ? 'Đang khôi phục phiên Admin…'
+                    : 'Chưa kết nối được máy chủ',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: AdminDesignColors.text,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                error ?? 'Ứng dụng đang xác minh phiên đã lưu với máy chủ.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AdminDesignColors.secondaryText),
+              ),
+              if (isChecking) ...[
+                const SizedBox(height: 18),
+                const CircularProgressIndicator(strokeWidth: 2),
+              ] else if (error != null) ...[
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Thử kết nối lại'),
+                ),
+                TextButton(
+                  onPressed: onUseAnotherAccount,
+                  child: const Text('Quay lại đăng nhập'),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
