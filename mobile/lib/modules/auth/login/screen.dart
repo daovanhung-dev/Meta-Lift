@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:metalift_mobile/core/config.dart';
-import 'package:metalift_mobile/features/auth/login/login_controller.dart';
-import 'package:metalift_mobile/features/auth/login/login_model.dart';
+import 'package:metalift_mobile/modules/auth/login/controller.dart';
+import 'package:metalift_mobile/modules/auth/login/model.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
     required this.setting,
     required this.controller,
+    this.notice,
+    this.onAuthenticated,
     super.key,
   });
 
   final Setting setting;
   final LoginController controller;
+  final String? notice;
+  final Future<void> Function(LoginResult result)? onAuthenticated;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -45,6 +50,11 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
       passwordController.clear();
+      final onAuthenticated = widget.onAuthenticated;
+      if (onAuthenticated != null) {
+        await onAuthenticated(result);
+        return;
+      }
       final message = result.persistenceWarning
           ? 'Đăng nhập thành công nhưng không thể cập nhật phiên đã lưu trên thiết bị.'
           : 'Đăng nhập thành công, ${result.user.displayName}.';
@@ -240,6 +250,29 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
 
+                        if (widget.notice != null) ...[
+                          const SizedBox(height: 12),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFF4DF),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: const Color(0xFFF1D49A),
+                              ),
+                            ),
+                            child: Text(
+                              widget.notice!,
+                              style: const TextStyle(
+                                color: Color(0xFF77520B),
+                                fontSize: 12,
+                                height: 1.4,
+                              ),
+                            ),
+                          ),
+                        ],
+
                         const SizedBox(height: 24),
 
                         // ================= PHONE =================
@@ -325,7 +358,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
                                     content: Text(
-                                      'Chức năng đang được phát triển',
+                                      'Backend hiện chưa có API khôi phục hoặc đặt lại mật khẩu.',
                                     ),
                                   ),
                                 );
@@ -399,6 +432,15 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               ),
                             ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.center,
+                          child: TextButton.icon(
+                            onPressed: () => context.push('/common/activate'),
+                            icon: const Icon(Icons.person_add_alt_1_rounded),
+                            label: const Text('Đăng ký tài khoản Khách hàng'),
                           ),
                         ),
                       ],

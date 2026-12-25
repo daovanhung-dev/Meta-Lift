@@ -2,37 +2,9 @@ import 'package:dio/dio.dart';
 
 import 'package:metalift_mobile/core/query_database/auth.dart';
 import 'package:metalift_mobile/core/service_api.dart';
-import 'package:metalift_mobile/features/auth/login/login_model.dart';
+import 'package:metalift_mobile/modules/auth/login/model.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_auth_login_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_auth_refresh_api.dart';
-
-/// Thông tin tài khoản đã được xử lý từ response đăng nhập.
-class AuthUser {
-  /// Tạo mô hình người dùng để giao diện hiển thị.
-  const AuthUser({
-    required this.id,
-    required this.displayName,
-    required this.role,
-  });
-
-  final String id;
-  final String displayName;
-  final String role;
-}
-
-/// Kết quả đăng nhập đã được controller xử lý từ data RAW.
-class LoginResult {
-  /// Tạo kết quả đăng nhập cho screen.
-  const LoginResult({
-    required this.tokens,
-    required this.user,
-    this.persistenceWarning = false,
-  });
-
-  final TokenPair tokens;
-  final AuthUser user;
-  final bool persistenceWarning;
-}
 
 /// Lỗi nghiệp vụ đăng nhập có nội dung an toàn để hiển thị.
 class AuthException implements Exception {
@@ -175,7 +147,9 @@ class LoginController implements AuthTokenSession {
       }
       return nextTokens.accessToken;
     } catch (error) {
-      if (error is DioException || error is AuthException) {
+      final refreshWasRejected =
+          error is DioException && error.response?.statusCode == 401;
+      if (refreshWasRejected || error is AuthException) {
         try {
           await clearSession();
         } catch (_) {
@@ -183,6 +157,7 @@ class LoginController implements AuthTokenSession {
         }
         return null;
       }
+      // Lỗi mạng/server tạm thời không làm mất phiên đã ghi nhớ trên thiết bị.
       rethrow;
     }
   }
