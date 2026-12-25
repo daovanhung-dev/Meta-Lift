@@ -47,6 +47,8 @@ def test_implemented_admin_routes_are_registered(app: FastAPI) -> None:
         "/api/v1/admin/employees",
         "/api/v1/admin/employees/{employeeId}",
         "/api/v1/admin/leads",
+        "/api/v1/admin/leads/bulk",
+        "/api/v1/admin/leads/assignments",
         "/api/v1/admin/leads/{leadId}",
         "/api/v1/admin/visit-schedules",
         "/api/v1/admin/visit-schedules/{scheduleId}",
@@ -72,7 +74,7 @@ def test_implemented_admin_routes_are_registered(app: FastAPI) -> None:
     registered_paths = {path for path in app.openapi()["paths"] if path.startswith("/api/v1/admin")}
 
     assert registered_paths == expected_paths
-    assert len(registered_paths) == 51
+    assert len(registered_paths) == 53
 
 
 # Đảm bảo các writer tối thiểu của Sale, Kỹ thuật và Guest đã được đăng ký.

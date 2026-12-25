@@ -35,6 +35,8 @@ class MetaLiftApi {
   final String adminEmployees = '/api/v1/admin/employees';
   final String adminEmployeeDetail = '/api/v1/admin/employees/{employeeId}';
   final String adminLeads = '/api/v1/admin/leads';
+  final String adminBulkLeads = '/api/v1/admin/leads/bulk';
+  final String adminLeadAssignments = '/api/v1/admin/leads/assignments';
   final String adminSales = '/api/v1/admin/sales';
   final String adminSaleCareEvaluations =
       '/api/v1/admin/sales/{saleId}/care-evaluations';

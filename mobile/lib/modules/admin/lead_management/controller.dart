@@ -6,6 +6,49 @@ class AdminLeadManagementController extends RoleFeatureController {
   /// Tạo controller từ workflow API dùng chung.
   AdminLeadManagementController({required super.api});
 
+  /// Tải danh sách Sale dùng trong form phân công.
+  Future<List<Map<String, Object?>>> loadSales() async => rows(
+    await read(
+      'admin.sales',
+      queryParameters: const {'page': 1, 'pageSize': 100},
+    ),
+  );
+
+  /// Gửi nhiều dòng Lead mới và trả kết quả riêng cho từng dòng.
+  Future<Map<String, Object?>> importRows(
+    List<Map<String, Object?>> rows,
+  ) async {
+    final response = await submit(
+      'admin.leads.bulk',
+      data: {'rows': rows},
+      idempotent: true,
+    );
+    return response is Map
+        ? {
+            for (final entry in response.entries)
+              entry.key.toString(): entry.value,
+          }
+        : const {};
+  }
+
+  /// Giao các Lead chưa phân công cho cùng một Sale.
+  Future<Map<String, Object?>> assignLeads({
+    required List<String> leadIds,
+    required String saleId,
+  }) async {
+    final response = await submit(
+      'admin.leads.assign',
+      data: {'leadIds': leadIds, 'saleId': saleId},
+      idempotent: true,
+    );
+    return response is Map
+        ? {
+            for (final entry in response.entries)
+              entry.key.toString(): entry.value,
+          }
+        : const {};
+  }
+
   @override
   Future<AdminLeadManagementModel> loadFeature(
     String endpointKey, {
@@ -25,8 +68,11 @@ class AdminLeadManagementController extends RoleFeatureController {
   }
 
   @override
-  Set<String> get readEndpointKeys => const {'admin.leads'};
+  Set<String> get readEndpointKeys => const {'admin.leads', 'admin.sales'};
 
   @override
-  Set<String> get writeEndpointKeys => const {};
+  Set<String> get writeEndpointKeys => const {
+    'admin.leads.bulk',
+    'admin.leads.assign',
+  };
 }

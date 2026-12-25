@@ -11,7 +11,8 @@ LEFT JOIN LATERAL (
 LEFT JOIN metalift.user_accounts sale ON sale.id = l.sale_id
 WHERE (CAST(:q AS TEXT) IS NULL OR l.full_name ILIKE :q OR l.phone ILIKE :q)
   AND (CAST(:sale_id AS UUID) IS NULL OR l.sale_id = :sale_id)
-  AND (:manager_scope = FALSE OR l.sale_id = ANY(CAST(:managed_sale_ids AS UUID[])))
+  AND (:manager_scope = FALSE OR l.sale_id IS NULL
+       OR l.sale_id = ANY(CAST(:managed_sale_ids AS UUID[])))
   AND (CAST(:potential AS TEXT) IS NULL
        OR coalesce(insight.potential, l.initial_potential, 'UNKNOWN') = :potential)
   AND (CAST(:from_at AS TIMESTAMPTZ) IS NULL OR l.created_at >= :from_at)

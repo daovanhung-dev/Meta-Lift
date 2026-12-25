@@ -1,6 +1,7 @@
 import 'package:metalift_mobile/core/config.dart';
 import 'package:metalift_mobile/core/service_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_leads_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_sales_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_session_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_engineer_installation_plan_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_engineer_notifications_api.dart';
@@ -41,6 +42,8 @@ import 'package:metalift_mobile/services/metalift_backend/get_sale_session_api.d
 import 'package:metalift_mobile/services/metalift_backend/get_sale_signing_record_detail_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_sale_signing_records_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/metalift_backend_endpoint.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_admin_bulk_leads_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_admin_lead_assignments_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_checklist_completion_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_construction_report_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_installation_progress_api.dart';
@@ -343,6 +346,18 @@ class RoleWorkflowApi {
           setting: setting,
         ),
         'admin.leads': GetAdminLeadsApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'admin.sales': GetAdminSalesApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'admin.leads.bulk': PostAdminBulkLeadsApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'admin.leads.assign': PostAdminLeadAssignmentsApi(
           serviceApi: serviceApi,
           setting: setting,
         ),

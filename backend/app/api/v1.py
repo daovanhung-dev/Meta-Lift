@@ -67,6 +67,8 @@ from app.modules.admin.api_ad52_list_audit_logs.view import list_audit_logs
 from app.modules.admin.api_ad53_get_ai_instruction_execution.view import (
     get_ai_instruction_execution,
 )
+from app.modules.admin.api_ad54_bulk_create_leads.view import bulk_create_leads
+from app.modules.admin.api_ad55_assign_leads.view import assign_leads
 from app.modules.admin.shared import get_global_admin
 from app.modules.auth.api_au01_login.models import LoginRequest
 from app.modules.auth.api_au01_login.view import login
@@ -444,6 +446,22 @@ router.add_api_route(
     "/admin/leads",
     list_leads,
     methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/leads/bulk",
+    bulk_create_leads,
+    methods=["POST"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/leads/assignments",
+    assign_leads,
+    methods=["POST"],
     response_model=ApiResponse,
     status_code=200,
     tags=["admin"],

@@ -24,7 +24,7 @@ class ContractCustomerInput(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     full_name: str = Field(alias="fullName", min_length=1, max_length=255)
-    age: int = Field(ge=0, le=120)
+    age: int = Field(ge=1, le=120)
     national_id: str = Field(alias="nationalId", min_length=9, max_length=12)
     address: str = Field(min_length=1, max_length=4000)
     service_name: str = Field(alias="serviceName", min_length=1, max_length=255)
@@ -48,7 +48,7 @@ class CreateLeadRequest(BaseModel):
 
     phone: str = Field(min_length=8, max_length=16)
     full_name: str = Field(alias="fullName", min_length=1, max_length=255)
-    age: int = Field(ge=0, le=120)
+    age: int = Field(ge=1, le=120)
     address: str = Field(min_length=1, max_length=4000)
     objective: str = Field(min_length=1, max_length=4000)
     initial_potential: Literal["HOT", "WARM", "COOL", "COLD", "UNKNOWN", "NOT_INTERESTED"] = Field(

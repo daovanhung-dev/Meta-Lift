@@ -21,7 +21,7 @@ Các quy tắc và ràng buộc bắt buộc trong quá trình làm việc.
 
 ## Workflows
 
-Các quy trình thực hiện, kiểm tra và hoàn thành tác vụ.
+- [Workflow dự án](./workflows/project-workflow.md) bắt buộc cho mọi task, từ đọc BD và kiểm tra dev3 đến xác định phạm vi, triển khai, kiểm thử và bàn giao.
 
 ## Skills
 

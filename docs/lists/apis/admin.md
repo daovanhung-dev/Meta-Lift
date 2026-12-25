@@ -126,6 +126,8 @@ Trong cột **Request**, `Path` là tham số đường dẫn, `Query` là tham 
 | STT | Tên API | Endpoint | Response | Request | Mục đích của API |
 |---:|---|---|---|---|---|
 | 28 | Tạo account nhân viên | `POST /api/v1/admin/employees` | `201 · ML-COM-001 · EmployeeCreated` | Header: `Idempotency-Key`; Body: `CreateEmployeeRequest` | Tạo account đang hoạt động cho SALE hoặc TECHNICIAN. Người gọi phải là Admin; API không tạo ADMIN hoặc CUSTOMER. Mật khẩu ban đầu được băm Argon2id và không trả lại. |
+| 29 | Nhập hàng loạt Lead chưa phân công | `POST /api/v1/admin/leads/bulk` | `200 · ML-COM-001 · BulkLeadImportResult` | Header: `Idempotency-Key`; Body: `BulkLeadImportRequest` | Kiểm tra độc lập tối đa 500 dòng, tạo các Lead hợp lệ chưa phân công, bỏ qua số điện thoại trùng và trả trạng thái cùng lỗi cho từng dòng. |
+| 30 | Phân công hàng loạt Lead cho Sale | `POST /api/v1/admin/leads/assignments` | `200 · ML-COM-001 · LeadAssignmentResult` | Header: `Idempotency-Key`; Body: `AssignLeadsRequest` | Khóa và phân công nguyên tử 1–500 Lead đang chưa phân công cho một Sale hoạt động trong phạm vi Admin. Nếu một Lead không còn hợp lệ, toàn bộ batch bị từ chối. |
 
 ### 3.11. Kết quả theo nhánh command
 
@@ -821,6 +823,33 @@ Các request dưới đây dùng HTTPS và mặc định có `Authorization: Bea
 ```http
 GET /api/v1/admin/session
 ```
+
+### 4.11. Nhập và phân công Lead hàng loạt
+
+```text
+BulkLeadImportRequest {
+  "rows": [{
+    "phone": "0901234567",
+    "fullName": "Nguyễn Văn A",
+    "age": 35,
+    "address": "Địa chỉ khách hàng",
+    "objective": "Lắp thang máy gia đình",
+    "initialPotential": "UNKNOWN"
+  }]
+}
+
+BulkLeadImportResult {
+  "createdCount": 1,
+  "duplicateCount": 0,
+  "invalidCount": 0,
+  "results": [{"rowNumber": 1, "status": "CREATED", "leadId": "UUID"}]
+}
+
+AssignLeadsRequest {"leadIds": ["UUID"], "saleId": "UUID"}
+LeadAssignmentResult {"saleId": "UUID", "saleName": "Tên Sale", "assignedCount": 1, "leadIds": ["UUID"]}
+```
+
+`BulkLeadImportResult.results[].status` là `CREATED`, `DUPLICATE` hoặc `INVALID`; dòng lỗi có `message`. File XLSX dùng các cột `phone`, `fullName`, `age`, `address`, `objective`, `initialPotential`. Giá trị tiềm năng được chấp nhận: `HOT`, `WARM`, `COOL`, `COLD`, `UNKNOWN`, `NOT_INTERESTED`.
 
 **Response — HTTP 200**
 

@@ -1,8 +1,13 @@
 # Meta Lift — hướng dẫn cho agent
 
-## Luồng nạp context
+## Quy trình bắt buộc cho mọi task
 
-1. Kiểm tra `git status --short --branch`; giữ nguyên thay đổi có sẵn và xác định nhánh/phạm vi làm việc.
-2. Phân loại công việc: code, fixbug, doc, test, patch.
-3. Đọc docs/bd để xác định basic design dự án, ưu tiên đọc các bản mới nhất.
-4. Đọc [map-context](.agents/INDEX.md) để xác định workflows.
+Đọc và áp dụng [workflow dự án](.agents/workflows/project-workflow.md) theo thứ tự sau.
+
+1. Kiểm tra `git status --short --branch`, giữ nguyên thay đổi có sẵn và đọc [BD](docs/bd/bd.md) để xác định luồng nghiệp vụ.
+2. Kiểm tra server qua `ssh dev3@100.86.86.86` và báo tình trạng các dịch vụ.
+3. Phân loại task theo `coding`, `fixbug`, `docs`, `test` hoặc `deploy`.
+4. Xác nhận phạm vi, tiêu chí nghiệm thu và đọc quy tắc liên quan trong [bản đồ context](.agents/INDEX.md).
+5. Thực hiện, rà soát local và tự động cập nhật các dịch vụ bị ảnh hưởng trên dev3 theo source mới nhất của task.
+6. Kiểm thử sau triển khai. Dùng điện thoại thật nếu có khi sửa app và Firefox có giao diện khi sửa web. Sửa lỗi trong phạm vi và kiểm thử lại.
+7. Bàn giao theo tiêu chuẩn sản phẩm chính thức, nêu rõ kết quả thực tế và phần chưa xác minh.

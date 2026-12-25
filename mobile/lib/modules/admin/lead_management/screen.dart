@@ -1,23 +1,610 @@
+import 'dart:typed_data';
+
+import 'package:excel/excel.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:metalift_mobile/modules/admin/lead_management/controller.dart';
-import 'package:metalift_mobile/modules/shared/role_feature_screens.dart';
+import 'package:metalift_mobile/modules/admin/lead_management/model.dart';
+import 'package:metalift_mobile/modules/admin/shared/widgets.dart';
 
-/// A09 đọc data Lead Admin; chuyển/phân công chỉ bật khi API hỗ trợ.
-class AdminLeadManagementScreen extends StatelessWidget {
+/// Quản lý Lead, nhận hồ sơ hàng loạt và giao Lead cho Sale.
+class AdminLeadManagementScreen extends StatefulWidget {
+  /// Tạo màn Lead từ controller Admin được inject ở composition root.
   const AdminLeadManagementScreen({required this.controller, super.key});
 
+  /// Controller đọc danh sách, nhập Lead và phân công Sale.
   final AdminLeadManagementController controller;
 
   @override
-  Widget build(BuildContext context) => RoleFeatureScreen(
-    controller: controller,
-    title: 'Quản lý data khách hàng',
-    subtitle: 'Danh sách Lead trong phạm vi Admin.',
-    screenId: 'A09',
-    endpointKey: 'admin.leads',
-    queryParameters: const {'page': 1, 'pageSize': 100},
-    searchEnabled: true,
-    unavailableMessage: 'Backend hiện chỉ hỗ trợ đọc Lead, chi tiết, hội thoại và follow-up. Chưa có API tạo Lead Admin, phân phối hoặc chuyển giao Sale.',
-    emptyMessage: 'Chưa có Lead trong phạm vi truy vấn.',
+  State<AdminLeadManagementScreen> createState() =>
+      _AdminLeadManagementScreenState();
+}
+
+class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
+  static const _headers = [
+    'phone',
+    'fullName',
+    'age',
+    'address',
+    'objective',
+    'initialPotential',
+  ];
+  static const _potentials = [
+    'UNKNOWN',
+    'HOT',
+    'WARM',
+    'COOL',
+    'COLD',
+    'NOT_INTERESTED',
+  ];
+
+  final List<_LeadDraft> _drafts = [_LeadDraft()];
+  List<Map<String, Object?>> _leads = const [];
+  List<Map<String, Object?>> _sales = const [];
+  final Set<String> _selectedLeadIds = {};
+  String? _selectedSaleId;
+  String? _message;
+  List<Map<String, Object?>> _rowResults = const [];
+  bool _loading = true;
+  bool _submitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    for (final draft in _drafts) {
+      draft.dispose();
+    }
+    super.dispose();
+  }
+
+  /// Tải Lead và Sale, giữ các Lead chưa phân công cho thao tác batch.
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    try {
+      final results = await Future.wait([
+        widget.controller.loadFeature(
+          'admin.leads',
+          queryParameters: const {'page': 1, 'pageSize': 100},
+        ),
+        widget.controller.loadSales(),
+      ]);
+      final leadState = results[0] as AdminLeadManagementModel;
+      final sales = results[1] as List<Map<String, Object?>>;
+      if (mounted) {
+        setState(() {
+          _leads = leadState.records;
+          _sales = sales;
+          _selectedLeadIds.removeWhere(
+            (id) => !_leads.any((row) => row['leadId'].toString() == id),
+          );
+          _loading = false;
+          if (leadState.error != null) _message = leadState.error;
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _message = error.toString();
+        });
+      }
+    }
+  }
+
+  /// Chọn file XLSX và chuyển các hàng thành dữ liệu chờ preview.
+  Future<void> _pickWorkbook() async {
+    try {
+      final picked = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: const ['xlsx'],
+      );
+      if (picked == null) return;
+      final bytes = await picked.readAsBytes();
+      final rows = _decodeWorkbook(bytes);
+      setState(() {
+        for (final draft in _drafts) {
+          draft.dispose();
+        }
+        _drafts
+          ..clear()
+          ..addAll(rows.map(_LeadDraft.fromRow));
+        if (_drafts.isEmpty) _drafts.add(_LeadDraft());
+        _message =
+            'Đã đọc ${rows.length} dòng. Kiểm tra dữ liệu rồi chọn “Thêm Lead”.';
+      });
+    } catch (error) {
+      setState(() => _message = 'Không đọc được file Excel: $error');
+    }
+  }
+
+  /// Giải mã sheet đầu tiên và giữ nguyên số điện thoại dạng chuỗi.
+  List<Map<String, Object?>> _decodeWorkbook(Uint8List bytes) {
+    final workbook = Excel.decodeBytes(bytes);
+    if (workbook.tables.isEmpty) {
+      throw const FormatException('File không có sheet.');
+    }
+    final sheet = workbook.tables.values.first;
+    if (sheet.rows.isEmpty) {
+      throw const FormatException('Sheet chưa có hàng tiêu đề.');
+    }
+    final header = sheet.rows.first.map(_cellText).toList();
+    final indexes = {for (final (index, name) in header.indexed) name: index};
+    final missing = _headers.where((key) => !indexes.containsKey(key)).toList();
+    if (missing.isNotEmpty) {
+      throw FormatException('Thiếu cột: ${missing.join(', ')}');
+    }
+    final result = <Map<String, Object?>>[];
+    for (final row in sheet.rows.skip(1)) {
+      final data = <String, Object?>{
+        for (final key in _headers)
+          key: indexes[key]! < row.length ? _cellText(row[indexes[key]!]) : '',
+      };
+      if (data.values.every((value) => value.toString().trim().isEmpty)) {
+        continue;
+      }
+      result.add(data);
+    }
+    if (result.length > 500) {
+      throw const FormatException('Tối đa 500 dòng mỗi lần nhập.');
+    }
+    return result;
+  }
+
+  /// Chuyển giá trị XLSX thành chuỗi để dữ liệu số điện thoại không bị rút gọn.
+  String _cellText(Data? cell) => switch (cell?.value) {
+    final TextCellValue value => value.value.text ?? '',
+    final IntCellValue value => value.value.toString(),
+    final DoubleCellValue value => value.value.toString(),
+    final BoolCellValue value => value.value.toString(),
+    _ => '',
+  };
+
+  /// Tạo workbook mẫu có header đúng contract Lead.
+  Future<void> _downloadTemplate() async {
+    final workbook = Excel.createExcel();
+    final sheet = workbook['Lead'];
+    sheet.appendRow(_headers.map((header) => TextCellValue(header)).toList());
+    final bytes = workbook.encode();
+    if (bytes == null) {
+      setState(() => _message = 'Không tạo được file mẫu.');
+      return;
+    }
+    final saved = await FilePicker.saveFile(
+      fileName: 'metalift_lead_template.xlsx',
+      bytes: Uint8List.fromList(bytes),
+      mimeType:
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      dialogTitle: 'Tải form nhập khách hàng',
+    );
+    if (mounted) {
+      setState(
+        () => _message = saved == null
+            ? 'Đã hủy tải form.'
+            : 'Đã lưu form nhập khách hàng.',
+      );
+    }
+  }
+
+  /// Kiểm tra dòng nhập tay rồi gửi các dòng hợp lệ đến API batch.
+  Future<void> _submitRows() async {
+    final rows = <Map<String, Object?>>[];
+    for (final draft in _drafts) {
+      final row = draft.toRow();
+      if (row.values.every((value) => value.toString().trim().isEmpty)) {
+        continue;
+      }
+      rows.add(row);
+    }
+    if (rows.isEmpty) {
+      setState(() => _message = 'Nhập ít nhất một khách hàng.');
+      return;
+    }
+    if (rows.length > 500) {
+      setState(() => _message = 'Tối đa 500 khách hàng mỗi lần nhập.');
+      return;
+    }
+    setState(() {
+      _submitting = true;
+      _message = null;
+      _rowResults = const [];
+    });
+    try {
+      final result = await widget.controller.importRows(rows);
+      final created = result['createdCount'] ?? 0;
+      final duplicates = result['duplicateCount'] ?? 0;
+      final rejected = result['invalidCount'] ?? 0;
+      final rowResults = (result['results'] as List? ?? const [])
+          .whereType<Map<Object?, Object?>>()
+          .map(
+            (row) => {
+              for (final entry in row.entries)
+                entry.key.toString(): entry.value,
+            },
+          )
+          .toList();
+      setState(() {
+        _message =
+            'Đã thêm $created Lead chưa phân công; trùng $duplicates; lỗi $rejected.';
+        _rowResults = rowResults;
+        _drafts
+          ..forEach((draft) => draft.dispose())
+          ..clear()
+          ..add(_LeadDraft());
+        _submitting = false;
+      });
+      await _load();
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _submitting = false;
+          _message = error.toString();
+        });
+      }
+    }
+  }
+
+  /// Giao tất cả Lead đã chọn cho một Sale đang hoạt động.
+  Future<void> _assignSelected() async {
+    if (_selectedSaleId == null || _selectedLeadIds.isEmpty) return;
+    setState(() => _submitting = true);
+    try {
+      final result = await widget.controller.assignLeads(
+        leadIds: _selectedLeadIds.toList(),
+        saleId: _selectedSaleId!,
+      );
+      setState(() {
+        _message =
+            'Đã phân công ${result['assignedCount'] ?? _selectedLeadIds.length} Lead cho ${result['saleName'] ?? 'Sale'}.';
+        _selectedLeadIds.clear();
+        _selectedSaleId = null;
+        _submitting = false;
+      });
+      await _load();
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _submitting = false;
+          _message = error.toString();
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final unassigned = _leads.where((row) => row['saleId'] == null).toList();
+    return AdminPageContainer(
+      children: [
+        const Text(
+          'Quản lý data khách hàng',
+          style: TextStyle(
+            color: AdminDesignColors.text,
+            fontSize: 25,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 5),
+        const Text(
+          'Nhập hồ sơ trước, sau đó phân công cho Sale.',
+          style: TextStyle(color: AdminDesignColors.secondaryText),
+        ),
+        const SizedBox(height: 16),
+        AdminCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Thêm hàng loạt',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Nhập từng dòng hoặc tải form Excel. Lead mới sẽ vào hàng chờ chưa phân công.',
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Cột: phone, fullName, age, address, objective, initialPotential. Giá trị tiềm năng: UNKNOWN, HOT, WARM, COOL, COLD, NOT_INTERESTED.',
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: _downloadTemplate,
+                    icon: const Icon(Icons.download_outlined),
+                    label: const Text('Tải form Excel'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: _pickWorkbook,
+                    icon: const Icon(Icons.upload_file_outlined),
+                    label: const Text('Chọn file Excel'),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => setState(() => _drafts.add(_LeadDraft())),
+                    icon: const Icon(Icons.add),
+                    label: const Text('Thêm dòng'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              for (var index = 0; index < _drafts.length; index++)
+                _LeadDraftCard(
+                  key: ObjectKey(_drafts[index]),
+                  index: index + 1,
+                  draft: _drafts[index],
+                  canRemove: _drafts.length > 1,
+                  onRemove: () => setState(() {
+                    _drafts.removeAt(index).dispose();
+                  }),
+                ),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _submitting ? null : _submitRows,
+                  icon: _submitting
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.person_add_alt_1),
+                  label: const Text('Thêm Lead'),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (_message != null) ...[
+          const SizedBox(height: 10),
+          AdminCard(child: Text(_message!)),
+        ],
+        if (_rowResults.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          AdminCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Kết quả từng dòng',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 6),
+                for (final row in _rowResults)
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(_statusIcon(row['status']?.toString())),
+                    title: Text(
+                      'Dòng ${row['rowNumber']}: ${_statusLabel(row['status']?.toString())}',
+                    ),
+                    subtitle: row['message'] == null
+                        ? null
+                        : Text(row['message'].toString()),
+                  ),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 20),
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Chưa phân công',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              ),
+            ),
+            Text(
+              '${unassigned.length} Lead',
+              style: const TextStyle(color: AdminDesignColors.secondaryText),
+            ),
+            IconButton(
+              onPressed: _load,
+              tooltip: 'Làm mới',
+              icon: const Icon(Icons.refresh),
+            ),
+          ],
+        ),
+        if (_selectedLeadIds.isNotEmpty) ...[
+          AdminCard(
+            child: Column(
+              children: [
+                Text('${_selectedLeadIds.length} Lead đã chọn'),
+                DropdownButtonFormField<String>(
+                  initialValue: _selectedSaleId,
+                  decoration: const InputDecoration(labelText: 'Phân cho Sale'),
+                  items: [
+                    for (final sale in _sales)
+                      DropdownMenuItem(
+                        value: sale['saleId'].toString(),
+                        child: Text((sale['displayName'] ?? '').toString()),
+                      ),
+                  ],
+                  onChanged: (value) => setState(() => _selectedSaleId = value),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: _submitting || _selectedSaleId == null
+                        ? null
+                        : _assignSelected,
+                    child: const Text('Phân công Lead đã chọn'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+        if (_loading)
+          const AdminStateMessage(message: 'Đang tải Lead…', isLoading: true)
+        else if (unassigned.isEmpty)
+          const AdminStateMessage(
+            message: 'Chưa có Lead trong hàng chờ phân công.',
+          )
+        else
+          for (final lead in unassigned)
+            CheckboxListTile(
+              value: _selectedLeadIds.contains(lead['leadId'].toString()),
+              onChanged: (selected) => setState(() {
+                final id = lead['leadId'].toString();
+                if (selected == true) {
+                  _selectedLeadIds.add(id);
+                } else {
+                  _selectedLeadIds.remove(id);
+                }
+              }),
+              title: Text((lead['customerName'] ?? 'Lead').toString()),
+              subtitle: Text(
+                '${lead['phoneMasked'] ?? 'Chưa có số điện thoại'} • Chưa phân công',
+              ),
+              controlAffinity: ListTileControlAffinity.leading,
+              contentPadding: EdgeInsets.zero,
+            ),
+      ],
+    );
+  }
+}
+
+String _statusLabel(String? status) => switch (status) {
+  'CREATED' => 'Đã thêm',
+  'DUPLICATE' => 'Trùng số điện thoại',
+  'INVALID' => 'Dữ liệu chưa hợp lệ',
+  _ => 'Chưa rõ kết quả',
+};
+
+IconData _statusIcon(String? status) => switch (status) {
+  'CREATED' => Icons.check_circle_outline,
+  'DUPLICATE' => Icons.phone_missed_outlined,
+  'INVALID' => Icons.error_outline,
+  _ => Icons.info_outline,
+};
+
+class _LeadDraft {
+  _LeadDraft({
+    String? phone,
+    String? fullName,
+    String? age,
+    String? address,
+    String? objective,
+    String? potential,
+  }) : phone = TextEditingController(text: phone),
+       fullName = TextEditingController(text: fullName),
+       age = TextEditingController(text: age),
+       address = TextEditingController(text: address),
+       objective = TextEditingController(text: objective),
+       potential = potential ?? 'UNKNOWN';
+
+  factory _LeadDraft.fromRow(Map<String, Object?> row) => _LeadDraft(
+    phone: row['phone']?.toString(),
+    fullName: row['fullName']?.toString(),
+    age: row['age']?.toString(),
+    address: row['address']?.toString(),
+    objective: row['objective']?.toString(),
+    potential: row['initialPotential']?.toString(),
+  );
+
+  final TextEditingController phone;
+  final TextEditingController fullName;
+  final TextEditingController age;
+  final TextEditingController address;
+  final TextEditingController objective;
+  String potential;
+
+  Map<String, Object?> toRow() => {
+    'phone': phone.text.trim(),
+    'fullName': fullName.text.trim(),
+    'age': int.tryParse(age.text.trim()) ?? age.text.trim(),
+    'address': address.text.trim(),
+    'objective': objective.text.trim(),
+    'initialPotential': potential,
+  };
+
+  void dispose() {
+    phone.dispose();
+    fullName.dispose();
+    age.dispose();
+    address.dispose();
+    objective.dispose();
+  }
+}
+
+class _LeadDraftCard extends StatelessWidget {
+  const _LeadDraftCard({
+    super.key,
+    required this.index,
+    required this.draft,
+    required this.canRemove,
+    required this.onRemove,
+  });
+  final int index;
+  final _LeadDraft draft;
+  final bool canRemove;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    color: AdminDesignColors.background,
+    child: Padding(
+      padding: const EdgeInsets.all(10),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Khách hàng $index',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+              if (canRemove)
+                IconButton(
+                  onPressed: onRemove,
+                  icon: const Icon(Icons.delete_outline),
+                ),
+            ],
+          ),
+          TextField(
+            controller: draft.phone,
+            keyboardType: TextInputType.phone,
+            decoration: const InputDecoration(labelText: 'Số điện thoại'),
+          ),
+          TextField(
+            controller: draft.fullName,
+            decoration: const InputDecoration(labelText: 'Họ tên'),
+          ),
+          TextField(
+            controller: draft.age,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'Tuổi'),
+          ),
+          TextField(
+            controller: draft.address,
+            decoration: const InputDecoration(labelText: 'Địa chỉ'),
+          ),
+          TextField(
+            controller: draft.objective,
+            decoration: const InputDecoration(labelText: 'Nhu cầu'),
+          ),
+          DropdownButtonFormField<String>(
+            initialValue: draft.potential,
+            decoration: const InputDecoration(labelText: 'Tiềm năng ban đầu'),
+            items: [
+              for (final value in _AdminLeadManagementScreenState._potentials)
+                DropdownMenuItem(value: value, child: Text(value)),
+            ],
+            onChanged: (value) {
+              if (value != null) draft.potential = value;
+            },
+          ),
+        ],
+      ),
+    ),
   );
 }
