@@ -42,6 +42,10 @@ dependencies:
 
   # Networking & REST API
   dio: ^5.11.1
+  audioplayers: ^6.8.1
+  geolocator: ^14.2.0
+  image_picker: ^1.2.4
+  url_launcher: ^6.3.3
 
   # Security & Secure Storage
   flutter_secure_storage: ^11.2.0
@@ -84,3 +88,26 @@ flutter:
 
     # Brand & Image Assets
     - lib/assets/images/logo_banner.png
+    - docs/design_screen/stitch_meta_life/logo_6371b3.jpg/screen.jpeg
+
+  fonts:
+    - family: Plus Jakarta Sans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Variable.ttf
+          weight: 100
+          style: normal
+        - asset: assets/fonts/PlusJakartaSans-Variable.ttf
+          weight: 800
+          style: normal
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Variable.ttf
+          weight: 100
+        - asset: assets/fonts/Inter-Variable.ttf
+          weight: 900
+    - family: JetBrains Mono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-Variable.ttf
+          weight: 100
+        - asset: assets/fonts/JetBrainsMono-Variable.ttf
+          weight: 800

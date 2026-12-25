@@ -24,6 +24,12 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Meta Lift dùng camera để chụp ảnh bằng chứng ký hợp đồng khi bạn yêu cầu.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Meta Lift dùng vị trí khi bạn chủ động check-in tại công trình.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Meta Lift dùng thư viện ảnh khi bạn chọn ảnh bằng chứng từ thiết bị.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
