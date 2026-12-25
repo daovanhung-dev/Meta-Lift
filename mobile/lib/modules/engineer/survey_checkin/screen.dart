@@ -8,6 +8,8 @@ import 'package:metalift_mobile/modules/shared/role_workspace_controller.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
 
+const _surveyStages = ['Ban đầu', 'Hố PIT', 'Các tầng', 'Điểm OH'];
+
 /// Check-in theo lịch khảo sát và xác minh GPS từ vị trí thiết bị.
 class EngineerSurveyCheckinScreen extends StatefulWidget {
   const EngineerSurveyCheckinScreen({
@@ -29,6 +31,7 @@ class _EngineerSurveyCheckinScreenState
     extends State<EngineerSurveyCheckinScreen> {
   final _notesController = TextEditingController();
   final List<_MeasurementDraft> _measurements = [];
+  String _surveyStage = 'Ban đầu';
   bool _busy = false;
   bool _loadingSchedule = true;
   String? _siteVisitId;
@@ -243,7 +246,11 @@ class _EngineerSurveyCheckinScreenState
         invalidMeasurement = true;
         break;
       }
-      measurements.add({'name': name, 'value': value, 'unit': unit});
+      measurements.add({
+        'name': draft.section == 'Ban đầu' ? name : '${draft.section}: $name',
+        'value': value,
+        'unit': unit,
+      });
     }
     if (measurements.isEmpty ||
         invalidMeasurement ||
@@ -384,32 +391,65 @@ class _EngineerSurveyCheckinScreenState
           ),
         ),
         const SizedBox(height: 14),
-        const MetaLiftSectionTitle('Số đo và hiện trạng'),
+        const MetaLiftSectionTitle('Giai đoạn khảo sát'),
         const SizedBox(height: 8),
-        if (_measurements.isEmpty)
+        SizedBox(
+          height: 40,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: _surveyStages.length,
+            separatorBuilder: (context, index) => const SizedBox(width: 7),
+            itemBuilder: (context, index) {
+              final stage = _surveyStages[index];
+              final selected = stage == _surveyStage;
+              return ChoiceChip(
+                label: Text(stage),
+                selected: selected,
+                onSelected: (_) => setState(() => _surveyStage = stage),
+                selectedColor: const Color(0xFF1D1D1F),
+                labelStyle: TextStyle(
+                  color: selected ? Colors.white : const Color(0xFF1D1D1F),
+                  fontWeight: FontWeight.w600,
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 14),
+        MetaLiftSectionTitle('Thông số $_surveyStage (mm)'),
+        const SizedBox(height: 8),
+        if (_measurements.where((item) => item.section == _surveyStage).isEmpty)
           const MetaLiftCard(
             child: Text(
-              'Chưa có số đo. Thêm từng hạng mục theo yêu cầu khảo sát.',
+              'Chưa có số đo trong giai đoạn này. Thêm thông số thực tế để lưu vào hồ sơ khảo sát.',
               style: TextStyle(color: Color(0xFF68686D), fontSize: 12),
             ),
           )
-        else
-          for (var index = 0; index < _measurements.length; index++) ...[
-            _MeasurementFields(
-              draft: _measurements[index],
-              index: index,
-              onRemove: () => setState(() {
-                _measurements.removeAt(index).dispose();
-              }),
-            ),
-            const SizedBox(height: 8),
-          ],
+        else ...[
+          for (final entry in _measurements.asMap().entries)
+            if (entry.value.section == _surveyStage) ...[
+              _MeasurementFields(
+                draft: entry.value,
+                index: entry.key,
+                onRemove: () => setState(() {
+                  _measurements.removeAt(entry.key).dispose();
+                }),
+              ),
+              const SizedBox(height: 8),
+            ],
+        ],
         OutlinedButton.icon(
           onPressed: _loadingSchedule || _busy
               ? null
-              : () => setState(() => _measurements.add(_MeasurementDraft())),
+              : () => setState(
+                  () => _measurements.add(
+                    _MeasurementDraft(section: _surveyStage),
+                  ),
+                ),
           icon: const Icon(Icons.add_rounded),
-          label: const Text('Thêm số đo'),
+          label: Text(
+            _surveyStage == 'Các tầng' ? 'Chọn / thêm tầng' : 'Thêm thông số',
+          ),
         ),
         const SizedBox(height: 10),
         const SizedBox(height: 10),
@@ -451,14 +491,23 @@ class _EngineerSurveyCheckinScreenState
 }
 
 class _MeasurementDraft {
-  _MeasurementDraft({String name = '', String value = '', String unit = ''})
-    : name = TextEditingController(text: name),
-      value = TextEditingController(text: value),
-      unit = TextEditingController(text: unit);
+  _MeasurementDraft({
+    this.section = 'Ban đầu',
+    String name = '',
+    String value = '',
+    String unit = '',
+  }) : name = TextEditingController(text: name),
+       value = TextEditingController(text: value),
+       unit = TextEditingController(text: unit);
 
   factory _MeasurementDraft.fromMap(Map<String, Object?> value) =>
       _MeasurementDraft(
-        name: WorkspaceData.firstValue(value, const ['name']),
+        section: _measurementSectionFor(
+          WorkspaceData.firstValue(value, const ['name']),
+        ),
+        name: _measurementDisplayName(
+          WorkspaceData.firstValue(value, const ['name']),
+        ),
         value: WorkspaceData.firstValue(value, const ['value']),
         unit: WorkspaceData.firstValue(value, const ['unit']),
       );
@@ -466,12 +515,39 @@ class _MeasurementDraft {
   final TextEditingController name;
   final TextEditingController value;
   final TextEditingController unit;
+  final String section;
 
   void dispose() {
     name.dispose();
     value.dispose();
     unit.dispose();
   }
+}
+
+String _measurementSectionFor(String name) {
+  final value = name.toLowerCase();
+  if (value.startsWith('hố pit:') ||
+      value.contains('pit') ||
+      value.contains('hố')) {
+    return 'Hố PIT';
+  }
+  if (value.startsWith('điểm oh:') || value.contains('overhead')) {
+    return 'Điểm OH';
+  }
+  if (value.startsWith('các tầng:') ||
+      value.contains('tầng') ||
+      value.contains('floor')) {
+    return 'Các tầng';
+  }
+  return 'Ban đầu';
+}
+
+String _measurementDisplayName(String name) {
+  for (final section in _surveyStages) {
+    final prefix = '$section: ';
+    if (name.startsWith(prefix)) return name.substring(prefix.length);
+  }
+  return name;
 }
 
 class _MeasurementFields extends StatelessWidget {
@@ -494,7 +570,7 @@ class _MeasurementFields extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Số đo ${index + 1}',
+                '${draft.section} • Số đo ${index + 1}',
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),

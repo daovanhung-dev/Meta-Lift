@@ -4,6 +4,7 @@ SQL_DETAIL = """
 SELECT ss.id AS "serviceScheduleId", ss.project_id AS "projectId",
        ss.site_id AS "siteId", ss.technician_id AS "technicianId",
        ss.scheduled_at AS "serviceDate", ss.service_kind AS "serviceKind",
+       ss.status, ss.completed_at AS "completedAt",
        s.address AS "siteAddress",
        jsonb_build_object('displayName', cu.full_name, 'phone', cu.phone) AS owner,
        (SELECT CASE WHEN count(*) = 0 THEN NULL ELSE jsonb_build_object(

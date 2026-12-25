@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:metalift_mobile/modules/engineer/survey_schedule/controller.dart';
+import 'package:metalift_mobile/modules/shared/meta_lift_components.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
 
@@ -25,6 +26,21 @@ class EngineerSurveyScheduleScreen extends StatelessWidget {
     endpointKey: 'engineer.visit.schedules',
     pathParameters: {'projectId': projectId},
     queryParameters: const {'page': 1, 'pageSize': 100},
+    headerWidgets: [
+      WorkspaceHeroCard(
+        eyebrow: 'Công trình kỹ thuật',
+        title: 'Lịch khảo sát',
+        message: 'Project $projectId',
+      ),
+      const SizedBox(height: 10),
+      const MetaLiftNotice(
+        title: 'Nhắc lịch tự động',
+        message: 'Máy chủ sẽ gửi nhắc lịch theo cấu hình sau khi lịch được xác nhận.',
+        kind: MetaLiftStatusKind.neutral,
+        icon: Icons.notifications_active_outlined,
+      ),
+      const SizedBox(height: 14),
+    ],
     onOpenRecord: (row) {
       final id = WorkspaceData.idFrom(row, 'scheduleId');
       if (id.isNotEmpty) onOpenSchedule(id);
@@ -83,11 +99,19 @@ class EngineerVisitScheduleDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) => RoleFeatureScreen(
     controller: controller,
     title: 'Chi tiết lịch khảo sát',
-    subtitle: 'Lịch $scheduleId',
+    subtitle: 'Thông tin lịch và lựa chọn đổi hoặc hủy',
     screenId: 'E07',
     stickyAction: true,
     endpointKey: 'engineer.visit.schedule.detail',
     pathParameters: {'scheduleId': scheduleId},
+    headerWidgets: [
+      WorkspaceHeroCard(
+        eyebrow: 'Lịch khảo sát công trình',
+        title: 'Chi tiết lịch',
+        message: 'Mã lịch $scheduleId',
+      ),
+      const SizedBox(height: 12),
+    ],
     action: WorkspaceFormAction(
       label: 'Gửi yêu cầu đổi hoặc hủy lịch',
       endpointKey: 'engineer.visit.schedule.change.request',

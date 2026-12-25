@@ -703,6 +703,7 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
         builder: (context, state, navigationShell) => RoleWorkspaceShell(
           navigationShell: navigationShell,
           roleLabel: 'Kỹ thuật',
+          identityName: _workspaceSession?.displayName,
           onProfile: () => context.go('/engineer/profile'),
           onLogout: _logout,
           onNotifications: () => context.push(
@@ -738,6 +739,9 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
                 path: '/engineer',
                 builder: (context, state) => EngineerDashboardScreen(
                   controller: widget.roleModules.engineerDashboard,
+                  maintenanceController:
+                      widget.roleModules.engineerMaintenanceList,
+                  onOpenProjects: () => context.go('/engineer/projects'),
                   onOpenVisit: (scheduleId) =>
                       context.push('/engineer/schedule-detail/$scheduleId'),
                   onCheckIn: (scheduleId) =>

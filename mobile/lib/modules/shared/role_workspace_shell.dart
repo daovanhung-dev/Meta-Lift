@@ -21,6 +21,7 @@ class RoleWorkspaceShell extends StatelessWidget {
     required this.navigationShell,
     required this.destinations,
     required this.roleLabel,
+    this.identityName,
     required this.onNotifications,
     required this.onProfile,
     required this.onLogout,
@@ -30,6 +31,7 @@ class RoleWorkspaceShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
   final List<RoleWorkspaceDestination> destinations;
   final String roleLabel;
+  final String? identityName;
   final VoidCallback onNotifications;
   final VoidCallback onProfile;
   final VoidCallback onLogout;
@@ -54,7 +56,7 @@ class RoleWorkspaceShell extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   child: Text(
-                    _roleInitials(roleLabel),
+                    _identityInitials(identityName, roleLabel),
                     style: const TextStyle(
                       color: MetaLiftDesignTokens.gold,
                       fontWeight: FontWeight.w700,
@@ -65,7 +67,9 @@ class RoleWorkspaceShell extends StatelessWidget {
                 const SizedBox(width: 9),
                 Expanded(
                   child: Text(
-                    'Meta Lift • $roleLabel',
+                    identityName?.trim().isNotEmpty == true
+                        ? '${identityName!.trim()} • $roleLabel'
+                        : 'Meta Lift • $roleLabel',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -148,4 +152,19 @@ class RoleWorkspaceShell extends StatelessWidget {
     'Khách hàng' => 'KH',
     _ => 'ML',
   };
+
+  static String _identityInitials(String? identityName, String role) {
+    final parts = identityName
+        ?.trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .toList();
+    if (parts == null || parts.isEmpty) return _roleInitials(role);
+    if (parts.length == 1) {
+      final name = parts.first;
+      return name.substring(0, name.length >= 2 ? 2 : 1).toUpperCase();
+    }
+    return '${parts.first.substring(0, 1)}${parts.last.substring(0, 1)}'
+        .toUpperCase();
+  }
 }

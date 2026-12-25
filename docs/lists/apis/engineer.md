@@ -534,6 +534,8 @@ ServiceSchedule {
   technicianId: Identifier,
   serviceDate: Date,
   serviceKind: "MAINTENANCE | WARRANTY",
+  status: "SCHEDULED | COMPLETED | CANCELLED",
+  completedAt: DateTime | null,
   siteAddress: String,
   owner: OwnerContactSummary,
   reminderSeries: ReminderSeriesSummary | null

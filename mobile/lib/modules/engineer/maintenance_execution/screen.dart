@@ -20,6 +20,5 @@ class EngineerMaintenanceExecutionScreen extends StatelessWidget {
     screenId: 'E09',
     endpointKey: 'engineer.service.schedule.detail',
     pathParameters: {'serviceScheduleId': scheduleId},
-    unavailableMessage: 'Backend hiện chỉ cung cấp đọc lịch bảo trì; chưa có endpoint check-in, checklist, kết quả hoặc xác nhận hoàn thành.',
   );
 }

@@ -378,7 +378,9 @@ class _EngineerInstallationScreenState
             keyboardType: TextInputType.number,
           ),
           const SizedBox(height: 18),
-          const MetaLiftSectionTitle('Checklist và milestone'),
+          MetaLiftSectionTitle(
+            'Checklist lắp đặt ($completedItems/${checklistItems.length} đạt)',
+          ),
           const SizedBox(height: 10),
           for (final milestone in milestones) ...[
             MetaLiftCard(
@@ -414,24 +416,10 @@ class _EngineerInstallationScreenState
                     for (final item
                         in (milestone['checklistItems'] as List)
                             .whereType<Map<String, Object?>>())
-                      CheckboxListTile(
-                        value: _complete(item),
-                        onChanged:
-                            item['completedAt'] == null && _busyKey == null
-                            ? (_) => _completeItem(milestone, item)
-                            : null,
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(
-                          WorkspaceData.firstValue(item, const [
-                            'description',
-                            'code',
-                          ]),
-                        ),
-                        subtitle: Text(
-                          '${WorkspaceData.firstValue(item, const ['code'])}'
-                          '${item['required'] == true ? ' • Bắt buộc' : ''}',
-                        ),
-                        controlAffinity: ListTileControlAffinity.leading,
+                      _InstallationChecklistRow(
+                        item: item,
+                        busy: _busyKey != null,
+                        onToggle: () => _completeItem(milestone, item),
                       ),
                   const SizedBox(height: 6),
                   OutlinedButton.icon(
@@ -487,6 +475,80 @@ class _EngineerInstallationScreenState
           ),
         ],
       ],
+    );
+  }
+}
+
+class _InstallationChecklistRow extends StatelessWidget {
+  const _InstallationChecklistRow({
+    required this.item,
+    required this.busy,
+    required this.onToggle,
+  });
+
+  final Map<String, Object?> item;
+  final bool busy;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final complete = WorkspaceData.firstValue(item, const [
+      'completedAt',
+    ]).isNotEmpty;
+    final evidence = item['evidenceRefs'];
+    final hasEvidence = evidence is List && evidence.isNotEmpty;
+    return Container(
+      margin: const EdgeInsets.only(top: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7F7F8),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Checkbox(
+            value: complete,
+            onChanged: complete || busy ? null : (_) => onToggle(),
+            visualDensity: VisualDensity.compact,
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  WorkspaceData.firstValue(item, const ['description', 'code']),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  [
+                    WorkspaceData.firstValue(item, const ['code']),
+                    item['required'] == true ? 'Bắt buộc' : 'Tùy chọn',
+                    complete ? 'Đã hoàn thành' : 'Chờ thực hiện',
+                    if (hasEvidence) 'Có chứng cứ',
+                  ].where((value) => value.isNotEmpty).join(' • '),
+                  style: TextStyle(
+                    color: complete
+                        ? const Color(0xFF15803D)
+                        : const Color(0xFF68686D),
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(
+            complete
+                ? Icons.check_circle_rounded
+                : Icons.radio_button_unchecked_rounded,
+            color: complete ? const Color(0xFF15803D) : const Color(0xFF9A9AA0),
+            size: 19,
+          ),
+        ],
+      ),
     );
   }
 }
