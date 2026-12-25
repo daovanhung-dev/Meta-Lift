@@ -3,20 +3,31 @@ import 'package:go_router/go_router.dart';
 import 'package:metalift_mobile/core/constants/meta_lift_design_tokens.dart';
 
 /// Mục điều hướng shell cho từng vai trò.
+///
+/// Chứa nhãn và icon; branch hiện tại do [StatefulNavigationShell] quản lý.
 class RoleWorkspaceDestination {
+  /// Tạo cấu hình hiển thị cho một tab role.
   const RoleWorkspaceDestination({
     required this.label,
     required this.icon,
     required this.selectedIcon,
   });
 
+  /// Nhãn hiển thị bên dưới icon trong navigation bar.
   final String label;
+
+  /// Icon dùng khi tab chưa được chọn.
   final IconData icon;
+
+  /// Icon dùng khi tab đang được chọn.
   final IconData selectedIcon;
 }
 
 /// Bottom navigation dùng chung cho Sale, Kỹ thuật và Khách hàng.
+///
+/// Header cung cấp thông báo/tài khoản; vùng giữa hiển thị branch hiện hành.
 class RoleWorkspaceShell extends StatelessWidget {
+  /// Gắn navigator với danh sách tab và các callback do app inject.
   const RoleWorkspaceShell({
     required this.navigationShell,
     required this.destinations,
@@ -27,13 +38,25 @@ class RoleWorkspaceShell extends StatelessWidget {
     super.key,
   });
 
+  /// Navigator shell quản lý branch route và chỉ số tab hiện tại.
   final StatefulNavigationShell navigationShell;
+
+  /// Các tab role theo thứ tự branch trong router.
   final List<RoleWorkspaceDestination> destinations;
+
+  /// Tên role hiển thị trong header và avatar.
   final String roleLabel;
+
+  /// Callback mở trung tâm thông báo.
   final VoidCallback onNotifications;
+
+  /// Callback mở hồ sơ cá nhân từ menu tài khoản.
   final VoidCallback onProfile;
+
+  /// Callback đăng xuất từ menu tài khoản.
   final VoidCallback onLogout;
 
+  /// Dựng header role, branch navigator và bottom navigation.
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: MetaLiftDesignTokens.background,
@@ -142,6 +165,7 @@ class RoleWorkspaceShell extends StatelessWidget {
     ),
   );
 
+  /// Lấy chữ viết tắt hiển thị trong avatar của header.
   static String _roleInitials(String role) => switch (role) {
     'Sale' => 'S',
     'Kỹ thuật' => 'KT',
