@@ -80,9 +80,9 @@ class _SaleContractScreenState extends State<SaleContractScreen> {
         ),
         WorkspaceFormField(
           keyName: 'plannedDate',
-          label: 'Ngày ký dự kiến (YYYY-MM-DD)',
+          label: 'Ngày ký dự kiến',
           required: true,
-          hint: '2027-01-15',
+          dateOnly: true,
         ),
       ],
       pathParameterFields: {'requestId': 'requestId'},
@@ -267,8 +267,6 @@ class _SaleContractRequestDetailScreenState
       title: 'Chi tiết yêu cầu hợp đồng',
       subtitle: widget.requestId,
       children: [
-        const WorkspaceScreenIdBadge(screenId: 'S03'),
-        const SizedBox(height: 12),
         if (_loading)
           const MetaLiftLoadingState()
         else if (_data != null)
@@ -361,8 +359,8 @@ class SaleSigningScheduleScreen extends StatelessWidget {
       fields: const [
         WorkspaceFormField(
           keyName: 'plannedDate',
-          label: 'Ngày ký dự kiến (YYYY-MM-DD)',
-          hint: '2027-01-15',
+          label: 'Ngày ký dự kiến',
+          dateOnly: true,
           required: true,
         ),
       ],

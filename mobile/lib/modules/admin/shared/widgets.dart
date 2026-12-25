@@ -1,40 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:metalift_mobile/core/constants/app_colors.dart';
+import 'package:metalift_mobile/core/constants/meta_lift_design_tokens.dart';
 import 'package:metalift_mobile/modules/admin/admin_models.dart';
 
 /// Nền và card dùng chung theo bộ thiết kế Admin Meta Lift.
 class AdminDesignColors {
   /// Nền màn hình.
-  static const background = DashboardColors.background;
+  static const background = MetaLiftDesignTokens.background;
 
   /// Nền card.
-  static const surface = DashboardColors.surface;
+  static const surface = MetaLiftDesignTokens.surface;
 
   /// Màu chữ chính.
-  static const text = DashboardColors.text;
+  static const text = MetaLiftDesignTokens.text;
 
   /// Màu chữ phụ.
-  static const secondaryText = DashboardColors.secondaryText;
+  static const secondaryText = MetaLiftDesignTokens.secondaryText;
 
   /// Màu nhấn vàng.
-  static const gold = DashboardColors.gold;
+  static const gold = MetaLiftDesignTokens.gold;
 
   /// Màu viền card.
-  static const border = DashboardColors.border;
+  static const border = MetaLiftDesignTokens.border;
 
   /// Màu lỗi.
-  static const danger = DashboardColors.danger;
+  static const danger = MetaLiftDesignTokens.error;
 
   /// Màu thành công.
-  static const success = DashboardColors.success;
+  static const success = MetaLiftDesignTokens.success;
 
   /// Màu xanh.
-  static const blue = DashboardColors.blue;
+  static const blue = MetaLiftDesignTokens.link;
 
   /// Surface tối dùng cho thẻ nổi bật.
-  static const darkSurface = DashboardColors.text;
+  static const darkSurface = MetaLiftDesignTokens.obsidian;
 }
 
 /// Shell điều hướng bốn tab Admin, luôn giữ điều hướng ở cuối màn hình.
@@ -230,11 +230,22 @@ class AdminTopHeader extends StatelessWidget {
           PopupMenuButton<String>(
             tooltip: 'Tài khoản',
             onSelected: (value) {
+              if (value == 'profile') context.go('/admin/profile');
               if (value == 'logout') {
                 onLogout!();
               }
             },
             itemBuilder: (context) => const [
+              PopupMenuItem<String>(
+                value: 'profile',
+                child: Row(
+                  children: [
+                    Icon(Icons.person_outline_rounded, size: 18),
+                    SizedBox(width: 9),
+                    Text('Hồ sơ cá nhân'),
+                  ],
+                ),
+              ),
               PopupMenuItem<String>(
                 value: 'logout',
                 child: Row(

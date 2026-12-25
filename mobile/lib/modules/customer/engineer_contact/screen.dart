@@ -40,30 +40,37 @@ class CustomerEngineerContactScreen extends StatelessWidget {
             if (id.isNotEmpty) onOpenProject(id);
           }
         : null,
-    footerWidgets: projectId == null
-        ? const []
-        : [
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: onCall,
-                    icon: const Icon(Icons.call_outlined),
-                    label: const Text('Gọi kỹ thuật'),
+    stickyFooter: projectId == null
+        ? null
+        : SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: onCall,
+                      icon: const Icon(Icons.call_outlined),
+                      label: const Text('Gọi kỹ thuật'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF18181A),
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: onChat,
-                    icon: const Icon(Icons.chat_bubble_outline_rounded),
-                    label: const Text('Nhắn tin'),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: onChat,
+                      icon: const Icon(Icons.chat_bubble_outline_rounded),
+                      label: const Text('Nhắn tin'),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ],
+          ),
   );
 }
 

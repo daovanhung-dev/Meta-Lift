@@ -28,7 +28,6 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
   AdminProjectPageData? _data;
   String? _error;
   bool _loading = true;
-  bool _localReminderDrafted = false;
 
   @override
   void initState() {
@@ -55,17 +54,6 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
         setState(() => _loading = false);
       }
     }
-  }
-
-  void _showLocalReminder() {
-    setState(() => _localReminderDrafted = true);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Nhắc kỹ thuật chưa được gửi: backend chưa có API thao tác này.',
-        ),
-      ),
-    );
   }
 
   @override
@@ -117,8 +105,6 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
             ownerName: ownerName,
             ownerAddress: ownerAddress,
             serviceName: adminOptionalString(owner['serviceName']),
-            onReminder: _showLocalReminder,
-            reminderDrafted: _localReminderDrafted,
             onChangeTechnician: requestId == null || requestId.isEmpty
                 ? null
                 : () => context.push('/admin/projects/assignment/$requestId'),
@@ -173,8 +159,16 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
           ],
           const SizedBox(height: 14),
           AdminSectionHeader(
-            title: 'Nhật ký công trình',
+            title: 'Hồ sơ & bằng chứng xuyên suốt',
             trailing: '${data.timeline.length} sự kiện',
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Các mốc dưới đây là hoạt động đã được backend ghi nhận.',
+            style: TextStyle(
+              color: AdminDesignColors.secondaryText,
+              fontSize: 11,
+            ),
           ),
           const SizedBox(height: 9),
           if (data.timeline.isEmpty)
@@ -231,8 +225,6 @@ class _ProjectHeroCard extends StatelessWidget {
     required this.ownerName,
     required this.ownerAddress,
     required this.serviceName,
-    required this.onReminder,
-    required this.reminderDrafted,
     required this.onChangeTechnician,
   });
 
@@ -240,8 +232,6 @@ class _ProjectHeroCard extends StatelessWidget {
   final String? ownerName;
   final String? ownerAddress;
   final String? serviceName;
-  final VoidCallback onReminder;
-  final bool reminderDrafted;
   final VoidCallback? onChangeTechnician;
 
   @override
@@ -302,21 +292,34 @@ class _ProjectHeroCard extends StatelessWidget {
               height: 1.4,
             ),
           ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _ProjectHeroMetric(
+                icon: Icons.location_city_outlined,
+                label: '${project.siteCount} công trình',
+              ),
+              if (project.nextVisitAt != null)
+                _ProjectHeroMetric(
+                  icon: Icons.event_outlined,
+                  label: adminFormatDate(project.nextVisitAt),
+                ),
+            ],
+          ),
           const SizedBox(height: 13),
           Row(
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: onReminder,
+                  onPressed: null,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
+                    disabledForegroundColor: const Color(0xFFB9B9BE),
                     side: const BorderSide(color: Color(0xFF656569)),
                     shape: const StadiumBorder(),
                   ),
-                  icon: const Icon(
-                    Icons.notifications_active_outlined,
-                    size: 17,
-                  ),
+                  icon: const Icon(Icons.lock_outline_rounded, size: 17),
                   label: const Text('Nhắc kỹ thuật'),
                 ),
               ),
@@ -336,17 +339,41 @@ class _ProjectHeroCard extends StatelessWidget {
               ),
             ],
           ),
-          if (reminderDrafted) ...[
-            const SizedBox(height: 8),
-            const Text(
-              'State tạm trên thiết bị • chưa gửi server',
+          const Padding(
+            padding: EdgeInsets.only(top: 7),
+            child: Text(
+              'Backend chưa có API gửi nhắc kỹ thuật.',
               style: TextStyle(color: Color(0xFFFFD976), fontSize: 11),
             ),
-          ],
+          ),
         ],
       ),
     );
   }
+}
+
+class _ProjectHeroMetric extends StatelessWidget {
+  const _ProjectHeroMetric({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+    decoration: BoxDecoration(
+      color: const Color(0xFF343438),
+      borderRadius: BorderRadius.circular(999),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, color: AdminDesignColors.gold, size: 15),
+        const SizedBox(width: 5),
+        Text(label, style: const TextStyle(color: Colors.white, fontSize: 11)),
+      ],
+    ),
+  );
 }
 
 class _ProjectPersonRow extends StatelessWidget {

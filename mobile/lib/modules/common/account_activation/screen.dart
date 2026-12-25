@@ -106,14 +106,14 @@ class _AccountActivationScreenState extends State<AccountActivationScreen> {
     title: 'Kích hoạt tài khoản',
     subtitle: 'Tạo tài khoản Khách hàng và xác minh số điện thoại.',
     children: [
-      const WorkspaceScreenIdBadge(screenId: 'C02'),
-      const SizedBox(height: 12),
-      const MetaLiftNotice(
-        title: 'Mã dự án',
-        message: 'Guest API hiện hỗ trợ đăng ký OTP nhưng không có API nhập mã dự án hoặc liên kết dự án. Sale cần tạo liên kết sau khi tài khoản được xác minh.',
-        kind: MetaLiftStatusKind.warning,
+      const WorkspaceHeroCard(
+        eyebrow: 'Đăng ký khách hàng',
+        title: 'Liên kết với dự án',
+        message: 'Tạo tài khoản và xác minh số điện thoại để bắt đầu sử dụng Meta Lift.',
       ),
-      const SizedBox(height: 14),
+      const SizedBox(height: 16),
+      const MetaLiftSectionTitle('Thông tin tài khoản'),
+      const SizedBox(height: 8),
       MetaLiftTextField(controller: _name, label: 'Họ và tên'),
       const SizedBox(height: 10),
       MetaLiftTextField(
@@ -128,6 +128,31 @@ class _AccountActivationScreenState extends State<AccountActivationScreen> {
         keyboardType: TextInputType.visiblePassword,
         obscureText: true,
       ),
+      const SizedBox(height: 14),
+      const MetaLiftSectionTitle('Mã dự án'),
+      const SizedBox(height: 8),
+      TextField(
+        enabled: false,
+        decoration: InputDecoration(
+          labelText: 'Nhập mã dự án',
+          hintText: 'Chưa được hỗ trợ',
+          suffixIcon: const Icon(Icons.lock_outline_rounded),
+          filled: true,
+          fillColor: const Color(0xFFF0F0F2),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: Color(0xFFE2E2E5)),
+          ),
+        ),
+      ),
+      const SizedBox(height: 6),
+      const Text(
+        'Backend chưa có API nhập mã hoặc liên kết dự án. Sale có thể tạo liên kết sau khi tài khoản được xác minh.',
+        style: TextStyle(color: Color(0xFF68686D), fontSize: 12, height: 1.4),
+      ),
+      const SizedBox(height: 14),
+      const MetaLiftSectionTitle('Xác minh số điện thoại'),
+      const SizedBox(height: 8),
       const SizedBox(height: 12),
       MetaLiftPrimaryButton(
         label: 'Gửi mã xác minh',

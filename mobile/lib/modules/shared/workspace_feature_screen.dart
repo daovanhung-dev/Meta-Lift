@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:metalift_mobile/core/constants/meta_lift_design_tokens.dart';
 import 'package:metalift_mobile/modules/shared/meta_lift_components.dart';
 import 'package:metalift_mobile/modules/shared/role_feature_controller.dart';
+import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 
 /// Định nghĩa field cho một form tạo/cập nhật được backend hỗ trợ.
 class WorkspaceFormField {
@@ -19,6 +20,10 @@ class WorkspaceFormField {
     this.obscure = false,
     this.autocorrect = true,
     this.enableSuggestions = true,
+    this.section,
+    this.options,
+    this.dateOnly = false,
+    this.dateTime = false,
   });
 
   final String keyName;
@@ -31,6 +36,10 @@ class WorkspaceFormField {
   final bool obscure;
   final bool autocorrect;
   final bool enableSuggestions;
+  final String? section;
+  final List<(String, String)>? options;
+  final bool dateOnly;
+  final bool dateTime;
 }
 
 /// Định nghĩa hành động form cho endpoint đã đăng ký.
@@ -74,7 +83,11 @@ class RoleFeatureScreen extends StatefulWidget {
     this.action,
     this.headerWidgets = const [],
     this.onOpenRecord,
+    this.onSecondaryRecord,
+    this.secondaryRecordLabel,
     this.footerWidgets = const [],
+    this.stickyFooter,
+    this.stickyAction = false,
     this.searchEnabled = false,
     this.onLogout,
     super.key,
@@ -93,7 +106,11 @@ class RoleFeatureScreen extends StatefulWidget {
   final WorkspaceFormAction? action;
   final List<Widget> headerWidgets;
   final ValueChanged<Map<String, Object?>>? onOpenRecord;
+  final ValueChanged<Map<String, Object?>>? onSecondaryRecord;
+  final String? secondaryRecordLabel;
   final List<Widget> footerWidgets;
+  final Widget? stickyFooter;
+  final bool stickyAction;
   final bool searchEnabled;
   final VoidCallback? onLogout;
 
@@ -108,6 +125,10 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
   bool _loading = true;
   bool _submitting = false;
   String _query = '';
+  String _selectedStatus = 'Tất cả';
+  String _selectedLeadAssignment = 'Tất cả';
+  String _selectedLeadPotential = 'Tất cả';
+  String _selectedLeadSource = 'Tất cả';
 
   @override
   void initState() {
@@ -167,9 +188,10 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
   Future<void> _runAction() async {
     final action = widget.action;
     if (action == null || _submitting) return;
-    final result = await showDialog<Map<String, Object?>>(
-      context: context,
-      builder: (context) => WorkspaceActionDialog(action: action),
+    final result = await Navigator.of(context).push<Map<String, Object?>>(
+      MaterialPageRoute(
+        builder: (context) => _WorkspaceActionPage(action: action),
+      ),
     );
     if (result == null) return;
     setState(() => _submitting = true);
@@ -205,35 +227,107 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
   @override
   Widget build(BuildContext context) {
     final rows = _records;
-    final filteredRows = _query.trim().isEmpty
-        ? rows
-        : rows
-              .where((row) {
-                final value = row.values.join(' ').toLowerCase();
-                return value.contains(_query.trim().toLowerCase());
-              })
-              .toList(growable: false);
+    final statusValues = _statusValues(rows);
+    final potentialValues = _facetValues(rows, const [
+      'potential',
+      'potentialLevel',
+    ]);
+    final sourceValues = _facetValues(rows, const ['source', 'sourceName']);
+    final filteredRows = rows
+        .where((row) {
+          final matchesQuery =
+              _query.trim().isEmpty ||
+              row.values
+                  .join(' ')
+                  .toLowerCase()
+                  .contains(_query.trim().toLowerCase());
+          final status = WorkspaceData.firstValue(row, _statusKeys);
+          final matchesStatus =
+              _selectedStatus == 'Tất cả' ||
+              WorkspaceData.humanizeValue(status) == _selectedStatus;
+          final assignedSale = WorkspaceData.firstValue(row, const [
+            'saleId',
+            'saleDisplayName',
+          ]).isNotEmpty;
+          final matchesAssignment =
+              widget.screenId != 'A09' ||
+              _selectedLeadAssignment == 'Tất cả' ||
+              (_selectedLeadAssignment == 'Đang chăm sóc' && assignedSale) ||
+              (_selectedLeadAssignment == 'Chưa phân công' && !assignedSale);
+          final potential = WorkspaceData.firstValue(row, const [
+            'potential',
+            'potentialLevel',
+          ]);
+          final matchesPotential =
+              widget.screenId != 'A09' ||
+              _selectedLeadPotential == 'Tất cả' ||
+              WorkspaceData.humanizeValue(potential) == _selectedLeadPotential;
+          final source = WorkspaceData.firstValue(row, const [
+            'source',
+            'sourceName',
+          ]);
+          final matchesSource =
+              widget.screenId != 'A09' ||
+              _selectedLeadSource == 'Tất cả' ||
+              WorkspaceData.humanizeValue(source) == _selectedLeadSource;
+          return matchesQuery &&
+              matchesStatus &&
+              matchesAssignment &&
+              matchesPotential &&
+              matchesSource;
+        })
+        .toList(growable: false);
     return MetaLiftPage(
       title: widget.title,
       subtitle: widget.subtitle,
+      bottomNavigationBar:
+          widget.stickyFooter ??
+          (widget.stickyAction && widget.action != null
+              ? SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+                    child: MetaLiftPrimaryButton(
+                      label: widget.action!.label,
+                      icon: widget.action!.icon,
+                      isBusy: _submitting,
+                      onPressed: _runAction,
+                    ),
+                  ),
+                )
+              : null),
       children: [
-        WorkspaceScreenIdBadge(screenId: widget.screenId),
-        const SizedBox(height: 12),
         ...widget.headerWidgets,
-        if (widget.unavailableMessage != null) ...[
-          MetaLiftNotice(
-            title: 'Chưa có API cho thao tác này',
-            message: widget.unavailableMessage!,
-            kind: MetaLiftStatusKind.warning,
-            icon: Icons.cloud_off_outlined,
+        if (widget.screenId == 'A09') ...[
+          const WorkspaceHeroCard(
+            eyebrow: 'Quản trị Lead',
+            title: 'Phân phối data khách hàng',
+            message: 'Theo dõi mức tiềm năng, Sale phụ trách và lịch chăm sóc từ dữ liệu Admin.',
           ),
+          const SizedBox(height: 12),
+          const WorkspaceUnavailableCard(
+            title: 'Thêm data khách hàng',
+            message: 'Backend chưa có API tạo Lead Admin, phân phối hoặc chuyển Lead giữa Sale.',
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: null,
+              icon: const Icon(Icons.lock_outline_rounded),
+              label: const Text('Thêm data khách hàng'),
+            ),
+          ),
+          const SizedBox(height: 18),
+        ] else if (widget.unavailableMessage != null) ...[
+          WorkspaceUnavailableCard(message: widget.unavailableMessage!),
           const SizedBox(height: 16),
         ],
         if (widget.searchEnabled) ...[
           TextField(
             onChanged: (value) => setState(() => _query = value),
             decoration: InputDecoration(
-              hintText: 'Tìm kiếm',
+              hintText: _searchHint,
               prefixIcon: const Icon(Icons.search_rounded),
               filled: true,
               fillColor: Colors.white,
@@ -253,6 +347,63 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
           ),
           const SizedBox(height: 14),
         ],
+        if (statusValues.length > 1) ...[
+          SizedBox(
+            height: 42,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: statusValues.length,
+              separatorBuilder: (context, index) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final value = statusValues[index];
+                return ChoiceChip(
+                  label: Text(value),
+                  selected: _selectedStatus == value,
+                  onSelected: (_) => setState(() => _selectedStatus = value),
+                  selectedColor: MetaLiftDesignTokens.obsidian,
+                  labelStyle: TextStyle(
+                    color: _selectedStatus == value
+                        ? Colors.white
+                        : MetaLiftDesignTokens.text,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  side: const BorderSide(color: MetaLiftDesignTokens.border),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 14),
+        ],
+        if (widget.screenId == 'A09') ...[
+          _ChoiceFilterRow(
+            label: 'Phân công',
+            values: const ['Tất cả', 'Chưa phân công', 'Đang chăm sóc'],
+            selected: _selectedLeadAssignment,
+            onSelected: (value) =>
+                setState(() => _selectedLeadAssignment = value),
+          ),
+          if (potentialValues.length > 1) ...[
+            const SizedBox(height: 8),
+            _ChoiceFilterRow(
+              label: 'Tiềm năng',
+              values: ['Tất cả', ...potentialValues],
+              selected: _selectedLeadPotential,
+              onSelected: (value) =>
+                  setState(() => _selectedLeadPotential = value),
+            ),
+          ],
+          if (sourceValues.length > 1) ...[
+            const SizedBox(height: 8),
+            _ChoiceFilterRow(
+              label: 'Nguồn',
+              values: ['Tất cả', ...sourceValues],
+              selected: _selectedLeadSource,
+              onSelected: (value) =>
+                  setState(() => _selectedLeadSource = value),
+            ),
+          ],
+          const SizedBox(height: 14),
+        ],
         if (_loading)
           const MetaLiftLoadingState()
         else if (_error != null)
@@ -262,6 +413,8 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
             icon: Icons.error_outline_rounded,
             kind: MetaLiftStatusKind.error,
           )
+        else if (widget.endpointKey == null && widget.action != null)
+          ..._renderForm(const <String, Object?>{})
         else if (widget.endpointKey == null)
           MetaLiftEmptyState(
             title: widget.emptyTitle,
@@ -276,7 +429,8 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
             title: widget.emptyTitle,
             message: widget.emptyMessage,
           ),
-        if (widget.action != null) ...[
+        if (widget.action != null &&
+            !const {'G04', 'S07', 'E07'}.contains(widget.screenId)) ...[
           const SizedBox(height: 18),
           if (widget.action!.notice != null)
             Padding(
@@ -314,55 +468,536 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     List<Map<String, Object?>> filteredRows,
   ) {
     final data = _data;
-    final widgets = <Widget>[];
-    if (data is Map) {
-      final summary = _scalarFields(data);
-      if (summary.isNotEmpty) {
-        widgets.add(WorkspaceSummaryCard(fields: summary));
-        widgets.add(const SizedBox(height: 16));
-      }
+    final hasList = rows.length > 1 || _isListResponse(data);
+    final detail = data is Map
+        ? WorkspaceData.asMap(data)
+        : rows.length == 1
+        ? rows.single
+        : const <String, Object?>{};
+    if (const {'S01', 'A08', 'E01', 'G01', 'S04'}.contains(widget.screenId)) {
+      return _renderDashboard(detail, filteredRows);
     }
-    if (rows.length > 1 || _isListResponse(data)) {
-      widgets.add(MetaLiftSectionTitle('${filteredRows.length} kết quả'));
-      if (filteredRows.isEmpty) {
-        widgets.add(
-          const MetaLiftEmptyState(
-            title: 'Không có kết quả phù hợp',
-            message: 'Hãy đổi từ khóa hoặc bộ lọc rồi thử lại.',
+    if (const {'G02', 'E03', 'E08'}.contains(widget.screenId)) {
+      return hasList
+          ? _renderTimelineList(filteredRows)
+          : _renderTimelineDetail(detail);
+    }
+    if (widget.screenId == 'G04') return _renderFeedback(detail);
+    if (widget.screenId == 'C03') return _renderProfile(detail);
+    if (hasList) return _renderList(filteredRows);
+    if (widget.screenId == 'G03') return _renderContactDetail(detail);
+    if (detail.isEmpty) return const [];
+    return switch (widget.screenId) {
+      'S01' ||
+      'A08' ||
+      'E01' ||
+      'G01' ||
+      'S04' => _renderDashboard(detail, rows),
+      'G02' || 'E03' || 'E08' => _renderTimelineDetail(detail),
+      'G05' || 'E09' => _renderReadOnly(detail),
+      'S07' || 'E07' => _renderForm(detail),
+      _ => _renderDetail(detail),
+    };
+  }
+
+  List<Widget> _renderTimelineList(List<Map<String, Object?>> rows) {
+    if (rows.isEmpty) {
+      return const [
+        MetaLiftEmptyState(
+          title: 'Chưa có mốc cập nhật',
+          message: 'Các mốc sẽ xuất hiện khi backend ghi nhận hoạt động.',
+          icon: Icons.timeline_outlined,
+        ),
+      ];
+    }
+    return [
+      WorkspaceHeroCard(
+        eyebrow: _detailEyebrow,
+        title: _timelineTitle,
+        message: 'Các mốc dưới đây được lấy từ hồ sơ API hiện tại.',
+      ),
+      const SizedBox(height: 20),
+      WorkspaceTimeline(items: rows),
+    ];
+  }
+
+  List<Widget> _renderList(List<Map<String, Object?>> rows) {
+    if (rows.isEmpty) {
+      return const [
+        MetaLiftEmptyState(
+          title: 'Không có kết quả phù hợp',
+          message: 'Hãy đổi từ khóa hoặc bộ lọc rồi thử lại.',
+        ),
+      ];
+    }
+    final title = switch (widget.screenId) {
+      'A09' => 'Phân phối data',
+      'S02' => 'Khách hàng được giao',
+      'S03' => 'Hợp đồng và yêu cầu ký',
+      'S06' => 'Tiến độ bàn giao',
+      'E02' => 'Công trình được giao',
+      'E06' || 'G05' || 'E09' => 'Lịch bảo trì',
+      'S08' => 'Nhật ký khách hàng',
+      _ => '${rows.length} kết quả',
+    };
+    return [
+      MetaLiftSectionTitle(title),
+      const SizedBox(height: 10),
+      for (final row in rows)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: WorkspaceRecordCard(
+            data: row,
+            screenId: widget.screenId,
+            onTap: widget.onOpenRecord == null
+                ? null
+                : () => widget.onOpenRecord!(row),
+            onSecondaryTap: widget.onSecondaryRecord == null
+                ? null
+                : () => widget.onSecondaryRecord!(row),
+            secondaryActionLabel: widget.secondaryRecordLabel,
           ),
-        );
-      } else {
-        for (final row in filteredRows) {
-          widgets.add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: WorkspaceRecordCard(
-                data: row,
-                onTap: widget.onOpenRecord == null
-                    ? null
-                    : () => widget.onOpenRecord!(row),
-              ),
+        ),
+    ];
+  }
+
+  List<Widget> _renderDashboard(
+    Map<String, Object?> detail,
+    List<Map<String, Object?>> rows,
+  ) {
+    final headline = WorkspaceData.firstValue(detail, const [
+      'displayName',
+      'projectName',
+      'customerName',
+      'title',
+      'name',
+    ]);
+    final metrics = _numericFields(detail);
+    final nested = _nestedFields(detail);
+    final widgets = <Widget>[
+      WorkspaceHeroCard(
+        eyebrow: _dashboardEyebrow,
+        title: headline.isNotEmpty ? headline : widget.title,
+        message: rows.isNotEmpty
+            ? 'Có ${rows.length} mục cần theo dõi trong dữ liệu hiện tại.'
+            : _dashboardMessage,
+        status: WorkspaceData.firstValue(detail, const ['status', 'stage']),
+      ),
+      if (metrics.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        WorkspaceMetricGrid(fields: metrics.take(4).toList()),
+      ],
+      if (rows.isNotEmpty) ...[
+        const SizedBox(height: 22),
+        MetaLiftSectionTitle(_dashboardListTitle),
+        const SizedBox(height: 10),
+        ...rows.map(
+          (row) => Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: WorkspaceRecordCard(
+              data: row,
+              screenId: widget.screenId,
+              onTap: widget.onOpenRecord == null
+                  ? null
+                  : () => widget.onOpenRecord!(row),
+              onSecondaryTap: widget.onSecondaryRecord == null
+                  ? null
+                  : () => widget.onSecondaryRecord!(row),
+              secondaryActionLabel: widget.secondaryRecordLabel,
             ),
-          );
-        }
-      }
-    } else if (rows.isNotEmpty) {
-      widgets.add(WorkspaceSummaryCard(fields: _scalarFields(rows.single)));
-      final nested = _nestedFields(rows.single);
-      if (nested.isNotEmpty) {
-        widgets.add(const SizedBox(height: 14));
-        widgets.addAll(nested.map((entry) => WorkspaceRecordCard(data: entry)));
-      }
-    } else if (data is Map && _scalarFields(data).isNotEmpty) {
-      widgets.add(WorkspaceSummaryCard(fields: _scalarFields(data)));
-      final nested = _nestedFields(Map<String, Object?>.from(data));
-      if (nested.isNotEmpty) {
-        widgets.add(const SizedBox(height: 14));
-        widgets.addAll(nested.map((entry) => WorkspaceRecordCard(data: entry)));
-      }
-    }
+          ),
+        ),
+      ] else if (nested.isNotEmpty) ...[
+        const SizedBox(height: 22),
+        MetaLiftSectionTitle(_dashboardListTitle),
+        const SizedBox(height: 10),
+        ...nested.map(
+          (row) => Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: WorkspaceRecordCard(data: row, screenId: widget.screenId),
+          ),
+        ),
+      ],
+      if (metrics.isEmpty && rows.isEmpty && nested.isEmpty) ...[
+        const SizedBox(height: 16),
+        WorkspaceSummaryCard(fields: _scalarFields(detail)),
+      ],
+    ];
     return widgets;
   }
+
+  List<Widget> _renderFeedback(Map<String, Object?> detail) {
+    final fields = _scalarFields(detail);
+    final nested = _nestedFields(detail);
+    final visitTitle = WorkspaceData.firstValue(detail, const [
+      'purpose',
+      'visitType',
+      'projectName',
+      'siteName',
+      'title',
+    ]);
+    final feedback = nested
+        .where(
+          (item) => item.containsKey('rating') || item.containsKey('comment'),
+        )
+        .toList();
+    return [
+      WorkspaceHeroCard(
+        eyebrow: 'Trải nghiệm khách hàng',
+        title: visitTitle.ifEmpty('Đánh giá dịch vụ'),
+        message: WorkspaceData.firstValue(detail, const [
+          'address',
+          'scheduledAt',
+          'visitedAt',
+        ]),
+        status: WorkspaceData.firstValue(detail, const ['status']),
+      ),
+      if (fields.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        const MetaLiftSectionTitle('Buổi làm việc'),
+        const SizedBox(height: 8),
+        WorkspaceSummaryCard(fields: fields),
+      ],
+      if (feedback.isNotEmpty) ...[
+        const SizedBox(height: 20),
+        const MetaLiftSectionTitle('Đánh giá đã gửi'),
+        const SizedBox(height: 8),
+        for (final item in feedback) ...[
+          _WorkspaceFeedbackCard(data: item),
+          const SizedBox(height: 8),
+        ],
+      ],
+      if (widget.action != null && !widget.stickyAction) ...[
+        const SizedBox(height: 18),
+        WorkspaceFormLaunchCard(
+          action: widget.action!,
+          onPressed: _runAction,
+          isBusy: _submitting,
+        ),
+      ],
+    ];
+  }
+
+  List<Widget> _renderDetail(Map<String, Object?> detail) {
+    final fields = _scalarFields(detail);
+    final nested = _nestedFields(detail);
+    return [
+      WorkspaceHeroCard(
+        eyebrow: _detailEyebrow,
+        title: WorkspaceData.firstValue(detail, const [
+          'displayName',
+          'projectName',
+          'customerName',
+          'leadName',
+          'name',
+          'title',
+          'code',
+        ]).ifEmpty(widget.title),
+        message: WorkspaceData.firstValue(detail, const [
+          'address',
+          'objective',
+          'description',
+        ]),
+        status: WorkspaceData.firstValue(detail, const ['status', 'stage']),
+      ),
+      if (fields.isNotEmpty) ...[
+        const SizedBox(height: 18),
+        MetaLiftSectionTitle(_detailSectionTitle),
+        const SizedBox(height: 10),
+        WorkspaceSummaryCard(fields: fields),
+      ],
+      if (nested.isNotEmpty) ...[
+        const SizedBox(height: 22),
+        MetaLiftSectionTitle(_timelineTitle),
+        const SizedBox(height: 10),
+        WorkspaceTimeline(items: nested),
+      ],
+    ];
+  }
+
+  List<Widget> _renderTimelineDetail(Map<String, Object?> detail) {
+    final timeline = _nestedFields(detail);
+    final fields = _scalarFields(detail);
+    return [
+      WorkspaceHeroCard(
+        eyebrow: _detailEyebrow,
+        title: WorkspaceData.firstValue(detail, const [
+          'projectName',
+          'customerName',
+          'name',
+          'title',
+          'code',
+        ]).ifEmpty(widget.title),
+        message: WorkspaceData.firstValue(detail, const [
+          'stage',
+          'status',
+          'description',
+        ]),
+        status: WorkspaceData.firstValue(detail, const ['status', 'stage']),
+        progress: _progressValue(detail),
+      ),
+      if (fields.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        WorkspaceSummaryCard(fields: fields),
+      ],
+      const SizedBox(height: 22),
+      MetaLiftSectionTitle(_timelineTitle),
+      const SizedBox(height: 10),
+      if (timeline.isEmpty)
+        const MetaLiftEmptyState(
+          title: 'Chưa có mốc cập nhật',
+          message: 'Các mốc sẽ xuất hiện khi API có dữ liệu công trình.',
+          icon: Icons.timeline_outlined,
+        )
+      else
+        WorkspaceTimeline(items: timeline),
+    ];
+  }
+
+  List<Widget> _renderContactDetail(Map<String, Object?> detail) {
+    final fields = _scalarFields(detail);
+    final contact = WorkspaceData.firstValue(detail, const [
+      'technicianName',
+      'displayName',
+      'fullName',
+      'name',
+    ]);
+    return [
+      WorkspaceHeroCard(
+        eyebrow: 'Đội ngũ phụ trách',
+        title: contact.ifEmpty('Kỹ thuật viên'),
+        message: WorkspaceData.firstValue(detail, const [
+          'phone',
+          'serviceName',
+          'projectName',
+        ]),
+        status: 'ACTIVE',
+      ),
+      if (fields.isNotEmpty) ...[
+        const SizedBox(height: 18),
+        const MetaLiftSectionTitle('Thông tin liên hệ'),
+        const SizedBox(height: 8),
+        WorkspaceSummaryCard(fields: fields),
+      ],
+    ];
+  }
+
+  List<Widget> _renderProfile(Map<String, Object?> detail) {
+    final fields = _scalarFields(detail);
+    final name = WorkspaceData.firstValue(detail, const [
+      'displayName',
+      'fullName',
+      'name',
+    ]);
+    final role = WorkspaceData.firstValue(detail, const ['role', 'roleName']);
+    return [
+      WorkspaceHeroCard(
+        eyebrow: 'Tài khoản Meta Lift',
+        title: name.ifEmpty('Hồ sơ cá nhân'),
+        message: role.isEmpty
+            ? widget.subtitle ?? ''
+            : WorkspaceData.humanizeValue(role),
+      ),
+      const SizedBox(height: 18),
+      const MetaLiftSectionTitle('Thông tin tài khoản'),
+      const SizedBox(height: 10),
+      WorkspaceSummaryCard(fields: fields),
+      const SizedBox(height: 18),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          OutlinedButton.icon(
+            onPressed: null,
+            icon: const Icon(Icons.edit_outlined),
+            label: const Text('Chỉnh sửa hồ sơ'),
+          ),
+          OutlinedButton.icon(
+            onPressed: null,
+            icon: const Icon(Icons.lock_reset_outlined),
+            label: const Text('Đổi mật khẩu'),
+          ),
+          OutlinedButton.icon(
+            onPressed: null,
+            icon: const Icon(Icons.notifications_outlined),
+            label: const Text('Thông báo'),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      WorkspaceUnavailableCard(
+        message: widget.unavailableMessage ?? 'Chỉnh sửa hồ sơ, đổi mật khẩu và cài đặt thông báo chưa được API hỗ trợ.',
+        title: 'Một số tuỳ chọn đang bị khóa',
+      ),
+    ];
+  }
+
+  List<Widget> _renderReadOnly(Map<String, Object?> detail) {
+    final fields = _scalarFields(detail);
+    final nested = _nestedFields(detail);
+    return [
+      WorkspaceHeroCard(
+        eyebrow: 'Thông tin được backend xác nhận',
+        title: WorkspaceData.firstValue(detail, const [
+          'projectName',
+          'serviceName',
+          'name',
+          'title',
+          'code',
+        ]).ifEmpty(widget.title),
+        message: WorkspaceData.firstValue(detail, const [
+          'description',
+          'address',
+          'stage',
+        ]),
+        status: WorkspaceData.firstValue(detail, const ['status', 'stage']),
+      ),
+      const SizedBox(height: 14),
+      WorkspaceUnavailableCard(
+        message:
+            widget.unavailableMessage ??
+            'Backend hiện chỉ cung cấp dữ liệu đọc cho màn này.',
+      ),
+      if (fields.isNotEmpty) ...[
+        const SizedBox(height: 18),
+        const MetaLiftSectionTitle('Thông tin hiện có'),
+        const SizedBox(height: 10),
+        WorkspaceSummaryCard(fields: fields),
+      ],
+      if (nested.isNotEmpty) ...[
+        const SizedBox(height: 18),
+        WorkspaceTimeline(items: nested),
+      ],
+    ];
+  }
+
+  List<Widget> _renderForm(Map<String, Object?> detail) {
+    final fields = _scalarFields(detail);
+    return [
+      WorkspaceHeroCard(
+        eyebrow: widget.screenId == 'E07'
+            ? 'Khảo sát công trình'
+            : 'Tiếp nhận khách',
+        title: widget.title,
+        message: widget.subtitle ?? '',
+        status: WorkspaceData.firstValue(detail, const ['status']),
+      ),
+      if (fields.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        WorkspaceSummaryCard(fields: fields),
+      ],
+      if (widget.action != null && !widget.stickyAction) ...[
+        const SizedBox(height: 18),
+        WorkspaceFormLaunchCard(
+          action: widget.action!,
+          onPressed: _runAction,
+          isBusy: _submitting,
+        ),
+      ],
+    ];
+  }
+
+  List<MapEntry<String, Object?>> _numericFields(Map<String, Object?> value) =>
+      value.entries
+          .where((entry) => entry.value is num)
+          .toList(growable: false);
+
+  List<String> _statusValues(List<Map<String, Object?>> rows) {
+    final values = <String>{'Tất cả'};
+    for (final row in rows) {
+      final status = WorkspaceData.firstValue(row, _statusKeys);
+      if (status.isNotEmpty) values.add(WorkspaceData.humanizeValue(status));
+    }
+    return values.toList(growable: false);
+  }
+
+  List<String> get _statusKeys => switch (widget.screenId) {
+    'A09' => const ['status'],
+    'S02' => const [
+      'latestPotential',
+      'potential',
+      'potentialLevel',
+      'initialPotential',
+    ],
+    'E02' => const ['stage'],
+    'E06' || 'E09' || 'G05' => const ['status'],
+    'S03' || 'S06' || 'S08' => const ['status', 'stage'],
+    _ => const ['status', 'stage'],
+  };
+
+  List<String> _facetValues(
+    List<Map<String, Object?>> rows,
+    List<String> keys,
+  ) {
+    final values = <String>{};
+    for (final row in rows) {
+      final value = WorkspaceData.firstValue(row, keys);
+      if (value.isNotEmpty) values.add(WorkspaceData.humanizeValue(value));
+    }
+    return values.toList(growable: false)..sort();
+  }
+
+  double? _progressValue(Map<String, Object?> detail) {
+    final value =
+        detail['progressPercent'] ??
+        detail['progress'] ??
+        detail['completionRate'];
+    if (value is num) return value.toDouble().clamp(0, 100);
+    return null;
+  }
+
+  String get _searchHint => switch (widget.screenId) {
+    'A09' || 'S02' || 'S08' => 'Tìm khách hàng',
+    'S03' || 'S06' => 'Tìm hợp đồng hoặc yêu cầu',
+    'E02' => 'Tìm công trình',
+    'E06' || 'E09' || 'G05' => 'Tìm lịch bảo trì',
+    _ => 'Tìm kiếm',
+  };
+
+  String get _dashboardEyebrow => switch (widget.screenId) {
+    'S01' => 'Hiệu quả chăm sóc khách hàng',
+    'S04' => 'Hiệu suất cá nhân',
+    'E01' => 'Công việc kỹ thuật',
+    'G01' => 'Dự án đang theo dõi',
+    _ => 'Tổng quan vận hành',
+  };
+
+  String get _dashboardMessage => switch (widget.screenId) {
+    'S01' => 'Lịch chăm sóc, khách hàng và hợp đồng trong phạm vi tài khoản.',
+    'S04' => 'Các chỉ số được lấy từ dữ liệu Sale hiện có.',
+    'E01' => 'Lịch khảo sát, công trình và bảo trì được giao.',
+    'G01' => 'Tiến độ và lịch hẹn của dự án đã liên kết.',
+    _ => 'Số liệu tổng hợp từ API hiện có.',
+  };
+
+  String get _dashboardListTitle => switch (widget.screenId) {
+    'S01' => 'Lịch chăm sóc hôm nay',
+    'S04' => 'Bằng chứng và đánh giá',
+    'E01' => 'Việc cần xử lý',
+    'G01' => 'Dự án của bạn',
+    _ => 'Dữ liệu gần đây',
+  };
+
+  String get _detailEyebrow => switch (widget.screenId) {
+    'S08' => 'Hồ sơ khách hàng',
+    'S06' => 'Bàn giao dự án',
+    'S03' => 'Hợp đồng',
+    _ => 'Thông tin chi tiết',
+  };
+
+  String get _detailSectionTitle => switch (widget.screenId) {
+    'S08' => 'Thông tin khách hàng',
+    'S06' => 'Thông tin bàn giao',
+    'S03' => 'Thông tin hợp đồng',
+    _ => 'Chi tiết',
+  };
+
+  String get _timelineTitle => switch (widget.screenId) {
+    'G02' => 'Tiến độ thi công',
+    'E03' => 'Nhật ký công trình',
+    'E08' => 'Các hạng mục báo cáo',
+    _ => 'Lịch sử cập nhật',
+  };
 
   bool _isListResponse(Object? data) {
     if (data is List) return true;
@@ -382,6 +1017,15 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
       'siteId',
       'requestId',
       'recordId',
+      'communicationId',
+      'conversationId',
+      'evaluationId',
+      'findingId',
+      'insightId',
+      'scheduleId',
+      'installationPlanId',
+      'milestoneId',
+      'itemId',
       'createdAt',
       'updatedAt',
       'asOf',
@@ -409,6 +1053,61 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     }
     return result;
   }
+}
+
+class _ChoiceFilterRow extends StatelessWidget {
+  const _ChoiceFilterRow({
+    required this.label,
+    required this.values,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String label;
+  final List<String> values;
+  final String selected;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        label,
+        style: const TextStyle(
+          color: MetaLiftDesignTokens.secondaryText,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      const SizedBox(height: 4),
+      SizedBox(
+        height: 38,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: values.length,
+          separatorBuilder: (context, index) => const SizedBox(width: 6),
+          itemBuilder: (context, index) {
+            final value = values[index];
+            return ChoiceChip(
+              label: Text(value),
+              selected: selected == value,
+              onSelected: (_) => onSelected(value),
+              selectedColor: MetaLiftDesignTokens.obsidian,
+              labelStyle: TextStyle(
+                color: selected == value
+                    ? Colors.white
+                    : MetaLiftDesignTokens.text,
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
+              ),
+              side: const BorderSide(color: MetaLiftDesignTokens.border),
+            );
+          },
+        ),
+      ),
+    ],
+  );
 }
 
 /// Dialog form dùng controller do chính dialog sở hữu và dispose.
@@ -518,6 +1217,790 @@ class _WorkspaceActionDialogState extends State<WorkspaceActionDialog> {
       : value;
 }
 
+/// Form toàn màn hình cho thao tác có backend contract.
+class _WorkspaceActionPage extends StatefulWidget {
+  const _WorkspaceActionPage({required this.action});
+
+  final WorkspaceFormAction action;
+
+  @override
+  State<_WorkspaceActionPage> createState() => _WorkspaceActionPageState();
+}
+
+class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final Map<String, TextEditingController> _controllers = {};
+  final Map<String, String?> _selections = {};
+  final Map<String, DateTime?> _dateValues = {};
+  int? _rating;
+  String? _ratingError;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final field in widget.action.fields) {
+      _controllers[field.keyName] = TextEditingController(
+        text: field.initialValue,
+      );
+      if (field.dateOnly || field.dateTime) {
+        final date = DateTime.tryParse(field.initialValue ?? '');
+        _dateValues[field.keyName] = date;
+        _controllers[field.keyName]!.text = date == null
+            ? ''
+            : _displayDate(date, includeTime: field.dateTime);
+      }
+      if (field.options != null) {
+        _selections[field.keyName] = field.initialValue;
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _controllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: MetaLiftDesignTokens.background,
+    appBar: AppBar(
+      title: Text(widget.action.label),
+      backgroundColor: MetaLiftDesignTokens.background,
+      foregroundColor: MetaLiftDesignTokens.text,
+    ),
+    body: SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+              children: [
+                WorkspaceHeroCard(
+                  eyebrow: 'Biểu mẫu Meta Lift',
+                  title: widget.action.label,
+                  message:
+                      widget.action.notice ??
+                      'Kiểm tra thông tin trước khi gửi yêu cầu.',
+                ),
+                const SizedBox(height: 18),
+                for (final entry in widget.action.fields.asMap().entries) ...[
+                  if (entry.value.section != null &&
+                      (entry.key == 0 ||
+                          widget.action.fields[entry.key - 1].section !=
+                              entry.value.section)) ...[
+                    if (entry.key > 0) const SizedBox(height: 5),
+                    MetaLiftSectionTitle(entry.value.section!),
+                    const SizedBox(height: 9),
+                  ],
+                  if (entry.value.options != null)
+                    DropdownButtonFormField<String>(
+                      initialValue: _selections[entry.value.keyName],
+                      decoration: InputDecoration(
+                        labelText: entry.value.required
+                            ? '${entry.value.label} *'
+                            : entry.value.label,
+                        filled: true,
+                        fillColor: MetaLiftDesignTokens.surface,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            MetaLiftDesignTokens.inputRadius,
+                          ),
+                          borderSide: const BorderSide(
+                            color: MetaLiftDesignTokens.border,
+                          ),
+                        ),
+                      ),
+                      items: [
+                        for (final option in entry.value.options!)
+                          DropdownMenuItem<String>(
+                            value: option.$1,
+                            child: Text(option.$2),
+                          ),
+                      ],
+                      onChanged: (value) => setState(
+                        () => _selections[entry.value.keyName] = value,
+                      ),
+                      validator: (value) =>
+                          entry.value.required && value == null
+                          ? 'Vui lòng chọn ${entry.value.label.toLowerCase()}.'
+                          : null,
+                    )
+                  else if (entry.value.keyName == 'rating')
+                    _WorkspaceRatingInput(
+                      label: entry.value.label,
+                      selected: _rating,
+                      error: _ratingError,
+                      onSelected: (value) => setState(() {
+                        _rating = value;
+                        _ratingError = null;
+                      }),
+                    )
+                  else
+                    TextFormField(
+                      controller: _controllers[entry.value.keyName],
+                      readOnly: entry.value.dateOnly || entry.value.dateTime,
+                      onTap: entry.value.dateOnly
+                          ? () => _chooseDate(entry.value.keyName)
+                          : entry.value.dateTime
+                          ? () => _chooseDateTime(entry.value.keyName)
+                          : null,
+                      keyboardType: entry.value.keyboardType,
+                      maxLines: entry.value.multiline ? 4 : 1,
+                      minLines: entry.value.multiline ? 3 : 1,
+                      obscureText: entry.value.obscure,
+                      autocorrect: entry.value.autocorrect,
+                      enableSuggestions: entry.value.enableSuggestions,
+                      textInputAction: entry.value.multiline
+                          ? TextInputAction.newline
+                          : TextInputAction.next,
+                      decoration: InputDecoration(
+                        labelText: entry.value.required
+                            ? '${entry.value.label} *'
+                            : entry.value.label,
+                        hintText: entry.value.hint,
+                        suffixIcon: entry.value.dateOnly || entry.value.dateTime
+                            ? const Icon(Icons.calendar_month_outlined)
+                            : null,
+                        filled: true,
+                        fillColor: MetaLiftDesignTokens.surface,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            MetaLiftDesignTokens.inputRadius,
+                          ),
+                          borderSide: const BorderSide(
+                            color: MetaLiftDesignTokens.border,
+                          ),
+                        ),
+                      ),
+                      validator: (value) {
+                        final text = value?.trim() ?? '';
+                        if (text.isEmpty && entry.value.required) {
+                          return 'Vui lòng nhập ${entry.value.label.toLowerCase()}.';
+                        }
+                        if (text.isEmpty) return null;
+                        if (entry.value.keyName == 'nationalId' &&
+                            !RegExp(r'^(\d{9}|\d{12})$').hasMatch(text)) {
+                          return 'CCCD phải gồm 9 hoặc 12 chữ số.';
+                        }
+                        if (entry.value.keyboardType == TextInputType.number &&
+                            entry.value.keyName != 'nationalId' &&
+                            int.tryParse(text) == null) {
+                          return 'Nhập một số nguyên hợp lệ.';
+                        }
+                        return null;
+                      },
+                    ),
+                  const SizedBox(height: 14),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+    bottomNavigationBar: SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Hủy'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: _submit,
+                    icon: Icon(widget.action.icon),
+                    label: const Text('Gửi yêu cầu'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: MetaLiftDesignTokens.obsidian,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    if (widget.action.fields.any((field) => field.keyName == 'rating') &&
+        _rating == null) {
+      setState(() => _ratingError = 'Chọn số sao trước khi gửi.');
+      return;
+    }
+    Navigator.pop(context, {
+      for (final field in widget.action.fields)
+        if (field.keyName == 'rating' && _rating != null)
+          field.keyName: _rating
+        else if (field.options != null && _selections[field.keyName] != null)
+          field.keyName: _selections[field.keyName]
+        else if (field.dateOnly && _dateValues[field.keyName] != null)
+          field.keyName: _dateOnlyValue(_dateValues[field.keyName]!)
+        else if (field.dateTime && _dateValues[field.keyName] != null)
+          field.keyName: _dateTimeValue(_dateValues[field.keyName]!)
+        else if (_controllers[field.keyName]!.text.trim().isNotEmpty)
+          field.keyName: _parseFieldValue(
+            field,
+            _controllers[field.keyName]!.text.trim(),
+          ),
+    });
+  }
+
+  Object _parseFieldValue(WorkspaceFormField field, String value) =>
+      field.keyboardType == TextInputType.number &&
+          field.keyName != 'nationalId'
+      ? int.parse(value)
+      : value;
+
+  Future<void> _chooseDate(String key) async {
+    final controller = _controllers[key];
+    if (controller == null) return;
+    final current = _dateValues[key];
+    final today = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: current ?? today,
+      firstDate: DateTime(today.year - 5),
+      lastDate: DateTime(today.year + 10),
+    );
+    if (picked == null) return;
+    _dateValues[key] = DateTime(picked.year, picked.month, picked.day);
+    controller.text = _displayDate(_dateValues[key]!);
+  }
+
+  Future<void> _chooseDateTime(String key) async {
+    final controller = _controllers[key];
+    if (controller == null) return;
+    final current = _dateValues[key];
+    final now = DateTime.now();
+    final date = await showDatePicker(
+      context: context,
+      initialDate: current ?? now,
+      firstDate: DateTime(now.year - 5),
+      lastDate: DateTime(now.year + 10),
+    );
+    if (date == null || !mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: current == null
+          ? TimeOfDay.fromDateTime(now)
+          : TimeOfDay.fromDateTime(current),
+    );
+    if (time == null) return;
+    final value = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      time.hour,
+      time.minute,
+    );
+    _dateValues[key] = value;
+    controller.text = _displayDate(value, includeTime: true);
+  }
+
+  String _displayDate(DateTime value, {bool includeTime = false}) {
+    final date =
+        '${value.day.toString().padLeft(2, '0')}/'
+        '${value.month.toString().padLeft(2, '0')}/'
+        '${value.year.toString().padLeft(4, '0')}';
+    if (!includeTime) return date;
+    return '$date • ${value.hour.toString().padLeft(2, '0')}:'
+        '${value.minute.toString().padLeft(2, '0')}';
+  }
+
+  String _dateOnlyValue(DateTime value) =>
+      '${value.year.toString().padLeft(4, '0')}-'
+      '${value.month.toString().padLeft(2, '0')}-'
+      '${value.day.toString().padLeft(2, '0')}';
+
+  String _dateTimeValue(DateTime value) {
+    final offset = value.timeZoneOffset;
+    final sign = offset.isNegative ? '-' : '+';
+    final totalMinutes = offset.inMinutes.abs();
+    final hours = (totalMinutes ~/ 60).toString().padLeft(2, '0');
+    final minutes = (totalMinutes % 60).toString().padLeft(2, '0');
+    return '${value.toIso8601String()}$sign$hours:$minutes';
+  }
+}
+
+class _WorkspaceRatingInput extends StatelessWidget {
+  const _WorkspaceRatingInput({
+    required this.label,
+    required this.selected,
+    required this.error,
+    required this.onSelected,
+  });
+
+  final String label;
+  final int? selected;
+  final String? error;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+      const SizedBox(height: 8),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          for (var value = 1; value <= 5; value++)
+            IconButton(
+              tooltip: '$value sao',
+              onPressed: () => onSelected(value),
+              iconSize: 31,
+              visualDensity: VisualDensity.compact,
+              icon: Icon(
+                value <= (selected ?? 0)
+                    ? Icons.star_rounded
+                    : Icons.star_outline_rounded,
+                color: value <= (selected ?? 0)
+                    ? MetaLiftDesignTokens.gold
+                    : MetaLiftDesignTokens.secondaryText,
+              ),
+            ),
+        ],
+      ),
+      if (selected != null)
+        Text(
+          '$selected / 5',
+          style: const TextStyle(
+            color: MetaLiftDesignTokens.secondaryText,
+            fontSize: 12,
+          ),
+        ),
+      if (error != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            error!,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.error,
+              fontSize: 12,
+            ),
+          ),
+        ),
+      const SizedBox(height: 8),
+    ],
+  );
+}
+
+/// Thẻ hero tối dùng cho dự án, công việc và tài khoản.
+class WorkspaceHeroCard extends StatelessWidget {
+  const WorkspaceHeroCard({
+    required this.eyebrow,
+    required this.title,
+    this.message = '',
+    this.status,
+    this.progress,
+    super.key,
+  });
+
+  final String eyebrow;
+  final String title;
+  final String message;
+  final String? status;
+  final double? progress;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(20),
+    decoration: BoxDecoration(
+      color: MetaLiftDesignTokens.obsidian,
+      borderRadius: BorderRadius.circular(MetaLiftDesignTokens.heroRadius),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                eyebrow,
+                style: const TextStyle(
+                  color: MetaLiftDesignTokens.gold,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+            if (status != null && status!.isNotEmpty)
+              MetaLiftStatusBadge(
+                label: WorkspaceData.humanizeValue(status),
+                kind: _statusKind(status),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(
+          title,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 21,
+            height: 1.25,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        if (message.isNotEmpty) ...[
+          const SizedBox(height: 7),
+          Text(
+            message,
+            style: const TextStyle(
+              color: Color(0xFFD5D5D8),
+              fontSize: 13,
+              height: 1.45,
+            ),
+          ),
+        ],
+        if (progress != null) ...[
+          const SizedBox(height: 16),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: LinearProgressIndicator(
+              value: (progress! / 100).clamp(0, 1),
+              minHeight: 7,
+              backgroundColor: const Color(0xFF454549),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                MetaLiftDesignTokens.gold,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${progress!.round()}% hoàn thành',
+            style: const TextStyle(
+              color: MetaLiftDesignTokens.gold,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
+}
+
+/// Lưới metric chỉ hiển thị số liệu thật có trong response.
+class WorkspaceMetricGrid extends StatelessWidget {
+  const WorkspaceMetricGrid({required this.fields, super.key});
+
+  final List<MapEntry<String, Object?>> fields;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final columns = constraints.maxWidth >= 460 ? 4 : 2;
+      final width = (constraints.maxWidth - (columns - 1) * 10) / columns;
+      return Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          for (final field in fields)
+            SizedBox(
+              width: width,
+              child: MetaLiftMetricCard(
+                label: WorkspaceData.labelFor(field.key),
+                value: WorkspaceData.humanizeValue(field.value),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+/// Trạng thái API chưa hỗ trợ được nêu ngay cạnh phần thao tác bị khóa.
+class WorkspaceUnavailableCard extends StatelessWidget {
+  const WorkspaceUnavailableCard({
+    required this.message,
+    this.title = 'Tính năng chưa được hỗ trợ',
+    super.key,
+  });
+
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => MetaLiftCard(
+    color: MetaLiftDesignTokens.warningContainer,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(
+          Icons.lock_outline_rounded,
+          color: MetaLiftDesignTokens.warning,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text(message, style: const TextStyle(height: 1.4, fontSize: 13)),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Dòng timeline theo dữ liệu mốc do backend trả về.
+class WorkspaceTimeline extends StatelessWidget {
+  const WorkspaceTimeline({required this.items, super.key});
+
+  final List<Map<String, Object?>> items;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (var index = 0; index < items.length; index++)
+        _WorkspaceTimelineRow(
+          item: items[index],
+          isLast: index == items.length - 1,
+        ),
+    ],
+  );
+}
+
+class _WorkspaceTimelineRow extends StatelessWidget {
+  const _WorkspaceTimelineRow({required this.item, required this.isLast});
+
+  final Map<String, Object?> item;
+  final bool isLast;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = WorkspaceData.firstValue(item, const [
+      'title',
+      'name',
+      'stage',
+      'eventType',
+      'status',
+      'milestoneName',
+    ]);
+    final date = WorkspaceData.firstValue(item, const [
+      'occurredAt',
+      'completedAt',
+      'scheduledAt',
+      'createdAt',
+      'date',
+    ]);
+    final description = WorkspaceData.firstValue(item, const [
+      'description',
+      'notes',
+      'result',
+      'address',
+    ]);
+    final actor = WorkspaceData.firstValue(item, const [
+      'actorName',
+      'saleDisplayName',
+      'technicianName',
+      'createdByName',
+    ]);
+    final status = WorkspaceData.firstValue(item, const ['status', 'stage']);
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 28,
+            child: Column(
+              children: [
+                Container(
+                  width: 12,
+                  height: 12,
+                  decoration: const BoxDecoration(
+                    color: MetaLiftDesignTokens.gold,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                if (!isLast)
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      margin: const EdgeInsets.symmetric(vertical: 3),
+                      color: MetaLiftDesignTokens.border,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: MetaLiftCard(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      WorkspaceData.humanizeValue(title)
+                          .ifEmpty('Mốc cập nhật'),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    if (status.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      MetaLiftStatusBadge(
+                        label: WorkspaceData.humanizeValue(status),
+                        kind: _statusKind(status),
+                      ),
+                    ],
+                    if (date.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        WorkspaceData.humanizeValue(date),
+                        style: const TextStyle(
+                          color: MetaLiftDesignTokens.secondaryText,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                    if (description.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        WorkspaceData.humanizeValue(description),
+                        style: const TextStyle(height: 1.4),
+                      ),
+                    ],
+                    if (actor.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        'Cập nhật bởi ${WorkspaceData.humanizeValue(actor)}',
+                        style: const TextStyle(
+                          color: MetaLiftDesignTokens.secondaryText,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// CTA mở form riêng toàn màn hình để hỗ trợ bàn phím và nội dung dài.
+class WorkspaceFormLaunchCard extends StatelessWidget {
+  const WorkspaceFormLaunchCard({
+    required this.action,
+    required this.onPressed,
+    this.isBusy = false,
+    super.key,
+  });
+
+  final WorkspaceFormAction action;
+  final VoidCallback onPressed;
+  final bool isBusy;
+
+  @override
+  Widget build(BuildContext context) => MetaLiftCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(action.label, style: const TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 5),
+        Text(
+          action.notice ?? 'Nhập thông tin theo yêu cầu rồi gửi lên hệ thống.',
+          style: const TextStyle(
+            color: MetaLiftDesignTokens.secondaryText,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 14),
+        MetaLiftPrimaryButton(
+          label: action.label,
+          icon: action.icon,
+          isBusy: isBusy,
+          onPressed: onPressed,
+        ),
+      ],
+    ),
+  );
+}
+
+class _WorkspaceFeedbackCard extends StatelessWidget {
+  const _WorkspaceFeedbackCard({required this.data});
+
+  final Map<String, Object?> data;
+
+  @override
+  Widget build(BuildContext context) {
+    final rating = data['rating'];
+    final comment = WorkspaceData.firstValue(data, const ['comment', 'notes']);
+    final date = WorkspaceData.firstValue(data, const [
+      'submittedAt',
+      'createdAt',
+    ]);
+    return MetaLiftCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (rating is num) ...[
+                for (var index = 1; index <= 5; index++)
+                  Icon(
+                    index <= rating ? Icons.star_rounded : Icons.star_outline,
+                    color: MetaLiftDesignTokens.gold,
+                    size: 19,
+                  ),
+                const SizedBox(width: 7),
+                Text(
+                  '${rating.toString()} / 5',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ] else
+                const Text(
+                  'Đánh giá dịch vụ',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+              const Spacer(),
+              if (date.isNotEmpty)
+                Text(
+                  WorkspaceData.humanizeValue(date),
+                  style: const TextStyle(
+                    color: MetaLiftDesignTokens.secondaryText,
+                    fontSize: 11,
+                  ),
+                ),
+            ],
+          ),
+          if (comment.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(comment, style: const TextStyle(height: 1.4)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 /// Thẻ tóm tắt trường scalar trả trực tiếp từ API.
 class WorkspaceSummaryCard extends StatelessWidget {
   const WorkspaceSummaryCard({required this.fields, super.key});
@@ -535,7 +2018,7 @@ class WorkspaceSummaryCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  _humanize(entry.key),
+                  WorkspaceData.labelFor(entry.key),
                   style: const TextStyle(
                     color: MetaLiftDesignTokens.secondaryText,
                     fontSize: 13,
@@ -545,7 +2028,7 @@ class WorkspaceSummaryCard extends StatelessWidget {
               const SizedBox(width: 10),
               Flexible(
                 child: Text(
-                  _humanizeValue(entry.value),
+                  WorkspaceData.humanizeValue(entry.value),
                   textAlign: TextAlign.right,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
@@ -565,14 +2048,24 @@ class WorkspaceSummaryCard extends StatelessWidget {
 
 /// Thẻ danh sách ưu tiên tên, định danh và trạng thái từ payload thật.
 class WorkspaceRecordCard extends StatelessWidget {
-  const WorkspaceRecordCard({required this.data, this.onTap, super.key});
+  const WorkspaceRecordCard({
+    required this.data,
+    this.screenId = '',
+    this.onTap,
+    this.onSecondaryTap,
+    this.secondaryActionLabel,
+    super.key,
+  });
 
   final Map<String, Object?> data;
+  final String screenId;
   final VoidCallback? onTap;
+  final VoidCallback? onSecondaryTap;
+  final String? secondaryActionLabel;
 
   @override
   Widget build(BuildContext context) {
-    final title = _firstValue(data, const [
+    final title = WorkspaceData.firstValue(data, const [
       'displayName',
       'fullName',
       'projectName',
@@ -585,18 +2078,33 @@ class WorkspaceRecordCard extends StatelessWidget {
       'leadId',
       'id',
     ]);
-    final subtitle = _firstValue(data, const [
+    final subtitle = WorkspaceData.firstValue(data, const [
       'address',
       'objective',
       'serviceName',
       'stage',
-      'status',
       'potential',
       'scheduledAt',
+      'nextFollowUpAt',
       'nextVisitAt',
       'createdAt',
     ]);
-    final status = _firstValue(data, const ['status', 'stage', 'potential']);
+    final status = WorkspaceData.firstValue(data, const [
+      'status',
+      'stage',
+      'potential',
+      'latestPotential',
+      'initialPotential',
+      'followUpState',
+    ]);
+    final progress =
+        data['progressPercent'] ?? data['progress'] ?? data['completionRate'];
+    final potentialScore = data['potentialScore'];
+    final careScore = data['latestCareScore'];
+    final nextFollowUpAt = WorkspaceData.firstValue(data, const [
+      'nextFollowUpAt',
+      'nextVisitAt',
+    ]);
     final scalarFields = data.entries
         .where(
           (entry) =>
@@ -604,10 +2112,19 @@ class WorkspaceRecordCard extends StatelessWidget {
                 'id',
                 'projectId',
                 'leadId',
+                'saleId',
                 'createdAt',
                 'updatedAt',
               }.contains(entry.key) &&
               entry.key != 'displayName' &&
+              entry.key != 'fullName' &&
+              entry.key != 'name' &&
+              entry.key != 'title' &&
+              entry.key != 'status' &&
+              entry.key != 'stage' &&
+              entry.key != 'progressPercent' &&
+              entry.key != 'progress' &&
+              entry.key != 'completionRate' &&
               entry.value != null &&
               entry.value is! Map &&
               entry.value is! List,
@@ -627,13 +2144,13 @@ class WorkspaceRecordCard extends StatelessWidget {
                   title.isEmpty ? 'Bản ghi Meta Lift' : title,
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
-                    fontSize: 15,
+                    fontSize: 16,
                   ),
                 ),
               ),
               if (status.isNotEmpty)
                 MetaLiftStatusBadge(
-                  label: _humanizeValue(status),
+                  label: WorkspaceData.humanizeValue(status),
                   kind: _statusKind(status),
                 ),
             ],
@@ -641,10 +2158,98 @@ class WorkspaceRecordCard extends StatelessWidget {
           if (subtitle.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
-              _humanizeValue(subtitle),
+              WorkspaceData.humanizeValue(subtitle),
               style: const TextStyle(
                 color: MetaLiftDesignTokens.secondaryText,
                 height: 1.35,
+              ),
+            ),
+          ],
+          if (potentialScore is num) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                const Icon(
+                  Icons.auto_awesome_outlined,
+                  color: MetaLiftDesignTokens.gold,
+                  size: 17,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  'Tiềm năng ${potentialScore.round()} / 100',
+                  style: const TextStyle(
+                    color: MetaLiftDesignTokens.text,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (careScore is num) ...[
+            const SizedBox(height: 7),
+            Text(
+              'Chăm sóc gần nhất: ${careScore.toStringAsFixed(careScore % 1 == 0 ? 0 : 1)} điểm',
+              style: const TextStyle(
+                color: MetaLiftDesignTokens.secondaryText,
+                fontSize: 12,
+              ),
+            ),
+          ],
+          if (screenId == 'A09') ...[
+            const SizedBox(height: 8),
+            MetaLiftCard(
+              color: const Color(0xFFF6F6F8),
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.support_agent_outlined,
+                    size: 16,
+                    color: MetaLiftDesignTokens.secondaryText,
+                  ),
+                  const SizedBox(width: 7),
+                  Expanded(
+                    child: Text(
+                      WorkspaceData.firstValue(data, const [
+                        'saleDisplayName',
+                      ]).ifEmpty('Chưa phân công Sale'),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (screenId == 'A09' && nextFollowUpAt.isNotEmpty) ...[
+            const SizedBox(height: 7),
+            Text(
+              'Lịch chăm sóc tiếp: ${WorkspaceData.humanizeValue(nextFollowUpAt)}',
+              style: const TextStyle(
+                color: MetaLiftDesignTokens.secondaryText,
+                fontSize: 12,
+              ),
+            ),
+          ],
+          if (progress is num) ...[
+            const SizedBox(height: 12),
+            LinearProgressIndicator(
+              value: (progress.toDouble() / 100).clamp(0, 1),
+              minHeight: 6,
+              borderRadius: BorderRadius.circular(99),
+              backgroundColor: MetaLiftDesignTokens.border,
+              color: MetaLiftDesignTokens.gold,
+            ),
+            const SizedBox(height: 5),
+            Text(
+              '${progress.round()}% hoàn thành',
+              style: const TextStyle(
+                color: MetaLiftDesignTokens.secondaryText,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
@@ -654,7 +2259,7 @@ class WorkspaceRecordCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 5),
                 child: Text(
-                  '${_humanize(field.key)}: ${_humanizeValue(field.value)}',
+                  '${WorkspaceData.labelFor(field.key)}: ${WorkspaceData.humanizeValue(field.value)}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -664,28 +2269,89 @@ class WorkspaceRecordCard extends StatelessWidget {
                 ),
               ),
           ],
-          if (onTap != null) ...[
+          if (screenId == 'A09') ...[
+            const SizedBox(height: 12),
+            const _DisabledScreenAction(
+              label: 'Phân công / chuyển Sale',
+              reason: 'Backend chưa có API phân phối hoặc chuyển Lead. Thông tin hiện tại chỉ đọc.',
+            ),
+          ] else if (screenId == 'G05' || screenId == 'E09') ...[
+            const SizedBox(height: 12),
+            const _DisabledScreenAction(
+              label: 'Cập nhật bảo trì',
+              reason: 'Backend chưa hỗ trợ ghi nhận thao tác bảo trì.',
+            ),
+          ] else if (onTap != null) ...[
             const SizedBox(height: 10),
-            const Row(
+            Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 Text(
-                  'Xem chi tiết',
-                  style: TextStyle(
+                  _openLabel,
+                  style: const TextStyle(
                     color: MetaLiftDesignTokens.link,
                     fontWeight: FontWeight.w700,
                     fontSize: 12,
                   ),
                 ),
-                SizedBox(width: 4),
-                Icon(Icons.chevron_right_rounded, size: 17),
+                const SizedBox(width: 4),
+                const Icon(Icons.chevron_right_rounded, size: 17),
               ],
+            ),
+          ],
+          if (onSecondaryTap != null) ...[
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: onSecondaryTap,
+                icon: const Icon(Icons.support_agent_outlined, size: 17),
+                label: Text(secondaryActionLabel ?? 'Hành động tiếp theo'),
+              ),
             ),
           ],
         ],
       ),
     );
   }
+
+  String get _openLabel => switch (screenId) {
+    'S02' || 'S08' => 'Mở hồ sơ khách hàng',
+    'E02' || 'G01' => 'Xem công trình',
+    'S03' => 'Xem hợp đồng',
+    _ => 'Xem chi tiết',
+  };
+}
+
+class _DisabledScreenAction extends StatelessWidget {
+  const _DisabledScreenAction({required this.label, required this.reason});
+
+  final String label;
+  final String reason;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SizedBox(
+        width: double.infinity,
+        child: OutlinedButton.icon(
+          onPressed: null,
+          icon: const Icon(Icons.lock_outline_rounded),
+          label: Text(label),
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        reason,
+        style: const TextStyle(
+          color: MetaLiftDesignTokens.secondaryText,
+          fontSize: 12,
+          height: 1.35,
+        ),
+      ),
+    ],
+  );
 }
 
 /// Nhãn Screen ID hỗ trợ trace giữa Stitch và mã Flutter.
@@ -701,33 +2367,8 @@ class WorkspaceScreenIdBadge extends StatelessWidget {
   );
 }
 
-/// Tìm field chuỗi đầu tiên có giá trị.
-String _firstValue(Map<String, Object?> value, List<String> keys) {
-  for (final key in keys) {
-    final candidate = value[key];
-    if (candidate != null && candidate.toString().trim().isNotEmpty) {
-      return candidate.toString().trim();
-    }
-  }
-  return '';
-}
-
-/// Rút gọn camelCase hoặc enum thành nhãn tiếng Việt dễ đọc.
-String _humanize(String value) {
-  final separated = value.replaceAllMapped(
-    RegExp(r'([a-z0-9])([A-Z])'),
-    (match) => '${match[1]} ${match[2]}',
-  );
-  return separated.replaceAll('_', ' ').trim();
-}
-
-/// Chuẩn hóa giá trị JSON đơn thành văn bản hiển thị.
-String _humanizeValue(Object? value) {
-  if (value == null) return '—';
-  if (value is bool) return value ? 'Có' : 'Không';
-  if (value is Map) return value.values.map(_humanizeValue).join(' • ');
-  if (value is List) return value.map(_humanizeValue).join(', ');
-  return value.toString().replaceAll('_', ' ');
+extension on String {
+  String ifEmpty(String fallback) => trim().isEmpty ? fallback : this;
 }
 
 /// Suy ra màu badge từ trạng thái API mà không tạo trạng thái mới.

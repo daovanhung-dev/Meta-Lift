@@ -473,6 +473,9 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => RoleWorkspaceShell(
           navigationShell: navigationShell,
+          roleLabel: 'Sale',
+          onProfile: () => context.go('/sale/profile'),
+          onLogout: _logout,
           onNotifications: () => context.push(
             '/shared/notifications?role=${_workspaceSession?.role ?? 'SALE'}',
           ),
@@ -496,11 +499,6 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
               label: 'Hiệu suất',
               icon: Icons.insights_outlined,
               selectedIcon: Icons.insights_rounded,
-            ),
-            RoleWorkspaceDestination(
-              label: 'Hồ sơ',
-              icon: Icons.account_circle_outlined,
-              selectedIcon: Icons.account_circle_rounded,
             ),
           ],
         ),
@@ -539,6 +537,14 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
                             ),
                       ),
                     ],
+                  ),
+                  GoRoute(
+                    path: 'profile',
+                    builder: (context, state) => CommonProfileScreen(
+                      controller: widget.roleModules.commonProfile,
+                      endpointKey: 'sale.session',
+                      onLogout: _logout,
+                    ),
                   ),
                 ],
               ),
@@ -691,29 +697,20 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
               ),
             ],
           ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/sale/profile',
-                builder: (context, state) => CommonProfileScreen(
-                  controller: widget.roleModules.commonProfile,
-                  endpointKey: 'sale.session',
-                  onLogout: _logout,
-                ),
-              ),
-            ],
-          ),
         ],
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => RoleWorkspaceShell(
           navigationShell: navigationShell,
+          roleLabel: 'Kỹ thuật',
+          onProfile: () => context.go('/engineer/profile'),
+          onLogout: _logout,
           onNotifications: () => context.push(
             '/shared/notifications?role=${_workspaceSession?.role ?? 'TECHNICIAN'}',
           ),
           destinations: const [
             RoleWorkspaceDestination(
-              label: 'Hôm nay',
+              label: 'Lịch trình',
               icon: Icons.dashboard_outlined,
               selectedIcon: Icons.dashboard_rounded,
             ),
@@ -723,14 +720,14 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
               selectedIcon: Icons.apartment_rounded,
             ),
             RoleWorkspaceDestination(
+              label: 'Lắp đặt',
+              icon: Icons.precision_manufacturing_outlined,
+              selectedIcon: Icons.precision_manufacturing,
+            ),
+            RoleWorkspaceDestination(
               label: 'Bảo trì',
               icon: Icons.build_outlined,
               selectedIcon: Icons.build_rounded,
-            ),
-            RoleWorkspaceDestination(
-              label: 'Hồ sơ',
-              icon: Icons.account_circle_outlined,
-              selectedIcon: Icons.account_circle_rounded,
             ),
           ],
         ),
@@ -741,6 +738,10 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
                 path: '/engineer',
                 builder: (context, state) => EngineerDashboardScreen(
                   controller: widget.roleModules.engineerDashboard,
+                  onOpenVisit: (scheduleId) =>
+                      context.push('/engineer/schedule-detail/$scheduleId'),
+                  onCheckIn: (scheduleId) =>
+                      context.push('/engineer/survey/$scheduleId'),
                 ),
                 routes: [
                   GoRoute(
@@ -781,10 +782,11 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
                         ),
                   ),
                   GoRoute(
-                    path: 'installation/:projectId',
-                    builder: (context, state) => EngineerInstallationScreen(
-                      controller: widget.roleModules.engineerInstallation,
-                      projectId: state.pathParameters['projectId']!,
+                    path: 'profile',
+                    builder: (context, state) => CommonProfileScreen(
+                      controller: widget.roleModules.commonProfile,
+                      endpointKey: 'engineer.session',
+                      onLogout: _logout,
                     ),
                   ),
                 ],
@@ -821,6 +823,27 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: '/engineer/installation',
+                builder: (context, state) => EngineerInstallationPickerScreen(
+                  controller: widget.roleModules.engineerProjects,
+                  onOpenProject: (projectId) =>
+                      context.push('/engineer/installation/$projectId'),
+                ),
+                routes: [
+                  GoRoute(
+                    path: ':projectId',
+                    builder: (context, state) => EngineerInstallationScreen(
+                      controller: widget.roleModules.engineerInstallation,
+                      projectId: state.pathParameters['projectId']!,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: '/engineer/maintenance',
                 builder: (context, state) => EngineerMaintenanceListScreen(
                   controller: widget.roleModules.engineerMaintenanceList,
@@ -841,23 +864,14 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
               ),
             ],
           ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/engineer/profile',
-                builder: (context, state) => CommonProfileScreen(
-                  controller: widget.roleModules.commonProfile,
-                  endpointKey: 'engineer.session',
-                  onLogout: _logout,
-                ),
-              ),
-            ],
-          ),
         ],
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => RoleWorkspaceShell(
           navigationShell: navigationShell,
+          roleLabel: 'Khách hàng',
+          onProfile: () => context.go('/customer/profile'),
+          onLogout: _logout,
           onNotifications: () => context.push(
             '/shared/notifications?role=${_workspaceSession?.role ?? 'CUSTOMER'}',
           ),
@@ -882,11 +896,6 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
               icon: Icons.build_outlined,
               selectedIcon: Icons.build_rounded,
             ),
-            RoleWorkspaceDestination(
-              label: 'Hồ sơ',
-              icon: Icons.account_circle_outlined,
-              selectedIcon: Icons.account_circle_rounded,
-            ),
           ],
         ),
         branches: [
@@ -898,6 +907,8 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
                   controller: widget.roleModules.customerDashboard,
                   onOpenProject: (projectId) =>
                       context.push('/customer/progress/$projectId'),
+                  onOpenTechnician: (projectId) =>
+                      context.push('/customer/engineer/$projectId'),
                 ),
                 routes: [
                   GoRoute(
@@ -906,6 +917,14 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
                       controller: widget.roleModules.customerServiceFeedback,
                       projectId: state.pathParameters['projectId']!,
                       siteVisitId: state.pathParameters['siteVisitId']!,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'profile',
+                    builder: (context, state) => CommonProfileScreen(
+                      controller: widget.roleModules.commonProfile,
+                      endpointKey: 'guest.session',
+                      onLogout: _logout,
                     ),
                   ),
                 ],
@@ -989,18 +1008,6 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
                     ),
                   ),
                 ],
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/customer/profile',
-                builder: (context, state) => CommonProfileScreen(
-                  controller: widget.roleModules.commonProfile,
-                  endpointKey: 'guest.session',
-                  onLogout: _logout,
-                ),
               ),
             ],
           ),

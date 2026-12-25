@@ -101,7 +101,15 @@ class _SharedVoiceCallScreenState extends State<SharedVoiceCallScreen> {
     title: 'Cuộc gọi',
     subtitle: _contactName ?? 'Liên hệ qua ứng dụng điện thoại của thiết bị.',
     children: [
-      const WorkspaceScreenIdBadge(screenId: 'S09'),
+      WorkspaceHeroCard(
+        eyebrow: 'Liên hệ khách hàng',
+        title: _contactName ?? 'Người liên hệ',
+        message:
+            _phoneNumber ??
+            (_loadingContact
+                ? 'Đang tải số điện thoại…'
+                : 'Chưa có số điện thoại'),
+      ),
       const SizedBox(height: 12),
       MetaLiftCard(
         color: MetaLiftDesignTokens.obsidian,
@@ -117,36 +125,62 @@ class _SharedVoiceCallScreenState extends State<SharedVoiceCallScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            Text(
-              _contactName ?? 'Người liên hệ',
-              style: const TextStyle(
+            const Text(
+              'Cuộc gọi qua thiết bị',
+              style: TextStyle(
                 color: Colors.white,
-                fontSize: 20,
+                fontSize: 16,
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              _phoneNumber ??
-                  (_loadingContact
-                      ? 'Đang tải số điện thoại…'
-                      : 'Chưa có số điện thoại'),
+              _phoneNumber ?? 'Ứng dụng sẽ mở trình gọi mặc định.',
               style: const TextStyle(color: Color(0xFFAEAEB2)),
             ),
             const SizedBox(height: 24),
             MetaLiftPrimaryButton(
-              label: 'Mở cuộc gọi điện thoại',
+              label: 'Gọi bằng điện thoại',
               icon: Icons.call_rounded,
               isBusy: _busy,
-              onPressed: _call,
+              onPressed: _phoneNumber == null || _phoneNumber!.isEmpty
+                  ? null
+                  : _call,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                for (final action in const [
+                  'Tắt mic',
+                  'Loa ngoài',
+                  'Ghi chú',
+                ]) ...[
+                  const SizedBox(width: 7),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: null,
+                      icon: const Icon(Icons.lock_outline_rounded, size: 13),
+                      label: Text(
+                        action,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFFB9B9BE),
+                        side: const BorderSide(color: Color(0xFF545458)),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ],
         ),
       ),
       const SizedBox(height: 14),
       const MetaLiftNotice(
-        title: 'Gọi qua hệ thống chưa được tích hợp',
-        message: 'Ứng dụng chuyển sang trình gọi mặc định. Meta Lift chưa có VoIP hoặc ghi âm cuộc gọi; trạng thái và bản ghi âm không được giả lập.',
+        title: 'VoIP và ghi âm chưa được tích hợp',
+        message: 'Nút gọi mở trình điện thoại của thiết bị. Mic, loa và ghi chú trong ứng dụng đang bị khóa; Meta Lift chưa theo dõi trạng thái hoặc bản ghi cuộc gọi.',
         kind: MetaLiftStatusKind.warning,
         icon: Icons.mic_off_outlined,
       ),

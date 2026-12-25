@@ -100,6 +100,36 @@ class _AdminEmployeesScreenState extends State<AdminEmployeesScreen> {
         ),
         const SizedBox(height: 14),
         _AverageSummary(data: data),
+        const SizedBox(height: 10),
+        const AdminCard(
+          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              Icon(
+                Icons.person_add_alt_1_outlined,
+                color: AdminDesignColors.gold,
+              ),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Thêm nhân sự',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+              OutlinedButton(onPressed: null, child: Text('Chưa hỗ trợ')),
+            ],
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.only(left: 4, top: 5),
+          child: Text(
+            'Backend chưa có API tạo tài khoản nhân sự.',
+            style: TextStyle(
+              color: AdminDesignColors.secondaryText,
+              fontSize: 11,
+            ),
+          ),
+        ),
         const SizedBox(height: 15),
         TextField(
           controller: _searchController,
@@ -409,6 +439,23 @@ class _EmployeeCard extends StatelessWidget {
                         label: '${employee.upcomingVisitCount} lịch tới',
                       ),
                   ],
+                ),
+                const SizedBox(height: 4),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: null,
+                    icon: const Icon(Icons.lock_outline_rounded, size: 15),
+                    label: Text(
+                      employee.isActive
+                          ? 'Khóa tài khoản chưa được hỗ trợ'
+                          : 'Mở khóa chưa được hỗ trợ',
+                    ),
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
                 ),
               ],
             ),

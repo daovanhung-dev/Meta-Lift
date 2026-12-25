@@ -33,7 +33,7 @@ class _SaleContractConfirmationScreenState
   final ImagePicker _picker = ImagePicker();
   Object? _record;
   XFile? _photo;
-  DateTime _signedAt = DateTime.now();
+  DateTime? _signedAt;
   String? _photoId;
   String? _error;
   String? _notice;
@@ -136,14 +136,14 @@ class _SaleContractConfirmationScreenState
   Future<void> _pickSignedAt() async {
     final date = await showDatePicker(
       context: context,
-      initialDate: _signedAt,
+      initialDate: _signedAt ?? DateTime.now(),
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
     );
     if (date == null || !mounted) return;
     final time = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(_signedAt),
+      initialTime: TimeOfDay.fromDateTime(_signedAt ?? DateTime.now()),
     );
     if (time == null || !mounted) return;
     setState(() {
@@ -159,6 +159,13 @@ class _SaleContractConfirmationScreenState
 
   Future<void> _confirm() async {
     final photoId = _photoId;
+    final signedAt = _signedAt;
+    if (signedAt == null) {
+      setState(
+        () => _error = 'Chọn ngày và giờ ký thực tế trước khi xác nhận.',
+      );
+      return;
+    }
     if (photoId == null) {
       setState(
         () => _error = 'Tải ít nhất một ảnh bằng chứng trước khi xác nhận.',
@@ -174,7 +181,7 @@ class _SaleContractConfirmationScreenState
         'sale.signing.confirm',
         pathParameters: {'recordId': widget.recordId},
         data: {
-          'signedAt': _signedAt.toUtc().toIso8601String(),
+          'signedAt': signedAt.toUtc().toIso8601String(),
           'photoIds': [photoId],
         },
       );
@@ -190,117 +197,233 @@ class _SaleContractConfirmationScreenState
   }
 
   @override
-  Widget build(BuildContext context) => MetaLiftPage(
-    title: 'Xác nhận ký hợp đồng',
-    subtitle: 'Nhật ký ký ${widget.recordId}',
-    children: [
-      const WorkspaceScreenIdBadge(screenId: 'S05'),
-      const SizedBox(height: 12),
-      if (_loading)
-        const MetaLiftLoadingState()
-      else if (_error != null && _record == null)
-        MetaLiftNotice(
-          title: 'Không tải được hợp đồng',
-          message: _error!,
-          kind: MetaLiftStatusKind.error,
-        )
-      else ...[
-        if (_record is Map)
-          WorkspaceRecordCard(data: Map<String, Object?>.from(_record as Map)),
-        const SizedBox(height: 12),
-        MetaLiftCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const MetaLiftSectionTitle('Ngày ký thực tế'),
-              OutlinedButton.icon(
-                onPressed: _pickSignedAt,
-                icon: const Icon(Icons.event_outlined),
-                label: Text(
-                  '${_signedAt.day.toString().padLeft(2, '0')}/'
-                  '${_signedAt.month.toString().padLeft(2, '0')}/'
-                  '${_signedAt.year}  '
-                  '${_signedAt.hour.toString().padLeft(2, '0')}:'
-                  '${_signedAt.minute.toString().padLeft(2, '0')}',
-                ),
-              ),
-              const SizedBox(height: 16),
-              const MetaLiftSectionTitle('Ảnh ký hợp đồng'),
-              if (_photo != null)
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: Image.file(
-                    File(_photo!.path),
-                    height: 180,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                  ),
-                )
-              else
-                Container(
-                  height: 120,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: MetaLiftDesignTokens.surfaceLow,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: MetaLiftDesignTokens.border),
-                  ),
-                  child: const Icon(Icons.photo_camera_outlined, size: 34),
-                ),
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                onPressed: _busy ? null : _capturePhoto,
-                icon: const Icon(Icons.camera_alt_outlined),
-                label: Text(_photo == null ? 'Chụp ảnh ký' : 'Chụp lại ảnh'),
-              ),
-              if (_photo != null) ...[
-                const SizedBox(height: 8),
-                MetaLiftPrimaryButton(
-                  label: _photoId == null ? 'Tải ảnh lên' : 'Tải ảnh khác',
-                  icon: Icons.cloud_upload_outlined,
-                  isBusy: _busy,
-                  onPressed: _uploadPhoto,
-                ),
-              ],
-              if (_photoId != null) ...[
-                const SizedBox(height: 10),
-                MetaLiftStatusBadge(
-                  label: 'Đã tải ảnh • $_photoId',
-                  kind: MetaLiftStatusKind.success,
-                ),
-              ],
-            ],
+  Widget build(BuildContext context) {
+    final record = WorkspaceData.asMap(_record);
+    final status = WorkspaceData.firstValue(record, const ['status']);
+    final isConfirmed =
+        status.toUpperCase() == 'CONFIRMED' || status.toUpperCase() == 'SIGNED';
+    final readyToConfirm = _signedAt != null && _photoId != null && !_busy;
+    return MetaLiftPage(
+      title: 'Xác nhận ký hợp đồng',
+      subtitle: 'Kiểm tra thời điểm và ảnh bằng chứng.',
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+          child: MetaLiftPrimaryButton(
+            label: isConfirmed ? 'Đã xác nhận ký' : 'Xác nhận đã ký',
+            icon: Icons.verified_outlined,
+            isBusy: _busy,
+            onPressed: readyToConfirm ? _confirm : null,
           ),
         ),
+      ),
+      children: [
+        WorkspaceHeroCard(
+          eyebrow: 'Hồ sơ ký hợp đồng',
+          title:
+              WorkspaceData.firstValue(record, const [
+                'customerName',
+                'fullName',
+                'projectName',
+                'contractName',
+              ]).isEmpty
+              ? 'Hợp đồng'
+              : WorkspaceData.firstValue(record, const [
+                  'customerName',
+                  'fullName',
+                  'projectName',
+                  'contractName',
+                ]),
+          message: WorkspaceData.firstValue(record, const [
+            'contractValue',
+            'plannedDate',
+          ]),
+          status: status.isEmpty ? null : status,
+        ),
         const SizedBox(height: 12),
-        const MetaLiftNotice(
-          title: 'Tệp PDF',
-          message: 'Backend hiện chỉ hỗ trợ upload ảnh JPEG, PNG hoặc WebP cho nhật ký ký. Chưa có endpoint PDF.',
-          kind: MetaLiftStatusKind.warning,
-          icon: Icons.picture_as_pdf_outlined,
-        ),
-        const SizedBox(height: 14),
-        MetaLiftPrimaryButton(
-          label: 'Xác nhận đã ký',
-          icon: Icons.verified_outlined,
-          isBusy: _busy,
-          onPressed: _confirm,
-        ),
-        if (_notice != null) ...[
-          const SizedBox(height: 10),
-          MetaLiftNotice(title: 'Trạng thái', message: _notice!),
-        ],
-        if (_error != null) ...[
-          const SizedBox(height: 10),
+        if (_loading)
+          const MetaLiftLoadingState()
+        else if (_error != null && _record == null)
           MetaLiftNotice(
-            title: 'Chưa hoàn tất',
+            title: 'Không tải được hợp đồng',
             message: _error!,
             kind: MetaLiftStatusKind.error,
+          )
+        else ...[
+          if (record.isNotEmpty) WorkspaceRecordCard(data: record),
+          const SizedBox(height: 12),
+          _SigningStepCard(
+            signedAt: _signedAt,
+            photoUploaded: _photoId != null,
+            isConfirmed: isConfirmed,
           ),
+          const SizedBox(height: 12),
+          MetaLiftCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const MetaLiftSectionTitle('Ngày ký thực tế'),
+                OutlinedButton.icon(
+                  onPressed: _busy || isConfirmed ? null : _pickSignedAt,
+                  icon: const Icon(Icons.event_outlined),
+                  label: Text(
+                    _signedAt == null
+                        ? 'Chọn ngày và giờ ký'
+                        : '${_signedAt!.day.toString().padLeft(2, '0')}/'
+                              '${_signedAt!.month.toString().padLeft(2, '0')}/'
+                              '${_signedAt!.year}  '
+                              '${_signedAt!.hour.toString().padLeft(2, '0')}:'
+                              '${_signedAt!.minute.toString().padLeft(2, '0')}',
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const MetaLiftSectionTitle('Ảnh ký hợp đồng'),
+                if (_photo != null)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: Image.file(
+                      File(_photo!.path),
+                      height: 180,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    ),
+                  )
+                else
+                  Container(
+                    height: 120,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: MetaLiftDesignTokens.surfaceLow,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: MetaLiftDesignTokens.border),
+                    ),
+                    child: const Icon(Icons.photo_camera_outlined, size: 34),
+                  ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: _busy || isConfirmed ? null : _capturePhoto,
+                  icon: const Icon(Icons.camera_alt_outlined),
+                  label: Text(_photo == null ? 'Chụp ảnh ký' : 'Chụp lại ảnh'),
+                ),
+                if (_photo != null) ...[
+                  const SizedBox(height: 8),
+                  MetaLiftPrimaryButton(
+                    label: _photoId == null ? 'Tải ảnh lên' : 'Tải ảnh khác',
+                    icon: Icons.cloud_upload_outlined,
+                    isBusy: _busy,
+                    onPressed: isConfirmed ? null : _uploadPhoto,
+                  ),
+                ],
+                if (_photoId != null) ...[
+                  const SizedBox(height: 10),
+                  const MetaLiftStatusBadge(
+                    label: 'Ảnh đã được máy chủ lưu',
+                    kind: MetaLiftStatusKind.success,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          const MetaLiftNotice(
+            title: 'Tệp PDF',
+            message: 'Backend hỗ trợ ảnh JPEG, PNG hoặc WebP cho nhật ký ký. Upload PDF chưa được hỗ trợ.',
+            kind: MetaLiftStatusKind.warning,
+            icon: Icons.picture_as_pdf_outlined,
+          ),
+          if (_notice != null) ...[
+            const SizedBox(height: 10),
+            MetaLiftNotice(title: 'Trạng thái', message: _notice!),
+          ],
+          if (_error != null) ...[
+            const SizedBox(height: 10),
+            MetaLiftNotice(
+              title: 'Chưa hoàn tất',
+              message: _error!,
+              kind: MetaLiftStatusKind.error,
+            ),
+          ],
         ],
       ],
-    ],
+    );
+  }
+}
+
+class _SigningStepCard extends StatelessWidget {
+  const _SigningStepCard({
+    required this.signedAt,
+    required this.photoUploaded,
+    required this.isConfirmed,
+  });
+
+  final DateTime? signedAt;
+  final bool photoUploaded;
+  final bool isConfirmed;
+
+  @override
+  Widget build(BuildContext context) => MetaLiftCard(
+    padding: const EdgeInsets.all(13),
+    child: Row(
+      children: [
+        _SigningStep(
+          label: 'Thời điểm',
+          complete: signedAt != null,
+          current: signedAt == null,
+        ),
+        const Expanded(child: Divider()),
+        _SigningStep(
+          label: 'Ảnh',
+          complete: photoUploaded,
+          current: signedAt != null && !photoUploaded,
+        ),
+        const Expanded(child: Divider()),
+        _SigningStep(
+          label: 'Xác nhận',
+          complete: isConfirmed,
+          current: photoUploaded && !isConfirmed,
+        ),
+      ],
+    ),
   );
+}
+
+class _SigningStep extends StatelessWidget {
+  const _SigningStep({
+    required this.label,
+    required this.complete,
+    required this.current,
+  });
+
+  final String label;
+  final bool complete;
+  final bool current;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = complete || current
+        ? MetaLiftDesignTokens.gold
+        : MetaLiftDesignTokens.secondaryText;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          complete ? Icons.check_circle_rounded : Icons.circle_outlined,
+          color: color,
+          size: 20,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          style: TextStyle(
+            color: color,
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Bàn giao dự án dùng danh sách và yêu cầu bàn giao có thật.

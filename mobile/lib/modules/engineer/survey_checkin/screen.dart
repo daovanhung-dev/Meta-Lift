@@ -28,7 +28,7 @@ class EngineerSurveyCheckinScreen extends StatefulWidget {
 class _EngineerSurveyCheckinScreenState
     extends State<EngineerSurveyCheckinScreen> {
   final _notesController = TextEditingController();
-  final _measurementsController = TextEditingController();
+  final List<_MeasurementDraft> _measurements = [];
   bool _busy = false;
   bool _loadingSchedule = true;
   String? _siteVisitId;
@@ -46,7 +46,9 @@ class _EngineerSurveyCheckinScreenState
   @override
   void dispose() {
     _notesController.dispose();
-    _measurementsController.dispose();
+    for (final measurement in _measurements) {
+      measurement.dispose();
+    }
     super.dispose();
   }
 
@@ -87,16 +89,17 @@ class _EngineerSurveyCheckinScreenState
           final latestLocation = visit['latestLocationCheck'];
           if (latestLocation is Map) _locationResult = latestLocation;
           if (measurements is List) {
-            _measurementsController.text = measurements
-                .map(WorkspaceData.asMap)
-                .where((measurement) => measurement.isNotEmpty)
-                .map(
-                  (measurement) =>
-                      '${measurement['name'] ?? ''} | '
-                      '${measurement['value'] ?? ''} | '
-                      '${measurement['unit'] ?? ''}',
-                )
-                .join('\n');
+            for (final draft in _measurements) {
+              draft.dispose();
+            }
+            _measurements
+              ..clear()
+              ..addAll(
+                measurements
+                    .map(WorkspaceData.asMap)
+                    .where((measurement) => measurement.isNotEmpty)
+                    .map(_MeasurementDraft.fromMap),
+              );
           }
           _notesController.text = WorkspaceData.firstValue(condition, const [
             'conditionNotes',
@@ -230,24 +233,23 @@ class _EngineerSurveyCheckinScreenState
     }
     final measurements = <Map<String, Object?>>[];
     var invalidMeasurement = false;
-    for (final line in _measurementsController.text.split('\n')) {
-      if (line.trim().isEmpty) continue;
-      final parts = line.split('|').map((part) => part.trim()).toList();
-      final value = parts.length == 3 ? num.tryParse(parts[1]) : null;
-      if (parts.length != 3 ||
-          parts[0].isEmpty ||
-          parts[2].isEmpty ||
-          value == null) {
+    for (final draft in _measurements) {
+      final name = draft.name.text.trim();
+      final valueText = draft.value.text.trim();
+      final unit = draft.unit.text.trim();
+      if (name.isEmpty && valueText.isEmpty && unit.isEmpty) continue;
+      final value = num.tryParse(valueText);
+      if (name.isEmpty || unit.isEmpty || value == null) {
         invalidMeasurement = true;
         break;
       }
-      measurements.add({'name': parts[0], 'value': value, 'unit': parts[2]});
+      measurements.add({'name': name, 'value': value, 'unit': unit});
     }
     if (measurements.isEmpty ||
         invalidMeasurement ||
         _notesController.text.trim().isEmpty) {
       setState(() {
-        _notice = 'Nhập từng thông số theo dòng: Tên | Giá trị | Đơn vị, cùng hiện trạng.';
+        _notice = 'Thêm ít nhất một số đo và điền tên, giá trị, đơn vị cùng hiện trạng.';
       });
       return;
     }
@@ -281,16 +283,39 @@ class _EngineerSurveyCheckinScreenState
     final distance = WorkspaceData.firstValue(location, const [
       'distanceMeters',
     ]);
+    final siteTitle = WorkspaceData.firstValue(site, const [
+      'address',
+      'siteName',
+    ]);
     return MetaLiftPage(
       title: 'Check-in và khảo sát',
       subtitle: purpose.isEmpty
           ? 'Lịch ${widget.scheduleId}'
           : '${WorkspaceData.humanizeValue(purpose)} • ${widget.scheduleId}',
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+          child: MetaLiftPrimaryButton(
+            label: 'Lưu hiện trạng',
+            icon: Icons.save_outlined,
+            isBusy: _busy,
+            onPressed: _siteVisitId == null ? null : _saveCondition,
+          ),
+        ),
+      ),
       children: [
         if (_loadingSchedule)
           const MetaLiftLoadingState(label: 'Đang tải lịch…'),
-        const WorkspaceScreenIdBadge(screenId: 'E04'),
-        const SizedBox(height: 12),
+        WorkspaceHeroCard(
+          eyebrow: 'Khảo sát công trình',
+          title: siteTitle.isEmpty ? 'Thông tin khảo sát' : siteTitle,
+          message: purpose.isEmpty
+              ? 'Lịch ${widget.scheduleId}'
+              : WorkspaceData.humanizeValue(purpose),
+          status: reviewStatus.isEmpty ? null : reviewStatus,
+        ),
+        const SizedBox(height: 14),
         if (schedule.isNotEmpty)
           MetaLiftCard(
             child: Column(
@@ -360,12 +385,33 @@ class _EngineerSurveyCheckinScreenState
         ),
         const SizedBox(height: 14),
         const MetaLiftSectionTitle('Số đo và hiện trạng'),
-        MetaLiftTextField(
-          controller: _measurementsController,
-          label: 'Số đo',
-          hint: 'Mỗi dòng: Tên | Giá trị | Đơn vị (ví dụ: Hố pit | 1400 | mm)',
-          maxLines: 3,
+        const SizedBox(height: 8),
+        if (_measurements.isEmpty)
+          const MetaLiftCard(
+            child: Text(
+              'Chưa có số đo. Thêm từng hạng mục theo yêu cầu khảo sát.',
+              style: TextStyle(color: Color(0xFF68686D), fontSize: 12),
+            ),
+          )
+        else
+          for (var index = 0; index < _measurements.length; index++) ...[
+            _MeasurementFields(
+              draft: _measurements[index],
+              index: index,
+              onRemove: () => setState(() {
+                _measurements.removeAt(index).dispose();
+              }),
+            ),
+            const SizedBox(height: 8),
+          ],
+        OutlinedButton.icon(
+          onPressed: _loadingSchedule || _busy
+              ? null
+              : () => setState(() => _measurements.add(_MeasurementDraft())),
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('Thêm số đo'),
         ),
+        const SizedBox(height: 10),
         const SizedBox(height: 10),
         MetaLiftTextField(
           controller: _notesController,
@@ -378,13 +424,6 @@ class _EngineerSurveyCheckinScreenState
           message: 'Backend hiện chưa đăng ký API upload ảnh khảo sát. Form không gắn ảnh cục bộ vào hồ sơ.',
           kind: MetaLiftStatusKind.warning,
           icon: Icons.photo_camera_outlined,
-        ),
-        const SizedBox(height: 12),
-        MetaLiftPrimaryButton(
-          label: 'Lưu hiện trạng',
-          icon: Icons.save_outlined,
-          isBusy: _busy,
-          onPressed: _saveCondition,
         ),
         if (_notice != null) ...[
           const SizedBox(height: 12),
@@ -409,6 +448,87 @@ class _EngineerSurveyCheckinScreenState
       ],
     );
   }
+}
+
+class _MeasurementDraft {
+  _MeasurementDraft({String name = '', String value = '', String unit = ''})
+    : name = TextEditingController(text: name),
+      value = TextEditingController(text: value),
+      unit = TextEditingController(text: unit);
+
+  factory _MeasurementDraft.fromMap(Map<String, Object?> value) =>
+      _MeasurementDraft(
+        name: WorkspaceData.firstValue(value, const ['name']),
+        value: WorkspaceData.firstValue(value, const ['value']),
+        unit: WorkspaceData.firstValue(value, const ['unit']),
+      );
+
+  final TextEditingController name;
+  final TextEditingController value;
+  final TextEditingController unit;
+
+  void dispose() {
+    name.dispose();
+    value.dispose();
+    unit.dispose();
+  }
+}
+
+class _MeasurementFields extends StatelessWidget {
+  const _MeasurementFields({
+    required this.draft,
+    required this.index,
+    required this.onRemove,
+  });
+
+  final _MeasurementDraft draft;
+  final int index;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) => MetaLiftCard(
+    padding: const EdgeInsets.fromLTRB(12, 8, 8, 12),
+    child: Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Số đo ${index + 1}',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Xóa số đo',
+              onPressed: onRemove,
+              icon: const Icon(Icons.close_rounded),
+              visualDensity: VisualDensity.compact,
+            ),
+          ],
+        ),
+        MetaLiftTextField(controller: draft.name, label: 'Hạng mục'),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: MetaLiftTextField(
+                controller: draft.value,
+                label: 'Giá trị',
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: MetaLiftTextField(controller: draft.unit, label: 'Đơn vị'),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
 }
 
 /// Kế hoạch, thỏa thuận, checklist và milestone lắp đặt theo API Engineer.

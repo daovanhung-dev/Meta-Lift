@@ -34,40 +34,30 @@ class SaleCrmDetailScreen extends StatelessWidget {
     endpointKey: 'sale.lead.detail',
     pathParameters: {'leadId': leadId},
     action: WorkspaceFormAction(
-      label: 'Ghi nhận hội thoại',
+      label: 'Ghi chú cuộc gọi',
       endpointKey: 'sale.conversation.create',
       pathParameters: {'leadId': leadId},
-      fields: [
-        const WorkspaceFormField(
-          keyName: 'kind',
-          label: 'Loại: CALL hoặc MESSAGE',
-          required: true,
-          initialValue: 'MESSAGE',
-        ),
-        const WorkspaceFormField(
-          keyName: 'channel',
-          label: 'Kênh (SMS, ZALO, PHONE hoặc IN_APP_CALL)',
-          required: true,
-          initialValue: 'SMS',
-        ),
-        WorkspaceFormField(
-          keyName: 'occurredAt',
-          label: 'Thời điểm ISO 8601',
-          required: true,
-          initialValue: DateTime.now().toUtc().toIso8601String(),
-        ),
-        const WorkspaceFormField(
-          keyName: 'contentText',
-          label: 'Nội dung ghi nhận',
-          multiline: true,
-        ),
-      ],
       dataOverrides: const {
+        'kind': 'CALL',
+        'channel': 'PHONE',
         'audioRef': null,
         'consentCaptured': false,
         'consentedAt': null,
       },
-      notice: 'API này lưu bằng chứng chăm sóc và đưa phân tích vào xử lý nền; không gửi tin nhắn trực tiếp.',
+      mapValues: (values) => {
+        ...values,
+        'occurredAt': DateTime.now().toUtc().toIso8601String(),
+      },
+      fields: const [
+        WorkspaceFormField(
+          keyName: 'contentText',
+          label: 'Ghi chú sau cuộc gọi',
+          multiline: true,
+          hint: 'Ghi lại nhu cầu và bước tiếp theo đã trao đổi.',
+        ),
+      ],
+      notice:
+          'Lưu bằng chứng cuộc gọi, không tự thực hiện cuộc gọi hoặc ghi âm.',
     ),
     footerWidgets: [
       const SizedBox(height: 12),

@@ -101,12 +101,48 @@ class _SharedAiConversationAnalysisScreenState
   @override
   Widget build(BuildContext context) {
     final insights = _data is Map ? (_data as Map)['insights'] : null;
-    final rows = widget.controller.rows(insights);
+    final care = _data is Map ? (_data as Map)['care'] : null;
+    final insightRows = widget.controller.rows(insights);
+    final careRows = widget.controller.rows(care);
+    final rows = [...insightRows, ...careRows];
+    final latest = insightRows.isNotEmpty
+        ? insightRows.first
+        : careRows.isNotEmpty
+        ? careRows.first
+        : const <String, Object?>{};
+    final transcript = WorkspaceData.firstValue(latest, const [
+      'transcriptText',
+      'contentText',
+      'contentPreview',
+    ]);
+    final audioRef = rows
+        .map((row) => WorkspaceData.firstValue(row, const ['audioRef']))
+        .firstWhere((value) => value.isNotEmpty, orElse: () => '');
     return MetaLiftPage(
       title: 'Phân tích hội thoại AI',
       subtitle: 'Lead ${widget.leadId}',
       children: [
-        const WorkspaceScreenIdBadge(screenId: 'S11'),
+        WorkspaceHeroCard(
+          eyebrow: 'Phân tích chăm sóc',
+          title:
+              WorkspaceData.firstValue(latest, const [
+                'potential',
+                'subjectType',
+              ]).isEmpty
+              ? 'Hồ sơ hội thoại'
+              : WorkspaceData.humanizeValue(
+                  WorkspaceData.firstValue(latest, const [
+                    'potential',
+                    'subjectType',
+                  ]),
+                ),
+          message: WorkspaceData.firstValue(latest, const [
+            'sentiment',
+            'summary',
+            'recommendation',
+          ]),
+          status: WorkspaceData.firstValue(latest, const ['status']),
+        ),
         const SizedBox(height: 12),
         const MetaLiftNotice(
           title: 'Hỗ trợ quyết định',
@@ -128,24 +164,104 @@ class _SharedAiConversationAnalysisScreenState
             message: 'Chưa có insight hoặc bằng chứng phân tích được trả về cho Lead này.',
             icon: Icons.auto_awesome_outlined,
           )
-        else
+        else ...[
+          if (latest.isNotEmpty) ...[
+            const MetaLiftSectionTitle('Điểm và cảm nhận'),
+            const SizedBox(height: 8),
+            _InsightSummaryCard(data: latest),
+          ],
+          if (audioRef.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            _AnalysisAudioCard(
+              isPlaying: _playing,
+              onTap: _playing ? _player.pause : () => _playAudio(audioRef),
+            ),
+          ],
+          if (transcript.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            MetaLiftCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const MetaLiftSectionTitle('Nội dung hội thoại'),
+                  const SizedBox(height: 8),
+                  Text(transcript, style: const TextStyle(height: 1.5)),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 18),
+          MetaLiftSectionTitle(
+            insightRows.isNotEmpty
+                ? 'Phân tích theo lần ghi nhận'
+                : 'Đánh giá chăm sóc',
+          ),
+          const SizedBox(height: 8),
           for (final row in rows) ...[
             WorkspaceRecordCard(data: row),
-            const SizedBox(height: 10),
-            if (WorkspaceData.firstValue(row, const ['audioRef']).isNotEmpty)
-              OutlinedButton.icon(
-                onPressed: _playing
-                    ? _player.pause
-                    : () => _playAudio(
-                        WorkspaceData.firstValue(row, const ['audioRef']),
-                      ),
-                icon: Icon(
-                  _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                ),
-                label: Text(_playing ? 'Tạm dừng ghi âm' : 'Phát ghi âm'),
-              ),
+            const SizedBox(height: 9),
           ],
+        ],
       ],
     );
   }
+}
+
+class _InsightSummaryCard extends StatelessWidget {
+  const _InsightSummaryCard({required this.data});
+
+  final Map<String, Object?> data;
+
+  @override
+  Widget build(BuildContext context) {
+    final fields = WorkspaceData.visibleScalarFields(data);
+    return WorkspaceSummaryCard(fields: fields);
+  }
+}
+
+class _AnalysisAudioCard extends StatelessWidget {
+  const _AnalysisAudioCard({required this.isPlaying, required this.onTap});
+
+  final bool isPlaying;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => MetaLiftCard(
+    color: const Color(0xFF18181A),
+    child: Row(
+      children: [
+        const Icon(
+          Icons.graphic_eq_rounded,
+          color: Color(0xFFE5B84B),
+          size: 26,
+        ),
+        const SizedBox(width: 11),
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Bản ghi hội thoại',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              SizedBox(height: 3),
+              Text(
+                'Media được cấp quyền từ máy chủ',
+                style: TextStyle(color: Color(0xFFB9B9BE), fontSize: 11),
+              ),
+            ],
+          ),
+        ),
+        IconButton.filledTonal(
+          onPressed: onTap,
+          icon: Icon(
+            isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+          ),
+        ),
+      ],
+    ),
+  );
 }

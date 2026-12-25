@@ -27,7 +27,6 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
   final _reasonController = TextEditingController();
   AdminAssignmentPageData? _data;
   String? _selectedTechnicianId;
-  DateTime? _localSurveyAt;
   String? _error;
   bool _loading = true;
   bool _submitting = false;
@@ -66,40 +65,6 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
         setState(() => _loading = false);
       }
     }
-  }
-
-  Future<void> _chooseSurveyDate() async {
-    final now = DateTime.now();
-    final firstDate = DateTime(now.year, now.month, now.day);
-    final date = await showDatePicker(
-      context: context,
-      initialDate: _localSurveyAt ?? now.add(const Duration(days: 1)),
-      firstDate: firstDate,
-      lastDate: now.add(const Duration(days: 365)),
-      helpText: 'Ngày đến đo đạc',
-    );
-    if (date == null || !mounted) {
-      return;
-    }
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(
-        _localSurveyAt ?? DateTime(date.year, date.month, date.day, 9),
-      ),
-      helpText: 'Giờ khảo sát',
-    );
-    if (time == null || !mounted) {
-      return;
-    }
-    setState(() {
-      _localSurveyAt = DateTime(
-        date.year,
-        date.month,
-        date.day,
-        time.hour,
-        time.minute,
-      );
-    });
   }
 
   Future<void> _submit() async {
@@ -164,152 +129,161 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
     final alreadyAssigned =
         request?.activeTechnicianId != null &&
         _selectedTechnicianId == request?.activeTechnicianId;
-    return AdminPageContainer(
-      children: [
-        AdminDetailHeader(
-          onBack: () => context.pop(),
-          trailing: request == null
-              ? null
-              : Text(
-                  _shortId(request.projectId),
-                  style: const TextStyle(
-                    color: Color(0xFF9A6800),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
+    return Scaffold(
+      backgroundColor: AdminDesignColors.background,
+      body: AdminPageContainer(
+        children: [
+          AdminDetailHeader(
+            onBack: () => context.pop(),
+            trailing: request == null
+                ? null
+                : Text(
+                    _shortId(request.projectId),
+                    style: const TextStyle(
+                      color: Color(0xFF9A6800),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-        ),
-        const SizedBox(height: 12),
-        const Text(
-          'Phân công kỹ thuật',
-          style: TextStyle(
-            color: AdminDesignColors.text,
-            fontSize: 27,
-            fontWeight: FontWeight.w700,
           ),
-        ),
-        const SizedBox(height: 12),
-        if (_loading && data == null)
-          const AdminStateMessage(
-            message: 'Đang tải hồ sơ bàn giao…',
-            isLoading: true,
-          )
-        else if (_error != null && data == null)
-          AdminStateMessage(message: _error!, onRetry: _load)
-        else if (data != null && request != null) ...[
-          _AssignmentProjectCard(
-            request: request,
-            phone: phone,
-            serviceName: serviceName,
-            notes: notes,
+          const SizedBox(height: 12),
+          const Text(
+            'Phân công kỹ thuật',
+            style: TextStyle(
+              color: AdminDesignColors.text,
+              fontSize: 27,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-          const SizedBox(height: 20),
-          AdminSectionHeader(
-            title: 'Chọn kỹ thuật phụ trách',
-            trailing: '${data.technicians.length} người',
-          ),
-          const SizedBox(height: 9),
-          if (data.technicians.isEmpty)
+          const SizedBox(height: 12),
+          if (_loading && data == null)
             const AdminStateMessage(
-              message: 'Không có kỹ thuật đang hoạt động để chọn.',
+              message: 'Đang tải hồ sơ bàn giao…',
+              isLoading: true,
             )
-          else
-            for (final technician in data.technicians) ...[
-              _TechnicianChoiceCard(
-                technician: technician,
-                isSelected: technician.technicianId == _selectedTechnicianId,
-                onTap: () => setState(
-                  () => _selectedTechnicianId = technician.technicianId,
-                ),
-              ),
-              const SizedBox(height: 8),
-            ],
-          if (isReplacement) ...[
-            const SizedBox(height: 9),
-            TextField(
-              controller: _reasonController,
-              minLines: 2,
-              maxLines: 4,
-              decoration: InputDecoration(
-                labelText: 'Lý do thay đổi kỹ thuật *',
-                hintText: 'Nhập lý do để lưu vào lịch sử phân công',
-                filled: true,
-                fillColor: AdminDesignColors.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AdminDesignColors.border),
-                ),
-              ),
+          else if (_error != null && data == null)
+            AdminStateMessage(message: _error!, onRetry: _load)
+          else if (data != null && request != null) ...[
+            _AssignmentProjectCard(
+              request: request,
+              phone: phone,
+              serviceName: serviceName,
+              notes: notes,
             ),
-          ],
-          const SizedBox(height: 16),
-          const AdminSectionHeader(title: 'Hẹn lịch khảo sát đầu tiên'),
-          const SizedBox(height: 8),
-          AdminCard(
-            onTap: _chooseSurveyDate,
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.calendar_month_outlined,
-                  color: AdminDesignColors.text,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _localSurveyAt == null
-                            ? 'Chọn ngày và giờ'
-                            : adminFormatDate(
-                                _localSurveyAt!.toIso8601String(),
-                              ),
-                        style: const TextStyle(
-                          color: AdminDesignColors.text,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      const Text(
-                        'Ngày khảo sát chỉ là state tạm; API phân công chưa nhận thời gian này.',
-                        style: TextStyle(
-                          color: AdminDesignColors.secondaryText,
-                          fontSize: 11,
-                          height: 1.3,
-                        ),
-                      ),
-                    ],
+            const SizedBox(height: 20),
+            AdminSectionHeader(
+              title: 'Chọn kỹ thuật phụ trách',
+              trailing: '${data.technicians.length} người',
+            ),
+            const SizedBox(height: 9),
+            if (data.technicians.isEmpty)
+              const AdminStateMessage(
+                message: 'Không có kỹ thuật đang hoạt động để chọn.',
+              )
+            else
+              for (final technician in data.technicians) ...[
+                _TechnicianChoiceCard(
+                  technician: technician,
+                  isSelected: technician.technicianId == _selectedTechnicianId,
+                  onTap: () => setState(
+                    () => _selectedTechnicianId = technician.technicianId,
                   ),
                 ),
-                const Icon(
-                  Icons.chevron_right,
-                  color: AdminDesignColors.secondaryText,
-                ),
+                const SizedBox(height: 8),
               ],
-            ),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 10),
-            Text(
-              _error!,
-              style: const TextStyle(
-                color: AdminDesignColors.danger,
-                fontSize: 12,
+            if (isReplacement) ...[
+              const SizedBox(height: 9),
+              TextField(
+                controller: _reasonController,
+                minLines: 2,
+                maxLines: 4,
+                decoration: InputDecoration(
+                  labelText: 'Lý do thay đổi kỹ thuật *',
+                  hintText: 'Nhập lý do để lưu vào lịch sử phân công',
+                  filled: true,
+                  fillColor: AdminDesignColors.surface,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(
+                      color: AdminDesignColors.border,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 16),
+            const AdminSectionHeader(title: 'Lịch khảo sát đầu tiên'),
+            const SizedBox(height: 8),
+            const AdminCard(
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.lock_outline_rounded,
+                    color: AdminDesignColors.secondaryText,
+                  ),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Đặt lịch khảo sát',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        Text(
+                          'API phân công chưa nhận thời gian khảo sát.',
+                          style: TextStyle(
+                            color: AdminDesignColors.secondaryText,
+                            fontSize: 11,
+                            height: 1.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.lock_outline_rounded, size: 17),
+                ],
               ),
             ),
+            if (_error != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                _error!,
+                style: const TextStyle(
+                  color: AdminDesignColors.danger,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+            const SizedBox(height: 14),
           ],
-          const SizedBox(height: 14),
-          AdminPrimaryButton(
-            label: isReplacement
-                ? 'Xác nhận thay đổi kỹ thuật'
-                : 'Xác nhận phân công',
-            onPressed: alreadyAssigned ? null : _submit,
-            icon: Icons.check_circle_outline,
-            isLoading: _submitting,
-          ),
-          const SizedBox(height: 6),
         ],
-      ],
+      ),
+      bottomNavigationBar: data == null || request == null
+          ? null
+          : SafeArea(
+              top: false,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                decoration: const BoxDecoration(
+                  color: AdminDesignColors.surface,
+                  border: Border(
+                    top: BorderSide(color: AdminDesignColors.border),
+                  ),
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 568),
+                  child: AdminPrimaryButton(
+                    label: isReplacement
+                        ? 'Xác nhận thay đổi kỹ thuật'
+                        : 'Xác nhận phân công',
+                    onPressed: alreadyAssigned ? null : _submit,
+                    icon: Icons.check_circle_outline,
+                    isLoading: _submitting,
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }

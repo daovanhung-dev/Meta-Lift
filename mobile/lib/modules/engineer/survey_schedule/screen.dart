@@ -21,6 +21,7 @@ class EngineerSurveyScheduleScreen extends StatelessWidget {
     title: 'Lên lịch khảo sát',
     subtitle: 'Project $projectId',
     screenId: 'E07',
+    stickyAction: true,
     endpointKey: 'engineer.visit.schedules',
     pathParameters: {'projectId': projectId},
     queryParameters: const {'page': 1, 'pageSize': 100},
@@ -41,15 +42,20 @@ class EngineerSurveyScheduleScreen extends StatelessWidget {
         ),
         WorkspaceFormField(
           keyName: 'scheduledAt',
-          label: 'Ngày giờ ISO 8601',
-          hint: '2026-12-28T09:00:00+07:00',
+          label: 'Ngày và giờ khảo sát',
+          dateTime: true,
           required: true,
         ),
         WorkspaceFormField(
           keyName: 'purpose',
-          label: 'INITIAL_SURVEY, PIT hoặc CONSTRUCTION_CHECK',
+          label: 'Loại khảo sát',
           required: true,
           initialValue: 'INITIAL_SURVEY',
+          options: [
+            ('INITIAL_SURVEY', 'Khảo sát ban đầu'),
+            ('PIT', 'Kiểm tra hố PIT'),
+            ('CONSTRUCTION_CHECK', 'Kiểm tra công trình'),
+          ],
         ),
       ],
       notice: 'Backend tạo chuỗi nhắc lịch; client không tự tạo nhắc ngoài máy chủ.',
@@ -79,6 +85,7 @@ class EngineerVisitScheduleDetailScreen extends StatelessWidget {
     title: 'Chi tiết lịch khảo sát',
     subtitle: 'Lịch $scheduleId',
     screenId: 'E07',
+    stickyAction: true,
     endpointKey: 'engineer.visit.schedule.detail',
     pathParameters: {'scheduleId': scheduleId},
     action: WorkspaceFormAction(
@@ -89,9 +96,10 @@ class EngineerVisitScheduleDetailScreen extends StatelessWidget {
       fields: const [
         WorkspaceFormField(
           keyName: 'requestedAction',
-          label: 'RESCHEDULE hoặc CANCEL',
+          label: 'Yêu cầu',
           required: true,
           initialValue: 'RESCHEDULE',
+          options: [('RESCHEDULE', 'Đổi lịch'), ('CANCEL', 'Hủy lịch')],
         ),
         WorkspaceFormField(
           keyName: 'reason',
@@ -101,8 +109,8 @@ class EngineerVisitScheduleDetailScreen extends StatelessWidget {
         ),
         WorkspaceFormField(
           keyName: 'requestedDateTime',
-          label: 'Ngày giờ mới (khi RESCHEDULE)',
-          hint: '2027-01-15T09:00:00+07:00',
+          label: 'Ngày và giờ mới (khi đổi lịch)',
+          dateTime: true,
         ),
       ],
       notice:

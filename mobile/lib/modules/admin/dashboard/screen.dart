@@ -106,6 +106,20 @@ class _AdminOverviewScreenState extends State<AdminOverviewScreen> {
           const AdminSectionHeader(title: 'Tình hình vận hành'),
           const SizedBox(height: 10),
           _OverviewMetricGrid(overview: overview),
+          const SizedBox(height: 20),
+          const AdminSectionHeader(title: 'Cảnh báo và yêu cầu'),
+          const SizedBox(height: 9),
+          _OverviewAttentionCard(
+            title: 'Yêu cầu đổi hoặc hủy lịch',
+            count: overview.pendingScheduleChanges,
+            icon: Icons.event_busy_outlined,
+          ),
+          const SizedBox(height: 8),
+          _OverviewAttentionCard(
+            title: 'Vị trí GPS chờ xét duyệt',
+            count: overview.pendingLocationReviews,
+            icon: Icons.location_searching_outlined,
+          ),
           const SizedBox(height: 22),
           const AdminSectionHeader(title: 'Lối tắt'),
           const SizedBox(height: 10),
@@ -257,6 +271,11 @@ class _OverviewMetricGrid extends StatelessWidget {
     final metrics = [
       _MetricData('Dự án đang chạy', overview.activeProjects, Icons.apartment),
       _MetricData(
+        'Yêu cầu hợp đồng chờ',
+        overview.pendingContractRequests,
+        Icons.description_outlined,
+      ),
+      _MetricData(
         'Chờ giao kỹ thuật',
         overview.pendingProjectRequests,
         Icons.assignment_ind_outlined,
@@ -265,11 +284,6 @@ class _OverviewMetricGrid extends StatelessWidget {
         'Lịch khảo sát quá hạn',
         overview.overdueProjects,
         Icons.event_busy_outlined,
-      ),
-      _MetricData(
-        'Thông báo chưa đọc',
-        overview.unreadNotifications,
-        Icons.notifications_none,
       ),
     ];
     return LayoutBuilder(
@@ -291,6 +305,39 @@ class _OverviewMetricGrid extends StatelessWidget {
       },
     );
   }
+}
+
+class _OverviewAttentionCard extends StatelessWidget {
+  const _OverviewAttentionCard({
+    required this.title,
+    required this.count,
+    required this.icon,
+  });
+
+  final String title;
+  final int count;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => AdminCard(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    child: Row(
+      children: [
+        Icon(icon, color: AdminDesignColors.gold),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+          ),
+        ),
+        AdminStatusBadge(
+          label: '$count',
+          kind: count > 0 ? AdminStatusKind.warning : AdminStatusKind.success,
+        ),
+      ],
+    ),
+  );
 }
 
 class _MetricData {

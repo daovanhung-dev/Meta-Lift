@@ -7,7 +7,7 @@ class SharedChatController extends RoleFeatureController {
   SharedChatController({required super.api});
 
   @override
-  Set<String> get readEndpointKeys => const {};
+  Set<String> get readEndpointKeys => const {'sale.lead.conversations'};
 
   @override
   Set<String> get writeEndpointKeys => const {'sale.conversation.create'};

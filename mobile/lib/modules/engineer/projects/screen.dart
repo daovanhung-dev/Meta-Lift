@@ -29,6 +29,33 @@ class EngineerProjectListScreen extends StatelessWidget {
   );
 }
 
+/// Chọn công trình được giao trước khi mở kế hoạch lắp đặt.
+class EngineerInstallationPickerScreen extends StatelessWidget {
+  const EngineerInstallationPickerScreen({
+    required this.controller,
+    required this.onOpenProject,
+    super.key,
+  });
+
+  final EngineerProjectsController controller;
+  final ValueChanged<String> onOpenProject;
+
+  @override
+  Widget build(BuildContext context) => RoleFeatureScreen(
+    controller: controller,
+    title: 'Lắp đặt',
+    subtitle: 'Chọn công trình để xem tiến độ và checklist lắp đặt.',
+    screenId: 'E02',
+    endpointKey: 'engineer.projects',
+    queryParameters: const {'page': 1, 'pageSize': 100},
+    searchEnabled: true,
+    onOpenRecord: (row) {
+      final id = WorkspaceData.idFrom(row, 'projectId');
+      if (id.isNotEmpty) onOpenProject(id);
+    },
+  );
+}
+
 /// Chi tiết dự án kỹ thuật, cùng hành động đến lịch/lắp đặt.
 
 /// Chi tiết dự án kỹ thuật, cùng hành động đến lịch/lắp đặt.
@@ -53,25 +80,35 @@ class EngineerProjectDetailScreen extends StatelessWidget {
     screenId: 'E03',
     endpointKey: 'engineer.project.detail',
     pathParameters: {'projectId': projectId},
-    footerWidgets: [
-      const SizedBox(height: 12),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          OutlinedButton.icon(
-            onPressed: onSchedule,
-            icon: const Icon(Icons.calendar_month_outlined),
-            label: const Text('Lên lịch khảo sát'),
-          ),
-          OutlinedButton.icon(
-            onPressed: onInstallation,
-            icon: const Icon(Icons.checklist_rtl_rounded),
-            label: const Text('Lắp đặt'),
-          ),
-        ],
+    stickyFooter: SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: onSchedule,
+                icon: const Icon(Icons.calendar_month_outlined),
+                label: const Text('Lên lịch khảo sát'),
+              ),
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: onInstallation,
+                icon: const Icon(Icons.checklist_rtl_rounded),
+                label: const Text('Lắp đặt'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF18181A),
+                  foregroundColor: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-    ],
+    ),
   );
 }
 

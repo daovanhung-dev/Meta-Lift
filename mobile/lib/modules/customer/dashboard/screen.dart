@@ -7,10 +7,12 @@ class CustomerDashboardScreen extends StatelessWidget {
   const CustomerDashboardScreen({
     required this.controller,
     required this.onOpenProject,
+    required this.onOpenTechnician,
     super.key,
   });
   final CustomerDashboardController controller;
   final ValueChanged<String> onOpenProject;
+  final ValueChanged<String> onOpenTechnician;
 
   @override
   Widget build(BuildContext context) => RoleFeatureScreen(
@@ -27,6 +29,11 @@ class CustomerDashboardScreen extends StatelessWidget {
       final id = WorkspaceData.idFrom(row, 'projectId');
       if (id.isNotEmpty) onOpenProject(id);
     },
+    onSecondaryRecord: (row) {
+      final id = WorkspaceData.idFrom(row, 'projectId');
+      if (id.isNotEmpty) onOpenTechnician(id);
+    },
+    secondaryRecordLabel: 'Gọi / nhắn kỹ thuật',
   );
 }
 

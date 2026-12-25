@@ -178,6 +178,37 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
           unreadOnly: _unreadOnly,
           onChanged: (value) => setState(() => _unreadOnly = value),
         ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 7,
+          runSpacing: 7,
+          children: [
+            const ChoiceChip(
+              label: Text('Admin'),
+              selected: true,
+              onSelected: null,
+              avatar: Icon(Icons.shield_outlined, size: 15),
+            ),
+            for (final role in const ['Sale', 'Kỹ thuật', 'Khách hàng'])
+              ChoiceChip(
+                label: Text(role),
+                selected: false,
+                onSelected: null,
+                avatar: const Icon(Icons.lock_outline_rounded, size: 14),
+              ),
+          ],
+        ),
+        const Padding(
+          padding: EdgeInsets.only(top: 5, left: 3),
+          child: Text(
+            'Mỗi vai trò chỉ xem thông báo của tài khoản đó. Đăng nhập bằng vai trò tương ứng để mở hộp thư.',
+            style: TextStyle(
+              color: AdminDesignColors.secondaryText,
+              fontSize: 11,
+              height: 1.35,
+            ),
+          ),
+        ),
         if (_loading && _notifications.isEmpty)
           const AdminStateMessage(
             message: 'Đang tải thông báo…',

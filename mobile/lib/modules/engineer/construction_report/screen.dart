@@ -18,6 +18,7 @@ class EngineerOhCompletionReportScreen extends StatelessWidget {
     title: 'Báo cáo hoàn thiện OH',
     subtitle: 'SiteVisit $siteVisitId',
     screenId: 'E08',
+    stickyAction: true,
     endpointKey: 'engineer.site.visit.detail',
     pathParameters: {'siteVisitId': siteVisitId},
     action: WorkspaceFormAction(
@@ -28,7 +29,8 @@ class EngineerOhCompletionReportScreen extends StatelessWidget {
       fields: const [
         WorkspaceFormField(
           keyName: 'ohCompletedAt',
-          label: 'Thời điểm hoàn thiện ISO 8601',
+          label: 'Ngày và giờ hoàn thiện OH',
+          dateTime: true,
           required: true,
         ),
         WorkspaceFormField(

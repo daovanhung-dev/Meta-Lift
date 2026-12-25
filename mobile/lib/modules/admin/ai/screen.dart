@@ -28,9 +28,9 @@ class AdminAiScreen extends StatefulWidget {
 
 class _AdminAiScreenState extends State<AdminAiScreen> {
   AdminAiPageData? _data;
-  final Set<String> _localFeedback = {};
   String? _error;
   String? _sendingRequestId;
+  String _statusFilter = 'Tất cả';
   bool _loading = true;
 
   @override
@@ -93,28 +93,32 @@ class _AdminAiScreenState extends State<AdminAiScreen> {
     }
   }
 
-  void _toggleLocalFeedback(String findingId) {
-    setState(() {
-      if (!_localFeedback.add(findingId)) {
-        _localFeedback.remove(findingId);
-      }
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Góp ý AI chỉ được giữ trên màn hình, chưa đồng bộ máy chủ.',
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final data = _data;
     final findings = data?.findings ?? const <AdminAiFindingModel>[];
-    final requests = data?.requests ?? const <AdminAiInstructionRequestModel>[];
-    final instructionHistory =
+    final allRequests =
+        data?.requests ?? const <AdminAiInstructionRequestModel>[];
+    final allHistory =
         data?.instructionHistory ?? const <AdminAiInstructionRequestModel>[];
+    final requests = allRequests
+        .where((request) {
+          if (_statusFilter == 'Tất cả') return true;
+          if (_statusFilter == 'Chờ chỉ thị') {
+            return request.status == 'WAITING';
+          }
+          return request.status == 'ANSWERED';
+        })
+        .toList(growable: false);
+    final instructionHistory = allHistory
+        .where((request) {
+          if (_statusFilter == 'Tất cả') return true;
+          if (_statusFilter == 'Chờ chỉ thị') {
+            return request.status == 'WAITING';
+          }
+          return request.status == 'ANSWERED';
+        })
+        .toList(growable: false);
     return AdminPageContainer(
       children: [
         AdminTopHeader(
@@ -154,7 +158,48 @@ class _AdminAiScreenState extends State<AdminAiScreen> {
         const SizedBox(height: 16),
         _AiOverviewCard(
           findingCount: findings.length,
-          waitingCount: requests.length,
+          waitingCount: allRequests
+              .where((request) => request.status == 'WAITING')
+              .length,
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 40,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              for (final status in const [
+                'Tất cả',
+                'Chờ chỉ thị',
+                'Đã gửi chỉ thị',
+              ]) ...[
+                if (status != 'Tất cả') const SizedBox(width: 7),
+                ChoiceChip(
+                  label: Text(status),
+                  selected: _statusFilter == status,
+                  onSelected: (_) => setState(() => _statusFilter = status),
+                  selectedColor: AdminDesignColors.darkSurface,
+                  labelStyle: TextStyle(
+                    color: _statusFilter == status
+                        ? Colors.white
+                        : AdminDesignColors.text,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.only(top: 5, left: 3),
+          child: Text(
+            'Backend hỗ trợ gửi chỉ thị và theo dõi phản hồi. Chỉnh sửa hoặc từ chối yêu cầu chưa có API.',
+            style: TextStyle(
+              color: AdminDesignColors.secondaryText,
+              fontSize: 11,
+              height: 1.35,
+            ),
+          ),
         ),
         if (_loading && data == null)
           const AdminStateMessage(
@@ -193,11 +238,7 @@ class _AdminAiScreenState extends State<AdminAiScreen> {
             )
           else
             for (final finding in findings) ...[
-              _AiFindingCard(
-                finding: finding,
-                feedbackSent: _localFeedback.contains(finding.findingId),
-                onFeedback: () => _toggleLocalFeedback(finding.findingId),
-              ),
+              _AiFindingCard(finding: finding),
               const SizedBox(height: 9),
             ],
           const SizedBox(height: 13),
@@ -374,21 +415,35 @@ class _AiRequestCard extends StatelessWidget {
             label: const Text('Gửi chỉ thị'),
           ),
         ),
+        const SizedBox(height: 7),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: null,
+                icon: const Icon(Icons.lock_outline_rounded, size: 14),
+                label: const Text('Chỉnh sửa'),
+              ),
+            ),
+            const SizedBox(width: 7),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: null,
+                icon: const Icon(Icons.lock_outline_rounded, size: 14),
+                label: const Text('Từ chối'),
+              ),
+            ),
+          ],
+        ),
       ],
     ),
   );
 }
 
 class _AiFindingCard extends StatelessWidget {
-  const _AiFindingCard({
-    required this.finding,
-    required this.feedbackSent,
-    required this.onFeedback,
-  });
+  const _AiFindingCard({required this.finding});
 
   final AdminAiFindingModel finding;
-  final bool feedbackSent;
-  final VoidCallback onFeedback;
 
   @override
   Widget build(BuildContext context) => AdminCard(
@@ -441,27 +496,33 @@ class _AiFindingCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 7),
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            onPressed: onFeedback,
-            icon: Icon(
-              feedbackSent
-                  ? Icons.check_circle_outline
-                  : Icons.chat_bubble_outline,
-              size: 16,
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: null,
+                icon: const Icon(Icons.lock_outline_rounded, size: 15),
+                label: const Text('Chỉnh sửa'),
+              ),
             ),
-            label: Text(feedbackSent ? 'Đã góp ý trên thiết bị' : 'Góp ý AI'),
+            const SizedBox(width: 8),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: null,
+                icon: const Icon(Icons.lock_outline_rounded, size: 15),
+                label: const Text('Từ chối'),
+              ),
+            ),
+          ],
+        ),
+        const Text(
+          'Backend chưa có API chỉnh sửa hoặc từ chối phát hiện AI.',
+          style: TextStyle(
+            color: AdminDesignColors.secondaryText,
+            fontSize: 10,
           ),
         ),
-        if (feedbackSent)
-          const Text(
-            'Góp ý tạm thời; chưa được đồng bộ với backend.',
-            style: TextStyle(
-              color: AdminDesignColors.secondaryText,
-              fontSize: 10,
-            ),
-          ),
       ],
     ),
   );

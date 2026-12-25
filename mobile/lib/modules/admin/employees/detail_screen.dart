@@ -39,7 +39,6 @@ class _AdminEmployeeDetailScreenState extends State<AdminEmployeeDetailScreen> {
   bool _loading = true;
   bool _audioLoading = false;
   bool _isPlaying = false;
-  bool _localAiFeedbackSent = false;
 
   @override
   void initState() {
@@ -134,17 +133,6 @@ class _AdminEmployeeDetailScreenState extends State<AdminEmployeeDetailScreen> {
     }
   }
 
-  void _recordLocalAiFeedback() {
-    setState(() => _localAiFeedbackSent = true);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Góp ý được giữ trên màn hình; backend chưa hỗ trợ đồng bộ.',
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final data = _data;
@@ -166,17 +154,9 @@ class _AdminEmployeeDetailScreenState extends State<AdminEmployeeDetailScreen> {
           _EmployeeSummary(data: data),
           const SizedBox(height: 12),
           OutlinedButton.icon(
-            onPressed: _recordLocalAiFeedback,
-            icon: Icon(
-              _localAiFeedbackSent
-                  ? Icons.check_circle_outline
-                  : Icons.smart_toy_outlined,
-            ),
-            label: Text(
-              _localAiFeedbackSent
-                  ? 'Đã ghi nhận góp ý trên thiết bị'
-                  : 'Góp ý AI',
-            ),
+            onPressed: null,
+            icon: const Icon(Icons.lock_outline_rounded),
+            label: const Text('Góp ý AI chưa được hỗ trợ'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AdminDesignColors.text,
               side: const BorderSide(color: AdminDesignColors.border),
@@ -187,7 +167,7 @@ class _AdminEmployeeDetailScreenState extends State<AdminEmployeeDetailScreen> {
           const Padding(
             padding: EdgeInsets.only(top: 5),
             child: Text(
-              'Góp ý này chưa được gửi lên máy chủ.',
+              'Backend chưa có API lưu góp ý trên hồ sơ nhân sự.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AdminDesignColors.secondaryText,

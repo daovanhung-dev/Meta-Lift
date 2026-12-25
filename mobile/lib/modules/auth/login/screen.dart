@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:metalift_mobile/core/config.dart';
+import 'package:metalift_mobile/core/constants/meta_lift_design_tokens.dart';
 import 'package:metalift_mobile/modules/auth/login/controller.dart';
 import 'package:metalift_mobile/modules/auth/login/model.dart';
 
@@ -92,65 +93,57 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // ================= BRAND BANNER CARD =================
-                  Container(
-                    width: 260,
-                    height: 159,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0A0A0A),
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.4),
-                          blurRadius: 12,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: Image.asset(
-                        'assets/logo.jpg',
-                        fit: BoxFit.cover,
-                        semanticLabel: 'Meta Lift',
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // ================= OPERATIONS BADGE =================
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF262626),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.08),
-                      ),
-                    ),
+                  Align(
+                    alignment: Alignment.centerLeft,
                     child: Row(
-                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.circle, size: 8, color: colors.gold),
-                        const SizedBox(width: 8),
-                        const Text(
-                          'META LIFT OPERATIONS',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 1.5,
+                        Container(
+                          width: 58,
+                          height: 58,
+                          decoration: BoxDecoration(
+                            color: MetaLiftDesignTokens.obsidian,
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          child: Center(
+                            child: Image.asset(
+                              'assets/logo.jpg',
+                              width: 38,
+                              height: 38,
+                              fit: BoxFit.contain,
+                              semanticLabel: 'Meta Lift',
+                            ),
                           ),
                         ),
+                        const SizedBox(width: 12),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'META LIFT',
+                              style: TextStyle(
+                                color: MetaLiftDesignTokens.text,
+                                fontSize: 15,
+                                letterSpacing: 1.4,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              'VẬN HÀNH THANG MÁY',
+                              style: TextStyle(
+                                color: colors.textSecondary,
+                                fontSize: 10,
+                                letterSpacing: 0.8,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
 
-                  const SizedBox(height: 26),
+                  const SizedBox(height: 20),
 
                   // ================= LOGIN CARD =================
                   Container(
@@ -289,17 +282,12 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                             TextButton(
-                              onPressed: () {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'Backend hiện chưa có API khôi phục hoặc đặt lại mật khẩu.',
-                                    ),
-                                  ),
-                                );
-                              },
+                              onPressed: null,
+                              style: TextButton.styleFrom(
+                                disabledForegroundColor: colors.textSecondary,
+                              ),
                               child: Text(
-                                strings.forgotPassword,
+                                '${strings.forgotPassword} · chưa hỗ trợ',
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: colors.blue,

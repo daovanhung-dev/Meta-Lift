@@ -20,6 +20,7 @@ class CustomerServiceFeedbackScreen extends StatelessWidget {
     title: 'Đánh giá dịch vụ',
     subtitle: 'Buổi làm việc $siteVisitId',
     screenId: 'G04',
+    stickyAction: true,
     endpointKey: 'guest.site.visit.detail',
     pathParameters: {'projectId': projectId, 'siteVisitId': siteVisitId},
     action: WorkspaceFormAction(

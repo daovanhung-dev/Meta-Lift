@@ -129,6 +129,7 @@ class RoleWorkspaceController {
       'notifications',
       'schedules',
       'visitSchedules',
+      'upcomingVisits',
       'siteVisits',
       'milestones',
       'requests',

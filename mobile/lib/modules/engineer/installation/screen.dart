@@ -276,12 +276,66 @@ class _EngineerInstallationScreenState
     );
     final canCompletePlan =
         plan.isNotEmpty && requiredMilestones.every(_complete) && !isComplete;
+    final checklistItems = milestones
+        .expand(
+          (milestone) =>
+              (milestone['checklistItems'] is List
+                      ? milestone['checklistItems'] as List
+                      : const <Object?>[])
+                  .whereType<Map<String, Object?>>(),
+        )
+        .toList(growable: false);
+    final completedItems = checklistItems.where(_complete).length;
+    final rawProgress = plan['progressPercent'];
+    final progress = rawProgress is num
+        ? rawProgress.toDouble()
+        : checklistItems.isEmpty
+        ? null
+        : completedItems * 100 / checklistItems.length;
     return MetaLiftPage(
       title: 'Lắp đặt',
       subtitle: 'Project ${widget.projectId}',
+      bottomNavigationBar: !_loading
+          ? SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+                child: MetaLiftPrimaryButton(
+                  label: plan.isEmpty
+                      ? 'Lưu thời gian lắp đặt'
+                      : isComplete
+                      ? 'Đã hoàn thành lắp đặt'
+                      : 'Chốt hoàn thành',
+                  icon: plan.isEmpty
+                      ? Icons.event_available_outlined
+                      : Icons.verified_outlined,
+                  isBusy: _busyKey == 'agreement' || _busyKey == 'plan',
+                  onPressed: plan.isEmpty
+                      ? _saveAgreement
+                      : canCompletePlan
+                      ? _completePlan
+                      : null,
+                ),
+              ),
+            )
+          : null,
       children: [
-        const WorkspaceScreenIdBadge(screenId: 'E05'),
-        const SizedBox(height: 12),
+        WorkspaceHeroCard(
+          eyebrow: 'Tiến độ lắp đặt',
+          title:
+              WorkspaceData.firstValue(plan, const [
+                'projectName',
+                'name',
+              ]).isEmpty
+              ? 'Công trình ${widget.projectId}'
+              : WorkspaceData.firstValue(plan, const ['projectName', 'name']),
+          message: checklistItems.isEmpty
+              ? 'Checklist do backend trả về sẽ hiển thị sau khi có kế hoạch.'
+              : '$completedItems / ${checklistItems.length} hạng mục hoàn thành',
+          progress: progress,
+          status: isComplete ? 'COMPLETED' : null,
+        ),
+        const SizedBox(height: 14),
         if (_loading)
           const MetaLiftLoadingState(label: 'Đang tải kế hoạch lắp đặt…')
         else if (_error != null && _plan == null) ...[
@@ -306,13 +360,6 @@ class _EngineerInstallationScreenState
             label: 'Số ngày dự kiến',
             keyboardType: TextInputType.number,
           ),
-          const SizedBox(height: 8),
-          MetaLiftPrimaryButton(
-            label: 'Tạo hoặc cập nhật thỏa thuận',
-            icon: Icons.event_available_outlined,
-            isBusy: _busyKey == 'agreement',
-            onPressed: _saveAgreement,
-          ),
         ] else if (plan.isNotEmpty) ...[
           WorkspaceSummaryCard(fields: WorkspaceData.visibleScalarFields(plan)),
           const SizedBox(height: 12),
@@ -329,13 +376,6 @@ class _EngineerInstallationScreenState
             controller: _agreedDays,
             label: 'Số ngày dự kiến',
             keyboardType: TextInputType.number,
-          ),
-          const SizedBox(height: 8),
-          MetaLiftPrimaryButton(
-            label: 'Lưu thời gian lắp đặt',
-            icon: Icons.event_available_outlined,
-            isBusy: _busyKey == 'agreement',
-            onPressed: isComplete ? null : _saveAgreement,
           ),
           const SizedBox(height: 18),
           const MetaLiftSectionTitle('Checklist và milestone'),
@@ -416,12 +456,6 @@ class _EngineerInstallationScreenState
             label: const Text('Ghi nhật ký tiến độ'),
           ),
           const SizedBox(height: 8),
-          MetaLiftPrimaryButton(
-            label: isComplete ? 'Đã hoàn thành lắp đặt' : 'Chốt hoàn thành',
-            icon: Icons.verified_outlined,
-            isBusy: _busyKey == 'plan',
-            onPressed: canCompletePlan ? _completePlan : null,
-          ),
           if (plan['progressUpdates'] is List) ...[
             const SizedBox(height: 18),
             const MetaLiftSectionTitle('Nhật ký tiến độ'),
@@ -434,11 +468,11 @@ class _EngineerInstallationScreenState
           ],
         ],
         const SizedBox(height: 12),
-        const MetaLiftNotice(
+        const SizedBox(height: 10),
+        const WorkspaceUnavailableCard(
           title: 'Ảnh và tài liệu',
-          message: 'Engineer API chưa có endpoint upload bằng chứng ảnh hoặc tài liệu cho checklist.',
-          kind: MetaLiftStatusKind.warning,
-          icon: Icons.photo_library_outlined,
+          message:
+              'Engineer API chưa có endpoint upload bằng chứng cho checklist.',
         ),
         if (_notice != null) ...[
           const SizedBox(height: 10),

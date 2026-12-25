@@ -17,7 +17,10 @@ export '../engineer/maintenance_execution/screen.dart'
 export '../engineer/maintenance_list/screen.dart'
     show EngineerMaintenanceListScreen;
 export '../engineer/projects/screen.dart'
-    show EngineerProjectListScreen, EngineerProjectDetailScreen;
+    show
+        EngineerProjectListScreen,
+        EngineerInstallationPickerScreen,
+        EngineerProjectDetailScreen;
 export '../engineer/survey_checkin/screen.dart'
     show EngineerSurveyCheckinScreen;
 export '../engineer/survey_schedule/screen.dart'
