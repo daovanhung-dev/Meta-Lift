@@ -1,0 +1,303 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ENGINEER_E08_OH_COMPLETION_REPORT — Báo cáo hoàn thiện xây dựng</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-gold': '#F5A623',
+        'brand-obsidian': '#1D1D1F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#E8F8EE',
+        'on-success-container': '#0F5127',
+        'warning': '#A16207',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF7E6',
+        'on-warning-container': '#7A4E00',
+        'light-primary': '#1D1D1F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3A3A3C',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#8A5A00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FEF3C7',
+        'light-on-secondary-container': '#78350F',
+        'light-tertiary': '#0066CC',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E8F2FF',
+        'light-on-tertiary-container': '#004080',
+        'light-error': '#D70015',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFE5E7',
+        'light-on-error-container': '#8B000E',
+        'light-background': '#F5F5F7',
+        'light-on-background': '#1D1D1F',
+        'light-surface': '#F5F5F7',
+        'light-surface-dim': '#E5E5EA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F9FB',
+        'light-surface-container': '#E5E5EA',
+        'light-surface-container-high': '#D1D1D6',
+        'light-surface-container-highest': '#C7C7CC',
+        'light-on-surface': '#1D1D1F',
+        'light-surface-variant': '#E5E5EA',
+        'light-on-surface-variant': '#66666B',
+        'light-outline': '#6E6E73',
+        'light-outline-variant': '#E5E5EA',
+        'light-inverse-surface': '#1D1D1F',
+        'light-inverse-on-surface': '#F5F5F7',
+        'light-inverse-primary': '#F5A623',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#F5A623',
+        'dark-on-primary': '#1D1D1F',
+        'dark-primary-container': '#3A3A3C',
+        'dark-on-primary-container': '#F5F5F7',
+        'dark-secondary': '#FFD166',
+        'dark-on-secondary': '#2C1D00',
+        'dark-secondary-container': '#4A3200',
+        'dark-on-secondary-container': '#FFE8B3',
+        'dark-tertiary': '#4DA3FF',
+        'dark-on-tertiary': '#002B59',
+        'dark-tertiary-container': '#004080',
+        'dark-on-tertiary-container': '#E8F2FF',
+        'dark-error': '#FF6961',
+        'dark-on-error': '#4A0005',
+        'dark-error-container': '#8B000E',
+        'dark-on-error-container': '#FFE5E7',
+        'dark-background': '#000000',
+        'dark-on-background': '#F5F5F7',
+        'dark-surface': '#1C1C1E',
+        'dark-surface-dim': '#121214',
+        'dark-surface-bright': '#2C2C2E',
+        'dark-surface-container-lowest': '#1C1C1E',
+        'dark-surface-container-low': '#242426',
+        'dark-surface-container': '#2C2C2E',
+        'dark-surface-container-high': '#3A3A3C',
+        'dark-surface-container-highest': '#48484A',
+        'dark-on-surface': '#F5F5F7',
+        'dark-surface-variant': '#3A3A3C',
+        'dark-on-surface-variant': '#AEAEB2',
+        'dark-outline': '#8E8E93',
+        'dark-outline-variant': '#38383A',
+        'dark-inverse-surface': '#F5F5F7',
+        'dark-inverse-on-surface': '#1D1D1F',
+        'dark-inverse-primary': '#1D1D1F',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-light-surface flex flex-col relative pb-36" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Header -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <a href="../ENGINEER_E03_PROJECT_DETAIL/ENGINEER_E03_PROJECT_DETAIL.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Quay lại" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface shadow-sm border border-light-outline-variant">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
+        </a>
+        <span class="font-mono text-mono-md text-light-secondary" data-design-text-token="mono-md">ML-204 • ĐƠN VỊ MM</span>
+      </div>
+      <h1 class="font-display text-display-lg-mobile text-light-on-surface" data-design-text-token="display-lg-mobile">Báo cáo hoàn thiện OH</h1>
+
+      <!-- Variant Toggle: Pass vs VAR_ENGINEER_E08_REMEDIATION_REQUIRED -->
+      <div class="grid grid-cols-2 p-1 rounded-full bg-light-surface-container border border-light-outline-variant" role="tablist" aria-label="Kết luận nghiệm thu OH">
+        <button id="oh-tab-pass" type="button" role="tab" aria-selected="true" class="py-1.5 rounded-full font-label text-label-sm bg-light-primary text-light-on-primary shadow-sm">Đạt yêu cầu</button>
+        <button id="oh-tab-remed" type="button" role="tab" aria-selected="false" class="py-1.5 rounded-full font-label text-label-sm text-light-on-surface-variant">Cần khắc phục</button>
+      </div>
+    </header>
+
+    <main class="px-page-margin flex flex-col gap-gutter-lg">
+      <!-- Project Summary (Obsidian) -->
+      <article class="bg-brand-obsidian text-light-inverse-on-surface rounded-xl p-gutter-lg flex flex-col gap-gutter-xs shadow-md">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-mono-md text-brand-gold" data-design-text-token="mono-md">ML-204 • THANG GIA ĐÌNH</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-dark-surface-container-high text-brand-gold font-label text-label-sm tabular-nums" data-design-text-token="label-sm">5 tầng</span>
+        </div>
+        <h2 class="font-headline text-headline-md text-light-on-primary" data-design-text-token="headline-md">Ông Nguyễn Văn Minh</h2>
+        <p class="font-body text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">25 Quốc Hương, Thảo Điền • Kỹ thuật: Phạm Đức Anh</p>
+        <p class="font-body text-label-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="label-sm">Khảo sát: 15/12/2026 • Kiểm tra OH: 22/12/2026</p>
+      </article>
+
+      <!-- VAR_ENGINEER_E08_REMEDIATION_REQUIRED Banner -->
+      <section id="remediation-card" hidden class="bg-light-error-container text-light-on-error-container rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h3 class="font-headline text-title-md flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">report_problem</span>
+            <span>Yêu cầu khắc phục trước lắp đặt</span>
+          </h3>
+          <span class="font-mono text-label-sm">2 mục chưa đạt</span>
+        </div>
+        <ul class="text-label-md list-disc pl-5 flex flex-col gap-1">
+          <li><strong>Hố PIT:</strong> Còn đọng nước góc Tây Nam, cần bơm &amp; chống thấm lại.</li>
+          <li><strong>Điểm OH:</strong> Chiều cao thực tế 3920mm (thiếu 180mm so với thiết kế).</li>
+        </ul>
+        <div class="pt-2 border-t border-light-on-error-container/20 text-label-sm flex flex-col gap-0.5">
+          <span>Đơn vị khắc phục: <strong>Thầu xây dựng (Ông Minh)</strong></span>
+          <span>Lịch kiểm tra lại: <strong>26/12/2026 • 09:30</strong> • Đính kèm 3 ảnh lỗi</span>
+        </div>
+      </section>
+
+      <!-- A. Hố PIT -->
+      <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">A. Hố PIT (mm)</h3>
+          <span id="pit-badge" class="px-2.5 py-0.5 rounded-full bg-success-container text-success font-label text-label-sm" data-design-text-token="label-sm">Đạt</span>
+        </div>
+        <div class="grid grid-cols-3 gap-gutter-xs tabular-nums">
+          <div class="p-gutter-sm rounded-md bg-light-surface-container-low">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Rộng</span>
+            <p class="font-mono text-title-md text-light-on-surface">1600</p>
+          </div>
+          <div class="p-gutter-sm rounded-md bg-light-surface-container-low">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Sâu hố</span>
+            <p class="font-mono text-title-md text-light-on-surface">1600</p>
+          </div>
+          <div class="p-gutter-sm rounded-md bg-light-surface-container-low">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Độ sâu PIT</span>
+            <p class="font-mono text-title-md text-light-on-surface">1400</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- B. Các tầng (BUG-002: All 5 floors listed explicitly) -->
+      <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">B. Các tầng (1–5)</h3>
+          <span class="px-2.5 py-0.5 rounded-full bg-success-container text-success font-label text-label-sm" data-design-text-token="label-sm">5/5 đạt</span>
+        </div>
+        <div class="divide-y divide-light-outline-variant text-label-sm tabular-nums">
+          <div class="py-1.5 flex items-center justify-between"><span class="font-label text-light-on-surface">Tầng 1 • Cao 3600mm</span><span class="font-mono text-light-on-surface-variant">Cửa 900×2100 • Hố 1600×1600</span></div>
+          <div class="py-1.5 flex items-center justify-between"><span class="font-label text-light-on-surface">Tầng 2 • Cao 3300mm</span><span class="font-mono text-light-on-surface-variant">Cửa 900×2100 • Hố 1600×1600</span></div>
+          <div class="py-1.5 flex items-center justify-between"><span class="font-label text-light-on-surface">Tầng 3 • Cao 3300mm</span><span class="font-mono text-light-on-surface-variant">Cửa 900×2100 • Hố 1600×1600</span></div>
+          <div class="py-1.5 flex items-center justify-between"><span class="font-label text-light-on-surface">Tầng 4 • Cao 3300mm</span><span class="font-mono text-light-on-surface-variant">Cửa 900×2100 • Hố 1600×1600</span></div>
+          <div class="py-1.5 flex items-center justify-between"><span class="font-label text-light-on-surface">Tầng 5 • Cao 3300mm</span><span class="font-mono text-light-on-surface-variant">Cửa 900×2100 • Hố 1600×1600</span></div>
+        </div>
+      </section>
+
+      <!-- C. Điểm OH & Kết luận -->
+      <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">C. Điểm OH &amp; Kết luận</h3>
+          <span id="oh-badge" class="px-2.5 py-0.5 rounded-full bg-success-container text-success font-label text-label-sm" data-design-text-token="label-sm">Đạt yêu cầu</span>
+        </div>
+        <p id="oh-measure" class="font-mono text-body-md text-light-on-surface tabular-nums">Chiều cao OH: 4100mm • Hố: 1600×1600mm</p>
+        <p id="oh-conclusion" class="font-body text-body-md text-light-on-surface-variant">
+          Đủ điều kiện kỹ thuật bắt buộc để chuyển sang giai đoạn lắp đặt thang máy.
+        </p>
+      </section>
+    </main>
+
+    <!-- Fixed Bottom Actions -->
+    <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-light-surface-container-lowest border-t border-light-outline-variant px-page-margin pt-gutter-sm pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-gutter-xs">
+      <button id="btn-confirm-oh" type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
+        <span id="btn-confirm-oh-text">Xác nhận hoàn thiện xây dựng</span>
+      </button>
+      <div class="grid grid-cols-3 gap-gutter-xs">
+        <button type="button" class="py-1.5 rounded-full bg-light-surface text-light-on-surface font-label text-label-sm">Lưu nháp</button>
+        <button id="btn-trigger-remed" type="button" class="py-1.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Khắc phục</button>
+        <button type="button" class="py-1.5 rounded-full bg-light-surface text-light-on-surface font-label text-label-sm">Gửi báo cáo</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const passBtn = document.getElementById('oh-tab-pass');
+    const remedBtn = document.getElementById('oh-tab-remed');
+    const remedCard = document.getElementById('remediation-card');
+    const confirmBtn = document.getElementById('btn-confirm-oh');
+    const confirmText = document.getElementById('btn-confirm-oh-text');
+
+    function setOHMode(isRemed) {
+      remedCard.hidden = !isRemed;
+      passBtn.className = isRemed ? 'py-1.5 rounded-full font-label text-label-sm text-light-on-surface-variant' : 'py-1.5 rounded-full font-label text-label-sm bg-light-primary text-light-on-primary shadow-sm';
+      remedBtn.className = !isRemed ? 'py-1.5 rounded-full font-label text-label-sm text-light-on-surface-variant' : 'py-1.5 rounded-full font-label text-label-sm bg-light-primary text-light-on-primary shadow-sm';
+      document.getElementById('pit-badge').textContent = isRemed ? 'Chưa đạt' : 'Đạt';
+      document.getElementById('pit-badge').className = isRemed ? 'px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm' : 'px-2.5 py-0.5 rounded-full bg-success-container text-success font-label text-label-sm';
+      document.getElementById('oh-badge').textContent = isRemed ? 'Cần khắc phục' : 'Đạt yêu cầu';
+      document.getElementById('oh-badge').className = isRemed ? 'px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm' : 'px-2.5 py-0.5 rounded-full bg-success-container text-success font-label text-label-sm';
+      document.getElementById('oh-measure').textContent = isRemed ? 'Chiều cao OH: 3920mm (Thiếu 180mm) • Hố: 1600×1600mm' : 'Chiều cao OH: 4100mm • Hố: 1600×1600mm';
+      document.getElementById('oh-conclusion').textContent = isRemed ? 'Chưa đủ điều kiện chuyển sang lắp đặt. Yêu cầu khắc phục và kiểm tra lại ngày 26/12/2026.' : 'Đủ điều kiện kỹ thuật bắt buộc để chuyển sang giai đoạn lắp đặt thang máy.';
+      confirmBtn.disabled = isRemed;
+      confirmBtn.className = isRemed ? 'w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-md cursor-not-allowed' : 'w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-lg';
+      confirmText.textContent = isRemed ? 'Chưa thể chuyển lắp đặt (Cần khắc phục)' : 'Xác nhận hoàn thiện xây dựng';
+    }
+    passBtn.addEventListener('click', () => setOHMode(false));
+    remedBtn.addEventListener('click', () => setOHMode(true));
+    document.getElementById('btn-trigger-remed').addEventListener('click', () => setOHMode(true));
+  </script>
+
+
+</body></html>

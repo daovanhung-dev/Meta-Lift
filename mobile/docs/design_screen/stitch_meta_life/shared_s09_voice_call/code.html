@@ -1,0 +1,303 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHARED_S09_VOICE_CALL — Cuộc gọi Meta Lift</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-gold': '#F5A623',
+        'brand-obsidian': '#1D1D1F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#E8F8EE',
+        'on-success-container': '#0F5127',
+        'warning': '#A16207',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF7E6',
+        'on-warning-container': '#7A4E00',
+        'light-primary': '#1D1D1F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3A3A3C',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#8A5A00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FEF3C7',
+        'light-on-secondary-container': '#78350F',
+        'light-tertiary': '#0066CC',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E8F2FF',
+        'light-on-tertiary-container': '#004080',
+        'light-error': '#D70015',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFE5E7',
+        'light-on-error-container': '#8B000E',
+        'light-background': '#F5F5F7',
+        'light-on-background': '#1D1D1F',
+        'light-surface': '#F5F5F7',
+        'light-surface-dim': '#E5E5EA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F9FB',
+        'light-surface-container': '#E5E5EA',
+        'light-surface-container-high': '#D1D1D6',
+        'light-surface-container-highest': '#C7C7CC',
+        'light-on-surface': '#1D1D1F',
+        'light-surface-variant': '#E5E5EA',
+        'light-on-surface-variant': '#66666B',
+        'light-outline': '#6E6E73',
+        'light-outline-variant': '#E5E5EA',
+        'light-inverse-surface': '#1D1D1F',
+        'light-inverse-on-surface': '#F5F5F7',
+        'light-inverse-primary': '#F5A623',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#F5A623',
+        'dark-on-primary': '#1D1D1F',
+        'dark-primary-container': '#3A3A3C',
+        'dark-on-primary-container': '#F5F5F7',
+        'dark-secondary': '#FFD166',
+        'dark-on-secondary': '#2C1D00',
+        'dark-secondary-container': '#4A3200',
+        'dark-on-secondary-container': '#FFE8B3',
+        'dark-tertiary': '#4DA3FF',
+        'dark-on-tertiary': '#002B59',
+        'dark-tertiary-container': '#004080',
+        'dark-on-tertiary-container': '#E8F2FF',
+        'dark-error': '#FF6961',
+        'dark-on-error': '#4A0005',
+        'dark-error-container': '#8B000E',
+        'dark-on-error-container': '#FFE5E7',
+        'dark-background': '#000000',
+        'dark-on-background': '#F5F5F7',
+        'dark-surface': '#1C1C1E',
+        'dark-surface-dim': '#121214',
+        'dark-surface-bright': '#2C2C2E',
+        'dark-surface-container-lowest': '#1C1C1E',
+        'dark-surface-container-low': '#242426',
+        'dark-surface-container': '#2C2C2E',
+        'dark-surface-container-high': '#3A3A3C',
+        'dark-surface-container-highest': '#48484A',
+        'dark-on-surface': '#F5F5F7',
+        'dark-surface-variant': '#3A3A3C',
+        'dark-on-surface-variant': '#AEAEB2',
+        'dark-outline': '#8E8E93',
+        'dark-outline-variant': '#38383A',
+        'dark-inverse-surface': '#F5F5F7',
+        'dark-inverse-on-surface': '#1D1D1F',
+        'dark-inverse-primary': '#1D1D1F',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-brand-obsidian text-light-inverse-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-brand-obsidian flex flex-col justify-between px-page-margin py-gutter-lg pb-[max(1.5rem,env(safe-area-inset-bottom))]" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Recording Consent & Status Bar -->
+    <header class="flex flex-col gap-gutter-sm">
+      <!-- 12 Call/AI State Switcher -->
+      <div class="flex gap-1 overflow-x-auto pb-1" role="group" aria-label="Biến thể trạng thái cuộc gọi">
+        <button type="button" onclick="setCallState(&#39;in_call&#39;)" data-call-btn="in_call" class="px-2.5 py-1 rounded-full bg-brand-gold text-brand-obsidian font-label text-label-sm shrink-0">Đang gọi</button>
+        <button type="button" onclick="setCallState(&#39;incoming&#39;)" data-call-btn="incoming" class="px-2.5 py-1 rounded-full bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm shrink-0">Gọi đến</button>
+        <button type="button" onclick="setCallState(&#39;outgoing&#39;)" data-call-btn="outgoing" class="px-2.5 py-1 rounded-full bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm shrink-0">Gọi đi</button>
+        <button type="button" onclick="setCallState(&#39;connecting&#39;)" data-call-btn="connecting" class="px-2.5 py-1 rounded-full bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm shrink-0">Đang kết nối</button>
+        <button type="button" onclick="setCallState(&#39;ringing&#39;)" data-call-btn="ringing" class="px-2.5 py-1 rounded-full bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm shrink-0">Đổ chuông</button>
+        <button type="button" onclick="setCallState(&#39;missed&#39;)" data-call-btn="missed" class="px-2.5 py-1 rounded-full bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm shrink-0">Không bắt máy</button>
+        <button type="button" onclick="setCallState(&#39;failed&#39;)" data-call-btn="failed" class="px-2.5 py-1 rounded-full bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm shrink-0">Thất bại</button>
+        <button type="button" onclick="setCallState(&#39;ended&#39;)" data-call-btn="ended" class="px-2.5 py-1 rounded-full bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm shrink-0">Kết thúc</button>
+        <button type="button" onclick="setCallState(&#39;uploading&#39;)" data-call-btn="uploading" class="px-2.5 py-1 rounded-full bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm shrink-0">Tải ghi âm</button>
+        <button type="button" onclick="setCallState(&#39;ai_analyzing&#39;)" data-call-btn="ai_analyzing" class="px-2.5 py-1 rounded-full bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm shrink-0">Đang phân tích AI</button>
+        <button type="button" onclick="setCallState(&#39;ai_success&#39;)" data-call-btn="ai_success" class="px-2.5 py-1 rounded-full bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm shrink-0">AI Thành công</button>
+        <button type="button" onclick="setCallState(&#39;ai_failed&#39;)" data-call-btn="ai_failed" class="px-2.5 py-1 rounded-full bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm shrink-0">AI Thất bại</button>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-mono-md text-brand-gold" data-design-text-token="mono-md">ML-201 • CUỘC GỌI SALE</span>
+        <span id="rec-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-error text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">
+          <span class="w-2 h-2 rounded-full bg-light-on-primary"></span>
+          <span>Đang ghi âm</span>
+        </span>
+      </div>
+
+      <!-- Recording Consent Banner (Must be explicitly confirmed) -->
+      <div class="rounded-lg bg-dark-surface-container px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm border border-dark-surface-container-high">
+        <div class="flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[18px] text-brand-gold shrink-0" aria-hidden="true">verified_user</span>
+          <p id="consent-status-text" class="font-body text-label-sm text-dark-on-surface-variant">
+            Đã xác nhận đồng ý ghi âm (Chị Phạm Thu Trang).
+          </p>
+        </div>
+        <button type="button" onclick="document.getElementById(&#39;modal-consent&#39;).hidden = false" class="font-label text-label-sm text-brand-gold shrink-0 underline">Chi tiết</button>
+      </div>
+    </header>
+
+    <!-- Caller Center Stage -->
+    <main class="flex flex-col items-center text-center gap-gutter-md my-auto">
+      <div class="w-24 h-24 rounded-full bg-dark-surface-container-high border-2 border-brand-gold text-brand-gold flex items-center justify-center font-display text-display-lg-mobile shadow-lg" aria-hidden="true">
+        PT
+      </div>
+      <div>
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-dark-surface-container-high text-brand-gold font-label text-label-sm" data-design-text-token="label-sm">Khách hàng • Chưa ký HĐ</span>
+        <h1 class="font-display text-display-lg-mobile text-light-on-primary mt-2" data-design-text-token="display-lg-mobile">Chị Phạm Thu Trang</h1>
+        <p id="call-timer" class="font-mono text-headline-md text-light-inverse-on-surface mt-1 tabular-nums" data-design-text-token="headline-md">04:12</p>
+        <p id="call-substatus" class="font-label text-label-sm text-dark-on-surface-variant mt-1" data-design-text-token="label-sm">Đang gọi • Kết nối ổn định</p>
+      </div>
+
+      <!-- Post-Call / AI Processing Card -->
+      <div class="w-full rounded-xl bg-dark-surface-container p-gutter-md flex flex-col gap-gutter-xs text-left border border-dark-surface-container-high">
+        <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Trạng thái xử lý sau cuộc gọi</span>
+        <div class="flex items-center justify-between gap-2">
+          <span id="post-call-text" class="font-body text-body-md text-light-inverse-on-surface">Sau khi kết thúc sẽ tải bản ghi âm lên phân tích AI</span>
+          <span class="material-symbols-outlined text-[18px] text-brand-gold shrink-0" aria-hidden="true">auto_awesome</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Call Controls -->
+    <footer class="flex flex-col gap-gutter-lg pb-gutter-sm">
+      <div class="grid grid-cols-3 gap-gutter-md">
+        <button type="button" class="flex flex-col items-center gap-1.5">
+          <span class="w-14 h-14 rounded-full bg-dark-surface-container-high text-light-inverse-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">mic_off</span>
+          </span>
+          <span class="font-label text-label-sm text-dark-on-surface-variant">Tắt mic</span>
+        </button>
+        <button type="button" class="flex flex-col items-center gap-1.5">
+          <span class="w-14 h-14 rounded-full bg-light-surface-container-lowest text-light-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">volume_up</span>
+          </span>
+          <span class="font-label text-label-sm text-light-inverse-on-surface">Loa ngoài</span>
+        </button>
+        <button type="button" class="flex flex-col items-center gap-1.5">
+          <span class="w-14 h-14 rounded-full bg-dark-surface-container-high text-brand-gold flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">note_alt</span>
+          </span>
+          <span class="font-label text-label-sm text-dark-on-surface-variant">Ghi chú</span>
+        </button>
+      </div>
+
+      <button id="call-primary-cta" type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs py-gutter-md rounded-full bg-light-error text-light-on-primary font-label text-label-lg shadow-lg">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">call_end</span>
+        <span id="call-cta-label">Kết thúc cuộc gọi</span>
+      </button>
+    </footer>
+
+    <!-- COMP_SHARED_RECORDING_CONSENT Dialog -->
+    <div id="modal-consent" hidden role="dialog" aria-modal="true" aria-labelledby="consent-title" class="fixed inset-0 z-50 max-w-[390px] mx-auto bg-brand-obsidian/80 flex items-center justify-center px-page-margin">
+      <div class="w-full bg-light-surface-container-lowest text-light-on-surface rounded-2xl p-gutter-lg flex flex-col gap-gutter-md shadow-xl">
+        <div class="flex items-center gap-2 text-light-secondary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">record_voice_over</span>
+          <h2 id="consent-title" class="font-headline text-title-lg text-light-on-surface">Xác nhận ghi âm cuộc gọi</h2>
+        </div>
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          Cuộc gọi này sẽ được ghi âm để làm bằng chứng chăm sóc khách hàng và hỗ trợ phân tích chất lượng tư vấn. Hệ thống chỉ bật ghi âm sau khi cả hai bên đồng ý.
+        </p>
+        <div class="grid grid-cols-2 gap-gutter-xs">
+          <button type="button" onclick="document.getElementById(&#39;modal-consent&#39;).hidden = true; document.getElementById(&#39;rec-badge&#39;).hidden = true; document.getElementById(&#39;consent-status-text&#39;).textContent = &#39;Chưa bật ghi âm (Khách từ chối).&#39;;" class="py-2.5 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface font-label text-label-md">Không ghi âm</button>
+          <button type="button" onclick="document.getElementById(&#39;modal-consent&#39;).hidden = true; document.getElementById(&#39;rec-badge&#39;).hidden = false; document.getElementById(&#39;consent-status-text&#39;).textContent = &#39;Đã xác nhận đồng ý ghi âm (Chị Phạm Thu Trang).&#39;;" class="py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Đồng ý ghi âm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const callStates = {
+      in_call: { timer: '04:12', sub: 'Đang gọi • Kết nối ổn định', post: 'Sau khi kết thúc sẽ tải bản ghi âm lên phân tích AI', cta: 'Kết thúc cuộc gọi', rec: true },
+      incoming: { timer: 'Cuộc gọi đến', sub: 'Chị Phạm Thu Trang đang gọi cho bạn...', post: 'Yêu cầu xác nhận đồng ý ghi âm trước khi nghe máy', cta: 'Chấp nhận cuộc gọi', rec: false },
+      outgoing: { timer: 'Đang gọi đi...', sub: 'Đang thiết lập cuộc gọi tới 0903 112 456', post: 'Chờ khách hàng phản hồi', cta: 'Hủy cuộc gọi', rec: false },
+      connecting: { timer: 'Đang kết nối', sub: 'Đang kiểm tra đường truyền thoại...', post: 'Chờ xác nhận ghi âm', cta: 'Hủy kết nối', rec: false },
+      ringing: { timer: 'Đang đổ chuông', sub: 'Đổ chuông lần 3...', post: 'Sẵn sàng ghi âm khi khách nghe máy', cta: 'Hủy cuộc gọi', rec: false },
+      missed: { timer: 'Không bắt máy', sub: 'Khách hàng không nghe máy lúc 09:35', post: 'Đề xuất: Gửi tin nhắn hoặc lên lịch gọi lại', cta: 'Gọi lại ngay', rec: false },
+      failed: { timer: 'Cuộc gọi thất bại', sub: 'Mất kết nối mạng hoặc thuê bao bận', post: 'Vui lòng kiểm tra kết nối và thử lại', cta: 'Thử gọi lại', rec: false },
+      ended: { timer: '04:12', sub: 'Cuộc gọi đã kết thúc', post: 'Đang chuẩn bị tệp ghi âm để tải lên', cta: 'Đóng màn hình', rec: false },
+      uploading: { timer: '68%', sub: 'Đang tải bản ghi âm lên máy chủ...', post: 'Vui lòng giữ kết nối mạng ổn định', cta: 'Đang tải lên...', rec: false },
+      ai_analyzing: { timer: 'Đang phân tích', sub: 'AI đang bóc băng & chấm điểm tư vấn...', post: 'Ước tính hoàn tất trong 5 giây', cta: 'Xem tiến trình', rec: false },
+      ai_success: { timer: '91/100 điểm', sub: 'Phân tích hội thoại AI thành công', post: 'Đã tạo báo cáo & gợi ý lịch chăm sóc tiếp theo', cta: 'Mở báo cáo phân tích AI', rec: false },
+      ai_failed: { timer: 'Phân tích thất bại', sub: 'Âm thanh quá nhỏ hoặc lỗi xử lý', post: 'Bạn có thể thử phân tích lại hoặc ghi chú thủ công', cta: 'Thử phân tích lại', rec: false }
+    };
+    function setCallState(key) {
+      const s = callStates[key];
+      document.getElementById('call-timer').textContent = s.timer;
+      document.getElementById('call-substatus').textContent = s.sub;
+      document.getElementById('post-call-text').textContent = s.post;
+      document.getElementById('call-cta-label').textContent = s.cta;
+      document.getElementById('rec-badge').hidden = !s.rec;
+      document.querySelectorAll('[data-call-btn]').forEach(btn => {
+        const active = btn.getAttribute('data-call-btn') === key;
+        btn.className = active
+          ? 'px-2.5 py-1 rounded-full bg-brand-gold text-brand-obsidian font-label text-label-sm shrink-0'
+          : 'px-2.5 py-1 rounded-full bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm shrink-0';
+      });
+    }
+  </script>
+
+
+</body></html>

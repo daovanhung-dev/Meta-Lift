@@ -1,0 +1,387 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SALE_S03_CONTRACT — Quản lý hợp đồng</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-gold': '#F5A623',
+        'brand-obsidian': '#1D1D1F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#E8F8EE',
+        'on-success-container': '#0F5127',
+        'warning': '#A16207',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF7E6',
+        'on-warning-container': '#7A4E00',
+        'light-primary': '#1D1D1F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3A3A3C',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#8A5A00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FEF3C7',
+        'light-on-secondary-container': '#78350F',
+        'light-tertiary': '#0066CC',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E8F2FF',
+        'light-on-tertiary-container': '#004080',
+        'light-error': '#D70015',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFE5E7',
+        'light-on-error-container': '#8B000E',
+        'light-background': '#F5F5F7',
+        'light-on-background': '#1D1D1F',
+        'light-surface': '#F5F5F7',
+        'light-surface-dim': '#E5E5EA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F9FB',
+        'light-surface-container': '#E5E5EA',
+        'light-surface-container-high': '#D1D1D6',
+        'light-surface-container-highest': '#C7C7CC',
+        'light-on-surface': '#1D1D1F',
+        'light-surface-variant': '#E5E5EA',
+        'light-on-surface-variant': '#66666B',
+        'light-outline': '#6E6E73',
+        'light-outline-variant': '#E5E5EA',
+        'light-inverse-surface': '#1D1D1F',
+        'light-inverse-on-surface': '#F5F5F7',
+        'light-inverse-primary': '#F5A623',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#F5A623',
+        'dark-on-primary': '#1D1D1F',
+        'dark-primary-container': '#3A3A3C',
+        'dark-on-primary-container': '#F5F5F7',
+        'dark-secondary': '#FFD166',
+        'dark-on-secondary': '#2C1D00',
+        'dark-secondary-container': '#4A3200',
+        'dark-on-secondary-container': '#FFE8B3',
+        'dark-tertiary': '#4DA3FF',
+        'dark-on-tertiary': '#002B59',
+        'dark-tertiary-container': '#004080',
+        'dark-on-tertiary-container': '#E8F2FF',
+        'dark-error': '#FF6961',
+        'dark-on-error': '#4A0005',
+        'dark-error-container': '#8B000E',
+        'dark-on-error-container': '#FFE5E7',
+        'dark-background': '#000000',
+        'dark-on-background': '#F5F5F7',
+        'dark-surface': '#1C1C1E',
+        'dark-surface-dim': '#121214',
+        'dark-surface-bright': '#2C2C2E',
+        'dark-surface-container-lowest': '#1C1C1E',
+        'dark-surface-container-low': '#242426',
+        'dark-surface-container': '#2C2C2E',
+        'dark-surface-container-high': '#3A3A3C',
+        'dark-surface-container-highest': '#48484A',
+        'dark-on-surface': '#F5F5F7',
+        'dark-surface-variant': '#3A3A3C',
+        'dark-on-surface-variant': '#AEAEB2',
+        'dark-outline': '#8E8E93',
+        'dark-outline-variant': '#38383A',
+        'dark-inverse-surface': '#F5F5F7',
+        'dark-inverse-on-surface': '#1D1D1F',
+        'dark-inverse-primary': '#1D1D1F',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-light-surface flex flex-col relative pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Apple iOS Large Title Header -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded-full bg-brand-obsidian text-brand-gold flex items-center justify-center font-headline text-label-md" aria-hidden="true">HN</div>
+          <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Trần Hoàng Nam • Sale</span>
+        </div>
+        <button id="btn-open-schedule" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+          <span>Lên lịch ký</span>
+        </button>
+      </div>
+      <h1 class="font-display text-display-lg-mobile text-light-on-surface" data-design-text-token="display-lg-mobile">Hợp đồng</h1>
+    </header>
+
+    <main class="px-page-margin flex flex-col gap-gutter-md">
+      <!-- 7-Status Filter Chips (Scrollable) -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" role="tablist" aria-label="Lọc trạng thái hợp đồng">
+        <button type="button" data-filter="all" class="filter-chip shrink-0 px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Tất cả (7)</button>
+        <button type="button" data-filter="chua-len-lich" class="filter-chip shrink-0 px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm">Chưa lên lịch</button>
+        <button type="button" data-filter="da-len-lich" class="filter-chip shrink-0 px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm">Đã lên lịch</button>
+        <button type="button" data-filter="den-han" class="filter-chip shrink-0 px-3 py-1 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">Đến hạn ký</button>
+        <button type="button" data-filter="cho-xac-nhan" class="filter-chip shrink-0 px-3 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Chờ xác nhận</button>
+        <button type="button" data-filter="da-ky" class="filter-chip shrink-0 px-3 py-1 rounded-full bg-success-container text-success font-label text-label-sm">Đã ký</button>
+        <button type="button" data-filter="hoan" class="filter-chip shrink-0 px-3 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">Hoãn</button>
+        <button type="button" data-filter="huy" class="filter-chip shrink-0 px-3 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">Hủy</button>
+      </div>
+
+      <!-- Contract List -->
+      <div id="contract-list" class="flex flex-col gap-gutter-md">
+        <!-- 1. ML-202: Đã ký, chờ bàn giao -->
+        <article data-status="da-ky" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="contract-card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <span class="font-mono text-label-sm text-light-secondary" data-design-text-token="label-sm">ML-202 • 820.000.000đ</span>
+              <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Ông Lê Quốc Bảo</h2>
+              <p class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Vinhomes Central Park • Thang kính 500kg</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-success-container text-success font-label text-label-sm shrink-0" data-design-text-token="label-sm">Đã ký</span>
+          </div>
+          <div class="text-label-sm text-light-on-surface-variant tabular-nums flex flex-col gap-0.5 pt-1 border-t border-light-outline-variant">
+            <span>Ký thực tế: <strong>20/12/2026 • 10:30</strong> (Đã xác thực ảnh &amp; PDF)</span>
+            <span>Trạng thái tiếp theo: Chờ bàn giao sang Admin</span>
+          </div>
+          <a href="../SALE_S06_PROJECT_HANDOVER/SALE_S06_PROJECT_HANDOVER.html" class="w-full py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-md text-center">Bàn giao cho Admin</a>
+        </article>
+
+        <!-- 2. ML-201: Chưa lên lịch -->
+        <article data-status="chua-len-lich" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="contract-card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <span class="font-mono text-label-sm text-light-secondary" data-design-text-token="label-sm">ML-201 • Dự kiến 650.000.000đ</span>
+              <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Chị Phạm Thu Trang</h2>
+              <p class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">0903 112 456 • Đang chăm sóc, chưa ký HĐ</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm shrink-0" data-design-text-token="label-sm">Chưa lên lịch</span>
+          </div>
+          <button type="button" onclick="openScheduleModal(&#39;ML-201 — Chị Phạm Thu Trang&#39;)" class="w-full py-2 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface font-label text-label-md">Lên lịch ký hợp đồng</button>
+        </article>
+
+        <!-- 3. ML-211: Đến hạn ký -->
+        <article data-status="den-han" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="contract-card bg-light-surface-container-lowest border border-light-error rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <span class="font-mono text-label-sm text-light-secondary" data-design-text-token="label-sm">ML-211 • 720.000.000đ</span>
+              <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Anh Lê Hoàng Long</h2>
+              <p class="font-body text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">Hẹn ký hôm nay: 24/12/2026 • 14:00 tại công trình</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Đến hạn ký</span>
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-xs">
+            <button type="button" onclick="openScheduleModal(&#39;ML-211 — Anh Lê Hoàng Long&#39;)" class="py-2 rounded-full bg-light-surface text-light-on-surface font-label text-label-sm border border-light-outline-variant">Dời lịch</button>
+            <a href="../SALE_S05_CONTRACT_CONFIRMATION/SALE_S05_CONTRACT_CONFIRMATION.html" class="py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm text-center">Xác nhận ký</a>
+          </div>
+        </article>
+
+        <!-- 4. ML-204: Đã ký & Đang khảo sát -->
+        <article data-status="da-ky" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="contract-card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <span class="font-mono text-label-sm text-light-secondary" data-design-text-token="label-sm">ML-204 • 680.000.000đ</span>
+              <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Ông Nguyễn Văn Minh</h2>
+              <p class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">25 Quốc Hương, Thảo Điền • Thang gia đình 450kg</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-success-container text-success font-label text-label-sm shrink-0" data-design-text-token="label-sm">Đã ký</span>
+          </div>
+          <div class="text-label-sm text-light-on-surface-variant tabular-nums pt-1 border-t border-light-outline-variant">
+            <span>Ký thực tế: <strong>15/12/2026 • 10:15</strong> • Đang khảo sát Hố pit &amp; OH (45%)</span>
+          </div>
+        </article>
+
+        <!-- 5. Đã lên lịch / Chờ xác nhận / Hoãn / Hủy samples -->
+        <article data-status="da-len-lich" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="contract-card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <span class="font-mono text-label-sm text-light-secondary">ML-214 • 590.000.000đ</span>
+              <h2 class="font-headline text-title-lg text-light-on-surface">Chị Đỗ Minh Anh</h2>
+              <p class="font-body text-label-sm text-light-on-surface-variant tabular-nums">Dự kiến ký: 28/12/2026 • 09:30 tại Showroom Q.7</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-primary font-label text-label-sm shrink-0">Đã lên lịch</span>
+          </div>
+        </article>
+
+        <article data-status="cho-xac-nhan" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="contract-card bg-light-surface-container-lowest border border-brand-gold rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <span class="font-mono text-label-sm text-light-secondary">ML-212 • 740.000.000đ</span>
+              <h2 class="font-headline text-title-lg text-light-on-surface">Anh Trịnh Quốc Huy</h2>
+              <p class="font-body text-label-sm text-light-on-surface-variant">Đã chụp ảnh ký • Chờ tải lên bản PDF đóng dấu</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm shrink-0">Chờ xác nhận</span>
+          </div>
+        </article>
+
+        <article data-status="hoan" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="contract-card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <span class="font-mono text-label-sm text-light-secondary">ML-209 • 620.000.000đ</span>
+              <h2 class="font-headline text-title-lg text-light-on-surface">Ông Phan Thành Công</h2>
+              <p class="font-body text-label-sm text-light-on-surface-variant">Hoãn ký theo yêu cầu chủ nhà (đợi GPXD)</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm shrink-0">Hoãn</span>
+          </div>
+        </article>
+
+        <article data-status="huy" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="contract-card bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <span class="font-mono text-label-sm text-light-secondary">ML-207 • 540.000.000đ</span>
+              <h2 class="font-headline text-title-lg text-light-on-surface">Công ty BĐS An Gia</h2>
+              <p class="font-body text-label-sm text-light-on-surface-variant">Đã hủy • Thay đổi thiết kế kết cấu tòa nhà</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface font-label text-label-sm shrink-0">Hủy</span>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <!-- COMP_SALE_CONTRACT_SCHEDULE Bottom Sheet -->
+    <div id="comp-sale-contract-schedule" hidden class="fixed inset-0 z-50 flex items-end justify-center bg-brand-obsidian/50 backdrop-blur-sm">
+      <div role="dialog" aria-modal="true" aria-labelledby="schedule-title" class="w-full max-w-[390px] bg-light-surface-container-lowest rounded-t-2xl p-gutter-lg pb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col gap-gutter-md shadow-xl">
+        <div class="w-10 h-1 rounded-full bg-light-outline-variant mx-auto" aria-hidden="true"></div>
+        <div class="flex items-center justify-between">
+          <h2 id="schedule-title" class="font-headline text-title-lg text-light-on-surface">Lên lịch ký hợp đồng</h2>
+          <button type="button" id="btn-close-schedule" aria-label="Đóng" class="w-8 h-8 rounded-full bg-light-surface flex items-center justify-center text-light-on-surface">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <div>
+            <label for="sched-customer" class="font-label text-label-sm text-light-on-surface-variant">Khách hàng / Mã dự án</label>
+            <input id="sched-customer" type="text" value="ML-201 — Chị Phạm Thu Trang" class="mt-1 w-full rounded-xl border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md">
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <div>
+              <label for="sched-date" class="font-label text-label-sm text-light-on-surface-variant">Ngày dự kiến</label>
+              <input id="sched-date" type="date" value="2026-12-27" class="mt-1 w-full rounded-xl border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md">
+            </div>
+            <div>
+              <label for="sched-time" class="font-label text-label-sm text-light-on-surface-variant">Giờ hẹn</label>
+              <input id="sched-time" type="time" value="10:00" class="mt-1 w-full rounded-xl border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md">
+            </div>
+          </div>
+          <div>
+            <label for="sched-location" class="font-label text-label-sm text-light-on-surface-variant">Địa điểm ký</label>
+            <input id="sched-location" type="text" value="Tại công trình / Showroom Meta Lift" class="mt-1 w-full rounded-xl border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md">
+          </div>
+          <div>
+            <label for="sched-note" class="font-label text-label-sm text-light-on-surface-variant">Ghi chú chuẩn bị hồ sơ</label>
+            <textarea id="sched-note" rows="2" class="mt-1 w-full rounded-xl border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md" placeholder="Mang 2 bản hợp đồng gốc, phụ lục kỹ thuật..."></textarea>
+          </div>
+        </div>
+        <button type="button" id="btn-save-schedule" class="w-full py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Lưu lịch ký hợp đồng</button>
+      </div>
+    </div>
+
+    <!-- Apple Bottom Tab Bar -->
+    <nav aria-label="Điều hướng Sale" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-sm pt-gutter-sm pb-[max(0.75rem,env(safe-area-inset-bottom))] grid grid-cols-4">
+      <a href="../SALE_S01_DASHBOARD/SALE_S01_DASHBOARD.html" class="flex flex-col items-center gap-0.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dashboard</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Tổng quan</span>
+      </a>
+      <a href="../SALE_S02_CUSTOMER_LIST/SALE_S02_CUSTOMER_LIST.html" class="flex flex-col items-center gap-0.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person_search</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Khách hàng</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-0.5 text-light-primary" aria-current="page">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">description</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Hợp đồng</span>
+      </a>
+      <a href="../SALE_S04_PERFORMANCE/SALE_S04_PERFORMANCE.html" class="flex flex-col items-center gap-0.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">insights</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Hiệu suất</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    const modal = document.getElementById('comp-sale-contract-schedule');
+    const custInput = document.getElementById('sched-customer');
+    function openScheduleModal(label) {
+      if (label) custInput.value = label;
+      modal.hidden = false;
+    }
+    document.getElementById('btn-open-schedule').addEventListener('click', () => openScheduleModal());
+    document.getElementById('btn-close-schedule').addEventListener('click', () => modal.hidden = true);
+    document.getElementById('btn-save-schedule').addEventListener('click', () => { modal.hidden = true; });
+
+    document.querySelectorAll('.filter-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+        document.querySelectorAll('.filter-chip').forEach(b => {
+          b.classList.remove('bg-light-primary', 'text-light-on-primary');
+        });
+        btn.classList.add('bg-light-primary', 'text-light-on-primary');
+        document.querySelectorAll('.contract-card').forEach(card => {
+          card.hidden = filter !== 'all' && card.dataset.status !== filter;
+        });
+      });
+    });
+  </script>
+
+
+</body></html>

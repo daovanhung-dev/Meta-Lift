@@ -1,0 +1,257 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CUSTOMER_G04_SERVICE_FEEDBACK — Đánh giá dịch vụ</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-gold': '#F5A623',
+        'brand-obsidian': '#1D1D1F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#E8F8EE',
+        'on-success-container': '#0F5127',
+        'warning': '#A16207',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF7E6',
+        'on-warning-container': '#7A4E00',
+        'light-primary': '#1D1D1F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3A3A3C',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#8A5A00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FEF3C7',
+        'light-on-secondary-container': '#78350F',
+        'light-tertiary': '#0066CC',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E8F2FF',
+        'light-on-tertiary-container': '#004080',
+        'light-error': '#D70015',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFE5E7',
+        'light-on-error-container': '#8B000E',
+        'light-background': '#F5F5F7',
+        'light-on-background': '#1D1D1F',
+        'light-surface': '#F5F5F7',
+        'light-surface-dim': '#E5E5EA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F9FB',
+        'light-surface-container': '#E5E5EA',
+        'light-surface-container-high': '#D1D1D6',
+        'light-surface-container-highest': '#C7C7CC',
+        'light-on-surface': '#1D1D1F',
+        'light-surface-variant': '#E5E5EA',
+        'light-on-surface-variant': '#66666B',
+        'light-outline': '#6E6E73',
+        'light-outline-variant': '#E5E5EA',
+        'light-inverse-surface': '#1D1D1F',
+        'light-inverse-on-surface': '#F5F5F7',
+        'light-inverse-primary': '#F5A623',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#F5A623',
+        'dark-on-primary': '#1D1D1F',
+        'dark-primary-container': '#3A3A3C',
+        'dark-on-primary-container': '#F5F5F7',
+        'dark-secondary': '#FFD166',
+        'dark-on-secondary': '#2C1D00',
+        'dark-secondary-container': '#4A3200',
+        'dark-on-secondary-container': '#FFE8B3',
+        'dark-tertiary': '#4DA3FF',
+        'dark-on-tertiary': '#002B59',
+        'dark-tertiary-container': '#004080',
+        'dark-on-tertiary-container': '#E8F2FF',
+        'dark-error': '#FF6961',
+        'dark-on-error': '#4A0005',
+        'dark-error-container': '#8B000E',
+        'dark-on-error-container': '#FFE5E7',
+        'dark-background': '#000000',
+        'dark-on-background': '#F5F5F7',
+        'dark-surface': '#1C1C1E',
+        'dark-surface-dim': '#121214',
+        'dark-surface-bright': '#2C2C2E',
+        'dark-surface-container-lowest': '#1C1C1E',
+        'dark-surface-container-low': '#242426',
+        'dark-surface-container': '#2C2C2E',
+        'dark-surface-container-high': '#3A3A3C',
+        'dark-surface-container-highest': '#48484A',
+        'dark-on-surface': '#F5F5F7',
+        'dark-surface-variant': '#3A3A3C',
+        'dark-on-surface-variant': '#AEAEB2',
+        'dark-outline': '#8E8E93',
+        'dark-outline-variant': '#38383A',
+        'dark-inverse-surface': '#F5F5F7',
+        'dark-inverse-on-surface': '#1D1D1F',
+        'dark-inverse-primary': '#1D1D1F',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-light-surface flex flex-col relative pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Back Navigation Header -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between">
+        <button type="button" aria-label="Quay lại" class="inline-flex items-center gap-1 font-label text-label-lg text-light-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back_ios_new</span>
+          <span>Dự án của tôi</span>
+        </button>
+        <span class="font-mono text-label-sm text-light-secondary bg-warning-container px-2.5 py-0.5 rounded-full" data-design-text-token="label-sm">ML-204</span>
+      </div>
+      <h1 class="font-display text-display-lg-mobile text-light-on-surface" data-design-text-token="display-lg-mobile">Đánh giá dịch vụ</h1>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-page-margin flex flex-col gap-gutter-lg">
+      <!-- Evaluated Staff Context Card -->
+      <!-- COMPONENT: card-elevated -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex items-center gap-gutter-md">
+        <div class="w-12 h-12 rounded-full bg-brand-obsidian text-brand-gold flex items-center justify-center font-headline text-title-lg shrink-0" aria-hidden="true">ĐA</div>
+        <div class="min-w-0">
+          <span class="font-label text-label-sm text-light-secondary" data-design-text-token="label-sm">BUỔI KHẢO SÁT • 19/12/2026</span>
+          <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Phạm Đức Anh</h2>
+          <p class="font-body text-label-sm text-light-on-surface-variant truncate" data-design-text-token="label-sm">Kỹ thuật viên • Nhà ở 5 tầng (Thảo Điền)</p>
+        </div>
+      </article>
+
+      <!-- Star Rating & Attitude Feedback Form -->
+      <section aria-labelledby="feedback-form-heading" class="flex flex-col gap-gutter-sm">
+        <h2 id="feedback-form-heading" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Mức độ hài lòng</h2>
+        <!-- COMPONENT: card-elevated -->
+        <form data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex flex-col items-center gap-gutter-xs py-gutter-xs">
+            <div class="flex items-center gap-2 text-brand-gold" role="group" aria-label="Chọn số sao đánh giá">
+              <button type="button" aria-label="1 sao" class="p-1"><span class="material-symbols-outlined text-[32px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span></button>
+              <button type="button" aria-label="2 sao" class="p-1"><span class="material-symbols-outlined text-[32px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span></button>
+              <button type="button" aria-label="3 sao" class="p-1"><span class="material-symbols-outlined text-[32px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span></button>
+              <button type="button" aria-label="4 sao" class="p-1"><span class="material-symbols-outlined text-[32px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span></button>
+              <button type="button" aria-label="5 sao" class="p-1"><span class="material-symbols-outlined text-[32px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span></button>
+            </div>
+            <span class="font-headline text-title-lg text-light-on-surface tabular-nums" data-design-text-token="title-lg">5 / 5 — Rất hài lòng</span>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Đúng giờ</button>
+            <button type="button" class="px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Tư vấn rõ ràng</button>
+            <button type="button" class="px-3 py-1 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm">Tác phong gọn gàng</button>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="customer-comment" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Nhận xét thêm</label>
+            <textarea id="customer-comment" rows="3" class="w-full rounded-lg border border-light-outline-variant bg-light-surface-container-low p-3 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-0">Kỹ thuật viên đo đạc kỹ lưỡng, giải thích chi tiết kích thước hố pit 1.400mm và điểm OH.</textarea>
+          </div>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full py-gutter-sm px-gutter-lg rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">
+            Gửi đánh giá buổi làm việc
+          </button>
+        </form>
+      </section>
+
+      <!-- Per-Visit Feedback History -->
+      <section aria-labelledby="feedback-history-heading" class="flex flex-col gap-gutter-sm">
+        <h2 id="feedback-history-heading" class="font-headline text-headline-md text-light-on-surface">Lịch sử đánh giá theo buổi</h2>
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md shadow-sm flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-light-secondary">15/12/2026 • Kiểm tra hố PIT</span>
+            <span class="font-headline text-label-md text-light-on-surface tabular-nums">5.0★</span>
+          </div>
+          <p class="font-body text-label-md text-light-on-surface-variant">Kỹ thuật Phạm Đức Anh đến đúng giờ, hướng dẫn chống thấm hố pit rất rõ ràng.</p>
+        </article>
+      </section>
+    </main>
+
+    <!-- Customer Bottom Tab Bar (4 Tabs) -->
+    <nav aria-label="Điều hướng Khách hàng" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-sm py-gutter-sm grid grid-cols-4">
+      <a href="#" class="flex flex-col items-center gap-0.5 text-light-primary" aria-current="page">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Dự án</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-0.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">timeline</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Tiến độ</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-0.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">engineering</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Kỹ thuật</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-0.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">verified_user</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Bảo trì</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,399 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ENGINEER_E04_SURVEY_CHECKIN — Check-in GPS &amp; Khảo sát động</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-gold': '#F5A623',
+        'brand-obsidian': '#1D1D1F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#E8F8EE',
+        'on-success-container': '#0F5127',
+        'warning': '#A16207',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF7E6',
+        'on-warning-container': '#7A4E00',
+        'light-primary': '#1D1D1F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3A3A3C',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#8A5A00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FEF3C7',
+        'light-on-secondary-container': '#78350F',
+        'light-tertiary': '#0066CC',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E8F2FF',
+        'light-on-tertiary-container': '#004080',
+        'light-error': '#D70015',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFE5E7',
+        'light-on-error-container': '#8B000E',
+        'light-background': '#F5F5F7',
+        'light-on-background': '#1D1D1F',
+        'light-surface': '#F5F5F7',
+        'light-surface-dim': '#E5E5EA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F9FB',
+        'light-surface-container': '#E5E5EA',
+        'light-surface-container-high': '#D1D1D6',
+        'light-surface-container-highest': '#C7C7CC',
+        'light-on-surface': '#1D1D1F',
+        'light-surface-variant': '#E5E5EA',
+        'light-on-surface-variant': '#66666B',
+        'light-outline': '#6E6E73',
+        'light-outline-variant': '#E5E5EA',
+        'light-inverse-surface': '#1D1D1F',
+        'light-inverse-on-surface': '#F5F5F7',
+        'light-inverse-primary': '#F5A623',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#F5A623',
+        'dark-on-primary': '#1D1D1F',
+        'dark-primary-container': '#3A3A3C',
+        'dark-on-primary-container': '#F5F5F7',
+        'dark-secondary': '#FFD166',
+        'dark-on-secondary': '#2C1D00',
+        'dark-secondary-container': '#4A3200',
+        'dark-on-secondary-container': '#FFE8B3',
+        'dark-tertiary': '#4DA3FF',
+        'dark-on-tertiary': '#002B59',
+        'dark-tertiary-container': '#004080',
+        'dark-on-tertiary-container': '#E8F2FF',
+        'dark-error': '#FF6961',
+        'dark-on-error': '#4A0005',
+        'dark-error-container': '#8B000E',
+        'dark-on-error-container': '#FFE5E7',
+        'dark-background': '#000000',
+        'dark-on-background': '#F5F5F7',
+        'dark-surface': '#1C1C1E',
+        'dark-surface-dim': '#121214',
+        'dark-surface-bright': '#2C2C2E',
+        'dark-surface-container-lowest': '#1C1C1E',
+        'dark-surface-container-low': '#242426',
+        'dark-surface-container': '#2C2C2E',
+        'dark-surface-container-high': '#3A3A3C',
+        'dark-surface-container-highest': '#48484A',
+        'dark-on-surface': '#F5F5F7',
+        'dark-surface-variant': '#3A3A3C',
+        'dark-on-surface-variant': '#AEAEB2',
+        'dark-outline': '#8E8E93',
+        'dark-outline-variant': '#38383A',
+        'dark-inverse-surface': '#F5F5F7',
+        'dark-inverse-on-surface': '#1D1D1F',
+        'dark-inverse-primary': '#1D1D1F',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-light-surface flex flex-col relative pb-36" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between">
+        <a href="../ENGINEER_E03_PROJECT_DETAIL/ENGINEER_E03_PROJECT_DETAIL.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Quay lại" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface shadow-sm border border-light-outline-variant">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
+        </a>
+        <span class="font-mono text-mono-md text-light-secondary" data-design-text-token="mono-md">ML-204 • ĐƠN VỊ MM</span>
+      </div>
+      <h1 class="font-display text-display-lg-mobile text-light-on-surface" data-design-text-token="display-lg-mobile">Check-in &amp; Khảo sát</h1>
+    </header>
+
+    <main class="px-page-margin flex flex-col gap-gutter-lg">
+      <!-- GPS Check-in Card (Obsidian) with Interactive GPS States -->
+      <article class="bg-brand-obsidian text-light-inverse-on-surface rounded-xl p-gutter-lg flex flex-col gap-gutter-sm shadow-md">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-label text-label-sm text-brand-gold">Xác minh GPS tại công trình</span>
+          <select id="gps-state-select" aria-label="Trạng thái GPS" class="rounded-full bg-dark-surface-container-high border-0 px-2.5 py-0.5 font-label text-label-sm text-light-on-primary focus:ring-0">
+            <option value="ok" selected>Đúng vị trí (12m)</option>
+            <option value="wrong">Sai vị trí (320m)</option>
+            <option value="denied">Chưa cấp quyền</option>
+            <option value="offline">Không có GPS</option>
+          </select>
+        </div>
+        <p id="gps-detail" class="font-body text-label-sm text-dark-on-surface-variant tabular-nums">
+          25 Quốc Hương, Thảo Điền • Check-in 09:32 • 10.8035°N, 106.7332°E
+        </p>
+        <div id="gps-alert" hidden class="rounded-lg bg-light-error-container text-light-on-error-container px-3 py-2 font-label text-label-sm">
+          Bạn đang cách công trình 320m. Vui lòng di chuyển tới đúng địa chỉ hoặc chụp ảnh mặt tiền xác nhận.
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <button type="button" id="btn-retry-gps" class="flex-1 py-1.5 rounded-full bg-dark-surface-container-high text-light-inverse-on-surface font-label text-label-sm">Thử lại GPS</button>
+          <button type="button" class="flex-1 py-1.5 rounded-full bg-dark-surface-container-high text-brand-gold font-label text-label-sm">Chỉ đường</button>
+        </div>
+      </article>
+
+      <!-- 4 Dynamic Survey Variants (Single Shared Screen) -->
+      <div role="tablist" aria-label="Loại khảo sát" class="grid grid-cols-4 gap-1 bg-light-surface-container p-1 rounded-full">
+        <button type="button" data-var="initial" class="var-tab py-1.5 rounded-full font-label text-label-sm text-light-on-surface-variant">Ban đầu</button>
+        <button type="button" data-var="pit" class="var-tab py-1.5 rounded-full font-label text-label-sm text-light-on-surface-variant">Hố PIT</button>
+        <button type="button" data-var="floor" class="var-tab py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface shadow-sm font-label text-label-sm">Các tầng</button>
+        <button type="button" data-var="oh" class="var-tab py-1.5 rounded-full font-label text-label-sm text-light-on-surface-variant">Điểm OH</button>
+      </div>
+
+      <!-- VAR 1: VAR_ENGINEER_E04_INITIAL_SURVEY -->
+      <section id="var-initial" hidden data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-title-lg text-light-on-surface">Khảo sát ban đầu (mm)</h2>
+        <div class="grid grid-cols-2 gap-gutter-sm tabular-nums">
+          <div class="flex flex-col gap-1">
+            <label for="init-w" class="font-label text-label-sm text-light-on-surface-variant">Chiều rộng dự kiến (mm)</label>
+            <input id="init-w" type="number" value="1650" class="w-full rounded-full border border-light-outline-variant bg-light-surface-container-low px-3 py-1.5 font-mono text-body-md">
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="init-d" class="font-label text-label-sm text-light-on-surface-variant">Chiều sâu dự kiến (mm)</label>
+            <input id="init-d" type="number" value="1650" class="w-full rounded-full border border-light-outline-variant bg-light-surface-container-low px-3 py-1.5 font-mono text-body-md">
+          </div>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="init-note" class="font-label text-label-sm text-light-on-surface-variant">Hiện trạng kết cấu &amp; dầm</label>
+          <textarea id="init-note" rows="2" class="w-full rounded-xl border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-body text-body-md">Công trình nhà ở 5 tầng đang xây phần thô, đủ không gian đặt hố thang 1600×1600mm.</textarea>
+        </div>
+      </section>
+
+      <!-- VAR 2: VAR_ENGINEER_E04_PIT_SURVEY -->
+      <section id="var-pit" hidden data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-title-lg text-light-on-surface">Thông số Hố PIT (mm)</h2>
+          <span class="font-mono text-label-sm text-light-secondary">Cấu hình động</span>
+        </div>
+        <div class="grid grid-cols-3 gap-gutter-xs tabular-nums">
+          <div class="flex flex-col gap-1">
+            <label for="pit-w" class="font-label text-label-sm text-light-on-surface-variant">Rộng (mm)</label>
+            <input id="pit-w" type="number" value="1600" class="w-full rounded-full border border-light-outline-variant bg-light-surface-container-low px-2.5 py-1.5 font-mono text-body-md">
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="pit-d" class="font-label text-label-sm text-light-on-surface-variant">Sâu (mm)</label>
+            <input id="pit-d" type="number" value="1600" class="w-full rounded-full border border-light-outline-variant bg-light-surface-container-low px-2.5 py-1.5 font-mono text-body-md">
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="pit-depth" class="font-label text-label-sm text-light-on-surface-variant">Độ sâu PIT</label>
+            <input id="pit-depth" type="number" value="1400" class="w-full rounded-full border border-light-outline-variant bg-light-surface-container-low px-2.5 py-1.5 font-mono text-body-md">
+          </div>
+        </div>
+        <label class="flex items-center gap-2 font-body text-label-md text-light-on-surface">
+          <input type="checkbox" checked class="rounded text-light-primary">
+          <span>Đã xử lý chống thấm đáy &amp; vách hố PIT</span>
+        </label>
+      </section>
+
+      <!-- VAR 3: VAR_ENGINEER_E04_FLOOR_SURVEY -->
+      <section id="var-floor" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Thông số Tầng 3 (mm)</h2>
+          <button type="button" class="font-label text-label-sm text-light-tertiary">+ Chọn / Thêm tầng</button>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm tabular-nums">
+          <div class="flex flex-col gap-1">
+            <label for="fl-h" class="font-label text-label-sm text-light-on-surface-variant">Chiều cao tầng (mm)</label>
+            <input id="fl-h" type="number" value="3300" class="w-full rounded-full border border-light-outline-variant bg-light-surface-container-low px-3 py-1.5 font-mono text-body-md text-light-on-surface">
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="fl-shaft" class="font-label text-label-sm text-light-on-surface-variant">Hố thang R×S (mm)</label>
+            <input id="fl-shaft" type="text" value="1600 × 1600" class="w-full rounded-full border border-light-outline-variant bg-light-surface-container-low px-3 py-1.5 font-mono text-body-md text-light-on-surface">
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="fl-dw" class="font-label text-label-sm text-light-on-surface-variant">Rộng cửa (mm)</label>
+            <input id="fl-dw" type="number" value="900" class="w-full rounded-full border border-light-outline-variant bg-light-surface-container-low px-3 py-1.5 font-mono text-body-md text-light-on-surface">
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="fl-dh" class="font-label text-label-sm text-light-on-surface-variant">Cao cửa (mm)</label>
+            <input id="fl-dh" type="number" value="2100" class="w-full rounded-full border border-light-outline-variant bg-light-surface-container-low px-3 py-1.5 font-mono text-body-md text-light-on-surface">
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          <button type="button" class="px-3 py-1 rounded-full bg-success-container text-success font-label text-label-sm">Đạt yêu cầu</button>
+          <button type="button" class="px-3 py-1 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm">Cần khắc phục</button>
+          <button type="button" class="px-3 py-1 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm">+ Thêm ảnh</button>
+        </div>
+      </section>
+
+      <!-- VAR 4: VAR_ENGINEER_E04_OH_SURVEY -->
+      <section id="var-oh" hidden data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-title-lg text-light-on-surface">Thông số Điểm OH (mm)</h2>
+        <div class="grid grid-cols-2 gap-gutter-sm tabular-nums">
+          <div class="flex flex-col gap-1">
+            <label for="oh-h" class="font-label text-label-sm text-light-on-surface-variant">Chiều cao OH (mm)</label>
+            <input id="oh-h" type="number" value="4100" class="w-full rounded-full border border-light-outline-variant bg-light-surface-container-low px-3 py-1.5 font-mono text-body-md">
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="oh-beam" class="font-label text-label-sm text-light-on-surface-variant">Móc treo palang (mm)</label>
+            <input id="oh-beam" type="number" value="3950" class="w-full rounded-full border border-light-outline-variant bg-light-surface-container-low px-3 py-1.5 font-mono text-body-md">
+          </div>
+        </div>
+        <label class="flex items-center gap-2 font-body text-label-md text-light-on-surface">
+          <input type="checkbox" checked class="rounded text-light-primary">
+          <span>Đủ điều kiện chuyển sang Báo cáo hoàn thiện OH</span>
+        </label>
+      </section>
+
+      <!-- Next Survey Schedule Summary (BUG-003) -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md flex items-center justify-between gap-2">
+        <div>
+          <span class="font-label text-label-sm text-light-on-surface-variant">Lịch kiểm tra tiếp theo</span>
+          <p class="font-headline text-title-md text-light-on-surface tabular-nums">22/12/2026 • 09:30</p>
+          <p class="font-label text-label-sm text-light-secondary">Tự động nhắc trước 3 ngày (19/12)</p>
+        </div>
+        <button id="btn-open-next-survey" type="button" class="px-3 py-1.5 rounded-full bg-light-surface border border-light-outline-variant font-label text-label-sm text-light-on-surface shrink-0">Đặt lịch</button>
+      </section>
+    </main>
+
+    <!-- COMP_ENGINEER_NEXT_SURVEY_SCHEDULE Bottom Sheet (BUG-003) -->
+    <div id="comp-next-survey" hidden class="fixed inset-0 z-50 flex items-end justify-center bg-brand-obsidian/50 backdrop-blur-sm">
+      <div role="dialog" aria-modal="true" aria-labelledby="next-survey-title" class="w-full max-w-[390px] bg-light-surface-container-lowest rounded-t-2xl p-gutter-lg pb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col gap-gutter-md shadow-xl">
+        <div class="w-10 h-1 rounded-full bg-light-outline-variant mx-auto" aria-hidden="true"></div>
+        <div class="flex items-center justify-between">
+          <h2 id="next-survey-title" class="font-headline text-title-lg text-light-on-surface">Hẹn kiểm tra đợt tiếp theo</h2>
+          <button type="button" id="btn-close-next-survey" aria-label="Đóng" class="w-8 h-8 rounded-full bg-light-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div>
+            <label for="ns-date" class="font-label text-label-sm text-light-on-surface-variant">Ngày kiểm tra</label>
+            <input id="ns-date" type="date" value="2026-12-22" class="mt-1 w-full rounded-xl border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md">
+          </div>
+          <div>
+            <label for="ns-time" class="font-label text-label-sm text-light-on-surface-variant">Giờ hẹn</label>
+            <input id="ns-time" type="time" value="09:30" class="mt-1 w-full rounded-xl border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md">
+          </div>
+        </div>
+        <div>
+          <label for="ns-stage" class="font-label text-label-sm text-light-on-surface-variant">Hạng mục kiểm tra</label>
+          <select id="ns-stage" class="mt-1 w-full rounded-xl border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md">
+            <option>Kiểm tra Tầng 4 &amp; Tầng 5</option>
+            <option selected>Nghiệm thu Điểm OH</option>
+          </select>
+        </div>
+        <div class="rounded-lg bg-warning-container/60 px-3 py-2 font-label text-label-sm text-on-warning-container">
+          Hệ thống tự động gửi thông báo nhắc kỹ thuật trước 3 ngày.
+        </div>
+        <button type="button" id="btn-save-next-survey" class="w-full py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Xác nhận lịch kiểm tra</button>
+      </div>
+    </div>
+
+    <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-light-surface-container-lowest border-t border-light-outline-variant px-page-margin pt-gutter-sm pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-gutter-xs">
+      <button type="button" id="btn-submit-survey" class="w-full py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Gửi kết quả &amp; Đặt lịch tiếp theo</button>
+      <div class="grid grid-cols-2 gap-gutter-xs">
+        <button type="button" class="py-1.5 rounded-full bg-light-surface text-light-on-surface font-label text-label-sm">Lưu nháp</button>
+        <a href="../ENGINEER_E08_OH_COMPLETION_REPORT/ENGINEER_E08_OH_COMPLETION_REPORT.html" class="py-1.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm text-center">Báo cáo hoàn thiện OH</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll('.var-tab');
+    const panels = {
+      initial: document.getElementById('var-initial'),
+      pit: document.getElementById('var-pit'),
+      floor: document.getElementById('var-floor'),
+      oh: document.getElementById('var-oh')
+    };
+    tabs.forEach(t => {
+      t.addEventListener('click', () => {
+        tabs.forEach(x => x.className = 'var-tab py-1.5 rounded-full font-label text-label-sm text-light-on-surface-variant');
+        t.className = 'var-tab py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface shadow-sm font-label text-label-sm';
+        Object.entries(panels).forEach(([k, el]) => el.hidden = k !== t.dataset.var);
+      });
+    });
+
+    const gpsSelect = document.getElementById('gps-state-select');
+    const gpsAlert = document.getElementById('gps-alert');
+    const gpsDetail = document.getElementById('gps-detail');
+    gpsSelect.addEventListener('change', () => {
+      const v = gpsSelect.value;
+      gpsAlert.hidden = v === 'ok';
+      if (v === 'wrong') {
+        gpsAlert.textContent = 'Bạn đang cách công trình 320m. Vui lòng di chuyển tới đúng địa chỉ hoặc chụp ảnh mặt tiền xác nhận.';
+        gpsDetail.textContent = '25 Quốc Hương, Thảo Điền • Sai lệch 320m';
+      } else if (v === 'denied') {
+        gpsAlert.textContent = 'Ứng dụng chưa được cấp quyền Vị trí. Mở Cài đặt để bật GPS khi đang dùng ứng dụng.';
+        gpsDetail.textContent = 'Không thể đọc tọa độ thiết bị';
+      } else if (v === 'offline') {
+        gpsAlert.textContent = 'Tín hiệu GPS yếu hoặc đang mất mạng. Kết quả sẽ lưu tạm ngoại tuyến và đồng bộ sau.';
+        gpsDetail.textContent = 'Chế độ ngoại tuyến • Chờ đồng bộ GPS';
+      } else {
+        gpsDetail.textContent = '25 Quốc Hương, Thảo Điền • Check-in 09:32 • 10.8035°N, 106.7332°E';
+      }
+    });
+
+    const nsModal = document.getElementById('comp-next-survey');
+    document.getElementById('btn-open-next-survey').addEventListener('click', () => nsModal.hidden = false);
+    document.getElementById('btn-submit-survey').addEventListener('click', () => nsModal.hidden = false);
+    document.getElementById('btn-close-next-survey').addEventListener('click', () => nsModal.hidden = true);
+    document.getElementById('btn-save-next-survey').addEventListener('click', () => nsModal.hidden = true);
+  </script>
+
+
+</body></html>
