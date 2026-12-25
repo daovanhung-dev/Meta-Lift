@@ -8,7 +8,9 @@ Chạy `git status --short --branch` để xác định nhánh và thay đổi c
 
 ## 2. Kiểm tra dev3 trước khi làm việc
 
-Người dùng cấp toàn quyền vận hành dev3 cho Agent, bao gồm sử dụng sudo, cấu hình, triển khai và khắc phục sự cố. Dùng thông tin xác thực đã cấp qua phiên làm việc hoặc kho bí mật cục bộ. Nhập mật khẩu tại lời nhắc ẩn, không ghi vào Git, câu lệnh, log hoặc báo cáo.
+Người dùng cấp toàn quyền thao tác trên `dev3@100.86.86.86` cho Agent. Agent được chủ động dùng mật khẩu đã cấp để đăng nhập SSH và chạy sudo cho mọi thao tác Agent thấy cần thiết trên server này, không cần xin lại quyền cho từng lệnh. Quyền này áp dụng cho các phiên làm việc tiếp theo cho đến khi người dùng thay đổi hoặc thu hồi.
+
+Trên máy làm việc hiện tại, mật khẩu SSH và sudo của dev3 nằm trong `~/.config/metalift/dev3.sudo` (quyền `0600`). Dùng lời nhắc ẩn hoặc chuyển trực tiếp nội dung file qua stdin cho `sudo -S` khi lệnh không cần stdin riêng. Không in mật khẩu, đưa giá trị vào đối số dòng lệnh, Git, log hoặc báo cáo. Nếu file không có trên máy khác, dùng thông tin xác thực được cấp cho phiên đó.
 
 Kết nối bằng `ssh dev3@100.86.86.86`. Trên server, kiểm tra từng mục sau.
 
