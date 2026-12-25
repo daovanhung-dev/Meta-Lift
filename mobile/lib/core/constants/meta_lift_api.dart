@@ -14,4 +14,149 @@ class MetaLiftApi {
 
   /// Endpoint xoay refresh token và cấp cặp token mới.
   final String authRefresh = '/api/v1/auth/refresh';
+
+  /// Các endpoint Admin dùng chung cho shell và màn tổng quan.
+  final String adminSession = '/api/v1/admin/session';
+  final String adminOverview = '/api/v1/admin/overview';
+
+  /// Các endpoint điều hành dự án và phân công kỹ thuật.
+  final String adminProjects = '/api/v1/admin/projects';
+  final String adminProjectDetail = '/api/v1/admin/projects/{projectId}';
+  final String adminProjectTimeline =
+      '/api/v1/admin/projects/{projectId}/timeline';
+  final String adminProjectRequests = '/api/v1/admin/project-requests';
+  final String adminProjectRequestDetail =
+      '/api/v1/admin/project-requests/{requestId}';
+  final String adminTechnicians = '/api/v1/admin/technicians';
+  final String adminAssignments =
+      '/api/v1/admin/project-requests/{requestId}/assignments';
+
+  /// Các endpoint nhân sự, đánh giá và bằng chứng giao tiếp.
+  final String adminEmployees = '/api/v1/admin/employees';
+  final String adminEmployeeDetail = '/api/v1/admin/employees/{employeeId}';
+  final String adminLeads = '/api/v1/admin/leads';
+  final String adminSales = '/api/v1/admin/sales';
+  final String adminSaleCareEvaluations =
+      '/api/v1/admin/sales/{saleId}/care-evaluations';
+  final String adminVisitFeedback = '/api/v1/admin/visit-feedback';
+  final String adminLeadCommunications =
+      '/api/v1/admin/leads/{leadId}/communications';
+  final String adminCommunicationDetail =
+      '/api/v1/admin/communications/{communicationId}';
+  final String mediaAccess = '/api/v1/media/{mediaRef}/access';
+
+  /// Các endpoint thông báo và trợ lý AI.
+  final String adminNotifications = '/api/v1/admin/notifications';
+  final String adminNotificationRead =
+      '/api/v1/admin/notifications/{notificationId}/read';
+  final String adminAiFindings = '/api/v1/admin/ai/findings';
+  final String adminAiFindingDetail = '/api/v1/admin/ai/findings/{findingId}';
+  final String adminAiInstructionRequests =
+      '/api/v1/admin/ai/instruction-requests';
+  final String adminAiInstructionRequestDetail =
+      '/api/v1/admin/ai/instruction-requests/{requestId}';
+  final String adminAiInstructions =
+      '/api/v1/admin/ai/instruction-requests/{requestId}/instructions';
+
+  /// Sale: phiên, tổng quan, Lead và bằng chứng chăm sóc.
+  final String saleSession = '/api/v1/sale/session';
+  final String saleOverview = '/api/v1/sale/overview';
+  final String saleLeads = '/api/v1/sale/leads';
+  final String saleLeadDetail = '/api/v1/sale/leads/{leadId}';
+  final String saleLeadConversations =
+      '/api/v1/sale/leads/{leadId}/conversations';
+  final String saleConversationDetail =
+      '/api/v1/sale/conversations/{conversationId}';
+  final String saleLeadCareEvaluations =
+      '/api/v1/sale/leads/{leadId}/care-evaluations';
+  final String saleLeadInsights = '/api/v1/sale/leads/{leadId}/insights';
+  final String saleContractRequests = '/api/v1/sale/contract-creation-requests';
+  final String saleContractRequestDetail =
+      '/api/v1/sale/contract-creation-requests/{requestId}';
+  final String saleContractRequestResubmission =
+      '/api/v1/sale/contract-creation-requests/{requestId}/resubmissions';
+  final String saleSigningRecords = '/api/v1/sale/signing-records';
+  final String saleSigningRecordForRequest =
+      '/api/v1/sale/contract-creation-requests/{requestId}/signing-records';
+  final String saleSigningRecordDetail =
+      '/api/v1/sale/signing-records/{recordId}';
+  final String saleSigningPhotos =
+      '/api/v1/sale/signing-records/{recordId}/photos';
+  final String saleSigningConfirmation =
+      '/api/v1/sale/signing-records/{recordId}/confirm';
+  final String saleProjects = '/api/v1/sale/projects';
+  final String saleProjectDetail = '/api/v1/sale/projects/{projectId}';
+  final String saleCustomerLinks =
+      '/api/v1/sale/projects/{projectId}/customer-links';
+  final String saleProjectRequests = '/api/v1/sale/project-requests';
+  final String saleProjectRequestDetail =
+      '/api/v1/sale/project-requests/{requestId}';
+  final String saleNotifications = '/api/v1/sale/notifications';
+  final String saleNotificationRead =
+      '/api/v1/sale/notifications/{notificationId}/read';
+
+  /// Engineer: công trình, lịch, khảo sát, lắp đặt và bảo trì.
+  final String engineerSession = '/api/v1/engineer/session';
+  final String engineerOverview = '/api/v1/engineer/overview';
+  final String engineerProjects = '/api/v1/engineer/projects';
+  final String engineerProjectDetail = '/api/v1/engineer/projects/{projectId}';
+  final String engineerVisitSchedules =
+      '/api/v1/engineer/projects/{projectId}/visit-schedules';
+  final String engineerVisitScheduleDetail =
+      '/api/v1/engineer/visit-schedules/{scheduleId}';
+  final String engineerVisitScheduleChangeRequest =
+      '/api/v1/engineer/visit-schedules/{scheduleId}/change-requests';
+  final String engineerSiteVisits =
+      '/api/v1/engineer/visit-schedules/{scheduleId}/site-visits';
+  final String engineerSiteVisitDetail =
+      '/api/v1/engineer/site-visits/{siteVisitId}';
+  final String engineerLocationChecks =
+      '/api/v1/engineer/site-visits/{siteVisitId}/location-checks';
+  final String engineerSiteCondition =
+      '/api/v1/engineer/site-visits/{siteVisitId}/condition';
+  final String engineerConstructionReport =
+      '/api/v1/engineer/site-visits/{siteVisitId}/construction-report';
+  final String engineerInstallationPlan =
+      '/api/v1/engineer/projects/{projectId}/installation-plan';
+  final String engineerInstallationAgreement =
+      '/api/v1/engineer/projects/{projectId}/installation-plan/agreement';
+  final String engineerInstallationProgress =
+      '/api/v1/engineer/installation-plans/{installationPlanId}/progress-updates';
+  final String engineerChecklistCompletion =
+      '/api/v1/engineer/installation-milestones/{milestoneId}/checklist-items/{itemId}/completion';
+  final String engineerMilestoneCompletion =
+      '/api/v1/engineer/installation-milestones/{milestoneId}/completion';
+  final String engineerPlanCompletion =
+      '/api/v1/engineer/installation-plans/{installationPlanId}/completion';
+  final String engineerServiceSchedules = '/api/v1/engineer/service-schedules';
+  final String engineerServiceScheduleDetail =
+      '/api/v1/engineer/service-schedules/{serviceScheduleId}';
+  final String engineerNotifications = '/api/v1/engineer/notifications';
+  final String engineerNotificationRead =
+      '/api/v1/engineer/notifications/{notificationId}/read';
+
+  /// Guest: đăng ký tài khoản, theo dõi dự án và gửi đánh giá.
+  final String guestRegistrations = '/api/v1/guest/registrations';
+  final String guestRegistrationVerification =
+      '/api/v1/guest/registrations/{registrationId}/verification';
+  final String guestRegistrationResend =
+      '/api/v1/guest/registrations/{registrationId}/resend-code';
+  final String guestSession = '/api/v1/guest/session';
+  final String guestProjects = '/api/v1/guest/projects';
+  final String guestProjectDetail = '/api/v1/guest/projects/{projectId}';
+  final String guestProjectProgress =
+      '/api/v1/guest/projects/{projectId}/progress';
+  final String guestVisitSchedules =
+      '/api/v1/guest/projects/{projectId}/visit-schedules';
+  final String guestProjectTechnician =
+      '/api/v1/guest/projects/{projectId}/technician';
+  final String guestSiteVisits =
+      '/api/v1/guest/projects/{projectId}/site-visits';
+  final String guestSiteVisitDetail =
+      '/api/v1/guest/projects/{projectId}/site-visits/{siteVisitId}';
+  final String guestSiteVisitFeedback =
+      '/api/v1/guest/projects/{projectId}/site-visits/{siteVisitId}/feedback';
+  final String guestNotifications = '/api/v1/guest/notifications';
+  final String guestNotificationRead =
+      '/api/v1/guest/notifications/{notificationId}/read';
 }

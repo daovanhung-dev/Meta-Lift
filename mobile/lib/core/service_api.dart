@@ -15,14 +15,16 @@ abstract interface class AuthTokenSession {
 class ServiceApi {
   ServiceApi({
     required Setting setting,
-    this._authSession,
+    this.authSession,
     Map<String, Dio>? clients,
   }) : _clients = Map<String, Dio>.unmodifiable(
          clients ?? _buildClients(setting),
        );
 
   final Map<String, Dio> _clients;
-  final AuthTokenSession? _authSession;
+
+  /// Coordinator token dùng để gắn Authorization và refresh khi nhận 401.
+  final AuthTokenSession? authSession;
 
   /// Đóng các client khi composition root kết thúc vòng đời.
   void close() {
@@ -138,7 +140,7 @@ class ServiceApi {
     }
 
     final requestHeaders = Map<String, Object?>.of(headers ?? const {});
-    final authSession = _authSession;
+    final authSession = this.authSession;
     final usesSessionToken =
         authSession != null &&
         !_isAuthPath(path) &&

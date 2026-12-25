@@ -89,6 +89,33 @@ void main() {
       );
       api.close();
     });
+
+    test(
+      'attaches the access token and retries once after token refresh',
+      () async {
+        final adapter = _RefreshAdapter();
+        final client = Dio(BaseOptions(baseUrl: 'https://metalift.s2w.click'))
+          ..httpClientAdapter = adapter;
+        final session = _FakeAuthTokenSession();
+        final api = ServiceApi(
+          setting: Setting(environment: _validEnvironment()),
+          authSession: session,
+          clients: {'metalift': client},
+        );
+
+        final response = await api.get(
+          server: 'metalift',
+          path: '/api/v1/admin/session',
+        );
+
+        expect(response, {'success': true});
+        expect(adapter.requests, hasLength(2));
+        expect(adapter.requests[0].headers['Authorization'], 'Bearer expired');
+        expect(adapter.requests[1].headers['Authorization'], 'Bearer renewed');
+        expect(session.refreshCalls, 1);
+        api.close();
+      },
+    );
   });
 }
 
@@ -116,6 +143,48 @@ class _RecordingAdapter implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+class _RefreshAdapter implements HttpClientAdapter {
+  final List<RequestOptions> requests = [];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requests.add(options);
+    final isExpiredRequest = requests.length == 1;
+    return ResponseBody.fromString(
+      jsonEncode(
+        isExpiredRequest
+            ? {'success': false, 'message': 'Phiên hết hạn.'}
+            : {'success': true},
+      ),
+      isExpiredRequest ? 401 : 200,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+class _FakeAuthTokenSession implements AuthTokenSession {
+  int refreshCalls = 0;
+
+  @override
+  Future<String?> currentAccessToken() async =>
+      refreshCalls == 0 ? 'expired' : 'renewed';
+
+  @override
+  Future<String?> refreshAccessToken() async {
+    refreshCalls++;
+    return 'renewed';
+  }
 }
 
 Map<String, String> _validEnvironment() {
