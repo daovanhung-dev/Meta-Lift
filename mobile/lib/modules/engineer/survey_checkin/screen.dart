@@ -7,6 +7,7 @@ import 'package:metalift_mobile/modules/shared/meta_lift_components.dart';
 import 'package:metalift_mobile/modules/shared/role_workspace_controller.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 const _surveyStages = ['Ban đầu', 'Hố PIT', 'Các tầng', 'Điểm OH'];
 
@@ -256,7 +257,8 @@ class _EngineerSurveyCheckinScreenState
         invalidMeasurement ||
         _notesController.text.trim().isEmpty) {
       setState(() {
-        _notice = 'Thêm ít nhất một số đo và điền tên, giá trị, đơn vị cùng hiện trạng.';
+        _notice =
+            'Thêm ít nhất một số đo và điền tên, giá trị, đơn vị cùng hiện trạng.';
       });
       return;
     }
@@ -278,6 +280,14 @@ class _EngineerSurveyCheckinScreenState
     }
   }
 
+  Future<void> _openDirections(String address) async {
+    final uri = Uri.https('www.google.com', '/maps/search/', {
+      'api': '1',
+      'query': address,
+    });
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
   @override
   Widget build(BuildContext context) {
     final schedule = WorkspaceData.asMap(_scheduleData);
@@ -293,6 +303,10 @@ class _EngineerSurveyCheckinScreenState
     final siteTitle = WorkspaceData.firstValue(site, const [
       'address',
       'siteName',
+    ]);
+    final siteAddress = WorkspaceData.firstValue(site, const [
+      'address',
+      'siteAddress',
     ]);
     return MetaLiftPage(
       title: 'Check-in và khảo sát',
@@ -378,7 +392,9 @@ class _EngineerSurveyCheckinScreenState
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
-                onPressed: null,
+                onPressed: siteAddress.isEmpty
+                    ? null
+                    : () => _openDirections(siteAddress),
                 icon: const Icon(Icons.directions_outlined),
                 label: const Text('Chỉ đường đến công trình'),
               ),
@@ -467,14 +483,16 @@ class _EngineerSurveyCheckinScreenState
         const SizedBox(height: 12),
         const MetaLiftNotice(
           title: 'Ảnh công trình',
-          message: 'Backend hiện chưa đăng ký API upload ảnh khảo sát. Form không gắn ảnh cục bộ vào hồ sơ.',
+          message:
+              'Backend hiện chưa đăng ký API upload ảnh khảo sát. Form không gắn ảnh cục bộ vào hồ sơ.',
           kind: MetaLiftStatusKind.warning,
           icon: Icons.photo_camera_outlined,
         ),
         const SizedBox(height: 10),
         const WorkspaceUnavailableCard(
           title: 'Lịch kiểm tra tiếp theo',
-          message: 'API khảo sát hiện chưa hỗ trợ tạo lịch kiểm tra lại và nhắc lịch tự động từ màn này.',
+          message:
+              'API khảo sát hiện chưa hỗ trợ tạo lịch kiểm tra lại và nhắc lịch tự động từ màn này.',
         ),
         if (_notice != null) ...[
           const SizedBox(height: 12),

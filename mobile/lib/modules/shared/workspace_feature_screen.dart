@@ -313,8 +313,9 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
       await _load();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.toString())));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
       }
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -414,12 +415,14 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
           const WorkspaceHeroCard(
             eyebrow: 'Quản trị Lead',
             title: 'Phân phối data khách hàng',
-            message: 'Theo dõi mức tiềm năng, Sale phụ trách và lịch chăm sóc từ dữ liệu Admin.',
+            message:
+                'Theo dõi mức tiềm năng, Sale phụ trách và lịch chăm sóc từ dữ liệu Admin.',
           ),
           const SizedBox(height: 12),
           const WorkspaceUnavailableCard(
             title: 'Thêm data khách hàng',
-            message: 'Backend chưa có API tạo Lead Admin, phân phối hoặc chuyển Lead giữa Sale.',
+            message:
+                'Backend chưa có API tạo Lead Admin, phân phối hoặc chuyển Lead giữa Sale.',
           ),
           const SizedBox(height: 10),
           SizedBox(
@@ -996,14 +999,16 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
         const SizedBox(height: 10),
         const WorkspaceUnavailableCard(
           title: 'Chưa có số đo để lập báo cáo',
-          message: 'Hãy hoàn tất check-in và nhập số đo khảo sát trước khi gửi báo cáo OH.',
+          message:
+              'Hãy hoàn tất check-in và nhập số đo khảo sát trước khi gửi báo cáo OH.',
         ),
       ],
       if (report.isEmpty && measurements.isNotEmpty) ...[
         const SizedBox(height: 10),
         const MetaLiftNotice(
           title: 'Kiểm tra trước khi gửi',
-          message: 'Đối chiếu các số đo PIT, tầng và OH với hiện trạng. Báo cáo chỉ gửi sau khi điền kết luận.',
+          message:
+              'Đối chiếu các số đo PIT, tầng và OH với hiện trạng. Báo cáo chỉ gửi sau khi điền kết luận.',
           kind: MetaLiftStatusKind.warning,
           icon: Icons.report_problem_outlined,
         ),
@@ -1028,7 +1033,8 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
         const SizedBox(height: 10),
         const WorkspaceUnavailableCard(
           title: 'Ảnh và xác nhận khắc phục',
-          message: 'API hiện chưa hỗ trợ đính kèm ảnh lỗi hoặc xác nhận từng mục khắc phục trong báo cáo OH.',
+          message:
+              'API hiện chưa hỗ trợ đính kèm ảnh lỗi hoặc xác nhận từng mục khắc phục trong báo cáo OH.',
         ),
       ],
     ];
@@ -1135,12 +1141,35 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
       'locationStatus',
       'gpsStatus',
     ]);
+    final projectName = WorkspaceData.firstValue(detail, const [
+      'projectName',
+      'siteName',
+    ]);
+    final serviceDate = WorkspaceData.firstValue(detail, const [
+      'serviceDate',
+      'scheduledAt',
+    ]);
+    bool checklistItemCompleted(int index) {
+      if (items.isEmpty) return false;
+      final item = items[index];
+      final itemStatus = WorkspaceData.firstValue(item, const [
+        'status',
+        'result',
+      ]).toUpperCase();
+      return itemStatus == 'COMPLETED' ||
+          itemStatus == 'PASSED' ||
+          WorkspaceData.firstValue(item, const ['completedAt']).isNotEmpty;
+    }
 
     return [
       WorkspaceHeroCard(
         eyebrow: 'Lịch bảo trì được giao',
-        title: ownerName.ifEmpty('Thông tin khách hàng'),
-        message: siteAddress,
+        title: projectName.ifEmpty(ownerName).ifEmpty('Lịch bảo trì'),
+        message: [
+          if (ownerName.isNotEmpty && ownerName != projectName) ownerName,
+          if (siteAddress.isNotEmpty) siteAddress,
+          if (serviceDate.isNotEmpty) WorkspaceData.humanizeValue(serviceDate),
+        ].join(' · '),
         status: status.isEmpty ? null : status,
       ),
       const SizedBox(height: 10),
@@ -1149,9 +1178,15 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const MetaLiftSectionTitle('Thông tin lịch bảo trì'),
+            if (ownerName.isNotEmpty) Text('Khách hàng: $ownerName'),
+            if (siteAddress.isNotEmpty) Text('Địa chỉ: $siteAddress'),
             if (cycle.isNotEmpty)
               Text('Chu kỳ: ${WorkspaceData.humanizeValue(cycle)}'),
             if (nextService.isNotEmpty) Text('Kỳ tiếp theo: $nextService'),
+            if (serviceDate.isNotEmpty)
+              Text(
+                'Ngày thực hiện: ${WorkspaceData.humanizeValue(serviceDate)}',
+              ),
             if (gpsStatus.isNotEmpty) ...[
               const SizedBox(height: 6),
               MetaLiftStatusBadge(
@@ -1167,9 +1202,19 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
       const SizedBox(height: 16),
       MetaLiftSectionTitle(
         items.isEmpty
-            ? 'Checklist bảo trì'
+            ? 'Hạng mục kiểm tra tham khảo'
             : 'Checklist bảo trì ($completed/${items.length})',
       ),
+      if (items.isEmpty) ...[
+        const SizedBox(height: 4),
+        const Text(
+          'Danh sách dưới đây chỉ minh họa bố cục. Lịch này chưa có checklist lưu trên máy chủ.',
+          style: TextStyle(
+            color: MetaLiftDesignTokens.secondaryText,
+            fontSize: 12,
+          ),
+        ),
+      ],
       const SizedBox(height: 8),
       for (
         var index = 0;
@@ -1185,11 +1230,13 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
                 Icon(
                   items.isEmpty
                       ? Icons.lock_outline_rounded
-                      : Icons.check_circle_outline_rounded,
+                      : checklistItemCompleted(index)
+                      ? Icons.check_circle_outline_rounded
+                      : Icons.radio_button_unchecked_rounded,
                   size: 19,
-                  color: items.isEmpty
-                      ? MetaLiftDesignTokens.secondaryText
-                      : MetaLiftDesignTokens.success,
+                  color: checklistItemCompleted(index)
+                      ? MetaLiftDesignTokens.success
+                      : MetaLiftDesignTokens.secondaryText,
                 ),
                 const SizedBox(width: 9),
                 Expanded(
@@ -1198,8 +1245,20 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
                   ),
                 ),
                 Text(
-                  items.isEmpty ? 'Chưa có API' : 'Chưa cập nhật',
-                  style: TextStyle(
+                  items.isEmpty
+                      ? 'Mẫu · chỉ xem'
+                      : (WorkspaceData.firstValue(items[index], const [
+                              'status',
+                              'result',
+                            ]).isEmpty
+                            ? 'Chưa cập nhật'
+                            : WorkspaceData.humanizeValue(
+                                WorkspaceData.firstValue(items[index], const [
+                                  'status',
+                                  'result',
+                                ]),
+                              )),
+                  style: const TextStyle(
                     color: MetaLiftDesignTokens.secondaryText,
                     fontSize: 10,
                   ),
@@ -1211,7 +1270,8 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
       const SizedBox(height: 8),
       const WorkspaceUnavailableCard(
         title: 'Kết quả và lịch kế tiếp',
-        message: 'Máy chủ chưa có API lưu checklist, kết quả bảo trì hoặc lịch bảo trì tiếp theo.',
+        message:
+            'Máy chủ chưa có API lưu checklist, kết quả bảo trì hoặc lịch bảo trì tiếp theo.',
       ),
       const SizedBox(height: 10),
       const _DisabledScreenAction(
@@ -1319,7 +1379,26 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
         : null;
     final ownerName = WorkspaceData.firstValue(owner, const ['displayName']);
     final ownerPhone = WorkspaceData.firstValue(owner, const ['phone']);
-    final address = WorkspaceData.firstValue(owner, const ['address']);
+    final address = WorkspaceData.firstValue(detail, const [
+      'ownerAddress',
+      'siteAddress',
+    ]);
+    final projectCode = WorkspaceData.firstValue(detail, const [
+      'projectCode',
+      'code',
+    ]);
+    final stage = WorkspaceData.firstValue(detail, const ['stage']);
+    const stages = [
+      ('HANDOVER', 'Tiếp nhận bàn giao'),
+      ('INITIAL_SURVEY', 'Khảo sát ban đầu'),
+      ('CONSTRUCTION_TO_OH', 'Hố PIT & OH'),
+      ('INSTALLATION', 'Lắp đặt'),
+      ('COMPLETED', 'Hoàn tất'),
+    ];
+    final currentStage = stage.toUpperCase();
+    final currentStageIndex = stages.indexWhere(
+      (item) => item.$1 == currentStage,
+    );
 
     return [
       WorkspaceHeroCard(
@@ -1327,9 +1406,90 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
         title: WorkspaceData.firstValue(detail, const [
           'projectName',
         ]).ifEmpty(widget.title),
-        message: WorkspaceData.humanizeValue(detail['stage']),
+        message: [
+          if (projectCode.isNotEmpty) projectCode,
+          if (address.isNotEmpty) address,
+        ].join(' · '),
         status: WorkspaceData.firstValue(detail, const ['stage']),
         progress: progress,
+      ),
+      const SizedBox(height: 14),
+      MetaLiftCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const MetaLiftSectionTitle('Tiến trình công trình'),
+            const SizedBox(height: 12),
+            for (var index = 0; index < stages.length; index++) ...[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Column(
+                    children: [
+                      Icon(
+                        currentStageIndex >= 0 && index < currentStageIndex
+                            ? Icons.check_circle
+                            : index == currentStageIndex
+                            ? Icons.radio_button_checked
+                            : Icons.radio_button_unchecked,
+                        size: 20,
+                        color:
+                            currentStageIndex >= 0 && index <= currentStageIndex
+                            ? MetaLiftDesignTokens.success
+                            : MetaLiftDesignTokens.secondaryText,
+                      ),
+                      if (index < stages.length - 1)
+                        Container(
+                          width: 2,
+                          height: 18,
+                          color:
+                              currentStageIndex >= 0 &&
+                                  index < currentStageIndex
+                              ? MetaLiftDesignTokens.success
+                              : const Color(0xFFE6E4E1),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        stages[index].$2,
+                        style: TextStyle(
+                          fontWeight: index == currentStageIndex
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color:
+                              currentStageIndex >= 0 &&
+                                  index <= currentStageIndex
+                              ? MetaLiftDesignTokens.text
+                              : MetaLiftDesignTokens.secondaryText,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (index == currentStageIndex)
+                    const MetaLiftStatusBadge(
+                      label: 'Giai đoạn hiện tại',
+                      kind: MetaLiftStatusKind.success,
+                    ),
+                ],
+              ),
+            ],
+            if (currentStageIndex < 0)
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Text(
+                  'Backend chưa trả về giai đoạn để đánh dấu tiến trình.',
+                  style: TextStyle(
+                    color: MetaLiftDesignTokens.secondaryText,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
       const SizedBox(height: 14),
       MetaLiftCard(
@@ -1341,11 +1501,39 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
             if (ownerName.isNotEmpty) Text(ownerName),
             if (ownerPhone.isNotEmpty) Text('Điện thoại: $ownerPhone'),
             if (address.isNotEmpty) Text('Địa chỉ: $address'),
+            if (ownerPhone.isNotEmpty || address.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (ownerPhone.isNotEmpty)
+                    OutlinedButton.icon(
+                      onPressed: () =>
+                          launchUrl(Uri(scheme: 'tel', path: ownerPhone)),
+                      icon: const Icon(Icons.call_outlined, size: 17),
+                      label: const Text('Gọi chủ nhà'),
+                    ),
+                  if (address.isNotEmpty)
+                    OutlinedButton.icon(
+                      onPressed: () => launchUrl(
+                        Uri.https('www.google.com', '/maps/search/', {
+                          'api': '1',
+                          'query': address,
+                        }),
+                        mode: LaunchMode.externalApplication,
+                      ),
+                      icon: const Icon(Icons.directions_outlined, size: 17),
+                      label: const Text('Chỉ đường GPS'),
+                    ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
       const SizedBox(height: 14),
-      const MetaLiftSectionTitle('Khu vực công trình'),
+      MetaLiftSectionTitle('Khu vực công trình (${sites.length})'),
       const SizedBox(height: 8),
       if (sites.isEmpty)
         const MetaLiftEmptyState(
@@ -1464,7 +1652,9 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
       ),
       const SizedBox(height: 12),
       WorkspaceUnavailableCard(
-        message: widget.unavailableMessage ?? 'Chỉnh sửa hồ sơ, đổi mật khẩu và cài đặt thông báo chưa được API hỗ trợ.',
+        message:
+            widget.unavailableMessage ??
+            'Chỉnh sửa hồ sơ, đổi mật khẩu và cài đặt thông báo chưa được API hỗ trợ.',
         title: 'Một số tuỳ chọn đang bị khóa',
       ),
     ];
@@ -2547,8 +2737,9 @@ class _WorkspaceTimelineRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      WorkspaceData.humanizeValue(title)
-                          .ifEmpty('Mốc cập nhật'),
+                      WorkspaceData.humanizeValue(
+                        title,
+                      ).ifEmpty('Mốc cập nhật'),
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     if (status.isNotEmpty) ...[
@@ -3251,7 +3442,8 @@ class WorkspaceRecordCard extends StatelessWidget {
             const SizedBox(height: 12),
             const _DisabledScreenAction(
               label: 'Phân công / chuyển Sale',
-              reason: 'Backend chưa có API phân phối hoặc chuyển Lead. Thông tin hiện tại chỉ đọc.',
+              reason:
+                  'Backend chưa có API phân phối hoặc chuyển Lead. Thông tin hiện tại chỉ đọc.',
             ),
           ] else if (screenId == 'G05' || screenId == 'E09') ...[
             const SizedBox(height: 12),
