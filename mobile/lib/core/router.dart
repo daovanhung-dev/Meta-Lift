@@ -5,6 +5,7 @@ import 'package:metalift_mobile/core/config.dart';
 import 'package:metalift_mobile/modules/admin/admin_models.dart';
 import 'package:metalift_mobile/modules/admin/ai/screen.dart';
 import 'package:metalift_mobile/modules/admin/assignment/screen.dart';
+import 'package:metalift_mobile/modules/admin/contract_requests/screen.dart';
 import 'package:metalift_mobile/modules/admin/dashboard/screen.dart';
 import 'package:metalift_mobile/modules/admin/employees/detail_screen.dart';
 import 'package:metalift_mobile/modules/admin/employees/screen.dart';
@@ -223,6 +224,12 @@ GoRouter createMetaLiftRouter(
                   builder: (context, state) => AdminNotificationsScreen(
                     controller: dependencies.admin.notifications,
                     session: dependencies.readState().adminSession!,
+                  ),
+                ),
+                GoRoute(
+                  path: 'contract-requests',
+                  builder: (context, state) => AdminContractRequestsScreen(
+                    controller: dependencies.admin.contractRequests,
                   ),
                 ),
                 GoRoute(

@@ -70,6 +70,14 @@ class RoleFeatureCatalog {
           location: '/admin/projects',
         ),
       ],
+      'Hợp đồng và chăm sóc khách hàng': [
+        RoleFeatureCatalogItem(
+          title: 'Duyệt yêu cầu hợp đồng',
+          description: 'Kiểm tra hồ sơ, yêu cầu bổ sung hoặc quyết định duyệt.',
+          status: 'Có thể sử dụng',
+          location: '/admin/contract-requests',
+        ),
+      ],
       'Thông báo và trợ lý': [
         RoleFeatureCatalogItem(
           title: 'Thông báo',

@@ -2,6 +2,7 @@ import 'package:metalift_mobile/core/config.dart';
 import 'package:metalift_mobile/core/service_api.dart';
 import 'package:metalift_mobile/modules/admin/ai/controller.dart';
 import 'package:metalift_mobile/modules/admin/assignment/controller.dart';
+import 'package:metalift_mobile/modules/admin/contract_requests/controller.dart';
 import 'package:metalift_mobile/modules/admin/dashboard/controller.dart';
 import 'package:metalift_mobile/modules/admin/employees/controller.dart';
 import 'package:metalift_mobile/modules/admin/lead_management/controller.dart';
@@ -94,6 +95,7 @@ class AdminModule {
            setting: setting,
          ),
        ),
+       contractRequests = AdminContractRequestsController(api: roleApi),
        employees = AdminEmployeesController(
          employeesApi: GetAdminEmployeesApi(
            serviceApi: serviceApi,
@@ -159,6 +161,7 @@ class AdminModule {
   final AdminDashboardController dashboard;
   final AdminProjectsController projects;
   final AdminAssignmentController assignment;
+  final AdminContractRequestsController contractRequests;
   final AdminEmployeesController employees;
   final AdminNotificationsController notifications;
   final AdminAiController ai;
