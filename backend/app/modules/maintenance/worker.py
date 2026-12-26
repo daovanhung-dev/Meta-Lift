@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.core.database import build_engine, build_session_factory, execute_query, query_one
+from app.modules.notifications.push_delivery import process_push_outbox
 
 
 # Chuyển từng nhắc lịch đúng người, giữ giao dịch ghi thông báo và trạng thái cùng nhau.
@@ -302,6 +303,7 @@ def main() -> None:
                     publish(db, now)
                 instructions(db)
                 process(db, settings)
+                process_push_outbox(db, settings)
         except Exception as exc:
             logging.error("Lỗi xử lý nền (%s)", type(exc).__name__)
         time.sleep(10)

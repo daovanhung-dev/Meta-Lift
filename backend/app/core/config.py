@@ -180,6 +180,7 @@ class Settings(BaseSettings):
     cors_allowed_origins: list[str] = Field(default_factory=list)
     media_storage_root: str = ".data/media"
     media_public_base_url: str = "http://127.0.0.1:8000"
+    fcm_service_account_json: SecretStr | None = None
 
     # Kiểm tra URL database chỉ sử dụng PostgreSQL với driver psycopg 3.
     @field_validator("database_url")

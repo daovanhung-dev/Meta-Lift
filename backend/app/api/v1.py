@@ -74,6 +74,7 @@ from app.modules.auth.api_au01_login.models import LoginRequest
 from app.modules.auth.api_au01_login.view import login
 from app.modules.auth.api_au02_refresh.models import RefreshRequest
 from app.modules.auth.api_au02_refresh.view import refresh_tokens
+from app.modules.auth.api_au03_push_devices.view import router as push_devices_router
 from app.modules.auth.first_login import router as first_login_router
 from app.modules.chat import router as chat_router
 from app.modules.engineer.api_en01_get_engineer_session.view import get_engineer_session
@@ -113,6 +114,7 @@ from app.modules.sale.router import router as sale_router
 
 router = APIRouter(prefix="/api/v1")
 router.include_router(first_login_router)
+router.include_router(push_devices_router)
 router.include_router(owner_router)
 router.include_router(chat_router)
 router.include_router(service_router)
