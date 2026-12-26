@@ -4,6 +4,23 @@ import 'package:intl/intl.dart';
 ///
 /// Các bảng nhãn chỉ phục vụ trình bày; chúng không thay đổi giá trị gửi lên API.
 abstract final class WorkspaceData {
+  /// Các khóa có thể mang danh sách bản ghi ở response của workflow.
+  static const Set<String> recordListKeys = {
+    'items',
+    'records',
+    'projects',
+    'leads',
+    'employees',
+    'notifications',
+    'schedules',
+    'visitSchedules',
+    'upcomingVisits',
+    'siteVisits',
+    'milestones',
+    'requests',
+    'signingRecords',
+  };
+
   /// Nhãn tiếng Việt cho field thường xuất hiện trong màn dùng chung.
   static const Map<String, String> _labels = {
     'displayName': 'Họ tên',
@@ -13,7 +30,11 @@ abstract final class WorkspaceData {
     'needsInfoContractRequests': 'Hợp đồng cần bổ sung',
     'upcomingSigningRecords': 'Lịch ký sắp tới',
     'openHandoverSupports': 'Bàn giao cần xử lý',
+    'adminScope': 'Phạm vi quản trị',
     'unreadNotifications': 'Thông báo chưa đọc',
+    'activeAssignmentCount': 'Công trình đang phụ trách',
+    'constructionReportsRequired': 'Báo cáo OH cần thực hiện',
+    'incompleteMilestones': 'Mốc chưa hoàn tất',
     'leadCounts': 'Lead theo tiềm năng',
     'total': 'Tổng số',
     'name': 'Tên',
@@ -26,6 +47,8 @@ abstract final class WorkspaceData {
     'code': 'Mã',
     'projectId': 'Mã công trình',
     'leadId': 'Mã khách hàng',
+    'recordId': 'Mã lịch ký',
+    'requestId': 'Mã yêu cầu',
     'siteId': 'Mã khu vực',
     'saleId': 'Mã Sale',
     'status': 'Trạng thái',
@@ -38,8 +61,15 @@ abstract final class WorkspaceData {
     'latestCareScore': 'Điểm chăm sóc gần nhất',
     'score': 'Điểm',
     'address': 'Địa chỉ',
+    'ownerAddress': 'Địa chỉ công trình',
+    'customerAddress': 'Địa chỉ công trình',
     'phone': 'Số điện thoại',
     'phoneMasked': 'Số điện thoại',
+    'ownerPhone': 'Số điện thoại chủ nhà',
+    'nationalId': 'CCCD',
+    'nationalIdMasked': 'CCCD (đã ẩn)',
+    'ownerFullName': 'Chủ nhà',
+    'floorCount': 'Số tầng',
     'email': 'Email',
     'role': 'Vai trò',
     'roleName': 'Vai trò',
@@ -51,6 +81,11 @@ abstract final class WorkspaceData {
     'lastContactAt': 'Liên hệ gần nhất',
     'createdAt': 'Ngày tạo',
     'updatedAt': 'Cập nhật lúc',
+    'submittedAt': 'Ngày gửi',
+    'signedAt': 'Thời điểm ký',
+    'confirmedAt': 'Thời điểm xác nhận',
+    'plannedDate': 'Ngày dự kiến',
+    'capturedAt': 'Thời điểm chụp',
     'asOf': 'Dữ liệu lúc',
     'contractValue': 'Giá trị hợp đồng',
     'amount': 'Giá trị',
@@ -97,6 +132,7 @@ abstract final class WorkspaceData {
     'UPCOMING': 'Sắp đến hạn',
     'SCHEDULED': 'Đã lên lịch',
     'SIGNED': 'Đã ký',
+    'CONFIRMED': 'Đã xác nhận',
     'DRAFT': 'Bản nháp',
     'HIGH': 'Tiềm năng cao',
     'MEDIUM': 'Tiềm năng vừa',
@@ -111,12 +147,25 @@ abstract final class WorkspaceData {
     'SUBMITTED': 'Đã gửi',
     'ASSIGNED': 'Đã phân công',
     'CONSTRUCTION_TO_OH': 'Hố PIT & OH',
+    'HANDOVER': 'Bàn giao',
+    'INITIAL_SURVEY': 'Khảo sát ban đầu',
+    'PIT': 'Kiểm tra hố PIT',
+    'CONSTRUCTION_CHECK': 'Kiểm tra công trình',
+    'NOT_REQUIRED': 'Không yêu cầu',
+    'VISIT_SCHEDULED': 'Lịch công trình mới',
+    'PROJECT_ASSIGNED': 'Phân công công trình',
+    'INITIAL_SURVEY_SCHEDULED': 'Lịch khảo sát ban đầu',
+    'CARE_INSIGHT': 'Phân tích chăm sóc',
+    'CONTRACT_REQUEST_DECISION': 'Cập nhật yêu cầu hợp đồng',
+    'SERVICE_REMINDER': 'Nhắc lịch bảo trì',
+    'SERVICE_OVERDUE': 'Bảo trì quá hạn',
     'INSTALLATION': 'Lắp đặt',
     'MESSAGE': 'Tin nhắn',
     'CALL': 'Cuộc gọi',
     'IN_APP': 'Nội bộ ứng dụng',
     'TECHNICIAN': 'Kỹ thuật',
     'ENGINEER': 'Kỹ thuật',
+    'GLOBAL': 'Toàn hệ thống',
     'CUSTOMER': 'Khách hàng',
     'SALE': 'Sale',
     'ADMIN': 'Admin',
@@ -130,6 +179,13 @@ abstract final class WorkspaceData {
       };
     }
     return const {};
+  }
+
+  /// Chỉ coi payload là danh sách nếu dùng đúng khóa collection của workflow.
+  static bool hasRecordList(Object? value) {
+    if (value is List) return true;
+    if (value is! Map) return false;
+    return recordListKeys.any((key) => value[key] is List);
   }
 
   /// Lấy ID theo key ưu tiên rồi mới dùng key chung `id`.
@@ -187,6 +243,10 @@ abstract final class WorkspaceData {
     const hidden = {
       'id',
       'userId',
+      'employeeId',
+      'adminId',
+      'technicianId',
+      'saleId',
       'projectId',
       'leadId',
       'siteId',

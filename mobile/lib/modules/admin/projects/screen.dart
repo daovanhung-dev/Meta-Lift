@@ -78,6 +78,20 @@ class _AdminProjectsScreenState extends State<AdminProjectsScreen> {
     }
   }
 
+  /// Tải lại danh sách sau khi hồ sơ assignment báo đã lưu thành công.
+  Future<void> _openAssignment(String requestId) async {
+    final assigned = await context.push<bool>(
+      '/admin/projects/assignment/$requestId',
+    );
+    if (assigned == true && mounted) await _load();
+  }
+
+  /// Làm mới danh sách khi chi tiết dự án lưu thay đổi kỹ thuật.
+  Future<void> _openProject(String projectId) async {
+    final changed = await context.push<bool>('/admin/projects/$projectId');
+    if (changed == true && mounted) await _load();
+  }
+
   void _setStage(String stage) {
     setState(() => _stage = stage);
     _load();
@@ -203,11 +217,8 @@ class _AdminProjectsScreenState extends State<AdminProjectsScreen> {
           for (final request in requests) ...[
             _ProjectRequestCard(
               request: request,
-              onAssign: () => context.push(
-                '/admin/projects/assignment/${request.requestId}',
-              ),
-              onOpen: () =>
-                  context.push('/admin/projects/${request.projectId}'),
+              onAssign: () => _openAssignment(request.requestId),
+              onOpen: () => _openProject(request.projectId),
             ),
             const SizedBox(height: 10),
           ],
@@ -227,7 +238,7 @@ class _AdminProjectsScreenState extends State<AdminProjectsScreen> {
             _ProjectCard(
               project: project,
               request: requestByProject[project.projectId],
-              onTap: () => context.push('/admin/projects/${project.projectId}'),
+              onTap: () => _openProject(project.projectId),
             ),
             const SizedBox(height: 10),
           ],

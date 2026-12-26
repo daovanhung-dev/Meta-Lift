@@ -224,6 +224,7 @@ class _SaleContractConfirmationScreenState
           title:
               WorkspaceData.firstValue(record, const [
                 'customerName',
+                'leadName',
                 'fullName',
                 'projectName',
                 'contractName',
@@ -231,14 +232,17 @@ class _SaleContractConfirmationScreenState
               ? 'Hợp đồng'
               : WorkspaceData.firstValue(record, const [
                   'customerName',
+                  'leadName',
                   'fullName',
                   'projectName',
                   'contractName',
                 ]),
-          message: WorkspaceData.firstValue(record, const [
-            'contractValue',
-            'plannedDate',
-          ]),
+          message: WorkspaceData.humanizeValue(
+            WorkspaceData.firstValue(record, const [
+              'contractValue',
+              'plannedDate',
+            ]),
+          ),
           status: status.isEmpty ? null : status,
         ),
         const SizedBox(height: 12),

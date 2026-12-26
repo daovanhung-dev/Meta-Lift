@@ -342,7 +342,7 @@ class _EngineerSurveyCheckinScreenState
                   'scheduledAt',
                 ]).isNotEmpty)
                   Text(
-                    'Lịch: ${WorkspaceData.firstValue(schedule, const ['scheduledAt'])}',
+                    'Lịch: ${WorkspaceData.humanizeValue(WorkspaceData.firstValue(schedule, const ['scheduledAt']))}',
                   ),
               ],
             ),

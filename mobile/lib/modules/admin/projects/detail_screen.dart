@@ -28,6 +28,18 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
   AdminProjectPageData? _data;
   String? _error;
   bool _loading = true;
+  bool _assignmentChanged = false;
+
+  /// Tải lại chi tiết dự án sau khi assignment được lưu.
+  Future<void> _openAssignment(String requestId) async {
+    final assigned = await context.push<bool>(
+      '/admin/projects/assignment/$requestId',
+    );
+    if (assigned == true && mounted) {
+      await _load();
+      if (mounted) setState(() => _assignmentChanged = true);
+    }
+  }
 
   Future<void> _openMaintenance(String siteId) async {
     final assigned = await showDialog<bool>(
@@ -89,7 +101,7 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
     return AdminPageContainer(
       children: [
         AdminDetailHeader(
-          onBack: () => context.pop(),
+          onBack: () => context.pop(_assignmentChanged),
           trailing: project == null
               ? null
               : AdminStatusBadge(
@@ -127,7 +139,7 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
             serviceName: adminOptionalString(owner['serviceName']),
             onChangeTechnician: requestId == null || requestId.isEmpty
                 ? null
-                : () => context.push('/admin/projects/assignment/$requestId'),
+                : () => _openAssignment(requestId),
           ),
           const SizedBox(height: 20),
           const AdminSectionHeader(title: 'Nhân sự phụ trách'),

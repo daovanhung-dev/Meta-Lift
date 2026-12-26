@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 import 'package:metalift_mobile/services/metalift_backend/role_workflow_api.dart';
 import 'package:uuid/uuid.dart';
 
@@ -152,21 +153,7 @@ class RoleWorkspaceController {
       return data.map(_asMap).toList(growable: false);
     }
     final map = _asMap(data);
-    for (final key in const [
-      'items',
-      'records',
-      'projects',
-      'leads',
-      'employees',
-      'notifications',
-      'schedules',
-      'visitSchedules',
-      'upcomingVisits',
-      'siteVisits',
-      'milestones',
-      'requests',
-      'signingRecords',
-    ]) {
+    for (final key in WorkspaceData.recordListKeys) {
       final value = map[key];
       if (value is List) {
         return value.map(_asMap).toList(growable: false);

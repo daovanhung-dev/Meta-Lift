@@ -820,6 +820,11 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
   List<Widget> _renderTimelineDetail(Map<String, Object?> detail) {
     final timeline = _nestedFields(detail);
     final fields = _scalarFields(detail);
+    final message = WorkspaceData.firstValue(detail, const [
+      'stage',
+      'status',
+      'description',
+    ]);
     return [
       WorkspaceHeroCard(
         eyebrow: _detailEyebrow,
@@ -830,11 +835,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
           'title',
           'code',
         ]).ifEmpty(widget.title),
-        message: WorkspaceData.firstValue(detail, const [
-          'stage',
-          'status',
-          'description',
-        ]),
+        message: WorkspaceData.humanizeValue(message),
         status: WorkspaceData.firstValue(detail, const ['status', 'stage']),
         progress: _progressValue(detail),
       ),
@@ -1119,11 +1120,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
 
   /// Nhận biết payload là list kể cả khi list hiện không có row nào.
   bool _isListResponse(Object? data) {
-    if (data is List) return true;
-    if (data is Map) {
-      return data.values.any((value) => value is List);
-    }
-    return false;
+    return WorkspaceData.hasRecordList(data);
   }
 
   /// Giữ scalar để summary card, loại ID kỹ thuật và nested collection.
@@ -1132,6 +1129,10 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     final hidden = {
       'id',
       'userId',
+      'employeeId',
+      'adminId',
+      'technicianId',
+      'saleId',
       'projectId',
       'leadId',
       'siteId',
@@ -1557,6 +1558,7 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
         child: Center(
+          heightFactor: 1,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: Row(
@@ -2284,19 +2286,14 @@ class WorkspaceRecordCard extends StatelessWidget {
       'nextFollowUpAt',
       'nextVisitAt',
     ]);
-    final scalarFields = data.entries
+    final scalarFields = WorkspaceData.visibleScalarFields(data).entries
         .where(
           (entry) =>
-              !const {
-                'id',
-                'projectId',
-                'leadId',
-                'saleId',
-                'createdAt',
-                'updatedAt',
-              }.contains(entry.key) &&
               entry.key != 'displayName' &&
               entry.key != 'fullName' &&
+              entry.key != 'leadName' &&
+              entry.key != 'customerName' &&
+              entry.key != 'projectName' &&
               entry.key != 'name' &&
               entry.key != 'title' &&
               entry.key != 'status' &&

@@ -195,7 +195,8 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
     final rows = <Map<String, Object?>>[];
     for (final draft in _drafts) {
       final row = draft.toRow();
-      if (row.values.every((value) => value.toString().trim().isEmpty)) {
+      if (const ['phone', 'fullName', 'age', 'address', 'objective']
+          .every((key) => row[key].toString().trim().isEmpty)) {
         continue;
       }
       rows.add(row);
@@ -206,6 +207,24 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
     }
     if (rows.length > 500) {
       setState(() => _message = 'Tối đa 500 khách hàng mỗi lần nhập.');
+      return;
+    }
+    final invalidRows = <Map<String, Object?>>[];
+    for (var index = 0; index < rows.length; index++) {
+      final message = _validateRow(rows[index]);
+      if (message != null) {
+        invalidRows.add({
+          'rowNumber': index + 1,
+          'status': 'INVALID',
+          'message': message,
+        });
+      }
+    }
+    if (invalidRows.isNotEmpty) {
+      setState(() {
+        _message = 'Vui lòng sửa dữ liệu chưa hợp lệ trước khi thêm Lead.';
+        _rowResults = invalidRows;
+      });
       return;
     }
     setState(() {
@@ -246,6 +265,31 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
         });
       }
     }
+  }
+
+  /// Kiểm tra các trường bắt buộc của một dòng trước khi gọi API.
+  String? _validateRow(Map<String, Object?> row) {
+    final phone = row['phone'].toString().trim();
+    if (phone.length < 8 || phone.length > 16) {
+      return 'Số điện thoại cần có từ 8 đến 16 ký tự.';
+    }
+    if (row['fullName'].toString().trim().isEmpty) {
+      return 'Nhập họ tên khách hàng.';
+    }
+    final age = int.tryParse(row['age'].toString());
+    if (age == null || age < 1 || age > 120) {
+      return 'Tuổi phải là số nguyên từ 1 đến 120.';
+    }
+    if (row['address'].toString().trim().isEmpty) {
+      return 'Nhập địa chỉ khách hàng.';
+    }
+    if (row['objective'].toString().trim().isEmpty) {
+      return 'Nhập nhu cầu khách hàng.';
+    }
+    if (!_potentials.contains(row['initialPotential'])) {
+      return 'Chọn mức tiềm năng hợp lệ.';
+    }
+    return null;
   }
 
   /// Giao tất cả Lead đã chọn cho một Sale đang hoạt động.
@@ -597,7 +641,10 @@ class _LeadDraftCard extends StatelessWidget {
             decoration: const InputDecoration(labelText: 'Tiềm năng ban đầu'),
             items: [
               for (final value in _AdminLeadManagementScreenState._potentials)
-                DropdownMenuItem(value: value, child: Text(value)),
+                DropdownMenuItem(
+                  value: value,
+                  child: Text(_potentialLabel(value)),
+                ),
             ],
             onChanged: (value) {
               if (value != null) draft.potential = value;
@@ -608,3 +655,13 @@ class _LeadDraftCard extends StatelessWidget {
     ),
   );
 }
+
+String _potentialLabel(String value) => switch (value) {
+  'UNKNOWN' => 'Chưa đánh giá',
+  'HOT' => 'Rất tiềm năng',
+  'WARM' => 'Tiềm năng cao',
+  'COOL' => 'Đang cân nhắc',
+  'COLD' => 'Tiềm năng thấp',
+  'NOT_INTERESTED' => 'Chưa quan tâm',
+  _ => value,
+};

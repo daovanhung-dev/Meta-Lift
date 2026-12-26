@@ -537,6 +537,7 @@ def list_sale_signing_records(
     source = """FROM metalift.contract_signing_records sr
       JOIN metalift.contracts c ON c.id = sr.contract_id
       JOIN metalift.contract_creation_requests cr ON cr.id = c.request_id
+      JOIN metalift.leads l ON l.id = c.lead_id
       WHERE c.sale_id = :sale_id AND (CAST(:lead_id AS UUID) IS NULL OR c.lead_id = :lead_id)
         AND (CAST(:status AS TEXT) IS NULL OR sr.status = :status)
         AND (CAST(:from_at AS TIMESTAMPTZ) IS NULL OR sr.created_at >= :from_at)
@@ -544,6 +545,7 @@ def list_sale_signing_records(
     rows, meta = _list_response(
         db,
         rows_sql="""SELECT sr.id AS \"recordId\", cr.id AS \"requestId\", c.lead_id AS \"leadId\",
+          l.full_name AS \"leadName\",
           sr.planned_date AS \"plannedDate\", sr.signed_at AS \"signedAt\",
           sr.confirmed_at AS \"confirmedAt\", sr.status """
         + source
@@ -573,11 +575,13 @@ def get_sale_signing_record(
     row = query_one(
         db,
         """SELECT sr.id AS \"recordId\", cr.id AS \"requestId\", c.lead_id AS \"leadId\",
-          c.sale_id AS \"saleId\", sr.planned_date AS \"plannedDate\", sr.signed_at AS \"signedAt\",
+          l.full_name AS \"leadName\", c.sale_id AS \"saleId\",
+          sr.planned_date AS \"plannedDate\", sr.signed_at AS \"signedAt\",
           sr.confirmed_at AS \"confirmedAt\", sr.status
           FROM metalift.contract_signing_records sr
           JOIN metalift.contracts c ON c.id = sr.contract_id
           JOIN metalift.contract_creation_requests cr ON cr.id = c.request_id
+          JOIN metalift.leads l ON l.id = c.lead_id
           WHERE sr.id = :record_id AND c.sale_id = :sale_id""",
         {"record_id": record_id, "sale_id": principal.user_id},
     )

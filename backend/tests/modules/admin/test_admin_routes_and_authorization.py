@@ -6,12 +6,19 @@ import pytest
 from fastapi import FastAPI, Request
 from pydantic import ValidationError
 
+from app.api.v1 import router as api_v1_router
 from app.core.config import Settings
 from app.core.security.authorization import AuthenticatedPrincipal, AuthenticationError
 from app.modules.admin.api_ad16_decide_visit_schedule_change_request.models import (
     ReplacementSchedule,
 )
+from app.modules.admin.api_ad42_get_visit_schedule.view import (
+    get_visit_schedule as get_admin_visit_schedule,
+)
 from app.modules.admin.shared import _sale_scope_error, get_global_admin
+from app.modules.engineer.api_en09_get_visit_schedule.view import (
+    get_visit_schedule as get_engineer_visit_schedule,
+)
 
 
 # Đảm bảo toàn bộ API có nguồn dữ liệu thật được gắn đúng path.
@@ -104,6 +111,21 @@ def test_minimum_domain_writer_routes_are_registered(app: FastAPI) -> None:
     }
 
     assert all(method in paths[path] for path, method in expected_methods)
+
+
+# Giữ route chi tiết lịch gắn đúng handler và quyền theo từng vai trò.
+def test_visit_schedule_detail_routes_use_role_scoped_handlers(app: FastAPI) -> None:
+    route_endpoints = {
+        route.path: route.endpoint
+        for route in api_v1_router.routes
+        if hasattr(route, "path") and hasattr(route, "endpoint")
+    }
+
+    assert route_endpoints["/api/v1/admin/visit-schedules/{scheduleId}"] is get_admin_visit_schedule
+    assert (
+        route_endpoints["/api/v1/engineer/visit-schedules/{scheduleId}"]
+        is get_engineer_visit_schedule
+    )
 
 
 # Chặn SALES_MANAGER khỏi endpoint yêu cầu scope toàn cục.

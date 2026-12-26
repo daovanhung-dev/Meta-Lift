@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:metalift_mobile/core/constants/meta_lift_design_tokens.dart';
 import 'package:metalift_mobile/modules/shared/meta_lift_components.dart';
 import 'package:metalift_mobile/modules/shared/notifications/controller.dart';
+import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 
 /// Hộp thư Sale, Kỹ thuật hoặc Khách hàng dùng API theo role hiện tại.
 class RoleNotificationsScreen extends StatefulWidget {
@@ -122,8 +123,6 @@ class _RoleNotificationsScreenState extends State<RoleNotificationsScreen> {
         icon: const Icon(Icons.refresh_rounded),
       ),
       children: [
-        const MetaLiftStatusBadge(label: 'A06'),
-        const SizedBox(height: 12),
         MetaLiftPrimaryButton(
           label: 'Đánh dấu tất cả đã đọc',
           icon: Icons.done_all_rounded,
@@ -187,9 +186,13 @@ class _NotificationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final kind = '${notification['kind'] ?? 'Thông báo'}';
+    final kind = WorkspaceData.humanizeValue(
+      notification['kind'] ?? 'Thông báo',
+    );
     final message = '${notification['message'] ?? notification['title'] ?? ''}';
-    final createdAt = '${notification['createdAt'] ?? ''}';
+    final createdAt = notification['createdAt'] == null
+        ? ''
+        : WorkspaceData.humanizeValue(notification['createdAt']);
     final isUnread =
         notification['readAt'] == null || notification['readAt'] == '';
     return MetaLiftCard(
