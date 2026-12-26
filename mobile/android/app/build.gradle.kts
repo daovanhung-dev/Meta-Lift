@@ -1,7 +1,19 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+val releaseKeyProperties = Properties()
+val releaseKeyPropertiesFile = providers
+    .environmentVariable("METALIFT_RELEASE_KEY_PROPERTIES")
+    .orNull
+    ?.let { file(it) }
+    ?: file("${System.getProperty("user.home")}/.config/metalift/release/keystore.properties")
+if (releaseKeyPropertiesFile.isFile) {
+    releaseKeyPropertiesFile.inputStream().use(releaseKeyProperties::load)
 }
 
 android {
@@ -29,11 +41,23 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            keyAlias = releaseKeyProperties.getProperty("keyAlias", "")
+            keyPassword = releaseKeyProperties.getProperty("keyPassword", "")
+            releaseKeyProperties.getProperty("storeFile")
+                ?.takeIf(String::isNotBlank)
+                ?.let { storeFile = file(it) }
+            storePassword = releaseKeyProperties.getProperty("storePassword", "")
+        }
+    }
+
     buildTypes {
+        debug {
+            applicationIdSuffix = ".qa"
+        }
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }
