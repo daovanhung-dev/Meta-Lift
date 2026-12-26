@@ -26,6 +26,7 @@ class MetaLiftApi {
 
   /// Endpoint xoay refresh token và cấp cặp token mới.
   final String authRefresh = '/api/v1/auth/refresh';
+  final String authPushDevices = '/api/v1/auth/push-devices';
 
   /// Các endpoint Admin dùng chung cho shell và màn tổng quan.
   final String adminSession = '/api/v1/admin/session';
@@ -49,6 +50,12 @@ class MetaLiftApi {
   final String adminLeads = '/api/v1/admin/leads';
   final String adminBulkLeads = '/api/v1/admin/leads/bulk';
   final String adminLeadAssignments = '/api/v1/admin/leads/assignments';
+  final String adminContractRequests =
+      '/api/v1/admin/contract-creation-requests';
+  final String adminContractRequestDetail =
+      '/api/v1/admin/contract-creation-requests/{requestId}';
+  final String adminContractRequestDecision =
+      '/api/v1/admin/contract-creation-requests/{requestId}/decision';
   final String adminSales = '/api/v1/admin/sales';
   final String adminSaleCareEvaluations =
       '/api/v1/admin/sales/{saleId}/care-evaluations';
@@ -126,6 +133,8 @@ class MetaLiftApi {
       '/api/v1/engineer/site-visits/{siteVisitId}';
   final String engineerLocationChecks =
       '/api/v1/engineer/site-visits/{siteVisitId}/location-checks';
+  final String engineerSiteLocation =
+      '/api/v1/engineer/projects/{projectId}/sites/{siteId}/location';
   final String engineerSiteCondition =
       '/api/v1/engineer/site-visits/{siteVisitId}/condition';
   final String engineerConstructionReport =

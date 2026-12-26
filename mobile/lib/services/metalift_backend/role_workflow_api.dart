@@ -1,5 +1,6 @@
 import 'package:metalift_mobile/core/config.dart';
 import 'package:metalift_mobile/core/service_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_contract_requests_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_leads_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_sales_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_session_api.dart';
@@ -14,6 +15,7 @@ import 'package:metalift_mobile/services/metalift_backend/get_engineer_projects_
 import 'package:metalift_mobile/services/metalift_backend/get_engineer_service_schedule_detail_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_engineer_service_schedules_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_engineer_session_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_engineer_site_location_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_engineer_site_visit_detail_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_engineer_visit_schedule_detail_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_engineer_visit_schedules_api.dart';
@@ -47,7 +49,9 @@ import 'package:metalift_mobile/services/metalift_backend/get_sale_session_api.d
 import 'package:metalift_mobile/services/metalift_backend/get_sale_signing_record_detail_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_sale_signing_records_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/metalift_backend_endpoint.dart';
+import 'package:metalift_mobile/services/metalift_backend/patch_engineer_site_location_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_bulk_leads_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_admin_contract_request_decision_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_lead_assignments_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_site_maintenance_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_chat_guest_send_api.dart';
@@ -234,6 +238,14 @@ class RoleWorkflowApi {
           serviceApi: serviceApi,
           setting: setting,
         ),
+        'engineer.site.location.read': GetEngineerSiteLocationApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'engineer.site.location.update': PatchEngineerSiteLocationApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
         'engineer.location.check.create': PostEngineerLocationCheckApi(
           serviceApi: serviceApi,
           setting: setting,
@@ -394,6 +406,14 @@ class RoleWorkflowApi {
           setting: setting,
         ),
         'admin.sales': GetAdminSalesApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'admin.contract.requests': GetAdminContractRequestsApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'admin.contract.request.decision': PostAdminContractRequestDecisionApi(
           serviceApi: serviceApi,
           setting: setting,
         ),
