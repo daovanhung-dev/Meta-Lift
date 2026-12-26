@@ -2,14 +2,14 @@
 
 **DocID:** ML-CD-01 · **Phiên bản:** 1.1 · **Nguồn mô hình:** V1.0
 **Ngày cập nhật:** 2026-12-05 · **Phạm vi:** Thiết kế logic
-**Nguồn BD:** [BD có kiểm soát V1.1](../MetaLift_BD_v1.1.md), dựa trên nguồn chính thức [docs/bd.md](../../bd.md). Không tìm thấy bd.txt.
+**Nguồn BD:** BD có kiểm soát V1.1 (tệp không có trong checkout), dựa trên nguồn chính thức [docs/bd/bd.md](../../bd/bd.md). Không tìm thấy bd.txt.
 **Biểu đồ đi kèm:** [MetaLift_ClassDiagram_v1.1.drawio](MetaLift_ClassDiagram_v1.1.drawio)
 **Tình trạng:** Ứng viên rà soát; chưa được phê duyệt phát hành.  
-**Theo dõi:** [DecisionLog](../DecisionLog.md) · [OpenIssues](../OpenIssues.md) · [ReadinessMatrix](../ReadinessMatrix.md).
+**Theo dõi:** [DecisionLog](../../governance/DecisionLog.md) · [OpenIssues](../../governance/OpenIssues.md) · [ReadinessMatrix](../../governance/ReadinessMatrix.md).
 
 ## 1. Nguồn, mục tiêu và phạm vi
 
-Nguồn nghiệp vụ là [BD có kiểm soát V1.1](../MetaLift_BD_v1.1.md), dựa trên [docs/bd.md](../../bd.md) đã được xác nhận là nguồn chính thức hiện có. Không tìm thấy bd.txt. CD mô tả lớp logic, không phải ERD, mô hình dữ liệu vật lý, API hoặc RBAC.
+Nguồn nghiệp vụ là BD có kiểm soát V1.1 (tệp không có trong checkout), dựa trên [docs/bd/bd.md](../../bd/bd.md) đã được xác nhận là nguồn chính thức hiện có. Không tìm thấy bd.txt. CD mô tả lớp logic, không phải ERD, mô hình dữ liệu vật lý, API hoặc RBAC.
 
 Kiểu, phương thức, bội số và phân rã là đề xuất mô hình, không phải mô hình dữ liệu vật lý. Q05 xác nhận một dự án tương ứng một hợp đồng và có thể có nhiều thang/công trình. R-27 được cập nhật để cho phép nhiều công trình; R-13 và R-40 vẫn cần rà soát trước DD.
 
@@ -860,4 +860,4 @@ Các lớp bổ trợ như `ProgressUpdate`, `AIReviewFinding`, `ReminderSeries`
 
 ## 10. Kiểm định và giới hạn
 
-Kết quả cấu trúc/truy vết: [VerificationResults.json](../verification/VerificationResults.json), [QAReport.md](../verification/QAReport.md). Rà soát trực quan 11 trang bị chặn; xem [RenderReview.md](../verification/RenderReview.md). Q05 đã xác nhận quan hệ dự án/thang/công trình ở mức nghiệp vụ; bội số còn lại phải rà soát trước DD.
+Kết quả cấu trúc/truy vết: [VerificationResults.json](../../verification/VerificationResults.json), [QAReport.md](../../verification/QAReport.md). Rà soát trực quan 11 trang bị chặn; xem [RenderReview.md](../../verification/RenderReview.md). Q05 đã xác nhận quan hệ dự án/thang/công trình ở mức nghiệp vụ; bội số còn lại phải rà soát trước DD.

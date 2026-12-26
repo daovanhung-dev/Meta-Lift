@@ -32,12 +32,12 @@ status: "Draft — Needs Confirmation"
 - Chuẩn request: [requests.md](../../../lists/core/requests.md).
 - Chuẩn response: [responses.md](../../../lists/core/responses.md).
 - Business code: [business_codes.md](../../../lists/core/business_codes.md).
-- Nguồn nghiệp vụ chính thức: [bd.md](../../../bd.md); BD nêu Admin duyệt yêu cầu tạo hợp đồng, đổi/hủy lịch, xử lý phân công và nhận yêu cầu chỉ thị AI, nhưng không định nghĩa toàn bộ bộ đếm hoặc trạng thái chưa đọc.
+- Nguồn nghiệp vụ chính thức: [bd.md](../../../bd/bd.md); BD nêu Admin duyệt yêu cầu tạo hợp đồng, đổi/hủy lịch, xử lý phân công và nhận yêu cầu chỉ thị AI, nhưng không định nghĩa toàn bộ bộ đếm hoặc trạng thái chưa đọc.
 - Use Case V1.1: [MetaLift_UseCase_v1.1.md](../../../diagrams/UC/MetaLift_UseCase_v1.1.md); ứng viên rà soát, truy vết UC-B03, UC-C02/UC-C03, UC-G01.
 - Activity Diagram V1.1: [MetaLift_ActivityDiagram_v1.1.md](../../../diagrams/AC/MetaLift_ActivityDiagram_v1.1.md); ứng viên rà soát, có các nhánh đổi/hủy lịch và ngoại lệ GPS cần Admin.
 - Class Diagram V1.1: [MetaLift_ClassDiagram_v1.1.md](../../../diagrams/Class/MetaLift_ClassDiagram_v1.1.md); ứng viên rà soát, Q05/Q07/Q08/Q13 còn nội dung chưa chốt.
 - DDL ứng viên: [metalift_schema.sql](../../../../infra/metalift_schema.sql); chưa được áp dụng hoặc phê duyệt.
-- Template: [DD_API_Template_MD](../../../../.agents/skills/create_dd_api/docs/dd/DD_API_Template_MD/).
+- Template: DD_API_Template_MD (referenced template is absent from this checkout; OI-DOC-005).
 
 ## Tables read
 

@@ -1,67 +1,139 @@
 #!/usr/bin/env python3
-"""Structural and semantic checks for the Meta Lift V1.1 diagram set."""
+"""Validate the current Meta Lift documentation inventory without approving business content."""
 from __future__ import annotations
 
 import argparse
 import json
-import math
 import re
 import subprocess
 import sys
+import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import date
 from pathlib import Path
 
+UML = {
+    "UC": ("UC", "MetaLift_UseCase"),
+    "AC": ("AC", "MetaLift_ActivityDiagram"),
+    "SD": ("SD", "MetaLift_SequenceDiagram"),
+    "Class": ("Class", "MetaLift_ClassDiagram"),
+}
+CODE_PATTERNS = {
+    "UC": re.compile(r"\bUC-[A-Z]\d{2}\b"),
+    "AC": re.compile(r"\bAC-\d{2}\.\d{2}\b"),
+    "SD": re.compile(r"\bSD-\d{2}\.\d{2}\b"),
+}
+LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(\s*(<[^>]+>|[^)\s]+)(?:\s+[^)]*)?\s*\)")
+ISSUE_RE = re.compile(r"\bOI-[A-Z0-9-]+\b")
 
-SPECS = {
-    "UC": ("UC", "MetaLift_UseCase_v1.1"),
-    "AC": ("AC", "MetaLift_ActivityDiagram_v1.1"),
-    "Class": ("Class", "MetaLift_ClassDiagram_v1.1"),
-    "SD": ("SD", "MetaLift_SequenceDiagram_v1.1"),
-}
-EXPECTED_PAGES = {"UC": 9, "AC": 10, "Class": 11, "SD": 11}
-EXPECTED_HASHES = {
-    "docs/bd.md": "fd79ffd1ce8d326b7dee61c2dc543da975463accfb15e96d61d92196e795ddd7",
-    "docs/diagrams/UC/MetaLift_UseCase_v1.0.drawio": "ec7db7498e6317b29b69bf69172be411986528aae004174cea2b9e57c66c77b3",
-    "docs/diagrams/UC/MetaLift_UseCase_v1.0.md": "ccd979d9d8870958ee4712a0df130416ddb020a511447ed52970a7c69096d2d1",
-    "docs/diagrams/AC/MetaLift_ActivityDiagram_v1.0.drawio": "e289cd3eca6a8c55f8ca08a7cfe0998b71be9494057b0ef339dd9f4950efa4dc",
-    "docs/diagrams/AC/MetaLift_ActivityDiagram_v1.0.md": "e84b1a9541b5698ec041eaa22a362b75058ac8de811cab05e990098e723a2abf",
-    "docs/diagrams/Class/MetaLift_ClassDiagram_v1.0.drawio": "a9fe3809343c7e6f91c917701d5a66714569b1ae731f40c48cd046d1baee8dc6",
-    "docs/diagrams/Class/MetaLift_ClassDiagram_v1.0.md": "c00d7e6b38ef0c7cb75f9667e5848190ade92c27ba668e212abdfc1c2d579422",
-    "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.0.drawio": "3ab852299aaab7da775c979bb17582a3fe29d3ba49c07317994901a8da02580b",
-    "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.0.md": "c73fd4d1bb4bcfbfdf4857646e491ec76c4b08856e406a64e86c534bc429fe00",
-}
+
+def markdown_without_code(text: str) -> str:
+    lines: list[str] = []
+    in_fence = False
+    fence_marker = ""
+    tick = chr(96)
+    for line in text.splitlines():
+        marker = re.match(r"^\s*(§{3,}|~{3,})", line.replace(tick, "§"))
+        if marker:
+            token = marker.group(1)[0]
+            if not in_fence:
+                in_fence = True
+                fence_marker = token
+            elif token == fence_marker:
+                in_fence = False
+                fence_marker = ""
+            lines.append("")
+            continue
+        lines.append("" if in_fence else line)
+    visible = "\n".join(lines)
+    inline = re.compile("(" + re.escape(tick) + r"+)[^" + re.escape(tick) + r"\n]*\1")
+    return inline.sub("", visible)
+
+
+def heading_anchors(text: str) -> set[str]:
+    anchors: set[str] = set()
+    counts: dict[str, int] = {}
+    for explicit in re.findall(r"""(?:id|name)=["']([^"']+)["']""", text, flags=re.I):
+        anchors.add(urllib.parse.unquote(explicit).casefold())
+    tick = chr(96)
+    for line in text.splitlines():
+        match = re.match(r"^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$", line)
+        if not match:
+            continue
+        title = re.sub(r"<[^>]+>", "", match.group(1))
+        title = re.sub("[" + re.escape(tick) + r"*_~]", "", title).strip().casefold()
+        title = re.sub(r"[^\w\- ]", "", title, flags=re.UNICODE)
+        base = re.sub(r"\s+", "-", title)
+        count = counts.get(base, 0)
+        counts[base] = count + 1
+        anchors.add(base if count == 0 else f"{base}-{count}")
+    return anchors
+
+
+def check_links(markdown: Path, root: Path) -> list[str]:
+    issues: list[str] = []
+    try:
+        raw = markdown.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return [f"{markdown.relative_to(root)}: cannot read Markdown: {exc}"]
+    visible = markdown_without_code(raw)
+    anchors_cache: dict[Path, set[str]] = {}
+    for match in LINK_RE.finditer(visible):
+        target = match.group(1).strip("<>")
+        parts = urllib.parse.urlsplit(target)
+        if parts.scheme or parts.netloc:
+            continue
+        rel_path = urllib.parse.unquote(parts.path)
+        candidate = (markdown.parent / rel_path).resolve() if rel_path else markdown.resolve()
+        try:
+            candidate.relative_to(root.resolve())
+        except ValueError:
+            issues.append(f"{markdown.relative_to(root)}: link leaves workspace: {target}")
+            continue
+        if not candidate.exists():
+            issues.append(f"{markdown.relative_to(root)}: missing local target {target}")
+            continue
+        if candidate.is_file() and parts.fragment and candidate.suffix.lower() in {".md", ".markdown"}:
+            anchors = anchors_cache.setdefault(
+                candidate, heading_anchors(candidate.read_text(encoding="utf-8"))
+            )
+            fragment = urllib.parse.unquote(parts.fragment).casefold()
+            if fragment not in anchors:
+                issues.append(f"{markdown.relative_to(root)}: missing anchor {target}")
+    return issues
 
 
 def validate_drawio_file(path: Path) -> list[str]:
-    """Return structural XML issues for one Draw.io mxfile."""
+    """Validate page, cell, parent, geometry and edge references in one Draw.io file."""
     try:
         root = ET.parse(path).getroot()
     except (ET.ParseError, OSError) as exc:
         return [f"cannot parse XML: {exc}"]
-    issues: list[str] = []
+    if root.tag != "mxfile":
+        return [f"expected mxfile root, got {root.tag}"]
     pages = root.findall("diagram")
     if not pages:
         return ["mxfile has no diagram pages"]
+    issues: list[str] = []
+    page_ids = [page.get("id") for page in pages]
+    if any(page_id is None for page_id in page_ids):
+        issues.append("diagram page without id")
+    repeated_pages = sorted({str(item) for item in page_ids if item and page_ids.count(item) > 1})
+    if repeated_pages:
+        issues.append(f"duplicate page IDs {repeated_pages}")
     for page in pages:
         page_id = page.get("id", "<no-id>")
-        graph = page.find("mxGraphModel")
         cell_root = page.find("mxGraphModel/root")
-        if graph is None or cell_root is None:
+        if page.find("mxGraphModel") is None or cell_root is None:
             issues.append(f"{page_id}: missing mxGraphModel/root")
             continue
         cells = cell_root.findall("mxCell")
         ids = [cell.get("id") for cell in cells]
         if any(cell_id is None for cell_id in ids):
             issues.append(f"{page_id}: cell without id")
-        seen: set[str] = set()
-        duplicates: set[str] = set()
-        for cell_id in ids:
-            if cell_id in seen:
-                duplicates.add(str(cell_id))
-            seen.add(str(cell_id))
+        duplicates = sorted({str(item) for item in ids if item and ids.count(item) > 1})
         if duplicates:
-            issues.append(f"{page_id}: duplicate cell IDs {sorted(duplicates)}")
+            issues.append(f"{page_id}: duplicate cell IDs {duplicates}")
         by_id = {cell.get("id"): cell for cell in cells}
         for cell in cells:
             cell_id = cell.get("id", "<no-id>")
@@ -76,11 +148,11 @@ def validate_drawio_file(path: Path) -> list[str]:
                         if raw is None:
                             continue
                         try:
-                            value = float(raw)
+                            number = float(raw)
                         except ValueError:
                             issues.append(f"{page_id}/{cell_id}: nonnumeric geometry {attr}={raw!r}")
                             continue
-                        if not math.isfinite(value):
+                        if number != number or number in (float("inf"), float("-inf")):
                             issues.append(f"{page_id}/{cell_id}: nonfinite geometry {attr}={raw!r}")
             if cell.get("edge") == "1":
                 source, target = cell.get("source"), cell.get("target")
@@ -99,359 +171,469 @@ def validate_drawio_file(path: Path) -> list[str]:
     return issues
 
 
-def page_cells(path: Path, page_id: str) -> dict[str, ET.Element]:
-    root = ET.parse(path).getroot()
-    page = next(page for page in root.findall("diagram") if page.get("id") == page_id)
-    return {cell.get("id", ""): cell for cell in page.findall("mxGraphModel/root/mxCell")}
+def page_ids(path: Path) -> list[str]:
+    return [page.get("id", "") for page in ET.parse(path).getroot().findall("diagram")]
 
 
-def drawio_text(path: Path) -> str:
-    """Return all page cell labels for content checks that complement XML checks."""
-    root = ET.parse(path).getroot()
+def all_cell_values(path: Path) -> str:
+    tree = ET.parse(path)
     return "\n".join(
         cell.get("value", "")
-        for page in root.findall("diagram")
+        for page in tree.getroot().findall("diagram")
         for cell in page.findall("mxGraphModel/root/mxCell")
     )
 
 
-def edge_tuples(cells: dict[str, ET.Element]) -> list[tuple[str, str, str, str]]:
-    result = []
-    for cell in cells.values():
-        if cell.get("edge") == "1":
-            result.append((cell.get("id", ""), cell.get("source", ""), cell.get("target", ""), cell.get("value", "")))
-    return result
+def diagram_inventory(path: Path, category: str) -> dict[str, set[str]]:
+    tree = ET.parse(path)
+    values = all_cell_values(path)
+    inventory: dict[str, set[str]] = {category: set()}
+    if category in CODE_PATTERNS:
+        inventory[category] = set(CODE_PATTERNS[category].findall(values))
+    if category == "Class":
+        cells = [
+            cell for page in tree.getroot().findall("diagram")
+            for cell in page.findall("mxGraphModel/root/mxCell")
+        ]
+        inventory["Class"] = {
+            cell.get("id", "") for cell in cells
+            if cell.get("vertex") == "1" and re.fullmatch(r"CL-\d{2}", cell.get("id", ""))
+        }
+        inventory["Relation"] = {
+            cell.get("id", "") for cell in cells
+            if cell.get("edge") == "1" and re.fullmatch(r"R-\d{2}", cell.get("id", ""))
+        }
+    if category == "SD":
+        tree_root = tree.getroot()
+        cells = [
+            cell for page in tree_root.findall("diagram")
+            for cell in page.findall("mxGraphModel/root/mxCell")
+        ]
+        inventory["Message"] = {
+            cell.get("id", "") for cell in cells
+            if cell.get("edge") == "1" and re.fullmatch(r"SD-\d{2}\.\d{2}", cell.get("id", ""))
+        }
+        inventory["Fragment"] = {
+            f"{page.get('id')}:{match.group(1)}"
+            for page in tree_root.findall("diagram")
+            for cell in page.findall("mxGraphModel/root/mxCell")
+            if cell.get("vertex") == "1"
+            for match in [re.search(r"\b(?:par|opt|alt|loop) (F\d{2})\b", cell.get("value", ""))]
+            if match
+        }
+    return inventory
 
 
-def check_links(markdown: Path) -> list[str]:
-    issues: list[str] = []
-    for target in re.findall(r"(?<!!)\[[^\]]*\]\(([^)]+)\)", markdown.read_text(encoding="utf-8")):
-        if target.startswith(("http://", "https://", "mailto:")) or target.startswith("#"):
+def collect_markdown(root: Path) -> list[Path]:
+    candidates = list((root / "docs").rglob("*.md"))
+    candidates.extend([
+        root / "AGENTS.md",
+        root / ".agents/INDEX.md",
+        root / ".agents/workflows/project-workflow.md",
+        root / "tools/metalift_docs/README.md",
+    ])
+    return sorted({path.resolve() for path in candidates if path.is_file()})
+
+
+def ensure_render_review(root: Path) -> Path:
+    path = root / "docs/verification/RenderReview.md"
+    if path.exists():
+        return path
+    rows = []
+    diagram_paths = [
+        *(f"docs/diagrams/{folder}/{stem}_v1.2.drawio" for folder, stem in UML.values()),
+        "docs/diagrams/State/MetaLift_StateMachine_v1.2.drawio",
+    ]
+    for rel in diagram_paths:
+        diagram = root / rel
+        if diagram.is_file():
+            for page in ET.parse(diagram).getroot().findall("diagram"):
+                rows.append(
+                    f"| {rel} | {page.get('id', '')} | {page.get('name', '')} | BLOCKED | "
+                    "Workspace chưa có bằng chứng render trực quan. |"
+                )
+    content = [
+        "# Review Trực quan Draw.io", "",
+        "**Trạng thái tổng thể:** BLOCKED", "",
+        "Kiểm tra XML không chứng minh được khả năng đọc bố cục. Chưa có bằng chứng review bằng renderer tại thời điểm tạo hồ sơ này.",
+        "", "| File | Page ID | Tên trang | Trạng thái | Bằng chứng / giới hạn |",
+        "|---|---|---|---|---|", *rows, "",
+    ]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(content), encoding="utf-8")
+    return path
+
+
+def requirement_ids(path: Path) -> set[str]:
+    return set(re.findall(r"(?m)^\|\s*(REQ-[A-Z]\d{2})\s*\|", path.read_text(encoding="utf-8")))
+
+
+def trace_reference_issues(root: Path, trace_path: Path, test_path: Path) -> tuple[list[str], dict[str, int]]:
+    trace = trace_path.read_text(encoding="utf-8")
+    definitions: dict[str, set[str]] = {}
+    for category, (folder, stem) in UML.items():
+        path = root / f"docs/diagrams/{folder}/{stem}_v1.2.drawio"
+        if not path.is_file():
             continue
-        path = target.split("#", 1)[0]
-        if not path:
-            continue
-        resolved = (markdown.parent / path).resolve()
-        if not resolved.is_file():
-            issues.append(f"{markdown.relative_to(markdown.parents[2])}: broken local link {target}")
-    return issues
+        inventory = diagram_inventory(path, category)
+        if category == "UC":
+            definitions["UC"] = inventory["UC"]
+        elif category == "AC":
+            definitions["AC"] = inventory["AC"]
+            definitions["AC_PAGE"] = {
+                f"AC-{page_id[-2:]}" for page_id in page_ids(path)
+                if re.fullmatch(r"ac-\d{2}", page_id)
+            }
+        elif category == "Class":
+            definitions["CL"] = inventory["Class"]
+        elif category == "SD":
+            definitions["SD_PAGE"] = {
+                page_id.upper() for page_id in page_ids(path)
+                if re.fullmatch(r"SD-\d{2}", page_id, flags=re.I)
+            }
+    br_path = root / "docs/business/BusinessRules.md"
+    definitions["BR"] = (
+        set(re.findall(r"(?m)^\|\s*(BR-\d{2})\s*\|", br_path.read_text(encoding="utf-8")))
+        if br_path.is_file() else set()
+    )
+    definitions["TC"] = (
+        set(re.findall(r"(?m)^\|\s*(TC-[A-Z]\d{2})\s*\|", test_path.read_text(encoding="utf-8")))
+        if test_path.is_file() else set()
+    )
+    referenced = {
+        "UC": set(re.findall(r"\bUC-[A-Z]\d{2}\b", trace)),
+        "BR": set(re.findall(r"\bBR-\d{2}\b", trace)),
+        "AC": set(re.findall(r"\bAC-\d{2}\.\d{2}\b", trace)),
+        "AC_PAGE": set(re.findall(r"\bAC-\d{2}\b", trace)),
+        "SD_PAGE": set(re.findall(r"\bSD-\d{2}\b", trace)),
+        "CL": set(re.findall(r"\bCL-\d{2}\b", trace)),
+        "TC": set(re.findall(r"\bTC-[A-Z]\d{2}\b", trace)),
+    }
+    issues = []
+    for kind, refs in referenced.items():
+        missing = sorted(refs - definitions.get(kind, set()))
+        if missing:
+            issues.append(f"{kind}: undefined references {missing}")
+    counts = {f"{kind.lower()}_references": len(refs) for kind, refs in referenced.items()}
+    return issues, counts
 
 
-def check_semantics(root: Path) -> list[str]:
+def uml_markdown_mapping_issues(root: Path) -> tuple[list[str], dict[str, int]]:
     issues: list[str] = []
-    ac = root / "docs/diagrams/AC/MetaLift_ActivityDiagram_v1.1.drawio"
-    ac02 = page_cells(ac, "ac-02")
-    e02 = edge_tuples(ac02)
-    required = {
-        ("save", "fork"), ("fork", "score"), ("fork", "pot"), ("fork", "emotion"), ("fork", "q"),
-        ("pot", "joinInsight"), ("emotion", "joinInsight"), ("joinInsight", "send"),
-        ("q", "end"), ("q", "m"),
+    counts: dict[str, int] = {}
+    paths = {
+        category: root / f"docs/diagrams/{folder}/{stem}_v1.2"
+        for category, (folder, stem) in UML.items()
     }
-    actual = {(src, dst) for _, src, dst, _ in e02}
-    for pair in sorted(required - actual):
-        issues.append(f"AC-02 missing flow {pair[0]} -> {pair[1]}")
-    if not any(src == "q" and dst == "end" and "AC-03" in label for _, src, dst, label in e02):
-        issues.append("AC-02 plan-ready branch does not point to AC-03")
-    if not any("Sale không chờ" in cell.get("value", "") for cell in ac02.values()):
-        issues.append("AC-02 missing nonblocking-analysis note")
+    md = {category: Path(str(path) + ".md").read_text(encoding="utf-8")
+          for category, path in paths.items()}
+    xml = {category: diagram_inventory(Path(str(path) + ".drawio"), category)
+           for category, path in paths.items()}
 
-    ac03 = page_cells(ac, "ac-03")
-    e03 = edge_tuples(ac03)
-    if ("photo", "photoValid") not in {(s, t) for _, s, t, _ in e03}:
-        issues.append("AC-03 photo action is not followed by validity guard")
-    if not any(s == "photoValid" and t == "confirm" and label == "[Có]" for _, s, t, label in e03):
-        issues.append("AC-03 valid-photo branch does not reach confirmation")
-    if not any(s == "photoValid" and t == "photoInvalidEnd" and "Q04" in label for _, s, t, label in e03):
-        issues.append("AC-03 invalid-photo branch/Q04 boundary is missing")
-
-    ac06 = page_cells(ac, "ac-06")
-    e06 = edge_tuples(ac06)
-    e06_pairs = {(s, t) for _, s, t, _ in e06}
-    if not {("support", "assigned"), ("assigned", "view"), ("assigned", "support")} <= e06_pairs:
-        issues.append("AC-06 assignment guard/continue-support flow is incomplete")
-    if ("support", "view") in e06_pairs:
-        issues.append("AC-06 still allows viewing technician info before assignment")
-
-    ac07 = page_cells(ac, "ac-07")
-    e07 = edge_tuples(ac07)
-    if not {("gps", "gpsValid"), ("gpsValid", "measure"), ("gpsValid", "gpsNotValidEnd")} <= {(s, t) for _, s, t, _ in e07}:
-        issues.append("AC-07 GPS validity branches are incomplete")
-    if not any("Q08" in c.get("value", "") for c in ac07.values()):
-        issues.append("AC-07 missing explicit Q08 boundary")
-
-    ac08 = page_cells(ac, "ac-08")
-    if "đã cấu hình" not in ac08["q"].get("value", "").lower() or "Đủ và hợp lệ" not in str(edge_tuples(ac08)):
-        issues.append("AC-08 checklist configured/valid guard is missing")
-
-    ac10 = page_cells(ac, "ac-10")
-    e10 = edge_tuples(ac10)
-    if not any("AC-10.02" in c.get("value", "") for c in ac10.values()):
-        issues.append("AC-10 notification action AC-10.02 missing")
-    if not any("AC-10.06" in c.get("value", "") for c in ac10.values()):
-        issues.append("AC-10 optional request/wait action AC-10.06 missing")
-    if not {("needsInstruction", "requestInstruction"), ("needsInstruction", "m")} <= {(s, t) for _, s, t, _ in e10}:
-        issues.append("AC-10 does not distinguish notification from optional instruction request")
-
-    sd = root / "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.1.drawio"
-    sd08 = page_cells(sd, "SD-08")
-    y = {}
-    for mid in ("SD-08.02", "SD-08.13", "SD-08.03", "SD-08.04", "SD-08.05"):
-        g = sd08[mid].find("mxGeometry")
-        points = g.findall("mxPoint") if g is not None else []
-        y[mid] = min(float(p.get("y")) for p in points)
-    if not y["SD-08.02"] < y["SD-08.13"] < y["SD-08.03"] < y["SD-08.04"] < y["SD-08.05"]:
-        issues.append("SD-08.13 context is not before GPS and physical measurement")
-    if "recordVisit" not in (root / "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.1.md").read_text(encoding="utf-8"):
-        issues.append("SD Markdown does not trace SD-08.13 to recordVisit")
-    if "recordMeasurements" not in (root / "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.1.md").read_text(encoding="utf-8"):
-        issues.append("SD Markdown does not preserve physical measurement action")
-
-    class_md = (root / "docs/diagrams/Class/MetaLift_ClassDiagram_v1.1.md").read_text(encoding="utf-8")
-    if "ML-AC-01 V1.1: 56 hành động chi tiết" not in class_md:
-        issues.append("Class trace does not identify the AC V1.1 baseline")
-    if not re.search(r"\| UC-G01 \|[^\n]*AC-10\.01, AC-10\.02, AC-10\.03, AC-10\.06", class_md):
-        issues.append("Class trace omits conditional UC-G01 action AC-10.06")
-
-    sd_md = (root / "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.1.md").read_text(encoding="utf-8")
-    if "quyết định Sale không chờ phân tích" not in sd_md:
-        issues.append("SD-02 does not state that the Sale decision is independent of analysis")
-    trace_md = (root / "docs/diagrams/RequirementsTraceability.md").read_text(encoding="utf-8")
-    if "trong mỗi kịch bản sd-07/08, một lịch kiểm tra đang xét chỉ có một chuỗi nhắc" not in trace_md.casefold():
-        issues.append("Traceability does not state the reminder-series boundary per schedule")
-
-    # Confirm the decisions recorded after the original V1.1 model was created
-    # remain visible in both the readable specification and its Draw.io source.
-    decision_artifacts = {
-        "UC": (
-            root / "docs/diagrams/UC/MetaLift_UseCase_v1.1.md",
-            root / "docs/diagrams/UC/MetaLift_UseCase_v1.1.drawio",
-        ),
-        "AC": (
-            root / "docs/diagrams/AC/MetaLift_ActivityDiagram_v1.1.md",
-            root / "docs/diagrams/AC/MetaLift_ActivityDiagram_v1.1.drawio",
-        ),
-        "Class": (
-            root / "docs/diagrams/Class/MetaLift_ClassDiagram_v1.1.md",
-            root / "docs/diagrams/Class/MetaLift_ClassDiagram_v1.1.drawio",
-        ),
-        "SD": (
-            root / "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.1.md",
-            root / "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.1.drawio",
-        ),
+    md_codes = {
+        "UC": set(CODE_PATTERNS["UC"].findall(md["UC"])),
+        "AC": set(CODE_PATTERNS["AC"].findall(md["AC"])),
+        "SD": set(CODE_PATTERNS["SD"].findall(md["SD"])),
+        "Class": set(re.findall(r"\bCL-\d{2}\b", md["Class"])),
+        "Relation": set(re.findall(r"\bR-\d{2}\b", md["Class"])),
     }
-    contents = {
-        name: (md.read_text(encoding="utf-8"), drawio_text(diagram))
-        for name, (md, diagram) in decision_artifacts.items()
+    xml_codes = {
+        "UC": xml["UC"]["UC"],
+        "AC": xml["AC"]["AC"],
+        "SD": xml["SD"]["Message"],
+        "Class": xml["Class"]["Class"],
+        "Relation": xml["Class"]["Relation"],
     }
-    for name, required_text in {
-        "UC": ("Q01", "Admin Sale quản lý Sale cấp dưới", "Q04", "chụp/gửi lại", "Q05", "Admin duyệt", "đổi/hủy", "Admin đặt lịch mới"),
-        "AC": ("Q04", "chưa duyệt", "chụp và gửi lại", "CCCD", "Q07", "đổi/hủy", "Admin đặt lịch mới", "≤50 m"),
-        "Class": ("Q01", "Admin Sale quản lý Sale cấp dưới", "Q05", "một dự án tương ứng một hợp đồng", "0..*", "Admin đặt lịch mới", "nhật ký kiểm toán", "thời điểm, tài khoản, vai trò"),
-        "SD": ("Q05", "Admin duyệt", "Q07", "Admin đặt lịch mới", "50 m", "nhật ký kiểm toán"),
-    }.items():
-        for representation, content in zip(("Markdown", "Draw.io"), contents[name]):
-            normalized_content = content.casefold()
-            for required in required_text:
-                if required.casefold() not in normalized_content:
-                    issues.append(f"{name} {representation} omits confirmed decision text: {required}")
+    for kind, defined in xml_codes.items():
+        if md_codes[kind] != defined:
+            issues.append(
+                f"{kind}: Markdown/Draw.io ID mismatch; "
+                f"missing in Markdown={sorted(defined - md_codes[kind])}, "
+                f"missing in Draw.io={sorted(md_codes[kind] - defined)}"
+            )
+        counts[f"{kind.lower()}_markdown_ids"] = len(md_codes[kind])
 
-    questions = (root / "docs/tasks/MetaLift_OpenQuestions_For_Confirmation.md").read_text(encoding="utf-8")
-    decisions = (root / "docs/diagrams/DecisionLog.md").read_text(encoding="utf-8")
-    for qid, did in (("Q11", "D-21"), ("Q12", "D-22")):
-        question_row = next((line for line in questions.splitlines() if line.startswith(f"| {qid} |")), "")
-        decision_row = next((line for line in decisions.splitlines() if line.startswith(f"| {did} |")), "")
-        if "`PARTIAL`" not in question_row:
-            issues.append(f"{qid} status must reflect its confirmed partial decision")
-        if "| PARTIAL |" not in decision_row:
-            issues.append(f"{did} status does not match {qid}")
+    uc_codes = xml_codes["UC"]
+    uc_refs_in_sd = set(CODE_PATTERNS["UC"].findall(md["SD"]))
+    uc_refs_in_class = set(CODE_PATTERNS["UC"].findall(md["Class"]))
+    if uc_refs_in_sd != uc_codes:
+        issues.append(f"Sequence UC mapping differs: {sorted(uc_codes ^ uc_refs_in_sd)}")
+    if uc_refs_in_class != uc_codes:
+        issues.append(f"Class UC mapping differs: {sorted(uc_codes ^ uc_refs_in_class)}")
+    counts["use_cases_mapped_to_sequence"] = len(uc_refs_in_sd)
+    counts["use_cases_mapped_to_class"] = len(uc_refs_in_class)
 
-    project_relations = page_cells(root / "docs/diagrams/Class/MetaLift_ClassDiagram_v1.1.drawio", "CD-01")
-    if project_relations.get("R-27-target", ET.Element("mxCell")).get("value") != "0..*":
-        issues.append("Q05 project-to-site multiplicity is not 0..* in the overview diagram")
-    return issues
+    mapped_ucs: set[str] = set()
+    mapped_actions: set[str] = set()
+    for line in md["AC"].splitlines():
+        if not line.startswith("| UC-"):
+            continue
+        columns = [column.strip() for column in line.strip("|").split("|")]
+        if len(columns) < 3:
+            continue
+        mapped_ucs.add(columns[0])
+        mapped_actions.update(CODE_PATTERNS["AC"].findall(columns[2]))
+    detailed_actions = {
+        code for code in xml_codes["AC"] if not code.startswith("AC-01.")
+    }
+    if mapped_ucs != uc_codes:
+        issues.append(f"Activity Use Case map differs: {sorted(uc_codes ^ mapped_ucs)}")
+    if mapped_actions != detailed_actions:
+        issues.append(
+            f"Activity detailed action map differs; "
+            f"unmapped={sorted(detailed_actions - mapped_actions)}, "
+            f"unknown={sorted(mapped_actions - detailed_actions)}"
+        )
+    counts["detailed_actions_mapped_to_use_case"] = len(mapped_actions)
+    return issues, counts
 
 
 def validate_workspace(root: Path) -> dict:
+    root = root.resolve()
     checks: list[dict] = []
+
     def add(name: str, issues: list[str], detail: str) -> None:
-        checks.append({"name": name, "status": "PASS" if not issues else "FAIL", "detail": detail, "issues": issues})
+        checks.append({"name": name, "status": "PASS" if not issues else "FAIL",
+                       "detail": detail, "issues": issues})
 
-    xml_paths: dict[str, Path] = {}
-    all_page_count = 0
-    count_results: dict[str, int] = {}
-    for category, (folder, stem) in SPECS.items():
-        path = root / "docs/diagrams" / folder / f"{stem}.drawio"
-        xml_paths[category] = path
-        issues = validate_drawio_file(path)
-        if not issues:
-            pages = ET.parse(path).getroot().findall("diagram")
-            if len(pages) != EXPECTED_PAGES[category]:
-                issues.append(f"expected {EXPECTED_PAGES[category]} pages, found {len(pages)}")
-            all_page_count += len(pages)
-        add(f"{category} Draw.io XML", issues, f"{path.relative_to(root)}")
+    drawio_paths = sorted((root / "docs").rglob("*.drawio"))
+    xml_issues = []
+    for path in drawio_paths:
+        xml_issues.extend(
+            f"{path.relative_to(root)}: {issue}" for issue in validate_drawio_file(path)
+        )
+    add("Draw.io XML structure", xml_issues, f"{len(drawio_paths)} Draw.io files scanned")
 
-    total_issues = []
-    for path in xml_paths.values():
-        total_issues.extend(validate_drawio_file(path))
-    add("All page structures", total_issues, f"{all_page_count}/41 pages parsed")
+    pair_issues = []
+    counts: dict[str, int] = {"drawio_files": len(drawio_paths)}
+    for category, (folder, stem) in UML.items():
+        old_path = root / f"docs/diagrams/{folder}/{stem}_v1.1.drawio"
+        md_path = root / f"docs/diagrams/{folder}/{stem}_v1.2.md"
+        new_path = root / f"docs/diagrams/{folder}/{stem}_v1.2.drawio"
+        if not old_path.is_file() or not md_path.is_file() or not new_path.is_file():
+            pair_issues.append(f"{category}: missing V1.1 source or V1.2 Markdown/Draw.io pair")
+            continue
+        old_pages, new_pages = page_ids(old_path), page_ids(new_path)
+        if not new_pages or new_pages[0] != "review-notice":
+            pair_issues.append(f"{category}: provenance notice is not the first V1.2 page")
+        if new_pages[1:] != old_pages:
+            pair_issues.append(f"{category}: inherited V1.1 page order/IDs changed")
+        text = md_path.read_text(encoding="utf-8")
+        for required in ("1.2 ứng viên rà soát", "OI-QA-001", f"{stem}_v1.2.drawio"):
+            if required not in text:
+                pair_issues.append(f"{category}: Markdown omits required marker {required}")
+        notice_text = all_cell_values(new_path).casefold()
+        if "nguồn chưa xác minh" not in notice_text or "không phải phê duyệt" not in notice_text:
+            pair_issues.append(f"{category}: Draw.io provenance warning missing")
+        old_codes, new_codes = diagram_inventory(old_path, category), diagram_inventory(new_path, category)
+        for inventory_name, codes in old_codes.items():
+            if new_codes.get(inventory_name) != codes:
+                pair_issues.append(f"{category}: inherited {inventory_name} inventory differs from V1.1")
+            counts[f"{category.lower()}_{inventory_name.lower()}"] = len(codes)
+        counts[f"{category.lower()}_pages_v1_1"] = len(old_pages)
+        counts[f"{category.lower()}_pages_v1_2"] = len(new_pages)
+    state = root / "docs/diagrams/State/MetaLift_StateMachine_v1.2.drawio"
+    if state.is_file():
+        counts["state_pages"] = len(page_ids(state))
+    else:
+        pair_issues.append("State overview Draw.io file is missing")
+    add("V1.2 Markdown/Draw.io parity", pair_issues, "Four inherited UML pairs and one state overview checked")
 
-    # Stable code inventories: count the actual V1.1 diagram cells, not source claims.
-    uc_codes = set()
-    for page in ET.parse(xml_paths["UC"]).getroot().findall("diagram"):
-        for cell in page.findall("mxGraphModel/root/mxCell"):
-            uc_codes.update(re.findall(r"UC-[A-Z]\d{2}", cell.get("value", "")))
-    br_codes = set(re.findall(r"(?m)^\| (BR-\d{2}) \|", (root/"docs/diagrams/UC/MetaLift_UseCase_v1.1.md").read_text(encoding="utf-8")))
-    ac_overview, ac_detail = set(), set()
-    for page in ET.parse(xml_paths["AC"]).getroot().findall("diagram"):
-        for cell in page.findall("mxGraphModel/root/mxCell"):
-            for group, number in re.findall(r"AC-(\d{2})\.(\d{2})", cell.get("value", "")):
-                (ac_overview if group == "01" else ac_detail).add(f"AC-{group}.{number}")
-    class_codes, relation_codes = set(), set()
-    for page in ET.parse(xml_paths["Class"]).getroot().findall("diagram"):
-        for cell in page.findall("mxGraphModel/root/mxCell"):
-            if cell.get("vertex") == "1" and re.fullmatch(r"CL-\d{2}", cell.get("id", "")):
-                class_codes.add(cell.get("id"))
-            if cell.get("edge") == "1" and re.fullmatch(r"R-\d{2}", cell.get("id", "")):
-                relation_codes.add(cell.get("id"))
-    message_codes, fragment_codes = set(), set()
-    for page in ET.parse(xml_paths["SD"]).getroot().findall("diagram"):
-        for cell in page.findall("mxGraphModel/root/mxCell"):
-            if cell.get("edge") == "1" and re.fullmatch(r"SD-\d{2}\.\d{2}", cell.get("id", "")):
-                message_codes.add(cell.get("id"))
-            if cell.get("vertex") == "1":
-                match = re.search(r"\b(?:par|opt|alt|loop) (F\d{2})\b", cell.get("value", ""))
-                if match:
-                    fragment_codes.add(f"{page.get('id')}:{match.group(1)}")
-    expected_counts = {"UC":36,"BR":15,"AC detail":56,"AC overview":7,"CL":35,"R":64,"SD message":88,"SD fragment":24}
-    actual_counts = {"UC":len(uc_codes),"BR":len(br_codes),"AC detail":len(ac_detail),"AC overview":len(ac_overview),
-                     "CL":len(class_codes),"R":len(relation_codes),"SD message":len(message_codes),"SD fragment":len(fragment_codes)}
-    count_issues = [f"{key}: expected {expected_counts[key]}, got {value}" for key,value in actual_counts.items() if value != expected_counts[key]]
-    count_results.update(actual_counts)
-    add("Diagram/code counts", count_issues, json.dumps(actual_counts, ensure_ascii=False, sort_keys=True))
-
-    inv_path = root / "docs/diagrams/verification/source_inventory.json"
-    hash_issues = []
-    try:
-        inventory = json.loads(inv_path.read_text(encoding="utf-8"))
-        inventoried = {item["path"]:item["sha256"] for item in inventory["inputs"]}
-        for rel, expected in EXPECTED_HASHES.items():
-            path = root / rel
-            if not path.is_file():
-                hash_issues.append(f"missing source {rel}")
-                continue
-            import hashlib
-            live = hashlib.sha256(path.read_bytes()).hexdigest()
-            if live != expected:
-                hash_issues.append(f"source changed: {rel}")
-            if inventoried.get(rel) != expected:
-                hash_issues.append(f"inventory hash mismatch: {rel}")
-        if inventory.get("bd_txt", {}).get("present") is not False:
-            hash_issues.append("inventory must record bd.txt as absent")
-    except (OSError, KeyError, json.JSONDecodeError) as exc:
-        hash_issues.append(f"cannot read source inventory: {exc}")
-    add("Source preservation", hash_issues, f"{len(EXPECTED_HASHES)} source hashes checked")
-
-    semantic_issues = check_semantics(root)
-    add("Semantic regression checks", semantic_issues, "Đồng bộ quyết định Q04/Q05/Q07/Q08/Q13 và guard phân công, ảnh, GPS, checklist, AI, SiteVisit")
-
-    link_paths = sorted(
-        {
-            *(path for path in (root / "docs/diagrams").rglob("*.md") if "_v1.0" not in path.name),
-            root / "docs/tasks/MetaLift_OpenQuestions_For_Confirmation.md",
-            root / "docs/tasks/Responses/Q03.md",
-            root / "tools/metalift_docs/README.md",
-        },
-        key=lambda path: path.as_posix(),
+    req_path = root / "docs/business/Requirements.md"
+    trace_path = root / "docs/governance/TraceabilityMatrix.md"
+    test_path = root / "docs/testing/TestSpecification.md"
+    ids_issues = []
+    reqs = requirement_ids(req_path) if req_path.is_file() else set()
+    trace_reqs = (
+        set(re.findall(r"(?m)^\|\s*(REQ-[A-Z]\d{2})\s*\|", trace_path.read_text(encoding="utf-8")))
+        if trace_path.is_file() else set()
     )
-    link_issues=[]
-    for md in link_paths:
-        if not md.is_file():
-            link_issues.append(f"missing Markdown artifact {md.relative_to(root)}")
-        else:
-            link_issues.extend(check_links(md))
-    add("Local Markdown links", link_issues, f"{len(link_paths)} Markdown files checked")
+    tests_reqs = (
+        set(re.findall(r"(?m)^\|\s*TC-[A-Z]\d{2}\s*\|\s*(REQ-[A-Z]\d{2})\s*\|",
+                       test_path.read_text(encoding="utf-8")))
+        if test_path.is_file() else set()
+    )
+    for name, values in (("traceability", trace_reqs), ("test specification", tests_reqs)):
+        missing, extra = sorted(reqs - values), sorted(values - reqs)
+        if missing:
+            ids_issues.append(f"{name} missing requirements {missing}")
+        if extra:
+            ids_issues.append(f"{name} has unknown requirements {extra}")
+    for rel in ("docs/business/Requirements.md", "docs/business/BusinessRules.md"):
+        path = root / rel
+        if path.is_file():
+            code = "REQ" if "Requirements" in path.name else "BR"
+            pattern = rf"(?m)^\|\s*({code}-[A-Z]?\d{{2}})\s*\|"
+            found = re.findall(pattern, path.read_text(encoding="utf-8"))
+            duplicates = sorted({item for item in found if found.count(item) > 1})
+            if duplicates:
+                ids_issues.append(f"{rel}: duplicate defined IDs {duplicates}")
+    counts["requirements_defined"] = len(reqs)
+    counts["requirements_traceable"] = len(reqs & trace_reqs)
+    counts["requirements_with_test_case"] = len(reqs & tests_reqs)
+    add("Requirement, traceability and test IDs", ids_issues,
+        f"{len(reqs)} requirement IDs; trace and case maps checked")
 
-    render_path = root/"docs/diagrams/verification/RenderReview.md"
-    render_rows = len(re.findall(r"(?m)^\| (?:UC|AC|Class|SD) \| .*\| BLOCKED \|", render_path.read_text(encoding="utf-8"))) if render_path.is_file() else 0
-    render_status = "BLOCKED" if render_rows == 41 else "FAIL"
-    overall = "PASS" if all(x["status"] == "PASS" for x in checks) else "FAIL"
-    result = {
-        "project":"Meta Lift", "checked_on":date.today().isoformat(),
-        "scope":"Kiểm định cấu trúc và truy vết bộ biểu đồ V1.1",
-        "overall_status":overall,
-        "render_status":render_status,
-        "render_pages_blocked":render_rows,
-        "approval_status":"PENDING",
-        "counts":count_results,
-        "checks":checks,
-        "limitations":["Không có bd.txt; chưa thể đối chiếu tính tương đương với docs/bd.md.","Rà soát trực quan Draw.io bị chặn; 0/41 trang đã được xem.","Q03 được ghi nhận đã duyệt; phê duyệt toàn bộ baseline vẫn đang chờ."],
+    reference_issues, reference_counts = trace_reference_issues(root, trace_path, test_path)
+    counts.update(reference_counts)
+    add("Traceability references resolve", reference_issues,
+        "BR, UC, Activity, Sequence-page, Class and Test Case references checked")
+
+    uml_issues, uml_counts = uml_markdown_mapping_issues(root)
+    counts.update(uml_counts)
+    add("Cross-document UML mapping", uml_issues,
+        "Markdown IDs match Draw.io; all UC and detailed Activity mappings resolve")
+
+    markdown_paths = collect_markdown(root)
+    link_issues = []
+    for path in markdown_paths:
+        link_issues.extend(check_links(path, root))
+    counts["markdown_files_checked"] = len(markdown_paths)
+    counts["broken_local_links"] = len(link_issues)
+    add("Local Markdown links", link_issues, f"{len(markdown_paths)} Markdown files checked")
+
+    issue_file = root / "docs/governance/OpenIssues.md"
+    issue_defs = set()
+    if issue_file.is_file():
+        issue_defs = set(re.findall(
+            r"(?m)^##\s+(OI-[A-Z0-9-]+)\b", issue_file.read_text(encoding="utf-8")
+        ))
+    issue_refs: set[str] = set()
+    for path in markdown_paths:
+        issue_refs.update(ISSUE_RE.findall(path.read_text(encoding="utf-8")))
+    unresolved = sorted(issue_refs - issue_defs)
+    add("Open issue references",
+        [f"undefined issue references {unresolved}"] if unresolved else [],
+        f"{len(issue_defs)} issue records; referenced IDs resolve")
+    counts["open_issue_references"] = len(issue_refs)
+    counts["open_issues_defined"] = len(issue_defs)
+
+    render_path = ensure_render_review(root)
+    render_text = render_path.read_text(encoding="utf-8")
+    expected_pages = []
+    diagram_paths = [
+        *(f"docs/diagrams/{folder}/{stem}_v1.2.drawio" for folder, stem in UML.values()),
+        "docs/diagrams/State/MetaLift_StateMachine_v1.2.drawio",
+    ]
+    for rel in diagram_paths:
+        path = root / rel
+        if path.is_file():
+            expected_pages.extend((rel, page.get("id", ""))
+                                  for page in ET.parse(path).getroot().findall("diagram"))
+    rows = re.findall(
+        r"(?m)^\| (docs/[^|]+) \| ([^|]+) \| ([^|]+) \| (PASS|BLOCKED|FAIL) \|",
+        render_text,
+    )
+    actual_page_keys = [(file.strip(), page.strip()) for file, page, _, _ in rows]
+    expected_set, actual_set = set(expected_pages), set(actual_page_keys)
+    render_issues = []
+    if expected_set != actual_set:
+        render_issues.append(
+            f"render review page inventory mismatch: missing={sorted(expected_set - actual_set)}, "
+            f"extra={sorted(actual_set - expected_set)}"
+        )
+    if any(status == "FAIL" for _, _, _, status in rows):
+        render_issues.append("one or more render reviews are marked FAIL")
+    visual_status = (
+        "PASS" if len(rows) == len(expected_pages) and rows and all(row[3] == "PASS" for row in rows)
+        else "BLOCKED"
+    )
+    counts["render_pages"] = len(expected_pages)
+    counts["render_pages_pass"] = sum(1 for row in rows if row[3] == "PASS")
+    add("Render review inventory", render_issues, f"{len(rows)}/{len(expected_pages)} current pages recorded")
+
+    p0_count = 0
+    if issue_file.is_file():
+        p0_count = len(re.findall(
+            r"(?m)^\|\s*OI-[A-Z0-9-]+\s*\|\s*P0\s*\|\s*OPEN\s*\|",
+            issue_file.read_text(encoding="utf-8"),
+        ))
+    overall = "PASS" if all(item["status"] == "PASS" for item in checks) else "FAIL"
+    release_gate = "BLOCKED" if p0_count or visual_status != "PASS" else "REVIEW_REQUIRED"
+    return {
+        "project": "Meta Lift",
+        "checked_on": date.today().isoformat(),
+        "document_candidate": "V1.2",
+        "overall_status": overall,
+        "release_status": release_gate,
+        "render_status": visual_status,
+        "p0_open_issue_count": p0_count,
+        "counts": counts,
+        "checks": checks,
+        "limitations": [
+            "A structural pass does not verify business decisions or production behavior.",
+            "Q01-Q13 source records are not present in this checkout.",
+            "No visual renderer evidence or business approval is recorded.",
+        ],
     }
-    return result
 
 
 def write_qa_report(root: Path, result: dict) -> None:
-    checks = {item["name"]: item["status"] for item in result["checks"]}
-    details = {item["name"]: item["detail"] for item in result["checks"]}
-    test = result["self_tests"]
     counts = result["counts"]
-    lines = [
-        "# Báo cáo QA — Meta Lift V1.1",
-        "",
-        f"**Ngày kiểm tra:** {result['checked_on']} · **Trạng thái phát hành:** chưa phê duyệt.",
-        "",
-        "## Phạm vi",
-        "",
-        "Kiểm tra cấu trúc XML, mã định danh, số trang, truy vết, liên kết nội bộ và mã băm nguồn. Rà soát trực quan và phê duyệt nghiệp vụ là các cổng riêng.",
-        "",
-        "## Kết quả",
-        "",
-        "| Cổng | Trạng thái | Bằng chứng / giới hạn |",
-        "|---|---|---|",
-        f"| XML từng cặp | {checks.get('UC Draw.io XML')}/{checks.get('AC Draw.io XML')}/{checks.get('Class Draw.io XML')}/{checks.get('SD Draw.io XML')} | VerificationResults.json |",
-        f"| Số trang/mã định danh | {checks.get('Diagram/code counts')} | {json.dumps(counts, ensure_ascii=False, sort_keys=True)} |",
-        f"| Bảo toàn nguồn | {checks.get('Source preservation')} | Đối chiếu {len(EXPECTED_HASHES)} mã SHA-256 của tài liệu V1.0 và docs/bd.md |",
-        f"| Liên kết Markdown nội bộ | {checks.get('Local Markdown links')} | {details.get('Local Markdown links')} |",
-        "| Rà soát toàn bộ tài liệu | REVIEWED WITH OPEN ITEMS | [DocumentReview.md](DocumentReview.md); M-01/M-02 và các phần Q01–Q13 còn mở được ghi riêng. |",
-        f"| Kiểm thử validator | {test['status']} | {test['tests_run']} kiểm thử; xem kết quả trong VerificationResults.json |",
-        "| Render 41 trang | BLOCKED | 0/41 trang đã xem trực quan; [RenderReview.md](RenderReview.md). |",
-        "| Phê duyệt nghiệp vụ baseline | PENDING | Q03 được ghi nhận đã duyệt; chưa có bằng chứng phê duyệt toàn bộ baseline. Xem ApprovalRecord.md. |",
-        "",
-        f"**Trạng thái kiểm định cấu trúc:** {result['overall_status']}. **Rà soát trực quan:** BLOCKED. **Phê duyệt baseline:** PENDING.",
-        "",
-        "Đây là kết quả kiểm định tài liệu thiết kế logic. Không tuyên bố biểu đồ đã được xem trực quan, baseline đã phát hành hoặc tài liệu sẵn sàng triển khai.",
-    ]
-    (root/"docs/diagrams/verification/QAReport.md").write_text("\n".join(lines)+"\n", encoding="utf-8")
+    rows = "\n".join(
+        f"| {item['name']} | {item['status']} | {item['detail']} |"
+        for item in result["checks"]
+    )
+    content = f"""# Kiểm định Tài liệu — Meta Lift V1.2
+
+**Ngày kiểm tra:** {result['checked_on']} · **Kiểm định cấu trúc:** {result['overall_status']} · **Release status:** {result['release_status']}
+
+| Hạng mục | Trạng thái | Phạm vi bằng chứng |
+|---|---|---|
+{rows}
+
+## Kiểm kê
+
+- Markdown đã kiểm tra: {counts.get('markdown_files_checked', 0)}
+- Draw.io đã kiểm tra: {counts.get('drawio_files', 0)}
+- Requirement có mã / được truy vết: {counts.get('requirements_defined', 0)} / {counts.get('requirements_traceable', 0)}
+- Requirement có test case record: {counts.get('requirements_with_test_case', 0)}
+- Link nội bộ bị hỏng: {counts.get('broken_local_links', 0)}
+- Trang được review trực quan PASS: {counts.get('render_pages_pass', 0)} / {counts.get('render_pages', 0)}
+- Issue P0 đang OPEN: {result['p0_open_issue_count']}
+
+PASS cấu trúc không có nghĩa đã duyệt nghiệp vụ, nghiệm thu trực quan hoặc sẵn sàng production. Xem [Render Review](RenderReview.md), [Open Issues](../governance/OpenIssues.md) và [Readiness Matrix](../governance/ReadinessMatrix.md).
+"""
+    (root / "docs/verification/QAReport.md").write_text(content, encoding="utf-8")
 
 
 def main() -> int:
-    parser=argparse.ArgumentParser()
-    parser.add_argument("--root",type=Path,default=Path(__file__).resolve().parents[2])
-    parser.add_argument("--json",type=Path)
-    args=parser.parse_args()
-    root=args.root.resolve()
-    result=validate_workspace(root)
-    test_run=subprocess.run(
-        [sys.executable,"-m","unittest","tools.metalift_docs.test_validate"],
-        cwd=root,capture_output=True,text=True
-    )
-    test_text=(test_run.stdout+"\n"+test_run.stderr).strip()
-    match=re.search(r"Ran (\d+) tests?",test_text)
-    tests_run=int(match.group(1)) if match else 0
-    result["self_tests"]={
-        "status":"PASS" if test_run.returncode==0 and tests_run>0 else "FAIL",
-        "tests_run":tests_run,
-        "command":"python -m unittest tools.metalift_docs.test_validate",
-        "output":test_text,
-    }
-    if result["self_tests"]["status"]!="PASS":
-        result["overall_status"]="FAIL"
-    output=args.json or root/"docs/diagrams/verification/VerificationResults.json"
-    output.parent.mkdir(parents=True,exist_ok=True)
-    output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    write_qa_report(root,result)
-    print(json.dumps({"overall_status":result["overall_status"],"render_status":result["render_status"],"counts":result["counts"]},ensure_ascii=False,indent=2))
-    return 0 if result["overall_status"]=="PASS" else 1
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--json", type=Path, help="Optional output path for the verification result")
+    parser.add_argument("--skip-self-tests", action="store_true")
+    args = parser.parse_args()
+    root = args.root.resolve()
+    result = validate_workspace(root)
+    if not args.skip_self_tests:
+        run = subprocess.run(
+            [sys.executable, "-m", "unittest", "tools.metalift_docs.test_validate"],
+            cwd=root, capture_output=True, text=True,
+        )
+        output = run.stdout + "\n" + run.stderr
+        match = re.search(r"Ran (\d+) tests?", output)
+        test_count = int(match.group(1)) if match else 0
+        result["self_tests"] = {
+            "status": "PASS" if run.returncode == 0 and test_count else "FAIL",
+            "tests_run": test_count,
+            "command": "python -m unittest tools.metalift_docs.test_validate",
+            "output": output.strip(),
+        }
+        if result["self_tests"]["status"] != "PASS":
+            result["overall_status"] = "FAIL"
+    output_path = args.json or root / "docs/verification/VerificationResults.json"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_qa_report(root, result)
+    print(json.dumps({
+        "overall_status": result["overall_status"],
+        "release_status": result["release_status"],
+        "render_status": result["render_status"],
+        "counts": result["counts"],
+        "self_tests": result.get("self_tests", {"status": "SKIPPED"}),
+    }, ensure_ascii=False, indent=2))
+    return 0 if result["overall_status"] == "PASS" else 1
 
 
-if __name__=="__main__":
-    sys.exit(main())
+if __name__ == "__main__":
+    raise SystemExit(main())

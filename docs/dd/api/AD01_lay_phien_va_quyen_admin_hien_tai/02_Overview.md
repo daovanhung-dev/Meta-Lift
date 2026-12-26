@@ -32,10 +32,10 @@ status: "Draft — Needs Confirmation"
 - Chuẩn request: [requests.md](../../../lists/core/requests.md).
 - Chuẩn response: [responses.md](../../../lists/core/responses.md).
 - Business code: [business_codes.md](../../../lists/core/business_codes.md).
-- Nguồn nghiệp vụ chính thức: [bd.md](../../../bd.md); BD có nhắc vai trò Admin nhưng không chốt chi tiết xác thực hoặc RBAC.
+- Nguồn nghiệp vụ chính thức: [bd.md](../../../bd/bd.md); BD có nhắc vai trò Admin nhưng không chốt chi tiết xác thực hoặc RBAC.
 - Class Diagram V1.1: [MetaLift_ClassDiagram_v1.1.md](../../../diagrams/Class/MetaLift_ClassDiagram_v1.1.md); ứng viên rà soát, Q13 còn mở.
 - DDL ứng viên: [metalift_schema.sql](../../../../infra/metalift_schema.sql); chưa được áp dụng hoặc phê duyệt.
-- Template: [DD_API_Template_MD](../../../../.agents/skills/create_dd_api/docs/dd/DD_API_Template_MD/).
+- Template: DD_API_Template_MD (referenced template is absent from this checkout; OI-DOC-005).
 
 ## Tables read
 

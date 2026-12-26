@@ -2,10 +2,10 @@
 
 **DocID:** ML-UC-01 · **Phiên bản:** 1.1 · **Nguồn mô hình:** V1.0
 **Ngày cập nhật:** 2026-12-05 · **Phạm vi:** Thiết kế logic
-**Nguồn BD:** [BD có kiểm soát V1.1](../MetaLift_BD_v1.1.md), dựa trên nguồn chính thức [docs/bd.md](../../bd.md). Không tìm thấy bd.txt.
+**Nguồn BD:** BD có kiểm soát V1.1 (tệp không có trong checkout), dựa trên nguồn chính thức [docs/bd/bd.md](../../bd/bd.md). Không tìm thấy bd.txt.
 **Biểu đồ đi kèm:** [MetaLift_UseCase_v1.1.drawio](MetaLift_UseCase_v1.1.drawio)
 **Tình trạng:** Ứng viên rà soát; chưa được phê duyệt phát hành.  
-**Theo dõi:** [DecisionLog](../DecisionLog.md) · [OpenIssues](../OpenIssues.md) · [ReadinessMatrix](../ReadinessMatrix.md).
+**Theo dõi:** [DecisionLog](../../governance/DecisionLog.md) · [OpenIssues](../../governance/OpenIssues.md) · [ReadinessMatrix](../../governance/ReadinessMatrix.md).
 
 ## 1. Mục đích và phạm vi
 
@@ -105,7 +105,7 @@ Trang 01 là mức tổng quan theo nhóm nghiệp vụ; không cộng 7 nhóm v
 
 **UC-B06 — Đánh giá chăm sóc và chấm điểm**
 
-- Nội dung: Áp dụng tiêu chí, trọng số, ngưỡng và quyền trong [ML-CAF-01 Q03](../../tasks/Responses/Q03.md): 10 tiêu chí Sale/100 điểm, minh chứng theo từng tiêu chí, điều kiện đạt từ 80 điểm cùng các ngoại lệ được nêu trong đặc tả.
+- Nội dung: Áp dụng tiêu chí, trọng số, ngưỡng và quyền trong [ML-CAF-01 Q03](../../governance/OpenIssues.md#oi-q03): 10 tiêu chí Sale/100 điểm, minh chứng theo từng tiêu chí, điều kiện đạt từ 80 điểm cùng các ngoại lệ được nêu trong đặc tả.
 - Kết quả: Kết quả đánh giá có minh chứng.
 
 **UC-B07 — Phân loại tiềm năng khách hàng**
@@ -383,8 +383,8 @@ Các mũi tên trong bảng này chỉ diễn giải luồng nghiệp vụ, khô
 
 ## 8. Trạng thái quyết định và vấn đề mở
 
-Phiếu Q&A đã được chuẩn hóa tại [MetaLift_OpenQuestions_For_Confirmation.md](../../tasks/MetaLift_OpenQuestions_For_Confirmation.md). Q03 đã được người dùng duyệt; Q04–Q09 có quyết định đã ghi; Q10 có từ điển dữ liệu tham khảo. Các phần còn thiếu, gồm mô hình hợp đồng (M-01) và đơn vị kế hoạch lắp đặt (M-02), được liệt kê tại [OpenIssues](../OpenIssues.md) và [phiếu xác nhận](../../tasks/MetaLift_OpenQuestions_For_Confirmation.md); phạm vi thiết kế được phép nằm trong [ReadinessMatrix](../ReadinessMatrix.md). Không lấy câu hỏi trong bản V1.0 làm trạng thái hiện hành.
+Phiếu Q&A đã được chuẩn hóa tại [MetaLift_OpenQuestions_For_Confirmation.md](../../governance/OpenIssues.md#oi-qa-001). Q03 đã được người dùng duyệt; Q04–Q09 có quyết định đã ghi; Q10 có từ điển dữ liệu tham khảo. Các phần còn thiếu, gồm mô hình hợp đồng (M-01) và đơn vị kế hoạch lắp đặt (M-02), được liệt kê tại [OpenIssues](../../governance/OpenIssues.md) và [phiếu xác nhận](../../governance/OpenIssues.md#oi-qa-001); phạm vi thiết kế được phép nằm trong [ReadinessMatrix](../../governance/ReadinessMatrix.md). Không lấy câu hỏi trong bản V1.0 làm trạng thái hiện hành.
 
 ## 9. Kiểm định và giới hạn
 
-Kiểm tra cấu trúc tại [VerificationResults.json](../verification/VerificationResults.json). Render 9 trang BLOCKED; xem [RenderReview.md](../verification/RenderReview.md) và [QAReport.md](../verification/QAReport.md).
+Kiểm tra cấu trúc tại [VerificationResults.json](../../verification/VerificationResults.json). Render 9 trang BLOCKED; xem [RenderReview.md](../../verification/RenderReview.md) và [QAReport.md](../../verification/QAReport.md).

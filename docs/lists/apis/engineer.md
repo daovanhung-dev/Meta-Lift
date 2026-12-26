@@ -3,7 +3,7 @@
 **DocID:** ML-API-ENGINEER-01 · **Phiên bản:** 1.0  
 **Trạng thái:** Tài liệu chuẩn API Kỹ thuật  
 **Ngày:** 2026-12-05  
-**Căn cứ nghiệp vụ:** [BD](../../bd.md); [UC V1.1](../../diagrams/UC/MetaLift_UseCase_v1.1.md), [AC V1.1](../../diagrams/AC/MetaLift_ActivityDiagram_v1.1.md), [Class Diagram V1.1](../../diagrams/Class/MetaLift_ClassDiagram_v1.1.md), [Sequence Diagram V1.1](../../diagrams/SD/MetaLift_SequenceDiagram_v1.1.md).
+**Căn cứ nghiệp vụ:** [BD](../../bd/bd.md); [UC V1.1](../../diagrams/UC/MetaLift_UseCase_v1.1.md), [AC V1.1](../../diagrams/AC/MetaLift_ActivityDiagram_v1.1.md), [Class Diagram V1.1](../../diagrams/Class/MetaLift_ClassDiagram_v1.1.md), [Sequence Diagram V1.1](../../diagrams/SD/MetaLift_SequenceDiagram_v1.1.md).
 
 ## 1. Mục tiêu và phạm vi
 

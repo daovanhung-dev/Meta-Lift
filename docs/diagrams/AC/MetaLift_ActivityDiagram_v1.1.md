@@ -2,14 +2,14 @@
 
 **DocID:** ML-AC-01 · **Phiên bản:** 1.1 · **Nguồn mô hình:** V1.0
 **Ngày cập nhật:** 2026-12-05 · **Phạm vi:** Thiết kế logic
-**Nguồn BD:** [BD có kiểm soát V1.1](../MetaLift_BD_v1.1.md), dựa trên nguồn chính thức [docs/bd.md](../../bd.md). Không tìm thấy bd.txt.
+**Nguồn BD:** BD có kiểm soát V1.1 (tệp không có trong checkout), dựa trên nguồn chính thức [docs/bd/bd.md](../../bd/bd.md). Không tìm thấy bd.txt.
 **Biểu đồ đi kèm:** [MetaLift_ActivityDiagram_v1.1.drawio](MetaLift_ActivityDiagram_v1.1.drawio)
 **Tình trạng:** Ứng viên rà soát; chưa được phê duyệt phát hành.  
-**Theo dõi:** [DecisionLog](../DecisionLog.md) · [OpenIssues](../OpenIssues.md) · [ReadinessMatrix](../ReadinessMatrix.md).
+**Theo dõi:** [DecisionLog](../../governance/DecisionLog.md) · [OpenIssues](../../governance/OpenIssues.md) · [ReadinessMatrix](../../governance/ReadinessMatrix.md).
 
 ## 1. Nguồn và phạm vi
 
-- Nguồn nghiệp vụ duy nhất: [docs/bd.md](../../bd.md). Không tìm thấy bd.txt để so sánh.
+- Nguồn nghiệp vụ duy nhất: [docs/bd/bd.md](../../bd/bd.md). Không tìm thấy bd.txt để so sánh.
 - Use Case tham chiếu: ML-UC-01 V1.1 trong thư mục UC.
 - AC mô tả luồng, trách nhiệm, quyết định và nhánh độc lập; không thay thế UC, SD, CD, ERD hoặc đặc tả kỹ thuật.
 
@@ -80,7 +80,7 @@ Các mã `AC-xx.yy` định danh hành động trên trang xx; mã `B01` trong b
 
 **Đầu ra:** Có kế hoạch ký → AC-03; nếu chưa có, tiếp tục chăm sóc.
 
-**Lưu ý:** Hồ sơ gồm các trường BD-A. Q03 đã được người dùng duyệt theo [đặc tả Q03](../../tasks/Responses/Q03.md). Cơ chế thu thập và kiểm chứng khi vận hành thực tế theo Q02 vẫn mở.
+**Lưu ý:** Hồ sơ gồm các trường BD-A. Q03 đã được người dùng duyệt theo [đặc tả Q03](../../governance/OpenIssues.md#oi-q03). Cơ chế thu thập và kiểm chứng khi vận hành thực tế theo Q02 vẫn mở.
 
 | Mã hành động | Swimlane | Nội dung | UC tham chiếu |
 |---|---|---|---|
@@ -361,8 +361,8 @@ Trang 01 chỉ tổng quan nên không dùng để chứng minh độ phủ UC. 
 
 ## 7. Quyết định đã xác nhận và vấn đề còn mở
 
-Q03–Q09 đã có câu trả lời; các điều kiện đã xác nhận được áp dụng cho luồng, nhưng chi tiết kỹ thuật vẫn còn mở. Q01–Q02 và Q04–Q13 còn phần mở được liệt kê tại [OpenIssues](../OpenIssues.md). Xem [ReadinessMatrix](../ReadinessMatrix.md) trước khi dùng AC làm đầu vào DD; không lấy câu hỏi cũ trong nguồn V1.0 làm trạng thái hiện hành.
+Q03–Q09 đã có câu trả lời; các điều kiện đã xác nhận được áp dụng cho luồng, nhưng chi tiết kỹ thuật vẫn còn mở. Q01–Q02 và Q04–Q13 còn phần mở được liệt kê tại [OpenIssues](../../governance/OpenIssues.md). Xem [ReadinessMatrix](../../governance/ReadinessMatrix.md) trước khi dùng AC làm đầu vào DD; không lấy câu hỏi cũ trong nguồn V1.0 làm trạng thái hiện hành.
 
 ## 8. Kiểm định và giới hạn
 
-Kết quả cấu trúc XML và truy vết: [VerificationResults.json](../verification/VerificationResults.json), [QAReport.md](../verification/QAReport.md). Rà soát trực quan 10 trang bị chặn; xem [RenderReview.md](../verification/RenderReview.md).
+Kết quả cấu trúc XML và truy vết: [VerificationResults.json](../../verification/VerificationResults.json), [QAReport.md](../../verification/QAReport.md). Rà soát trực quan 10 trang bị chặn; xem [RenderReview.md](../../verification/RenderReview.md).

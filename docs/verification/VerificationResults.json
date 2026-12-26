@@ -1,0 +1,107 @@
+{
+  "project": "Meta Lift",
+  "checked_on": "2026-12-26",
+  "document_candidate": "V1.2",
+  "overall_status": "PASS",
+  "release_status": "BLOCKED",
+  "render_status": "BLOCKED",
+  "p0_open_issue_count": 12,
+  "counts": {
+    "drawio_files": 13,
+    "uc_uc": 36,
+    "uc_pages_v1_1": 9,
+    "uc_pages_v1_2": 10,
+    "ac_ac": 63,
+    "ac_pages_v1_1": 10,
+    "ac_pages_v1_2": 11,
+    "sd_sd": 0,
+    "sd_message": 88,
+    "sd_fragment": 24,
+    "sd_pages_v1_1": 11,
+    "sd_pages_v1_2": 12,
+    "class_class": 35,
+    "class_relation": 64,
+    "class_pages_v1_1": 11,
+    "class_pages_v1_2": 12,
+    "state_pages": 1,
+    "requirements_defined": 27,
+    "requirements_traceable": 27,
+    "requirements_with_test_case": 27,
+    "uc_references": 36,
+    "br_references": 15,
+    "ac_references": 27,
+    "ac_page_references": 9,
+    "sd_page_references": 11,
+    "cl_references": 35,
+    "tc_references": 27,
+    "uc_markdown_ids": 36,
+    "ac_markdown_ids": 63,
+    "sd_markdown_ids": 88,
+    "class_markdown_ids": 35,
+    "relation_markdown_ids": 64,
+    "use_cases_mapped_to_sequence": 36,
+    "use_cases_mapped_to_class": 36,
+    "detailed_actions_mapped_to_use_case": 56,
+    "markdown_files_checked": 74,
+    "broken_local_links": 0,
+    "open_issue_references": 20,
+    "open_issues_defined": 20,
+    "render_pages": 46,
+    "render_pages_pass": 0
+  },
+  "checks": [
+    {
+      "name": "Draw.io XML structure",
+      "status": "PASS",
+      "detail": "13 Draw.io files scanned",
+      "issues": []
+    },
+    {
+      "name": "V1.2 Markdown/Draw.io parity",
+      "status": "PASS",
+      "detail": "Four inherited UML pairs and one state overview checked",
+      "issues": []
+    },
+    {
+      "name": "Requirement, traceability and test IDs",
+      "status": "PASS",
+      "detail": "27 requirement IDs; trace and case maps checked",
+      "issues": []
+    },
+    {
+      "name": "Traceability references resolve",
+      "status": "PASS",
+      "detail": "BR, UC, Activity, Sequence-page, Class and Test Case references checked",
+      "issues": []
+    },
+    {
+      "name": "Cross-document UML mapping",
+      "status": "PASS",
+      "detail": "Markdown IDs match Draw.io; all UC and detailed Activity mappings resolve",
+      "issues": []
+    },
+    {
+      "name": "Local Markdown links",
+      "status": "PASS",
+      "detail": "74 Markdown files checked",
+      "issues": []
+    },
+    {
+      "name": "Open issue references",
+      "status": "PASS",
+      "detail": "20 issue records; referenced IDs resolve",
+      "issues": []
+    },
+    {
+      "name": "Render review inventory",
+      "status": "PASS",
+      "detail": "46/46 current pages recorded",
+      "issues": []
+    }
+  ],
+  "limitations": [
+    "A structural pass does not verify business decisions or production behavior.",
+    "Q01-Q13 source records are not present in this checkout.",
+    "No visual renderer evidence or business approval is recorded."
+  ]
+}

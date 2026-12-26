@@ -1,0 +1,526 @@
+{
+  "manifest_version": 2,
+  "candidate_id": "META-LIFT-DOCS-V1.2-REVIEW",
+  "document_version": "1.2",
+  "status": "REVIEW_REQUIRED",
+  "approval_status": "NOT_RECORDED",
+  "generated_at": "2026-12-26T15:48:32+07:00",
+  "source_of_truth": "docs/bd/bd.md",
+  "control_records_excluded_from_content_digest": [
+    "docs/verification/BaselineManifest.json",
+    "docs/verification/QAReport.md",
+    "docs/verification/RenderReview.md",
+    "docs/verification/VerificationResults.json"
+  ],
+  "validation_snapshot": {
+    "overall_status": "PASS",
+    "render_status": "BLOCKED",
+    "release_status": "BLOCKED",
+    "counts": {
+      "drawio_files": 13,
+      "uc_uc": 36,
+      "uc_pages_v1_1": 9,
+      "uc_pages_v1_2": 10,
+      "ac_ac": 63,
+      "ac_pages_v1_1": 10,
+      "ac_pages_v1_2": 11,
+      "sd_sd": 0,
+      "sd_message": 88,
+      "sd_fragment": 24,
+      "sd_pages_v1_1": 11,
+      "sd_pages_v1_2": 12,
+      "class_class": 35,
+      "class_relation": 64,
+      "class_pages_v1_1": 11,
+      "class_pages_v1_2": 12,
+      "state_pages": 1,
+      "requirements_defined": 27,
+      "requirements_traceable": 27,
+      "requirements_with_test_case": 27,
+      "uc_references": 36,
+      "br_references": 15,
+      "ac_references": 27,
+      "ac_page_references": 9,
+      "sd_page_references": 11,
+      "cl_references": 35,
+      "tc_references": 27,
+      "uc_markdown_ids": 36,
+      "ac_markdown_ids": 63,
+      "sd_markdown_ids": 88,
+      "class_markdown_ids": 35,
+      "relation_markdown_ids": 64,
+      "use_cases_mapped_to_sequence": 36,
+      "use_cases_mapped_to_class": 36,
+      "detailed_actions_mapped_to_use_case": 56,
+      "markdown_files_checked": 74,
+      "broken_local_links": 0,
+      "open_issue_references": 20,
+      "open_issues_defined": 20,
+      "render_pages": 46,
+      "render_pages_pass": 0
+    },
+    "open_p0_issues": 12
+  },
+  "diagram_pages": {
+    "docs/diagrams/AC/MetaLift_ActivityDiagram_v1.0.drawio": 10,
+    "docs/diagrams/AC/MetaLift_ActivityDiagram_v1.1.drawio": 10,
+    "docs/diagrams/AC/MetaLift_ActivityDiagram_v1.2.drawio": 11,
+    "docs/diagrams/Class/MetaLift_ClassDiagram_v1.0.drawio": 11,
+    "docs/diagrams/Class/MetaLift_ClassDiagram_v1.1.drawio": 11,
+    "docs/diagrams/Class/MetaLift_ClassDiagram_v1.2.drawio": 12,
+    "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.0.drawio": 11,
+    "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.1.drawio": 11,
+    "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.2.drawio": 12,
+    "docs/diagrams/State/MetaLift_StateMachine_v1.2.drawio": 1,
+    "docs/diagrams/UC/MetaLift_UseCase_v1.0.drawio": 9,
+    "docs/diagrams/UC/MetaLift_UseCase_v1.1.drawio": 9,
+    "docs/diagrams/UC/MetaLift_UseCase_v1.2.drawio": 10
+  },
+  "files": [
+    {
+      "path": ".agents/INDEX.md",
+      "size_bytes": 2137,
+      "sha256": "6f7f238619a7b2b6f5c06999d7a16f23d927a54d27ac837c86fea955ed97d661"
+    },
+    {
+      "path": "docs/AgentReference.md",
+      "size_bytes": 2626,
+      "sha256": "549dd3931ea9e60ab9335e315a98a2ff23a754c9338a2a286258d99c3e5d1682"
+    },
+    {
+      "path": "docs/INDEX.md",
+      "size_bytes": 6245,
+      "sha256": "efec087bda5cbc3e659a0fad26e6316747e1a3a0b2eebf95ab5f2ab61e7a2dd0"
+    },
+    {
+      "path": "docs/README.md",
+      "size_bytes": 634,
+      "sha256": "93fc627a5cbe60a5dbcc305a13ddfdf00bd4c4039f1de39221bfd4749f2be5da"
+    },
+    {
+      "path": "docs/accounts/account.md",
+      "size_bytes": 2252,
+      "sha256": "84e7f393e81c9df8fb6c36e8bec564ac6534528272b23a46b1b37b80c60fe9a6"
+    },
+    {
+      "path": "docs/bd/bd.md",
+      "size_bytes": 4748,
+      "sha256": "02c198181ebf733fba8f29458068dcd967d93a139ac72d672e87de5ed74178a3"
+    },
+    {
+      "path": "docs/business/BasicDesign.md",
+      "size_bytes": 5631,
+      "sha256": "26fa60ed5e2b7c591a5b0679e0813e30d6a49c146158ff89683d65b94462642e"
+    },
+    {
+      "path": "docs/business/BusinessRules.md",
+      "size_bytes": 4432,
+      "sha256": "0449a87bf50872c69f45975ff7140ad49977df2617a9fd16399715e322722560"
+    },
+    {
+      "path": "docs/business/Glossary.md",
+      "size_bytes": 2919,
+      "sha256": "5a687720742ae31a979ae4157e46d7b7c167406041f4137c0b39c81c13df70d7"
+    },
+    {
+      "path": "docs/business/Requirements.md",
+      "size_bytes": 6361,
+      "sha256": "49f400d6921d07f6051da8462757c9d218311969958a5c23ab53e92056d00525"
+    },
+    {
+      "path": "docs/dd/api/AD01_lay_phien_va_quyen_admin_hien_tai/00_Cover.md",
+      "size_bytes": 1225,
+      "sha256": "96e43b75152184e0fafb1f1b6c22ae8f1cc32a60a05f9607b5b103443eaee66a"
+    },
+    {
+      "path": "docs/dd/api/AD01_lay_phien_va_quyen_admin_hien_tai/01_Lich_su.md",
+      "size_bytes": 627,
+      "sha256": "3e4fd029b0777e7cdb677e0fa435c2ff7fc85768ffc2f6138806c8414d8df4c8"
+    },
+    {
+      "path": "docs/dd/api/AD01_lay_phien_va_quyen_admin_hien_tai/02_Overview.md",
+      "size_bytes": 4104,
+      "sha256": "f693a6c6e9d2fc5e3b2357d3103f3cac26505225509b0188b6e91d6e51e625be"
+    },
+    {
+      "path": "docs/dd/api/AD01_lay_phien_va_quyen_admin_hien_tai/03_Request.md",
+      "size_bytes": 1852,
+      "sha256": "b997e21eaf5f4bab824b1f8c117a4a3d98e78a90add0328205f42ec792b776c3"
+    },
+    {
+      "path": "docs/dd/api/AD01_lay_phien_va_quyen_admin_hien_tai/04_Response.md",
+      "size_bytes": 4987,
+      "sha256": "7eaa4be2eadd1548643b52d5f6ad116d0390627cf33cfb3099d52d80b93452a6"
+    },
+    {
+      "path": "docs/dd/api/AD01_lay_phien_va_quyen_admin_hien_tai/05_Data_Mapping.md",
+      "size_bytes": 8059,
+      "sha256": "036894b293e612961c18000f733f7af1e0504403053b34e8ff07c35ca5e00b07"
+    },
+    {
+      "path": "docs/dd/api/AD01_lay_phien_va_quyen_admin_hien_tai/06_Error.md",
+      "size_bytes": 3692,
+      "sha256": "80d80c6dc0a46bbcdba9a02f83f72628d53a244fce0a4f192c16b9aebaae2190"
+    },
+    {
+      "path": "docs/dd/api/AD01_lay_phien_va_quyen_admin_hien_tai/07_table.md",
+      "size_bytes": 819,
+      "sha256": "b8ede3d838e5c2a54b3836a328aa5b26024fc85c332b771188a9d4c322298207"
+    },
+    {
+      "path": "docs/dd/api/AD02_lay_so_lieu_tong_quan_admin/00_Cover.md",
+      "size_bytes": 1411,
+      "sha256": "ddc392588d89408700ec287639978283d4f3c9f6ae9666a6751336d9bb757c6e"
+    },
+    {
+      "path": "docs/dd/api/AD02_lay_so_lieu_tong_quan_admin/01_Lich_su.md",
+      "size_bytes": 651,
+      "sha256": "d22436e85b2747c4483ea4549db91a129275c1f5891ae6e12ced947b8c265bbd"
+    },
+    {
+      "path": "docs/dd/api/AD02_lay_so_lieu_tong_quan_admin/02_Overview.md",
+      "size_bytes": 6736,
+      "sha256": "884563485c307f5b7cecd6d7977291bcf8e4aa44bed5b6bee982e17a1999b993"
+    },
+    {
+      "path": "docs/dd/api/AD02_lay_so_lieu_tong_quan_admin/03_Request.md",
+      "size_bytes": 1843,
+      "sha256": "6554271b89c87f1929e533461d84a6c3538a003b65c9045db0c125ae6dccc7dc"
+    },
+    {
+      "path": "docs/dd/api/AD02_lay_so_lieu_tong_quan_admin/04_Response.md",
+      "size_bytes": 6231,
+      "sha256": "49f71dd6e59c415904d4eb05e7500f96bab5ea384589b3622403e262857e97fc"
+    },
+    {
+      "path": "docs/dd/api/AD02_lay_so_lieu_tong_quan_admin/05_Data_Mapping.md",
+      "size_bytes": 10508,
+      "sha256": "b67065d7c4ac4f49d0463b1cab0ad18496da71e478ef4c215ad7981b807a1118"
+    },
+    {
+      "path": "docs/dd/api/AD02_lay_so_lieu_tong_quan_admin/06_Error.md",
+      "size_bytes": 3001,
+      "sha256": "7f912373f692d1d3946ab5a6cc3b903916a16f87a687d0c79ecd90b7bdf4e9f0"
+    },
+    {
+      "path": "docs/dd/api/AD02_lay_so_lieu_tong_quan_admin/07_table.md",
+      "size_bytes": 875,
+      "sha256": "9bbe89aaaec884f45dc30673df161c108cafb361164efad2c4d94c329b476383"
+    },
+    {
+      "path": "docs/dd/api/AD02_lay_so_lieu_tong_quan_admin/PLAN_RESULT.md",
+      "size_bytes": 15545,
+      "sha256": "2145e2e874a1d6d186fb0a42b29a6ae0b8dbac3acdb21da1fe4cb6952947350d"
+    },
+    {
+      "path": "docs/dd/api/AD02_lay_so_lieu_tong_quan_admin/VERIFICATION_REPORT.md",
+      "size_bytes": 5098,
+      "sha256": "da412129090b503c64c8a7690d6900762161761cf4a58f39ef4ac516e25d4abd"
+    },
+    {
+      "path": "docs/dd/api/OPEN_QUESTIONS.md",
+      "size_bytes": 10768,
+      "sha256": "22d7744bf1564b11f68e6a4dbc10cdc21e1b921391cf7cc6d66375dcc10488d6"
+    },
+    {
+      "path": "docs/dd/api/PLAN_RESULT.md",
+      "size_bytes": 9924,
+      "sha256": "45460af0907976cefedc0dffaa9a500a8dc564861c6b1c5e1cbe6657d06c229c"
+    },
+    {
+      "path": "docs/dd/api/README.md",
+      "size_bytes": 651,
+      "sha256": "30d63c66bfb90c30a8712e3ac1bb1d647e60a987c587f0e632b30f50b1337978"
+    },
+    {
+      "path": "docs/dd/api/VERIFICATION_REPORT.md",
+      "size_bytes": 3164,
+      "sha256": "ad9c1d6ff3d2ca6d7346dde5660ae8980c96048b7b1939fa42c39cd627b02e67"
+    },
+    {
+      "path": "docs/design/APICoverage.md",
+      "size_bytes": 3291,
+      "sha256": "e707a8b02d92d77dd086a1b1c4ca5d3f499eeec59be328b6bf77dc848fa69928"
+    },
+    {
+      "path": "docs/design/Architecture.md",
+      "size_bytes": 3038,
+      "sha256": "5b4d761bf8a522f95b3e717dfa4ac3b5b7582eef64c58e44521315a1172a5a3e"
+    },
+    {
+      "path": "docs/design/DataDictionary.md",
+      "size_bytes": 3334,
+      "sha256": "70c483a03cb3e57814a7c537adda01a99db7061f8293b5b18e3c50ac28a33bd4"
+    },
+    {
+      "path": "docs/design/NFR.md",
+      "size_bytes": 1978,
+      "sha256": "58bd6b865302b647f64549e6486a81cf2913b5fd58a48134aa9a1402f9dbf82f"
+    },
+    {
+      "path": "docs/design/RBAC.md",
+      "size_bytes": 2468,
+      "sha256": "4e134e95d9140e15c93e15b6c5efa0de6ad36aad7e08bb177c5ea72ff5278f78"
+    },
+    {
+      "path": "docs/design/StateTransitionMatrix.md",
+      "size_bytes": 2708,
+      "sha256": "ee9ae1c241426f92a68d02cda11aeae1ec3f933eff1e5ac3ca7b595d1f723e41"
+    },
+    {
+      "path": "docs/design/UISpecification.md",
+      "size_bytes": 2036,
+      "sha256": "d6860ffc98018eb637b9f2e43e99bf03859b449449915b62a8773cb104d10bc6"
+    },
+    {
+      "path": "docs/diagrams/AC/MetaLift_ActivityDiagram_v1.0.drawio",
+      "size_bytes": 151330,
+      "sha256": "e289cd3eca6a8c55f8ca08a7cfe0998b71be9494057b0ef339dd9f4950efa4dc"
+    },
+    {
+      "path": "docs/diagrams/AC/MetaLift_ActivityDiagram_v1.0.md",
+      "size_bytes": 29173,
+      "sha256": "e84b1a9541b5698ec041eaa22a362b75058ac8de811cab05e990098e723a2abf"
+    },
+    {
+      "path": "docs/diagrams/AC/MetaLift_ActivityDiagram_v1.1.drawio",
+      "size_bytes": 147666,
+      "sha256": "2dfd53b6ecc6d3e8398ca053717bc8db350fb45fa9512e941e60fbfb387c7c88"
+    },
+    {
+      "path": "docs/diagrams/AC/MetaLift_ActivityDiagram_v1.1.md",
+      "size_bytes": 27442,
+      "sha256": "fce905d74cc5cd37978404134406dba69bfaa352aae616d3d887326bf5ebf4e6"
+    },
+    {
+      "path": "docs/diagrams/AC/MetaLift_ActivityDiagram_v1.2.drawio",
+      "size_bytes": 148820,
+      "sha256": "ad7c3a90f7fab65b4039ea0ed53b6c807112a69f6bba8897ba76cfd5cb11fd44"
+    },
+    {
+      "path": "docs/diagrams/AC/MetaLift_ActivityDiagram_v1.2.md",
+      "size_bytes": 28233,
+      "sha256": "a265e0912e3437df56ab54c79f957039c3d51af3f49452561d5b035935350da2"
+    },
+    {
+      "path": "docs/diagrams/Class/MetaLift_ClassDiagram_v1.0.drawio",
+      "size_bytes": 264783,
+      "sha256": "a9fe3809343c7e6f91c917701d5a66714569b1ae731f40c48cd046d1baee8dc6"
+    },
+    {
+      "path": "docs/diagrams/Class/MetaLift_ClassDiagram_v1.0.md",
+      "size_bytes": 49399,
+      "sha256": "c00d7e6b38ef0c7cb75f9667e5848190ade92c27ba668e212abdfc1c2d579422"
+    },
+    {
+      "path": "docs/diagrams/Class/MetaLift_ClassDiagram_v1.1.drawio",
+      "size_bytes": 244209,
+      "sha256": "16e2669a75d4c4dfe784a0ef593c73f4e2c8a9970fa50dd6a562b6ad3fde6f49"
+    },
+    {
+      "path": "docs/diagrams/Class/MetaLift_ClassDiagram_v1.1.md",
+      "size_bytes": 50252,
+      "sha256": "cc791cf1e5ab8e5d91eb8a6883464b204b94b72e6609c61d6d8148f221c6f459"
+    },
+    {
+      "path": "docs/diagrams/Class/MetaLift_ClassDiagram_v1.2.drawio",
+      "size_bytes": 245363,
+      "sha256": "8af30d3a1eab63787de27171472e85b43b55677e1566a0d135d693d83868779c"
+    },
+    {
+      "path": "docs/diagrams/Class/MetaLift_ClassDiagram_v1.2.md",
+      "size_bytes": 51057,
+      "sha256": "7de354f40705bb0eddf09b01417eeaf89baf57f2b2c4e165755566897ac024ee"
+    },
+    {
+      "path": "docs/diagrams/README.md",
+      "size_bytes": 1710,
+      "sha256": "b3b589e078abb33d6a5a5a4ddf827ebf94fdf0c79f72d0d68a9c8333a2d2ed15"
+    },
+    {
+      "path": "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.0.drawio",
+      "size_bytes": 174742,
+      "sha256": "3ab852299aaab7da775c979bb17582a3fe29d3ba49c07317994901a8da02580b"
+    },
+    {
+      "path": "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.0.md",
+      "size_bytes": 54603,
+      "sha256": "c73fd4d1bb4bcfbfdf4857646e491ec76c4b08856e406a64e86c534bc429fe00"
+    },
+    {
+      "path": "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.1.drawio",
+      "size_bytes": 176371,
+      "sha256": "6148e6db92d55af47bbf53b67f30c93c912f62229a3f9a39c1f8c7c9a815e01c"
+    },
+    {
+      "path": "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.1.md",
+      "size_bytes": 57822,
+      "sha256": "6341851c8971f66ff9f381b3877ce7e68cce6a97e014e6917835fc031d2551dc"
+    },
+    {
+      "path": "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.2.drawio",
+      "size_bytes": 177526,
+      "sha256": "82762a428be62bd1e66bfa90db8c0b941af2d4894f0b9fa04601ce3c623c3406"
+    },
+    {
+      "path": "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.2.md",
+      "size_bytes": 58603,
+      "sha256": "d0ec08a2b32417738dd3087efc3b5a121db8f74873c5bceebbe6fa297618f116"
+    },
+    {
+      "path": "docs/diagrams/State/MetaLift_StateMachine_v1.2.drawio",
+      "size_bytes": 5484,
+      "sha256": "8d7ce6d8dce8a59cc899d851e7e00402af50a653d0a55e4231b10643e545080c"
+    },
+    {
+      "path": "docs/diagrams/UC/MetaLift_UseCase_v1.0.drawio",
+      "size_bytes": 77188,
+      "sha256": "ec7db7498e6317b29b69bf69172be411986528aae004174cea2b9e57c66c77b3"
+    },
+    {
+      "path": "docs/diagrams/UC/MetaLift_UseCase_v1.0.md",
+      "size_bytes": 26664,
+      "sha256": "ccd979d9d8870958ee4712a0df130416ddb020a511447ed52970a7c69096d2d1"
+    },
+    {
+      "path": "docs/diagrams/UC/MetaLift_UseCase_v1.1.drawio",
+      "size_bytes": 78514,
+      "sha256": "e83878b0b38c67ac1838e83882f62568667b05e8e2cd457ab63d4861b3a22f32"
+    },
+    {
+      "path": "docs/diagrams/UC/MetaLift_UseCase_v1.1.md",
+      "size_bytes": 26686,
+      "sha256": "dafcaed5697ee08006ebfc7c1b39888069335a1b7bbc6b58910c2ea09c4afcda"
+    },
+    {
+      "path": "docs/diagrams/UC/MetaLift_UseCase_v1.2.drawio",
+      "size_bytes": 79911,
+      "sha256": "1601d4909a9af821b0edc2886f47c5823a6ed2a5926b84355e56aa6c7eababef"
+    },
+    {
+      "path": "docs/diagrams/UC/MetaLift_UseCase_v1.2.md",
+      "size_bytes": 27413,
+      "sha256": "cd439ea951ba6819b02170927e43dc9c54ede7f2a2747012081bf7e89782d090"
+    },
+    {
+      "path": "docs/governance/DecisionLog.md",
+      "size_bytes": 1804,
+      "sha256": "cf3f410f6f959812c89d69f661d758500f0d0421d18e413ae13c10e2ff729b9f"
+    },
+    {
+      "path": "docs/governance/DocumentChangeLog.md",
+      "size_bytes": 1540,
+      "sha256": "be10963cc777f674c4704f2740683d4ac629b3c494747bd9d10964de62362a0f"
+    },
+    {
+      "path": "docs/governance/OpenIssues.md",
+      "size_bytes": 11814,
+      "sha256": "62371226eab44166e457e8a9875c42b516639f588ebb7f31ead3deceddd33f3d"
+    },
+    {
+      "path": "docs/governance/ReadinessMatrix.md",
+      "size_bytes": 3281,
+      "sha256": "dcb4ec31fd9c59f973a27a1a97bcd18aa5edac5568cfc0f1fa09b7c9bf8c71e9"
+    },
+    {
+      "path": "docs/governance/TraceabilityMatrix.md",
+      "size_bytes": 5352,
+      "sha256": "31fc455e3da504103ce96a6d079393bf5fe27696541cafc2d93a691ca1a33e61"
+    },
+    {
+      "path": "docs/list_feature.md",
+      "size_bytes": 17868,
+      "sha256": "f4da3d461a3779e8a29a1dfe9007ae7fcbf03df545646240cf15bcf681cf332b"
+    },
+    {
+      "path": "docs/lists/apis/admin.md",
+      "size_bytes": 95453,
+      "sha256": "9e935b158c53836195fa3c6790150105cff379835201877b6692c4ed5021731c"
+    },
+    {
+      "path": "docs/lists/apis/auth.md",
+      "size_bytes": 4185,
+      "sha256": "17cd203199e88db90ab86abff1b3a21eec3f74995612e119db853011c0e0ab51"
+    },
+    {
+      "path": "docs/lists/apis/engineer.md",
+      "size_bytes": 58050,
+      "sha256": "b38fe6bbf693e25f451157cd459167ac5bee8692c62a838518029e63d563b737"
+    },
+    {
+      "path": "docs/lists/apis/guest.md",
+      "size_bytes": 37813,
+      "sha256": "393521fe8c8d04d764b43041afc720031df7afa5c5efc7ce47ba7cda50942eee"
+    },
+    {
+      "path": "docs/lists/apis/sale.md",
+      "size_bytes": 56009,
+      "sha256": "ead33749d34689cc9dc3e51eea83df83803753e48f159877cb7dcf7b2467f7e6"
+    },
+    {
+      "path": "docs/lists/core/business_codes.md",
+      "size_bytes": 19849,
+      "sha256": "1c817837e890292110287dd7ab1e4311773e1f8a29d0ff394e8c5e787e934075"
+    },
+    {
+      "path": "docs/lists/core/requests.md",
+      "size_bytes": 14142,
+      "sha256": "9eff82aea5312d9d877f2bfdf452bd5056bb69c3138d0ab2765b805c4cac2ddc"
+    },
+    {
+      "path": "docs/lists/core/responses.md",
+      "size_bytes": 12171,
+      "sha256": "701d428cb406ebce4747334de77d094a4387f17e9cd230e8f58387c7091ac218"
+    },
+    {
+      "path": "docs/reviews/check_screen.md",
+      "size_bytes": 15208,
+      "sha256": "1ecb95eebc3cc3cd4693c5736896f7bb260a4414d54d967f337efb0d4cae0dfd"
+    },
+    {
+      "path": "docs/testing/EndToEnd.md",
+      "size_bytes": 3359,
+      "sha256": "ec4cf1c4d30e42c6b1f9929a0c3f98b7fbf61c5b80e67b28766d856160bf92bb"
+    },
+    {
+      "path": "docs/testing/TestSpecification.md",
+      "size_bytes": 4565,
+      "sha256": "0ba54e6a825c0b73d043d84e3efe3f351e266d266c57e7cb06ffd78e3f48c3c2"
+    },
+    {
+      "path": "tools/metalift_docs/README.md",
+      "size_bytes": 2114,
+      "sha256": "af6b743ff12e598d74d117063829a84e923a436332ccfa513846aafc3dd8c35d"
+    },
+    {
+      "path": "tools/metalift_docs/apply_confirmed_decisions.py",
+      "size_bytes": 473,
+      "sha256": "238b7e82a013136a5df8c64373979bef965e67332c94401de6eaaaade7e81346"
+    },
+    {
+      "path": "tools/metalift_docs/build_manifest.py",
+      "size_bytes": 4199,
+      "sha256": "f0a48e540a4370c3b00bc7743f9612968658865f875d7d79dd1e4568deefc102"
+    },
+    {
+      "path": "tools/metalift_docs/build_v11.py",
+      "size_bytes": 466,
+      "sha256": "a95de5835f70087cf7309c4f1976ca1c90f6c02f1542b24bb5132a827c5d1c74"
+    },
+    {
+      "path": "tools/metalift_docs/release_check.py",
+      "size_bytes": 3089,
+      "sha256": "7bfb7ae224dec513ee9e8e8e7043d9b2a3cab7d5fd3563b89bb2dfe84e4e7ff7"
+    },
+    {
+      "path": "tools/metalift_docs/test_validate.py",
+      "size_bytes": 5162,
+      "sha256": "63d9591a544ff7875c5d76a7fee97a337bcd4b30eb8c5984e524c12b5e0e18b9"
+    },
+    {
+      "path": "tools/metalift_docs/validate.py",
+      "size_bytes": 28842,
+      "sha256": "4501af304f787a7501c2cdbd682943129a8f5da2398083ab9483e107b19fafc8"
+    }
+  ]
+}

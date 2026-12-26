@@ -9,6 +9,11 @@ Agent phải đọc và tuân thủ các context liên quan trước khi thực 
 
 - [Architecture Context](./architechture/init.md): Kiến trúc, cấu trúc và tiêu chuẩn kỹ thuật của dự án.
 
+## Documentation candidate
+
+- [Documentation Index](../docs/INDEX.md): current V1.2 review candidate and source order.
+- [Agent Reference Guide](../docs/AgentReference.md): task-specific reading routes and evidence boundaries.
+
 ## Rules
 
 Các quy tắc và ràng buộc bắt buộc trong quá trình làm việc.

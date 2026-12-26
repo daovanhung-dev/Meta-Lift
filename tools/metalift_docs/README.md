@@ -1,48 +1,33 @@
-# Công cụ kiểm định tài liệu Meta Lift
+# Công cụ Tài liệu Meta Lift
 
-Các tập lệnh chỉ dùng thư viện chuẩn của Python. Chạy lệnh tại thư mục gốc workspace.
+Chạy lệnh từ thư mục gốc repository. Các công cụ chỉ kiểm tra tài liệu; không sửa source sản phẩm và không triển khai dịch vụ.
 
-## Kiểm định
+## Kiểm định và ghi kết quả
 
-```bash
-python -m unittest tools.metalift_docs.test_validate
-python tools/metalift_docs/validate.py
-```
+    python -m unittest tools.metalift_docs.test_validate
+    python tools/metalift_docs/validate.py
 
-`validate.py` kiểm tra cấu trúc XML Draw.io, số lượng mã mô hình, liên kết nội bộ, bảo toàn nguồn và một số điều kiện nghiệp vụ. Kết quả cấu trúc đạt không có nghĩa biểu đồ đã được render hoặc phê duyệt.
+Validator quét XML của mọi Draw.io hiện có, bốn cặp Markdown/Draw.io V1.2, mã requirement/trace/test, tham chiếu issue, đường dẫn/anchor Markdown và inventory trang render review. Công cụ ghi:
 
-## Manifest baseline
+- docs/verification/VerificationResults.json
+- docs/verification/QAReport.md
+- docs/verification/RenderReview.md nếu chưa có hồ sơ; các trang mới được đánh BLOCKED
 
-Sau khi hoàn tất nội dung và chạy kiểm định, tạo manifest mã băm:
+PASS cấu trúc không đồng nghĩa visual review, business approval, kiểm thử ứng dụng hoặc production readiness.
 
-```bash
-python tools/metalift_docs/build_manifest.py
-```
+## Tạo và kiểm manifest review
 
-Manifest ghi mã băm của tài liệu, công cụ và nguồn BD/V1.0 được bảo vệ, cùng phiên bản, phạm vi, số trang và kết quả kiểm định. Manifest loại trừ chính nó, `VerificationResults.json`, `ApprovalRecord.md` và `AcceptanceChecklist.md`; hai hồ sơ trạng thái động được kiểm tra riêng để không tạo vòng lặp digest khi phê duyệt.
+Sau khi nội dung candidate và tool đã ổn định:
 
-## Cổng phát hành chính thức
+    python tools/metalift_docs/build_manifest.py
+    python -m tools.metalift_docs.release_check --root .
 
-```bash
-python -m tools.metalift_docs.release_check --root . --target controlled-reference
-# Chỉ dùng mục tiêu approved-baseline sau khi có phê duyệt đúng digest và phạm vi.
-python -m tools.metalift_docs.release_check --root . --target approved-baseline
-```
+Manifest lưu inventory/hash của tài liệu và tooling hiện tại; các hồ sơ kiểm soát được sinh động bị loại để tránh vòng lặp digest. Tạo lại manifest sau mỗi thay đổi trên file được quản lý. Release checker đối chiếu inventory/hash và liệt kê blocker; nó không tự tạo approval hoặc quyền phát hành. P0 còn mở, render chưa đạt hoặc thiếu approval đều giữ candidate ở NOT_READY.
 
-`--root` là thư mục gốc workspace chứa `docs/diagrams` và `tools/metalift_docs`. Mã thoát `0` nghĩa là mọi cổng của mục tiêu đã chọn đều đạt. Mã thoát `2` nghĩa là ứng viên chưa sẵn sàng; đầu ra JSON liệt kê từng điểm chặn. Cả hai mục tiêu đều yêu cầu render Draw.io đạt và kiểm tra SHA-256 ghi trong `ApprovalRecord.md` khớp chính xác byte của `BaselineManifest.json`; `controlled-reference` cần cho phép phát hành nội bộ có phạm vi và manifest, còn `approved-baseline` cần phê duyệt baseline gắn đúng digest và phạm vi.
+## Legacy writer đã ngừng hoạt động
 
-Validator có kiểm tra hồi quy cho trường hợp digest phê duyệt khớp, sai và bị thiếu:
+build_v11.py và apply_confirmed_decisions.py được giữ làm entrypoint tương thích nhưng từ chối ghi. Chúng phụ thuộc input không có trong checkout và có thể ghi đè candidate. Dùng workflow V1.2 hiện tại; không tái tạo V1.1 từ checkout này.
 
-```bash
-python -m unittest tools.metalift_docs.test_validate
-```
+## Review trực quan
 
-## Tạo lại bộ V1.1 ban đầu
-
-`build_v11.py` tạo lại scaffold V1.1 từ V1.0 và BD nguồn. Tập lệnh mặc định từ chối ghi đè khi đã có tài liệu ứng viên. Chỉ dùng `--overwrite-active-candidate` trên bản làm việc đã khôi phục có chủ đích; thao tác này xóa các hiệu chỉnh sau lần tạo ban đầu. Sau đó phải rà soát và áp dụng lại toàn bộ quyết định/chỉnh sửa từ hồ sơ hiện hành; `apply_confirmed_decisions.py` chỉ cập nhật một số nhãn Draw.io đã ánh xạ, không khôi phục toàn bộ trạng thái.
-
-`apply_confirmed_decisions.py` cập nhật các nhãn Draw.io được liệt kê tường minh trong script. Chỉ chạy sau khi đã tạo lại scaffold sạch; sau đó đối chiếu với phiếu xác nhận, `DecisionLog.md`, Markdown và các quyết định chưa được script tự động hóa.
-
-## Rà soát trực quan
-
-Khi có sẵn renderer diagrams.net cục bộ theo chính sách môi trường, mở từng trang trong mỗi tệp Draw.io V1.1, đối chiếu với Markdown tương ứng và ghi phiên bản ứng dụng, người rà soát, mã trang, kết quả và bằng chứng vào `docs/diagrams/verification/RenderReview.md`. Phân tích XML không thay cho QA trực quan. Không tải biểu đồ lên dịch vụ bên ngoài hoặc cài renderer nếu chính sách dự án chưa thay đổi.
+Render mọi trang V1.2 bằng renderer local được phép trước khi đánh PASS trong RenderReview.md. XML parse không chứng minh bố cục dễ đọc. Không upload biểu đồ dự án lên dịch vụ ngoài.
