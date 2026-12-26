@@ -1,9 +1,7 @@
-import 'dart:typed_data';
-
-import 'package:excel/excel.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:metalift_mobile/modules/admin/lead_management/controller.dart';
+import 'package:metalift_mobile/modules/admin/lead_management/lead_excel_workbook.dart';
 import 'package:metalift_mobile/modules/admin/lead_management/model.dart';
 import 'package:metalift_mobile/modules/admin/shared/widgets.dart';
 
@@ -21,14 +19,6 @@ class AdminLeadManagementScreen extends StatefulWidget {
 }
 
 class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
-  static const _headers = [
-    'phone',
-    'fullName',
-    'age',
-    'address',
-    'objective',
-    'initialPotential',
-  ];
   static const _potentials = [
     'UNKNOWN',
     'HOT',
@@ -105,7 +95,7 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
       );
       if (picked == null) return;
       final bytes = await picked.readAsBytes();
-      final rows = _decodeWorkbook(bytes);
+      final rows = LeadExcelWorkbook.decode(bytes);
       setState(() {
         for (final draft in _drafts) {
           draft.dispose();
@@ -122,61 +112,12 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
     }
   }
 
-  /// Giải mã sheet đầu tiên và giữ nguyên số điện thoại dạng chuỗi.
-  List<Map<String, Object?>> _decodeWorkbook(Uint8List bytes) {
-    final workbook = Excel.decodeBytes(bytes);
-    if (workbook.tables.isEmpty) {
-      throw const FormatException('File không có sheet.');
-    }
-    final sheet = workbook.tables.values.first;
-    if (sheet.rows.isEmpty) {
-      throw const FormatException('Sheet chưa có hàng tiêu đề.');
-    }
-    final header = sheet.rows.first.map(_cellText).toList();
-    final indexes = {for (final (index, name) in header.indexed) name: index};
-    final missing = _headers.where((key) => !indexes.containsKey(key)).toList();
-    if (missing.isNotEmpty) {
-      throw FormatException('Thiếu cột: ${missing.join(', ')}');
-    }
-    final result = <Map<String, Object?>>[];
-    for (final row in sheet.rows.skip(1)) {
-      final data = <String, Object?>{
-        for (final key in _headers)
-          key: indexes[key]! < row.length ? _cellText(row[indexes[key]!]) : '',
-      };
-      if (data.values.every((value) => value.toString().trim().isEmpty)) {
-        continue;
-      }
-      result.add(data);
-    }
-    if (result.length > 500) {
-      throw const FormatException('Tối đa 500 dòng mỗi lần nhập.');
-    }
-    return result;
-  }
-
-  /// Chuyển giá trị XLSX thành chuỗi để dữ liệu số điện thoại không bị rút gọn.
-  String _cellText(Data? cell) => switch (cell?.value) {
-    final TextCellValue value => value.value.text ?? '',
-    final IntCellValue value => value.value.toString(),
-    final DoubleCellValue value => value.value.toString(),
-    final BoolCellValue value => value.value.toString(),
-    _ => '',
-  };
-
   /// Tạo workbook mẫu có header đúng contract Lead.
   Future<void> _downloadTemplate() async {
-    final workbook = Excel.createExcel();
-    final sheet = workbook['Lead'];
-    sheet.appendRow(_headers.map((header) => TextCellValue(header)).toList());
-    final bytes = workbook.encode();
-    if (bytes == null) {
-      setState(() => _message = 'Không tạo được file mẫu.');
-      return;
-    }
+    final bytes = LeadExcelWorkbook.createTemplate();
     final saved = await FilePicker.saveFile(
       fileName: 'metalift_lead_template.xlsx',
-      bytes: Uint8List.fromList(bytes),
+      bytes: bytes,
       mimeType:
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       dialogTitle: 'Tải form nhập khách hàng',
@@ -195,8 +136,13 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
     final rows = <Map<String, Object?>>[];
     for (final draft in _drafts) {
       final row = draft.toRow();
-      if (const ['phone', 'fullName', 'age', 'address', 'objective']
-          .every((key) => row[key].toString().trim().isEmpty)) {
+      if (const [
+        'phone',
+        'fullName',
+        'age',
+        'address',
+        'objective',
+      ].every((key) => row[key].toString().trim().isEmpty)) {
         continue;
       }
       rows.add(row);
