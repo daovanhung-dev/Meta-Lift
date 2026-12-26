@@ -24,6 +24,22 @@ Trên Android Emulator dùng `http://10.0.2.2:8000`. Trên iOS Simulator dùng `
 
 Alias `metalift` lấy base URL từ `API_BASE_URL`, mặc định trong file `.env` là `https://metalift.s2w.click`. Các path endpoint được ghép theo API contract. Website Meta Lift cũng dùng cùng server URL qua cấu hình môi trường frontend.
 
+### Android push
+
+FCM cần Firebase Android app config ở thời điểm build. Truyền `METALIFT_FIREBASE_API_KEY`, `METALIFT_FIREBASE_APP_ID`, `METALIFT_FIREBASE_MESSAGING_SENDER_ID` và `METALIFT_FIREBASE_PROJECT_ID` bằng `--dart-define`; không ghi các giá trị này vào source. Backend worker cần `FCM_SERVICE_ACCOUNT_JSON` qua secret của môi trường chạy. Không đưa service-account JSON vào mobile, Git hoặc log. Khi thiếu client config, app vẫn khởi động nhưng không đăng ký FCM.
+
+Ví dụ build APK với các giá trị Firebase được cấp cho app Android:
+
+```bash
+flutter build apk --release \
+  --dart-define="METALIFT_FIREBASE_API_KEY=${METALIFT_FIREBASE_API_KEY:?set Firebase Android API key}" \
+  --dart-define="METALIFT_FIREBASE_APP_ID=${METALIFT_FIREBASE_APP_ID:?set Firebase Android app ID}" \
+  --dart-define="METALIFT_FIREBASE_MESSAGING_SENDER_ID=${METALIFT_FIREBASE_MESSAGING_SENDER_ID:?set Firebase sender ID}" \
+  --dart-define="METALIFT_FIREBASE_PROJECT_ID=${METALIFT_FIREBASE_PROJECT_ID:?set Firebase project ID}"
+```
+
+Push cần migration `infra/migrations/20261231_android_push.sql` trước khi cấu hình worker gửi thật.
+
 SQLite lưu một cặp access/refresh token trong sandbox ứng dụng trên Android và iOS. Cặp token chỉ được ghi bền vững khi bật **Ghi nhớ đăng nhập**; Web chưa hỗ trợ lưu phiên bằng SQLite.
 
 ## Kiểm tra chất lượng

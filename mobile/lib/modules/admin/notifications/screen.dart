@@ -59,20 +59,35 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
   }
 
   Future<void> _markRead(AdminNotificationModel notification) async {
-    if (notification.isRead) {
-      return;
-    }
-    try {
-      await widget.controller.markNotificationRead(notification.notificationId);
-      if (mounted) {
-        _replaceReadState(notification.notificationId);
-      }
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Không thể đánh dấu đã đọc: $error')),
+    if (!notification.isRead) {
+      try {
+        await widget.controller.markNotificationRead(
+          notification.notificationId,
         );
+        if (mounted) _replaceReadState(notification.notificationId);
+      } catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Không thể đánh dấu đã đọc: $error')),
+          );
+        }
+        return;
       }
+    }
+    if (!mounted) return;
+    final id = notification.relatedEntityId;
+    final type = notification.relatedEntityType?.toUpperCase();
+    final destination = switch (type) {
+      'PROJECT' => id == null ? null : '/admin/projects/$id',
+      'LEAD' => id == null ? null : '/admin/leads',
+      _ => null,
+    };
+    if (destination != null) {
+      await context.push<void>(destination);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Thông báo không liên kết tới hồ sơ.')),
+      );
     }
   }
 

@@ -17,6 +17,7 @@ import 'package:metalift_mobile/modules/engineer/init.dart';
 import 'package:metalift_mobile/modules/sale/init.dart';
 import 'package:metalift_mobile/modules/shared/init.dart';
 import 'package:metalift_mobile/modules/shared/role_workspace_controller.dart';
+import 'package:metalift_mobile/services/push/android_push_notifications.dart';
 
 /// Root widget của Meta Lift, kết nối các module đã được khởi tạo ở `main`.
 class MetaLiftApp extends StatefulWidget {
@@ -33,6 +34,7 @@ class MetaLiftApp extends StatefulWidget {
     required this.engineer,
     required this.sale,
     required this.shared,
+    required this.pushNotifications,
     super.key,
   });
 
@@ -68,6 +70,9 @@ class MetaLiftApp extends StatefulWidget {
 
   /// API role workflow, session coordinator và controller dùng chung.
   final SharedModule shared;
+
+  /// Cấu hình FCM và đồng bộ token Android với phiên hiện tại.
+  final AndroidPushNotifications pushNotifications;
 
   /// Tạo state quản lý session và vòng đời router.
   @override
@@ -133,6 +138,8 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
   @override
   void initState() {
     super.initState();
+    widget.pushNotifications.setOpenHandler(_onPushOpened);
+    unawaited(widget.pushNotifications.deliverPendingOpen());
     unawaited(_restoreRememberedSession());
   }
 
@@ -143,6 +150,7 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
     widget.authServiceApi.close();
     widget.serviceApi.close();
     unawaited(widget.database.close());
+    unawaited(widget.pushNotifications.dispose());
     super.dispose();
   }
 
@@ -274,6 +282,8 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
         });
       }
       _router.go(destination);
+      unawaited(widget.pushNotifications.registerForRole(role));
+      _routeAfterPushOpen();
     } catch (error) {
       String notice;
       if (error is AdminApiException &&
@@ -325,6 +335,7 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
 
   /// Xóa session hiện tại và đưa người dùng về màn đăng nhập.
   Future<void> _logout() async {
+    await widget.pushNotifications.unregisterCurrentSession();
     await _clearSessionSafely();
     if (!mounted) {
       return;
@@ -349,10 +360,18 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
       _bootstrapError = null;
     });
     _router.go(authorized ? _homePath : '/login');
+    if (authorized) {
+      final role = _session?.role ?? _workspaceSession?.role;
+      if (role != null) {
+        unawaited(widget.pushNotifications.registerForRole(role));
+      }
+      _routeAfterPushOpen();
+    }
   }
 
   /// Hủy trạng thái phiên trong bộ nhớ để dùng tài khoản khác.
   void _showLogin() {
+    unawaited(widget.pushNotifications.unregisterCurrentSession());
     setState(() {
       _authorized = false;
       _session = null;
@@ -361,6 +380,82 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
       _bootstrapError = null;
     });
     _router.go('/login');
+  }
+
+  /// Ghi nhận chạm notification để điều hướng sau khi phiên đã được xác minh.
+  void _onPushOpened(Map<String, String> data) {
+    if (!_authorized) {
+      _pushOpenPendingData = data;
+      return;
+    }
+    _routeToNotificationTarget(data);
+  }
+
+  Map<String, String>? _pushOpenPendingData;
+
+  /// Điều hướng push tới inbox thuộc đúng phiên đang mở trên thiết bị.
+  void _routeAfterPushOpen() {
+    final data = _pushOpenPendingData;
+    if (data == null || !_authorized) return;
+    _pushOpenPendingData = null;
+    _routeToNotificationTarget(data);
+  }
+
+  /// Mở hồ sơ từ push khi vai trò trên payload khớp phiên đã xác thực.
+  void _routeToNotificationTarget(Map<String, String> data) {
+    final rawSessionRole = (_session?.role ?? _workspaceSession?.role ?? '')
+        .toUpperCase();
+    final sessionRole = rawSessionRole == 'ENGINEER'
+        ? 'TECHNICIAN'
+        : rawSessionRole;
+    final payloadRole = (data['role'] ?? '').toUpperCase();
+    if (sessionRole != payloadRole) {
+      _routeToNotificationInbox();
+      return;
+    }
+    final type = (data['referenceType'] ?? '').toUpperCase();
+    final id = data['referenceId'];
+    if (id == null || id.isEmpty) {
+      _routeToNotificationInbox();
+      return;
+    }
+    String? target;
+    if (sessionRole == 'ADMIN') {
+      target = switch (type) {
+        'PROJECT' => '/admin/projects/$id',
+        'PROJECT_REQUEST' => '/admin/projects/assignment/$id',
+        'CONTRACT_REQUEST' => '/admin/contract-requests',
+        _ => null,
+      };
+    } else if (sessionRole == 'SALE') {
+      target = switch (type) {
+        'LEAD' => '/sale/customers/$id',
+        'CONTRACT_REQUEST' => '/sale/contracts/request/$id',
+        _ => null,
+      };
+    } else if (sessionRole == 'TECHNICIAN') {
+      target = switch (type) {
+        'PROJECT' => '/engineer/projects/$id',
+        'VISIT_SCHEDULE' => '/engineer/schedule-detail/$id',
+        'SITE_VISIT' => '/engineer/oh/$id',
+        _ => null,
+      };
+    } else if (sessionRole == 'CUSTOMER' && type == 'PROJECT') {
+      target = '/customer/progress/$id';
+    }
+    _router.go(target ?? _notificationInboxPath());
+  }
+
+  /// Mở inbox thông báo theo role đã được API xác thực.
+  void _routeToNotificationInbox() {
+    _router.go(_notificationInboxPath());
+  }
+
+  /// Trả đường dẫn inbox phù hợp phiên hiện tại khi push không trỏ được hồ sơ.
+  String _notificationInboxPath() {
+    if (_session != null) return '/admin/notifications';
+    final role = _workspaceSession?.role.toUpperCase();
+    return role == null ? '/login' : '/shared/notifications?role=$role';
   }
 
   /// Dựng Material app dùng router và theme chung của Meta Lift.
