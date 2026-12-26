@@ -10,12 +10,14 @@ class EngineerSurveyCheckinController extends RoleFeatureController {
   Set<String> get readEndpointKeys => const {
     'engineer.visit.schedule.detail',
     'engineer.site.visit.detail',
+    'engineer.site.location.read',
   };
 
   @override
   Set<String> get writeEndpointKeys => const {
     'engineer.site.visit.create',
     'engineer.location.check.create',
+    'engineer.site.location.update',
     'engineer.site.condition.update',
   };
 

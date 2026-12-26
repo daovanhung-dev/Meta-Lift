@@ -7,6 +7,7 @@ import 'package:metalift_mobile/modules/shared/meta_lift_components.dart';
 import 'package:metalift_mobile/modules/shared/role_workspace_controller.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Check-in theo lịch khảo sát và xác minh GPS từ vị trí thiết bị.
 class EngineerSurveyCheckinScreen extends StatefulWidget {
@@ -36,6 +37,7 @@ class _EngineerSurveyCheckinScreenState
   Object? _scheduleData;
   Object? _locationResult;
   String? _notice;
+  Object? _siteLocation;
 
   @override
   void initState() {
@@ -59,6 +61,22 @@ class _EngineerSurveyCheckinScreenState
         pathParameters: {'scheduleId': widget.scheduleId},
       );
       final schedule = WorkspaceData.asMap(data);
+      final site = WorkspaceData.asMap(schedule['site']);
+      final projectId = WorkspaceData.firstValue(schedule, const ['projectId']);
+      final siteId =
+          WorkspaceData.firstValue(site, const ['siteId', 'id']).isNotEmpty
+          ? WorkspaceData.firstValue(site, const ['siteId', 'id'])
+          : WorkspaceData.firstValue(schedule, const ['siteId']);
+      if (projectId.isNotEmpty && siteId.isNotEmpty) {
+        try {
+          _siteLocation = await widget.controller.read(
+            'engineer.site.location.read',
+            pathParameters: {'projectId': projectId, 'siteId': siteId},
+          );
+        } catch (_) {
+          // Keep schedule details visible if the location endpoint is unavailable.
+        }
+      }
       var visit = WorkspaceData.asMap(schedule['siteVisit']);
       final visitId = WorkspaceData.firstValue(visit, const [
         'siteVisitId',
@@ -110,6 +128,22 @@ class _EngineerSurveyCheckinScreenState
       if (mounted) setState(() => _notice = error.toString());
     } finally {
       if (mounted) setState(() => _loadingSchedule = false);
+    }
+  }
+
+  Future<void> _openDirections(String address) async {
+    final location = WorkspaceData.asMap(_siteLocation);
+    final latitude = location['latitude'];
+    final longitude = location['longitude'];
+    final destination = latitude is num && longitude is num
+        ? '$latitude,$longitude'
+        : address;
+    final uri = Uri.parse(
+      'https://www.google.com/maps/dir/?api=1&destination=${Uri.encodeComponent(destination)}',
+    );
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication) &&
+        mounted) {
+      setState(() => _notice = 'Không mở được ứng dụng bản đồ trên thiết bị.');
     }
   }
 
@@ -344,6 +378,14 @@ class _EngineerSurveyCheckinScreenState
                   Text(
                     'Lịch: ${WorkspaceData.humanizeValue(WorkspaceData.firstValue(schedule, const ['scheduledAt']))}',
                   ),
+                if (siteTitle.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: () => _openDirections(siteTitle),
+                    icon: const Icon(Icons.directions_outlined),
+                    label: const Text('Chỉ đường tới công trình'),
+                  ),
+                ],
               ],
             ),
           ),
