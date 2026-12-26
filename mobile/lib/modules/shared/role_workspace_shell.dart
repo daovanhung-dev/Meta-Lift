@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:metalift_mobile/core/back_navigation.dart';
 import 'package:metalift_mobile/core/constants/meta_lift_design_tokens.dart';
 
 /// Mục điều hướng shell cho từng vai trò.
@@ -30,6 +31,8 @@ class RoleWorkspaceShell extends StatelessWidget {
   /// Gắn navigator với danh sách tab và các callback do app inject.
   const RoleWorkspaceShell({
     required this.navigationShell,
+    required this.currentLocation,
+    required this.branchRootPaths,
     required this.destinations,
     required this.roleLabel,
     required this.onNotifications,
@@ -40,6 +43,12 @@ class RoleWorkspaceShell extends StatelessWidget {
 
   /// Navigator shell quản lý branch route và chỉ số tab hiện tại.
   final StatefulNavigationShell navigationShell;
+
+  /// Path hiện tại để phân biệt route gốc và màn hình con.
+  final String currentLocation;
+
+  /// Path gốc của các branch theo thứ tự tab.
+  final List<String> branchRootPaths;
 
   /// Các tab role theo thứ tự branch trong router.
   final List<RoleWorkspaceDestination> destinations;
@@ -58,113 +67,117 @@ class RoleWorkspaceShell extends StatelessWidget {
 
   /// Dựng header role, branch navigator và bottom navigation.
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: MetaLiftDesignTokens.background,
-    body: SafeArea(
-      bottom: false,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 16, 8),
-            child: Row(
-              children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    color: MetaLiftDesignTokens.obsidian,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(
-                    _roleInitials(roleLabel),
-                    style: const TextStyle(
-                      color: MetaLiftDesignTokens.gold,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 11,
+  Widget build(BuildContext context) => WorkspaceBackNavigation(
+    currentIndex: navigationShell.currentIndex,
+    onGoBranch: (index, {required initialLocation}) =>
+        navigationShell.goBranch(index, initialLocation: initialLocation),
+    currentLocation: currentLocation,
+    branchRootPaths: branchRootPaths,
+    builder: (context, onSelectBranch) => Scaffold(
+      backgroundColor: MetaLiftDesignTokens.background,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 16, 8),
+              child: Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      color: MetaLiftDesignTokens.obsidian,
+                      shape: BoxShape.circle,
                     ),
-                  ),
-                ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: Text(
-                    'Meta Lift • $roleLabel',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: MetaLiftDesignTokens.secondaryText,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Tin nhắn',
-                  onPressed: () => context.push('/shared/chat'),
-                  icon: const Icon(Icons.chat_bubble_outline),
-                ),
-                IconButton(
-                  tooltip: 'Thông báo',
-                  onPressed: onNotifications,
-                  icon: const Icon(Icons.notifications_none_rounded),
-                ),
-                PopupMenuButton<String>(
-                  tooltip: 'Tài khoản',
-                  onSelected: (value) {
-                    if (value == 'profile') onProfile();
-                    if (value == 'logout') onLogout();
-                  },
-                  itemBuilder: (context) => const [
-                    PopupMenuItem(
-                      value: 'profile',
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(Icons.person_outline_rounded),
-                        title: Text('Hồ sơ cá nhân'),
+                    child: Text(
+                      _roleInitials(roleLabel),
+                      style: const TextStyle(
+                        color: MetaLiftDesignTokens.gold,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 11,
                       ),
                     ),
-                    PopupMenuItem(
-                      value: 'logout',
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(Icons.logout_rounded),
-                        title: Text('Đăng xuất'),
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      'Meta Lift • $roleLabel',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: MetaLiftDesignTokens.secondaryText,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ],
-                  icon: const Icon(Icons.account_circle_outlined),
-                ),
-              ],
-            ),
-          ),
-          Expanded(child: navigationShell),
-        ],
-      ),
-    ),
-    bottomNavigationBar: DecoratedBox(
-      decoration: const BoxDecoration(
-        color: MetaLiftDesignTokens.surface,
-        border: Border(top: BorderSide(color: MetaLiftDesignTokens.border)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: NavigationBar(
-          selectedIndex: navigationShell.currentIndex,
-          backgroundColor: MetaLiftDesignTokens.surface,
-          indicatorColor: const Color(0xFFE8E8EB),
-          height: 68,
-          onDestinationSelected: (index) => navigationShell.goBranch(
-            index,
-            initialLocation: index == navigationShell.currentIndex,
-          ),
-          destinations: [
-            for (final destination in destinations)
-              NavigationDestination(
-                icon: Icon(destination.icon),
-                selectedIcon: Icon(destination.selectedIcon),
-                label: destination.label,
+                  ),
+                  IconButton(
+                    tooltip: 'Tin nhắn',
+                    onPressed: () => context.push('/shared/chat'),
+                    icon: const Icon(Icons.chat_bubble_outline),
+                  ),
+                  IconButton(
+                    tooltip: 'Thông báo',
+                    onPressed: onNotifications,
+                    icon: const Icon(Icons.notifications_none_rounded),
+                  ),
+                  PopupMenuButton<String>(
+                    tooltip: 'Tài khoản',
+                    onSelected: (value) {
+                      if (value == 'profile') onProfile();
+                      if (value == 'logout') onLogout();
+                    },
+                    itemBuilder: (context) => const [
+                      PopupMenuItem(
+                        value: 'profile',
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(Icons.person_outline_rounded),
+                          title: Text('Hồ sơ cá nhân'),
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'logout',
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(Icons.logout_rounded),
+                          title: Text('Đăng xuất'),
+                        ),
+                      ),
+                    ],
+                    icon: const Icon(Icons.account_circle_outlined),
+                  ),
+                ],
               ),
+            ),
+            Expanded(child: navigationShell),
           ],
+        ),
+      ),
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: MetaLiftDesignTokens.surface,
+          border: Border(top: BorderSide(color: MetaLiftDesignTokens.border)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: NavigationBar(
+            selectedIndex: navigationShell.currentIndex,
+            backgroundColor: MetaLiftDesignTokens.surface,
+            indicatorColor: const Color(0xFFE8E8EB),
+            height: 68,
+            onDestinationSelected: onSelectBranch,
+            destinations: [
+              for (final destination in destinations)
+                NavigationDestination(
+                  icon: Icon(destination.icon),
+                  selectedIcon: Icon(destination.selectedIcon),
+                  label: destination.label,
+                ),
+            ],
+          ),
         ),
       ),
     ),

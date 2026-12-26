@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:metalift_mobile/modules/admin/lead_management/controller.dart';
 import 'package:metalift_mobile/modules/admin/lead_management/lead_excel_workbook.dart';
+import 'package:metalift_mobile/modules/admin/lead_management/lead_potential_field.dart';
 import 'package:metalift_mobile/modules/admin/lead_management/model.dart';
 import 'package:metalift_mobile/modules/admin/shared/widgets.dart';
 
@@ -19,15 +20,6 @@ class AdminLeadManagementScreen extends StatefulWidget {
 }
 
 class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
-  static const _potentials = [
-    'UNKNOWN',
-    'HOT',
-    'WARM',
-    'COOL',
-    'COLD',
-    'NOT_INTERESTED',
-  ];
-
   final List<_LeadDraft> _drafts = [_LeadDraft()];
   List<Map<String, Object?>> _leads = const [];
   List<Map<String, Object?>> _sales = const [];
@@ -232,7 +224,7 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
     if (row['objective'].toString().trim().isEmpty) {
       return 'Nhập nhu cầu khách hàng.';
     }
-    if (!_potentials.contains(row['initialPotential'])) {
+    if (!LeadPotentialField.isSupported(row['initialPotential'])) {
       return 'Chọn mức tiềm năng hợp lệ.';
     }
     return null;
@@ -297,8 +289,8 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
                 'Nhập từng dòng hoặc tải form Excel. Lead mới sẽ vào hàng chờ chưa phân công.',
               ),
               const SizedBox(height: 4),
-              const Text(
-                'Cột: phone, fullName, age, address, objective, initialPotential. Giá trị tiềm năng: UNKNOWN, HOT, WARM, COOL, COLD, NOT_INTERESTED.',
+              Text(
+                'Cột: phone, fullName, age, address, objective, initialPotential. Giá trị tiềm năng: ${LeadPotentialField.supportedValues.join(', ')}.',
               ),
               const SizedBox(height: 12),
               Wrap(
@@ -323,12 +315,14 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
                 ],
               ),
               const SizedBox(height: 10),
-              for (var index = 0; index < _drafts.length; index++)
+              for (final (index, draft) in _drafts.indexed)
                 _LeadDraftCard(
-                  key: ObjectKey(_drafts[index]),
+                  key: ObjectKey(draft),
                   index: index + 1,
-                  draft: _drafts[index],
+                  draft: draft,
                   canRemove: _drafts.length > 1,
+                  onPotentialChanged: (value) =>
+                      setState(() => draft.potential = value),
                   onRemove: () => setState(() {
                     _drafts.removeAt(index).dispose();
                   }),
@@ -531,11 +525,13 @@ class _LeadDraftCard extends StatelessWidget {
     required this.index,
     required this.draft,
     required this.canRemove,
+    required this.onPotentialChanged,
     required this.onRemove,
   });
   final int index;
   final _LeadDraft draft;
   final bool canRemove;
+  final ValueChanged<String> onPotentialChanged;
   final VoidCallback onRemove;
 
   @override
@@ -582,32 +578,12 @@ class _LeadDraftCard extends StatelessWidget {
             controller: draft.objective,
             decoration: const InputDecoration(labelText: 'Nhu cầu'),
           ),
-          DropdownButtonFormField<String>(
-            initialValue: draft.potential,
-            decoration: const InputDecoration(labelText: 'Tiềm năng ban đầu'),
-            items: [
-              for (final value in _AdminLeadManagementScreenState._potentials)
-                DropdownMenuItem(
-                  value: value,
-                  child: Text(_potentialLabel(value)),
-                ),
-            ],
-            onChanged: (value) {
-              if (value != null) draft.potential = value;
-            },
+          LeadPotentialField(
+            value: draft.potential,
+            onChanged: onPotentialChanged,
           ),
         ],
       ),
     ),
   );
 }
-
-String _potentialLabel(String value) => switch (value) {
-  'UNKNOWN' => 'Chưa đánh giá',
-  'HOT' => 'Rất tiềm năng',
-  'WARM' => 'Tiềm năng cao',
-  'COOL' => 'Đang cân nhắc',
-  'COLD' => 'Tiềm năng thấp',
-  'NOT_INTERESTED' => 'Chưa quan tâm',
-  _ => value,
-};

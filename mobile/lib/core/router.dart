@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:metalift_mobile/core/back_navigation.dart';
 import 'package:metalift_mobile/core/config.dart';
 import 'package:metalift_mobile/modules/admin/admin_models.dart';
 import 'package:metalift_mobile/modules/admin/ai/screen.dart';
@@ -23,6 +24,7 @@ import 'package:metalift_mobile/modules/customer/init.dart';
 import 'package:metalift_mobile/modules/engineer/init.dart';
 import 'package:metalift_mobile/modules/sale/init.dart';
 import 'package:metalift_mobile/modules/sale/project_handover/owner.dart';
+import 'package:metalift_mobile/modules/shared/feature_catalog_screen.dart';
 import 'package:metalift_mobile/modules/shared/init.dart';
 import 'package:metalift_mobile/modules/shared/role_feature_screens.dart';
 import 'package:metalift_mobile/modules/shared/role_workspace_controller.dart';
@@ -122,67 +124,89 @@ GoRouter createMetaLiftRouter(
   routes: [
     GoRoute(
       path: '/bootstrap',
-      builder: (context, state) => SessionBootstrapScreen(
-        error: dependencies.readState().bootstrapError,
-        isChecking: dependencies.readState().checkingSession,
-        onRetry: dependencies.onRetryBootstrap,
-        onUseAnotherAccount: dependencies.onUseAnotherAccount,
+      builder: (context, state) => guardRootRouteBack(
+        context,
+        SessionBootstrapScreen(
+          error: dependencies.readState().bootstrapError,
+          isChecking: dependencies.readState().checkingSession,
+          onRetry: dependencies.onRetryBootstrap,
+          onUseAnotherAccount: dependencies.onUseAnotherAccount,
+        ),
       ),
     ),
     GoRoute(
       path: '/login',
-      builder: (context, state) => LoginScreen(
-        setting: dependencies.setting,
-        controller: dependencies.auth.login,
-        notice: dependencies.readState().loginNotice,
-        onAuthenticated: dependencies.onAuthenticated,
+      builder: (context, state) => guardRootRouteBack(
+        context,
+        LoginScreen(
+          setting: dependencies.setting,
+          controller: dependencies.auth.login,
+          notice: dependencies.readState().loginNotice,
+          onAuthenticated: dependencies.onAuthenticated,
+        ),
       ),
     ),
     GoRoute(
       path: '/shared/call',
-      builder: (context, state) => SharedVoiceCallScreen(
-        controller: dependencies.shared.voiceCall,
-        phoneNumber: state.uri.queryParameters['phone'],
-        contactName: state.uri.queryParameters['name'],
-        leadId: state.uri.queryParameters['leadId'],
-        projectId: state.uri.queryParameters['projectId'],
+      builder: (context, state) => guardRootRouteBack(
+        context,
+        SharedVoiceCallScreen(
+          controller: dependencies.shared.voiceCall,
+          phoneNumber: state.uri.queryParameters['phone'],
+          contactName: state.uri.queryParameters['name'],
+          leadId: state.uri.queryParameters['leadId'],
+          projectId: state.uri.queryParameters['projectId'],
+        ),
       ),
     ),
     GoRoute(
       path: '/guest-chat',
-      builder: (context, state) =>
-          SharedChatScreen(controller: dependencies.shared.chat, guest: true),
+      builder: (context, state) => guardRootRouteBack(
+        context,
+        SharedChatScreen(controller: dependencies.shared.chat, guest: true),
+      ),
     ),
     GoRoute(
       path: '/shared/chat',
-      builder: (context, state) => SharedChatScreen(
-        controller: dependencies.shared.chat,
-        leadId: state.uri.queryParameters['leadId'],
-        projectId: state.uri.queryParameters['projectId'],
-        customerMode: state.uri.queryParameters['mode'] == 'customer',
-        customerName: state.uri.queryParameters['name'],
+      builder: (context, state) => guardRootRouteBack(
+        context,
+        SharedChatScreen(
+          controller: dependencies.shared.chat,
+          leadId: state.uri.queryParameters['leadId'],
+          projectId: state.uri.queryParameters['projectId'],
+          customerMode: state.uri.queryParameters['mode'] == 'customer',
+          customerName: state.uri.queryParameters['name'],
+        ),
       ),
     ),
     GoRoute(
       path: '/shared/notifications',
-      builder: (context, state) => RoleNotificationsScreen(
-        controller: dependencies.shared.notifications,
-        role:
-            state.uri.queryParameters['role'] ??
-            dependencies.readState().workspaceSession?.role ??
-            'SALE',
+      builder: (context, state) => guardRootRouteBack(
+        context,
+        RoleNotificationsScreen(
+          controller: dependencies.shared.notifications,
+          role:
+              state.uri.queryParameters['role'] ??
+              dependencies.readState().workspaceSession?.role ??
+              'SALE',
+        ),
       ),
     ),
     GoRoute(
       path: '/shared/analysis/:leadId',
-      builder: (context, state) => SharedAiConversationAnalysisScreen(
-        controller: dependencies.shared.conversationAnalysis,
-        leadId: state.pathParameters['leadId']!,
+      builder: (context, state) => guardRootRouteBack(
+        context,
+        SharedAiConversationAnalysisScreen(
+          controller: dependencies.shared.conversationAnalysis,
+          leadId: state.pathParameters['leadId']!,
+        ),
       ),
     ),
     StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) =>
-          AdminWorkspaceShell(navigationShell: navigationShell),
+      builder: (context, state, navigationShell) => AdminWorkspaceShell(
+        navigationShell: navigationShell,
+        currentLocation: state.uri.path,
+      ),
       branches: [
         StatefulShellBranch(
           routes: [
@@ -287,11 +311,28 @@ GoRouter createMetaLiftRouter(
             ),
           ],
         ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/admin/features',
+              builder: (context, state) =>
+                  const RoleFeatureCatalogScreen(role: 'Admin'),
+            ),
+          ],
+        ),
       ],
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) => RoleWorkspaceShell(
         navigationShell: navigationShell,
+        currentLocation: state.uri.path,
+        branchRootPaths: const [
+          '/sale',
+          '/sale/customers',
+          '/sale/contracts',
+          '/sale/performance',
+          '/sale/features',
+        ],
         roleLabel: 'Sale',
         onProfile: () => context.go('/sale/profile'),
         onLogout: dependencies.onLogout,
@@ -318,6 +359,11 @@ GoRouter createMetaLiftRouter(
             label: 'Hiệu suất',
             icon: Icons.insights_outlined,
             selectedIcon: Icons.insights_rounded,
+          ),
+          RoleWorkspaceDestination(
+            label: 'Tính năng',
+            icon: Icons.apps_outlined,
+            selectedIcon: Icons.apps_rounded,
           ),
         ],
       ),
@@ -514,11 +560,28 @@ GoRouter createMetaLiftRouter(
             ),
           ],
         ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/sale/features',
+              builder: (context, state) =>
+                  const RoleFeatureCatalogScreen(role: 'Sale'),
+            ),
+          ],
+        ),
       ],
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) => RoleWorkspaceShell(
         navigationShell: navigationShell,
+        currentLocation: state.uri.path,
+        branchRootPaths: const [
+          '/engineer',
+          '/engineer/projects',
+          '/engineer/installation',
+          '/engineer/maintenance',
+          '/engineer/features',
+        ],
         roleLabel: 'Kỹ thuật',
         onProfile: () => context.go('/engineer/profile'),
         onLogout: dependencies.onLogout,
@@ -545,6 +608,11 @@ GoRouter createMetaLiftRouter(
             label: 'Bảo trì',
             icon: Icons.build_outlined,
             selectedIcon: Icons.build_rounded,
+          ),
+          RoleWorkspaceDestination(
+            label: 'Tính năng',
+            icon: Icons.apps_outlined,
+            selectedIcon: Icons.apps_rounded,
           ),
         ],
       ),
@@ -678,11 +746,28 @@ GoRouter createMetaLiftRouter(
             ),
           ],
         ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/engineer/features',
+              builder: (context, state) =>
+                  const RoleFeatureCatalogScreen(role: 'Kỹ thuật'),
+            ),
+          ],
+        ),
       ],
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) => RoleWorkspaceShell(
         navigationShell: navigationShell,
+        currentLocation: state.uri.path,
+        branchRootPaths: const [
+          '/customer',
+          '/customer/progress',
+          '/customer/engineer',
+          '/customer/maintenance',
+          '/customer/features',
+        ],
         roleLabel: 'Khách hàng',
         onProfile: () => context.go('/customer/profile'),
         onLogout: dependencies.onLogout,
@@ -709,6 +794,11 @@ GoRouter createMetaLiftRouter(
             label: 'Bảo trì',
             icon: Icons.build_outlined,
             selectedIcon: Icons.build_rounded,
+          ),
+          RoleWorkspaceDestination(
+            label: 'Tính năng',
+            icon: Icons.apps_outlined,
+            selectedIcon: Icons.apps_rounded,
           ),
         ],
       ),
@@ -822,6 +912,15 @@ GoRouter createMetaLiftRouter(
                   ),
                 ),
               ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/customer/features',
+              builder: (context, state) =>
+                  const RoleFeatureCatalogScreen(role: 'Khách hàng'),
             ),
           ],
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:metalift_mobile/core/back_navigation.dart';
 import 'package:metalift_mobile/core/constants/meta_lift_design_tokens.dart';
 import 'package:metalift_mobile/modules/admin/admin_models.dart';
 
@@ -40,54 +41,76 @@ class AdminDesignColors {
 /// Shell điều hướng bốn tab Admin, luôn giữ điều hướng ở cuối màn hình.
 class AdminWorkspaceShell extends StatelessWidget {
   /// Tạo shell với StatefulNavigationShell của go_router.
-  const AdminWorkspaceShell({required this.navigationShell, super.key});
+  const AdminWorkspaceShell({
+    required this.navigationShell,
+    required this.currentLocation,
+    super.key,
+  });
 
   /// Navigator shell có trạng thái riêng cho từng tab.
   final StatefulNavigationShell navigationShell;
 
+  /// Path hiện tại để phân biệt route gốc và màn hình con.
+  final String currentLocation;
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AdminDesignColors.background,
-      body: navigationShell,
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: AdminDesignColors.surface,
-          border: Border(top: BorderSide(color: AdminDesignColors.border)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: NavigationBar(
-            selectedIndex: navigationShell.currentIndex,
-            backgroundColor: AdminDesignColors.surface,
-            indicatorColor: const Color(0xFFE8E8EB),
-            height: 68,
-            onDestinationSelected: (index) => navigationShell.goBranch(
-              index,
-              initialLocation: index == navigationShell.currentIndex,
+    return WorkspaceBackNavigation(
+      currentIndex: navigationShell.currentIndex,
+      onGoBranch: (index, {required initialLocation}) =>
+          navigationShell.goBranch(index, initialLocation: initialLocation),
+      currentLocation: currentLocation,
+      branchRootPaths: const [
+        '/admin',
+        '/admin/projects',
+        '/admin/employees',
+        '/admin/ai',
+        '/admin/features',
+      ],
+      builder: (context, onSelectBranch) => Scaffold(
+        backgroundColor: AdminDesignColors.background,
+        body: navigationShell,
+        bottomNavigationBar: DecoratedBox(
+          decoration: const BoxDecoration(
+            color: AdminDesignColors.surface,
+            border: Border(top: BorderSide(color: AdminDesignColors.border)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: NavigationBar(
+              selectedIndex: navigationShell.currentIndex,
+              backgroundColor: AdminDesignColors.surface,
+              indicatorColor: const Color(0xFFE8E8EB),
+              height: 68,
+              onDestinationSelected: onSelectBranch,
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.dashboard_outlined),
+                  selectedIcon: Icon(Icons.dashboard),
+                  label: 'Tổng quan',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.apartment_outlined),
+                  selectedIcon: Icon(Icons.apartment),
+                  label: 'Dự án',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.groups_outlined),
+                  selectedIcon: Icon(Icons.groups),
+                  label: 'Nhân sự',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.smart_toy_outlined),
+                  selectedIcon: Icon(Icons.smart_toy),
+                  label: 'Trợ lý AI',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.apps_outlined),
+                  selectedIcon: Icon(Icons.apps_rounded),
+                  label: 'Tính năng',
+                ),
+              ],
             ),
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.dashboard_outlined),
-                selectedIcon: Icon(Icons.dashboard),
-                label: 'Tổng quan',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.apartment_outlined),
-                selectedIcon: Icon(Icons.apartment),
-                label: 'Dự án',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.groups_outlined),
-                selectedIcon: Icon(Icons.groups),
-                label: 'Nhân sự',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.smart_toy_outlined),
-                selectedIcon: Icon(Icons.smart_toy),
-                label: 'Trợ lý AI',
-              ),
-            ],
           ),
         ),
       ),
