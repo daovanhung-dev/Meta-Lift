@@ -15,6 +15,8 @@ class EngineerMaintenanceExecutionController extends RoleFeatureController {
   Set<String> get writeEndpointKeys => const {
     'engineer.service.checkin',
     'engineer.service.complete',
+    'engineer.service.reschedule',
+    'workflow.evidence.upload',
   };
 
   /// Tải data đã unwrap và tạo state của module.

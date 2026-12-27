@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:metalift_mobile/modules/engineer/projects/controller.dart';
+import 'package:metalift_mobile/modules/shared/site_workflow_controller.dart';
+import 'package:metalift_mobile/modules/shared/site_workflow_sites_panel.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
 
@@ -7,11 +9,15 @@ import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
 class EngineerProjectListScreen extends StatelessWidget {
   const EngineerProjectListScreen({
     required this.controller,
+    required this.siteWorkflow,
     required this.onOpenProject,
+    required this.onOpenWorkflow,
     super.key,
   });
   final EngineerProjectsController controller;
+  final SiteWorkflowController siteWorkflow;
   final ValueChanged<String> onOpenProject;
+  final ValueChanged<Map<String, Object?>> onOpenWorkflow;
 
   @override
   Widget build(BuildContext context) => RoleFeatureScreen(
@@ -22,6 +28,9 @@ class EngineerProjectListScreen extends StatelessWidget {
     endpointKey: 'engineer.projects',
     queryParameters: const {'page': 1, 'pageSize': 100},
     searchEnabled: true,
+    headerWidgets: [
+      MySiteWorkflowPanel(controller: siteWorkflow, onOpenSite: onOpenWorkflow),
+    ],
     onOpenRecord: (row) {
       final id = WorkspaceData.idFrom(row, 'projectId');
       if (id.isNotEmpty) onOpenProject(id);
@@ -65,12 +74,16 @@ class EngineerProjectDetailScreen extends StatelessWidget {
     required this.projectId,
     required this.onSchedule,
     required this.onInstallation,
+    required this.siteWorkflow,
+    required this.onOpenWorkflow,
     super.key,
   });
   final EngineerProjectsController controller;
   final String projectId;
   final VoidCallback onSchedule;
   final VoidCallback onInstallation;
+  final SiteWorkflowController siteWorkflow;
+  final ValueChanged<Map<String, Object?>> onOpenWorkflow;
 
   @override
   Widget build(BuildContext context) => RoleFeatureScreen(
@@ -80,6 +93,13 @@ class EngineerProjectDetailScreen extends StatelessWidget {
     screenId: 'E03',
     endpointKey: 'engineer.project.detail',
     pathParameters: {'projectId': projectId},
+    headerWidgets: [
+      SiteWorkflowSitesPanel(
+        controller: siteWorkflow,
+        projectId: projectId,
+        onOpenSite: onOpenWorkflow,
+      ),
+    ],
     stickyFooter: SafeArea(
       top: false,
       child: Padding(
