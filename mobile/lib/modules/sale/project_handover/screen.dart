@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:metalift_mobile/modules/sale/project_handover/controller.dart';
+import 'package:metalift_mobile/modules/shared/site_workflow_controller.dart';
+import 'package:metalift_mobile/modules/shared/site_workflow_sites_panel.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
 
@@ -7,13 +9,17 @@ import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
 class SaleProjectHandoverScreen extends StatelessWidget {
   const SaleProjectHandoverScreen({
     required this.controller,
+    required this.siteWorkflow,
     required this.onOpenRequest,
     required this.onLinkCustomer,
+    required this.onOpenWorkflow,
     super.key,
   });
   final SaleProjectHandoverController controller;
+  final SiteWorkflowController siteWorkflow;
   final ValueChanged<String> onOpenRequest;
   final VoidCallback onLinkCustomer;
+  final ValueChanged<Map<String, Object?>> onOpenWorkflow;
 
   @override
   Widget build(BuildContext context) => RoleFeatureScreen(
@@ -82,6 +88,7 @@ class SaleProjectHandoverScreen extends StatelessWidget {
       notice: 'Khách cần xác nhận địa chỉ trước khi bàn giao.',
     ),
     footerWidgets: [
+      MySiteWorkflowPanel(controller: siteWorkflow, onOpenSite: onOpenWorkflow),
       const SizedBox(height: 10),
       OutlinedButton.icon(
         onPressed: onLinkCustomer,
@@ -96,12 +103,16 @@ class SaleProjectRequestDetailScreen extends StatelessWidget {
   /// Tạo màn đọc ProjectRequest trong phạm vi Sale hiện tại.
   const SaleProjectRequestDetailScreen({
     required this.controller,
+    required this.siteWorkflow,
     required this.requestId,
+    required this.onOpenWorkflow,
     super.key,
   });
 
   final SaleProjectHandoverController controller;
+  final SiteWorkflowController siteWorkflow;
   final String requestId;
+  final ValueChanged<Map<String, Object?>> onOpenWorkflow;
 
   @override
   Widget build(BuildContext context) => RoleFeatureScreen(
@@ -111,6 +122,14 @@ class SaleProjectRequestDetailScreen extends StatelessWidget {
     screenId: 'S06',
     endpointKey: 'sale.project.request.detail',
     pathParameters: {'requestId': requestId},
+    headerWidgets: [
+      SaleRequestSiteWorkflowPanel(
+        requestController: controller,
+        workflowController: siteWorkflow,
+        requestId: requestId,
+        onOpenSite: onOpenWorkflow,
+      ),
+    ],
     unavailableMessage:
         'Trạng thái phân công và kết nối kỹ thuật do backend cập nhật.',
   );
