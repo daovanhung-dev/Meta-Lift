@@ -35,5 +35,7 @@ SQL_AUDIT = """
 INSERT INTO metalift.audit_events
     (actor_id, actor_role, action, entity_type, entity_id, reason, changes)
 VALUES (:actor_id, 'TECHNICIAN', 'SITE_LOCATION_UPDATED', 'SITE', :site_id, :reason,
-        jsonb_build_object('address', :address, 'latitude', :latitude, 'longitude', :longitude))
+        jsonb_build_object('address', CAST(:address AS text),
+                           'latitude', CAST(:latitude AS double precision),
+                           'longitude', CAST(:longitude AS double precision)))
 """

@@ -108,6 +108,7 @@ from app.modules.engineer.api_en26_mark_engineer_notification_read.view import (
 from app.modules.engineer.router import router as engineer_router
 from app.modules.guest.router import router as guest_router
 from app.modules.maintenance.service import router as service_router
+from app.modules.qt_kt_workflow import router as qt_kt_workflow_router
 from app.modules.sale.media import media_router
 from app.modules.sale.onboarding import router as owner_router
 from app.modules.sale.router import router as sale_router
@@ -118,6 +119,7 @@ router.include_router(push_devices_router)
 router.include_router(owner_router)
 router.include_router(chat_router)
 router.include_router(service_router)
+router.include_router(qt_kt_workflow_router)
 
 
 # Tiếp nhận yêu cầu đăng nhập công khai và chuyển cho View xác thực.

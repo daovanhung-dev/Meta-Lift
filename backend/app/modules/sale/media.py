@@ -6,7 +6,7 @@ import time
 from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 from urllib.parse import urlencode
 from uuid import UUID, uuid4
 
@@ -47,10 +47,20 @@ def get_media_access(
           a.parent_type AS \"parentType\", a.parent_id AS \"parentId\"
           FROM metalift.media_assets a WHERE a.media_ref = :media_ref
           AND (
-            (CAST(:role AS TEXT) = 'SALE' AND a.owner_user_id = :user_id)
+            (CAST(:role AS TEXT) = 'SALE' AND (
+              a.owner_user_id = :user_id
+              OR (a.parent_type = 'SITE_WORKFLOW' AND EXISTS (
+                SELECT 1 FROM metalift.site_workflows w
+                JOIN metalift.projects p ON p.id = w.project_id
+                WHERE w.site_id = a.parent_id AND p.sale_id = :user_id))))
             OR (CAST(:role AS TEXT) = 'ADMIN' AND (
               CAST(:admin_scope AS TEXT) = 'GLOBAL'
-              OR a.owner_user_id = ANY(CAST(:managed_sale_ids AS UUID[]))))
+              OR a.owner_user_id = ANY(CAST(:managed_sale_ids AS UUID[]))
+              OR (a.parent_type = 'SITE_WORKFLOW' AND EXISTS (
+                SELECT 1 FROM metalift.site_workflows w
+                JOIN metalift.projects p ON p.id = w.project_id
+                WHERE w.site_id = a.parent_id
+                  AND p.sale_id = ANY(CAST(:managed_sale_ids AS UUID[]))))))
             OR (CAST(:role AS TEXT) = 'TECHNICIAN' AND (
               (a.parent_type = 'TECHNICAL_CONTACT' AND EXISTS (
                 SELECT 1 FROM metalift.technical_contacts tc
@@ -70,7 +80,10 @@ def get_media_access(
                    OR (a.parent_type = 'LEAD_COMMUNICATION' AND EXISTS (
                      SELECT 1 FROM metalift.lead_communications lc
                      JOIN metalift.contracts c ON c.lead_id = lc.lead_id
-                     WHERE lc.id = a.parent_id AND c.project_id = p.id)))))
+                     WHERE lc.id = a.parent_id AND c.project_id = p.id))
+              OR (a.parent_type = 'SITE_WORKFLOW' AND EXISTS (
+                SELECT 1 FROM metalift.site_workflows w
+                WHERE w.site_id = a.parent_id AND w.technician_id = :user_id))))
             OR (CAST(:role AS TEXT) = 'CUSTOMER' AND (
               (a.parent_type = 'TECHNICAL_CONTACT' AND EXISTS (
                 SELECT 1 FROM metalift.technical_contacts tc
@@ -90,7 +103,16 @@ def get_media_access(
                    OR (a.parent_type = 'LEAD_COMMUNICATION' AND EXISTS (
                      SELECT 1 FROM metalift.lead_communications lc
                      JOIN metalift.contracts c ON c.lead_id = lc.lead_id
-                     WHERE lc.id = a.parent_id AND c.project_id = p.id)))))
+                     WHERE lc.id = a.parent_id AND c.project_id = p.id))
+              OR (a.parent_type = 'SITE_WORKFLOW' AND EXISTS (
+                SELECT 1 FROM metalift.site_workflows w
+                JOIN metalift.project_customer_links pcl ON pcl.project_id = w.project_id
+                WHERE w.site_id = a.parent_id AND pcl.customer_account_id = :user_id))))
+            OR EXISTS (
+              SELECT 1 FROM metalift.staff_responsibilities sr
+              WHERE sr.user_id = :user_id AND sr.revoked_at IS NULL
+                AND sr.responsibility IN (
+                  'TECHNICAL_MANAGER','ACCOUNTING','MATERIALS','MAINTENANCE'))
           )""",
         {
             "media_ref": media_ref,
@@ -333,6 +355,121 @@ async def upload_signing_photo(
             message="Ảnh minh chứng đang có dữ liệu xung đột.",
             settings=settings,
         )
+
+
+@media_router.post("/sites/{siteId}/workflow-evidence", response_model=ApiResponse, status_code=201)
+async def upload_workflow_evidence(
+    site_id: Annotated[UUID, ApiPath(alias="siteId")],
+    request: Request,
+    principal: Annotated[AuthenticatedPrincipal, Depends(get_active_media_user)],
+    db: Annotated[Session, Depends(get_db)],
+    file: Annotated[UploadFile, File()],
+    evidence_type: Annotated[
+        Literal["DRAWING", "PHOTO", "SIGNATURE", "ZALO", "DOCUMENT"], Form(alias="evidenceType")
+    ],
+) -> ApiResponse | JSONResponse:
+    settings = request.app.state.settings
+    access = query_one(
+        db,
+        """SELECT w.project_id,p.sale_id,p.customer_id,w.technician_id
+           FROM metalift.site_workflows w JOIN metalift.projects p ON p.id=w.project_id
+           WHERE w.site_id=:site AND (
+             (CAST(:role AS TEXT)='ADMIN' AND CAST(:scope AS TEXT)='GLOBAL')
+             OR (CAST(:role AS TEXT)='SALE' AND p.sale_id=:actor)
+             OR (CAST(:role AS TEXT)='TECHNICIAN' AND w.technician_id=:actor)
+             OR (CAST(:role AS TEXT)='CUSTOMER' AND EXISTS (
+               SELECT 1 FROM metalift.project_customer_links pcl
+               WHERE pcl.project_id=p.id AND pcl.customer_account_id=:actor))
+             OR EXISTS (SELECT 1 FROM metalift.staff_responsibilities sr
+               WHERE sr.user_id=:actor AND sr.revoked_at IS NULL))""",
+        {
+            "site": site_id,
+            "role": principal.role,
+            "scope": principal.admin_scope,
+            "actor": principal.user_id,
+        },
+    )
+    if access is None:
+        return _media_not_found(settings)
+    content = await file.read(settings.constants.media_max_upload_bytes + 1)
+    if not content:
+        return error_response(
+            status_code=422,
+            business_code=settings.constants.sale_signing_photo_invalid,
+            message="Tệp bằng chứng không có dữ liệu.",
+            settings=settings,
+        )
+    if len(content) > settings.constants.media_max_upload_bytes:
+        return error_response(
+            status_code=413,
+            business_code=settings.constants.payload_too_large,
+            message="Tệp bằng chứng vượt quá dung lượng cho phép.",
+            settings=settings,
+        )
+    content_type = _detect_image_type(content)
+    if content_type is not None:
+        if not _validate_image_content(content, content_type, settings):
+            return error_response(
+                status_code=422,
+                business_code=settings.constants.sale_signing_photo_invalid,
+                message="Ảnh bằng chứng không hợp lệ.",
+                settings=settings,
+            )
+    elif content.startswith(b"%PDF-"):
+        content_type = "application/pdf"
+    else:
+        return error_response(
+            status_code=415,
+            business_code=settings.constants.unsupported_media_type,
+            message="Chỉ nhận ảnh JPEG, PNG, WebP hoặc tài liệu PDF.",
+            settings=settings,
+        )
+    media_ref = str(uuid4())
+    storage_key = uuid4().hex
+    storage_root = Path(settings.media_storage_root)
+    storage_root.mkdir(parents=True, exist_ok=True)
+    file_path = storage_root / storage_key
+    file_path.write_bytes(content)
+    try:
+        execute_query(
+            db,
+            """INSERT INTO metalift.media_assets
+               (media_ref,parent_type,parent_id,owner_user_id,content_type,size_bytes,sha256,
+                storage_key,created_by)
+               VALUES (:ref,'SITE_WORKFLOW',:site,:actor,:type,:size,:sha,:storage,:actor)""",
+            {
+                "ref": media_ref,
+                "site": site_id,
+                "actor": principal.user_id,
+                "type": content_type,
+                "size": len(content),
+                "sha": hashlib.sha256(content).hexdigest(),
+                "storage": storage_key,
+            },
+        )
+        evidence = query_one(
+            db,
+            """INSERT INTO metalift.site_workflow_evidence
+               (media_ref,site_id,evidence_type,uploaded_by)
+               VALUES (:ref,:site,:type,:actor)
+               RETURNING media_ref AS "mediaRef",site_id AS "siteId",
+                 evidence_type AS "evidenceType",
+                 uploaded_at AS "uploadedAt" """,
+            {
+                "ref": media_ref,
+                "site": site_id,
+                "type": evidence_type,
+                "actor": principal.user_id,
+            },
+        )
+        db.commit()
+        if evidence is None:
+            raise RuntimeError("Không tạo được hồ sơ bằng chứng công trình.")
+        return success_response(data=evidence, settings=settings)
+    except Exception:
+        db.rollback()
+        file_path.unlink(missing_ok=True)
+        raise
 
 
 # Ký mediaRef và thời điểm hết hạn bằng khóa riêng của dịch vụ.

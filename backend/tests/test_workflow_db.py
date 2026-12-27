@@ -23,7 +23,8 @@ from app.modules.maintenance.worker import publish
 
 # Kiểm tra hồ sơ xuyên suốt bốn vai trò bằng dữ liệu độc lập từng lượt.
 @pytest.mark.skipif(not os.getenv("METALIFT_QA_DB"), reason="Cần PostgreSQL QA riêng")
-def test_signed_project(tmp_path, monkeypatch):
+@pytest.mark.parametrize("kind, floors", [("GLASS", 6), ("MASONRY", 4)])
+def test_signed_project(tmp_path, monkeypatch, kind, floors):
     url = os.environ["METALIFT_QA_DB"]
     settings = Settings(
         _env_file=None,
@@ -50,11 +51,11 @@ def test_signed_project(tmp_path, monkeypatch):
     app = create_app(settings)
     with TestClient(app, client=(client_ip, 54321)) as client:
         # Gửi lệnh kèm khóa và kiểm tra mã HTTP trước khi đọc dữ liệu.
-        def call(path, body, token="", code=200, **kwargs):
+        def call(path, body, token="", code=200, method="POST", **kwargs):
             headers = {"Idempotency-Key": str(uuid4())}
             if token:
                 headers["Authorization"] = "Bearer " + token
-            r = client.post("/api/v1/" + path, headers=headers, json=body, **kwargs)
+            r = client.request(method, "/api/v1/" + path, headers=headers, json=body, **kwargs)
             assert r.status_code == code, (path, r.status_code, r.json())
             return r.json()["data"]
 
@@ -62,7 +63,8 @@ def test_signed_project(tmp_path, monkeypatch):
         def login(role):
             return call("auth/login", dict(identifier="qa" + prefix + role, password=password))
 
-        admin = login("ADMIN")["accessToken"]
+        manager = login("ADMIN")
+        admin = manager["accessToken"]
         sale = login("SALE")
         tech = login("TECHNICIAN")
         st = sale["accessToken"]
@@ -120,7 +122,7 @@ def test_signed_project(tmp_path, monkeypatch):
         )["projectId"]
         profile = call(
             f"sale/projects/{project}/owner",
-            dict(fullName=owner["fullName"], address=owner["address"], floorCount=3),
+            dict(fullName=owner["fullName"], address=owner["address"], floorCount=floors),
             st,
         )
         initial = dict(
@@ -184,23 +186,368 @@ def test_signed_project(tmp_path, monkeypatch):
         assert timeline.status_code == 200, timeline.text
         assert timeline.json()["success"] is True
 
-        # Kiểm thử bảo trì với ngày nghiệp vụ riêng mà không đổi đồng hồ thiết bị.
-        with create_engine(url).begin() as db:
-            site = db.execute(
-                text("""UPDATE metalift.sites SET latitude=21.0285,longitude=105.8542
-                WHERE project_id=:project RETURNING id"""),
-                {"project": project},
-            ).scalar_one()
-            db.execute(
-                text("""UPDATE metalift.projects SET stage='COMPLETED',completed_at=now()
-                WHERE id=:project"""),
-                {"project": project},
+        site = result.json()["data"]["sites"][0]["siteId"]
+        tt = tech["accessToken"]
+        workflow = f"sites/{site}/workflow"
+        contract = call(workflow, None, st, method="GET")["workflow"]["contractId"]
+        payment = f"contracts/{contract}"
+        for role, user in [
+            ("ACCOUNTING", manager),
+            ("TECHNICAL_MANAGER", manager),
+            ("MATERIALS", manager),
+            ("MAINTENANCE", tech),
+        ]:
+            call(
+                f"admin/staff/{user['user']['id']}/responsibilities",
+                dict(responsibility=role),
+                admin,
+                method="PUT",
             )
-        plan = call(
-            f"admin/sites/{site}/maintenance",
-            dict(technicianId=tech["user"]["id"], intervalDays=45),
+        call(
+            f"engineer/projects/{project}/sites/{site}/location",
+            dict(
+                address=owner["address"],
+                latitude=21.0285,
+                longitude=105.8542,
+                reason="Xác nhận công trình",
+            ),
+            tt,
+            method="PATCH",
+        )
+        call(payment + "/amount", dict(totalAmount=100_000_000), st, method="PUT")
+
+        # Tải chứng cứ qua API thật để kiểm tra quyền và liên kết công trình.
+        def evidence(kind="PHOTO", token=tt):
+            return call(
+                f"media/sites/{site}/workflow-evidence",
+                None,
+                token,
+                201,
+                files={"file": ("qa.jpg", photo.getvalue(), "image/jpeg")},
+                data={"evidenceType": kind},
+            )["mediaRef"]
+
+        ref = evidence()
+        timestamp = now.isoformat()
+
+        # Ghi khoản thu và đối soát bằng tài khoản có chức trách kế toán.
+        def pay(installment, amount):
+            receipt = call(
+                payment + "/payments",
+                dict(
+                    installment=installment, amount=amount, receivedAt=timestamp, evidenceRefs=[ref]
+                ),
+                st,
+                201,
+            )
+            call(payment + "/payments/" + receipt["receiptId"] + "/confirm", {}, admin)
+
+        # Thực hiện giao việc và ghi nhận người gửi bên ngoài.
+        def task(step, installment=None):
+            body = dict(
+                stepNumber=step, taskType="PRODUCTION_ORDER", instructions="Gửi hồ sơ đã xác nhận"
+            )
+            if installment:
+                body.update(taskType="PAYMENT_REQUEST", installment=installment)
+            job = call(workflow + "/tasks", body, admin, 201)
+            sent = dict(sentAt=timestamp, evidenceRefs=[ref])
+            call(workflow + "/tasks/" + job["id"] + "/sent", sent, tt, 403)
+            call(workflow + "/tasks/" + job["id"] + "/sent", sent, st if installment else admin)
+
+        # Lưu phiên bản biểu mẫu theo từng lượt, giữ dữ liệu đã xác nhận.
+        def form(number, checks="", token=tt, sequence=1, **fields):
+            key = (number, sequence)
+            data = records.setdefault(key, {"checks": {}})
+            data["checks"].update({name: True for name in checks.split()})
+            data.update(fields)
+            if number != 1:
+                data["evidenceRefs"] = [ref]
+            versions[key] = versions.get(key, 0) + 1
+            call(
+                f"{workflow}/forms/BM-{number:02}",
+                dict(sequenceNumber=sequence, version=versions[key], submit=True, payload=data),
+                token,
+                method="PUT",
+            )
+
+        # Xác nhận chuyển bước, kể cả trường hợp API phải từ chối.
+        def step(number, token=tt, code=200):
+            return call(f"{workflow}/steps/{number}/complete", {}, token, code)
+
+        # Ghi khuyến cáo từng lượt bằng bằng chứng Zalo của đúng công trình.
+        def notice(number, sequence=1):
+            call(
+                workflow + "/notices",
+                dict(
+                    stepNumber=number,
+                    sequenceNumber=sequence,
+                    recipientGroup="CUSTOMER",
+                    message="Khuyến cáo khe hở",
+                    sentAt=timestamp,
+                    evidenceRefs=[evidence("ZALO", st)],
+                ),
+                st,
+                201,
+            )
+
+        # Ghi nhận từng đợt hàng kèm ảnh.
+        def delivery(name, code=201):
+            call(
+                workflow + "/deliveries",
+                dict(deliveryType=name, arrivedAt=timestamp, evidenceRefs=[ref]),
+                tt,
+                code,
+            )
+
+        records = {}
+        versions = {}
+        glass = kind == "GLASS"
+        step(1, st, 409)
+        pay("DEPOSIT", 30_000_000)
+        call(workflow + "/assignments", dict(technicianId=tech["user"]["id"]), admin)
+        form(
+            1,
+            "" if glass else "saleVisitedBeforePlan technicianVisitedBeforePlan",
+            st,
+            houseType="NEW" if glass else "RENOVATION",
+            elevatorType=kind,
+        )
+        step(1, st)
+        step(2, guest, 403)
+        form(
+            1,
+            pitGuidanceSentAt=timestamp,
+            customerAcknowledgedAt=timestamp,
+            **(
+                dict(technicalDrawingRefs=[evidence("DRAWING"), evidence("DRAWING")])
+                if glass
+                else dict(
+                    renovationSurveyMeasuredAt=timestamp,
+                    renovationSurveyNotes="Số đo hiện trạng",
+                    renovationSurveyEvidenceRefs=[ref],
+                )
+            ),
+        )
+        notice(2)
+        step(2)
+        row = dict(A=100, B=200, C=300, D=400, H=3000)
+        form(
+            2,
+            (
+                "concreteAtLeast72Hours pitDimensionsMeasured diagonalsMeasured "
+                "matchesDrawing shaftMeasured customerWarned evidenceShared"
+            ),
+            concreteCompletedAt=(now - timedelta(hours=71)).isoformat(),
+            pitLengthMm=1500,
+            pitWidthMm=1500,
+            pitDepthMm=1000,
+            diagonal1Mm=2121,
+            diagonal2Mm=2121,
+            measurements=[row],
+            siteAddressConfirmed=True,
+            verifiedAddress=owner["address"],
+            pitIrregular=not glass,
+        )
+        notice(3)
+        issue = call(
+            workflow + "/issues",
+            dict(
+                stepNumber=3,
+                summary="Khe hở",
+                gapMillimeters=50,
+                resolutionOwner="KT",
+                dueDate=now.date().isoformat(),
+                evidenceRefs=[ref],
+            ),
+            tt,
+            201,
+        )
+        decision = workflow + "/issues/" + issue["id"] + "/gap-decision"
+        assessment = dict(
+            responsibility="COMPANY",
+            evidenceAssessment="INCOMPLETE",
+            reason="Chưa đủ khuyến cáo từ L1 đến OH",
+        )
+        call(decision, assessment, tt, 403)
+        call(decision, assessment | {"reason": ""}, admin, 422)
+        assert call(decision, assessment, admin)["missingTurns"]
+        review = workflow + "/issues/review"
+        call(review, dict(notes="Đã rà soát"), tt, 403)
+        assert call(review, dict(notes="Đã rà soát"), admin)["reviewedCount"] == 1
+        assert (
+            call(workflow, None, admin, method="GET")["lastIssueReview"]["details"]["notes"]
+            == "Đã rà soát"
+        )
+        step(3, tt, 409)
+        form(2, concreteCompletedAt=(now - timedelta(days=4)).isoformat())
+        if not glass:
+            step(3, tt, 409)
+            form(2, "pitSquaredIfNeeded", squaredPitLengthMm=1490, squaredPitWidthMm=1490)
+        step(3)
+        for floor in [3, 5] if glass else [2]:
+            form(
+                3,
+                (
+                    "siteOverviewPhoto shaftMeasurements verticalAlignment beamsChecked "
+                    "lintelsChecked roughDoorsChecked customerWarned issuesRecorded "
+                    "evidenceShared"
+                ),
+                sequence=floor,
+                floor=floor,
+                measurementsByFloor=[dict(row, floor=i) for i in range(1, floor + 1)],
+            )
+            notice(4, floor)
+        step(4)
+        form(
+            4,
+            (
+                "ohAgreed machineRoom3dShared overhead3dShared roofChecked ventChecked "
+                "liftingHookChecked threePhaseRouteAgreed shaftMeasured customerWarned "
+                "evidenceShared"
+            ),
+            ohHeightMm=3800,
+            threePhaseRouteAgreed=True,
+            measurementsByFloor=[dict(row, floor=i) for i in range(1, floors + 1)],
+        )
+        notice(5)
+        step(5)
+        result = call(
+            decision,
+            assessment
+            | {
+                "evidenceAssessment": "COMPLETE",
+                "responsibility": "HOMEOWNER",
+                "reason": "Đủ khuyến cáo qua các lượt khảo sát",
+            },
             admin,
         )
+        assert not result["missingTurns"]
+        events = call(workflow, None, admin, method="GET")["events"]
+        decisions = [
+            event["details"] for event in events if "gapResponsibility" in event["details"]
+        ]
+        assert len(decisions) == 2
+        assert all(n["evidenceRefs"] for n in decisions[0]["notices"])
+        form(
+            5,
+            "pitCleanPhoto shaftClear roofAccess",
+            measurementsSummary="Kích thước đã đo",
+            measurementsByFloor=[
+                dict(row, level=level) for level in ["TUM", *map(str, range(floors, 0, -1)), "PIT"]
+            ],
+            minimumMeasurements=row,
+        )
+        step(6, tt, 409)
+        call(workflow + "/forms/BM-05/decision", dict(decision="APPROVE"), admin)
+        task(6, "PRODUCTION")
+        pay("PRODUCTION", 9_999_999)
+        step(6, tt, 409)
+        pay("PRODUCTION", 1)
+        task(6)
+        step(6)
+        before = (
+            "threePhaseReady storageAreaReady pitReady liftingStructureReady "
+            "roughWorkReady machineRoomDoorReady houseDoorReady"
+        )
+        if glass:
+            form(
+                6,
+                "pitClean waterproofingDone stairsStoneNotStarted siteReady risksWarned",
+                beforeArrivalPassed=True,
+            )
+        else:
+            form(7, before, beforeArrivalPassed=True, threePhaseReady=True)
+        task(9, "DELIVERY")
+        assert step(7)["currentStep"] == (8 if glass else 9)
+        if glass:
+            delivery("FRAME")
+            form(
+                6,
+                "frameInstalledWrapped gapChecked frontStoneWarned remainingRisksWarned",
+                frameWrapped=True,
+            )
+            step(8)
+            delivery("ELEVATOR", 409)
+            form(7, before, beforeArrivalPassed=True, threePhaseReady=True)
+        delivery("ELEVATOR")
+        pay("DELIVERY", 50_000_000)
+        step(9, tt, 409)
+        form(7, "mechanicalInstalledToUdPoint", mechanicalInstalledToUdPoint=True)
+        step(9)
+        form(9, "manualRunPassed", manualRunPassed=True)
+        step(10)
+        form(7, "landingStainlessChecked reportPhotosComplete", mechanicalComplete=True)
+        step(11)
+        if glass:
+            delivery("GLASS", 409)
+            form(6, "stairsStoneDone ceilingStyleDone sideWallPlastered sideWallPainted")
+            form(7, "glassFrameWrapped glassPreparationFinished frontStoneFinished")
+            delivery("GLASS")
+            form(
+                8,
+                (
+                    "mechanicalComplete frameAndFrontStoneReady stainlessUndamaged "
+                    "cornerTrimCorrect coverTrimJoined coverTrimUndamaged "
+                    "glassProjectionChecked floorSealDone frontAndDoorSealDone "
+                    "wallGapTrimDone ceilingTrimDone cabinGlassClean saleAppearanceReviewed"
+                ),
+                glassInstallationPassed=True,
+            )
+        else:
+            form(
+                7,
+                "masonryFinished callButtonHoleDrilled",
+                masonrySurfaceType="TILE",
+                masonryFinishingPassed=True,
+            )
+            step(12, tt, 409)
+            form(7, masonrySurfaceType="STONE")
+        step(12)
+        form(
+            9, "automaticRunPassed doorsRunNormally safetyDevicesConnected", automaticRunStable=True
+        )
+        step(13)
+        call(
+            workflow + "/forms/BM-09",
+            dict(version=3, submit=True, payload=records[9, 1] | {"manualRunPassed": False}),
+            st,
+            403,
+            method="PUT",
+        )
+        form(
+            9,
+            "inspectionScheduled inspectionPassed paymentRequested paymentComplete",
+            inspectionPassed=True,
+        )
+        form(
+            9,
+            "customerHandoverComplete",
+            st,
+            customerHandoverComplete=True,
+            handoverNotes="Đã bàn giao",
+            handoverEvidenceRefs=[evidence(token=st)],
+        )
+        task(14, "HANDOVER")
+        step(14, st, 409)
+        pay("HANDOVER", 10_000_000)
+        step(14, st)
+        step(15, admin, 409)
+        call(
+            workflow + "/maintenance-acceptance",
+            dict(acceptedAt=timestamp, notes="Đã tiếp nhận hồ sơ"),
+            tt,
+        )
+        step(15, admin)
+        items = ["Kiểm tra cửa", "Kiểm tra an toàn"]
+        template = call(
+            "workflow/maintenance-templates", dict(elevatorType=kind, items=items), tt, 201
+        )
+        call(
+            "workflow/maintenance-templates/" + template["id"] + "/decision",
+            dict(decision="APPROVE"),
+            admin,
+        )
+        plan = call(f"admin/sites/{site}/maintenance", dict(technicianId=tech["user"]["id"]), admin)
         service_id = plan["serviceScheduleId"]
         admin_schedules = client.get(
             "/api/v1/admin/maintenance-schedules",
@@ -232,7 +579,9 @@ def test_signed_project(tmp_path, monkeypatch):
         assert detail.status_code == 200, detail.text
         assert detail.json()["data"]["serviceKind"] == "MAINTENANCE"
         scheduled_date = date.fromisoformat(detail.json()["data"]["serviceDate"])
-        assert (scheduled_date - date.today()).days in range(44, 47)
+        assert scheduled_date == maintenance_service._add_calendar_months(
+            now.astimezone(ZoneInfo(settings.constants.business_timezone)).date(), 2
+        )
         with Session(create_engine(settings.database_url.get_secret_value())) as db:
             reminder_count = db.execute(
                 text("""SELECT count(*) FROM metalift.service_reminder_outbox
@@ -266,18 +615,44 @@ def test_signed_project(tmp_path, monkeypatch):
         )
         assert checked.status_code == 200, checked.text
         assert checked.json()["data"]["status"] == "APPROVED"
+
+        # Dịch ngày nghiệp vụ trong tiến trình QA để kiểm tra kỳ bảo trì đầu tiên.
+        class ServiceClock(datetime):
+            # Cố định thời điểm sau giờ thực hiện trên ngày hẹn.
+            @classmethod
+            def now(cls, tz=None):
+                return datetime.combine(scheduled_date, time(12), tzinfo=timezone).astimezone(tz)
+
+        monkeypatch.setattr(maintenance_service, "datetime", ServiceClock)
         complete = call(
             f"engineer/service-schedules/{service_id}/complete",
             dict(
                 notes="Đã kiểm tra an toàn và chạy thử.",
-                checklist=["door", "drive", "safety", "test"],
+                templateId=template["id"],
+                performedAt=ServiceClock.now(UTC).isoformat(),
+                homeownerName=owner["fullName"],
+                homeownerSignatureRef=evidence("SIGNATURE"),
+                technicianSignatureRef=evidence("SIGNATURE"),
+                photos={
+                    key: evidence() for key in ["machineRoom", "carTop", "pit", "doors", "cabin"]
+                },
+                checklist=[dict(item=item, completed=True) for item in items],
             ),
             tech["accessToken"],
         )
         assert complete["nextScheduleId"] != service_id
+        assert (
+            complete["nextScheduledAt"]
+            == maintenance_service._add_calendar_months(scheduled_date, 2).isoformat()
+        )
         history = client.get(
             f"/api/v1/guest/projects/{project}/maintenance",
             headers={"Authorization": "Bearer " + guest},
         )
         assert history.status_code == 200
         assert len(history.json()["data"]) == 2
+        state = call(workflow, None, tt, method="GET")
+        assert [s["status"] for s in state["steps"]] == [
+            "SKIPPED" if not glass and i == 8 else "COMPLETED" for i in range(1, 17)
+        ]
+        assert call(workflow, None, guest, method="GET")["tasks"] == []

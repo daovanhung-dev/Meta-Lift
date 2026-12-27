@@ -2057,7 +2057,11 @@ def complete_installation_plan(
         )
         execute_query(
             db,
-            "UPDATE metalift.projects SET stage = 'COMPLETED' WHERE id = :project_id",
+            """UPDATE metalift.projects p SET stage = 'COMPLETED'
+               WHERE p.id = :project_id AND NOT EXISTS (
+                 SELECT 1 FROM metalift.site_workflows sw
+                 WHERE sw.project_id = p.id AND sw.service_accepted_at IS NULL
+               )""",
             {"project_id": plan["project_id"]},
         )
         if completed is None or key is None:

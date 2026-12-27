@@ -46,6 +46,32 @@ SELECT * FROM (
          NULL::uuid, NULL::uuid, NULL::uuid
   FROM metalift.installation_plans ip
   WHERE ip.project_id = :project_id AND ip.completed_at IS NOT NULL
+  UNION ALL
+  SELECT sws.site_id::text || '_QT_KT_STEP_' || sws.step_number::text,
+         'QT_KT_STEP_COMPLETED', sws.completed_at, sw.site_id, s.address,
+         'Hoàn tất bước ' || sws.step_number::text || ': ' || CASE sws.step_number
+           WHEN 1 THEN 'Tiếp nhận và phân công'
+           WHEN 2 THEN 'Hướng dẫn làm pit'
+           WHEN 3 THEN 'L1 kiểm tra pit'
+           WHEN 4 THEN 'L2 và lượt giữa'
+           WHEN 5 THEN 'L3 kiểm tra OH'
+           WHEN 6 THEN 'L4 chốt sản xuất'
+           WHEN 7 THEN 'Rà soát trước khi về hàng'
+           WHEN 8 THEN 'Lắp khung'
+           WHEN 9 THEN 'Lắp cơ khí'
+           WHEN 10 THEN 'Điện lần 1 và chạy UD'
+           WHEN 11 THEN 'Cơ khí hoàn thiện'
+           WHEN 12 THEN 'Ốp đá, gạch và lắp kính'
+           WHEN 13 THEN 'Điện hoàn thiện'
+           WHEN 14 THEN 'Kiểm định và bàn giao'
+           WHEN 15 THEN 'Chuyển bảo trì'
+           WHEN 16 THEN 'Thực hiện bảo trì'
+           ELSE 'Quy trình kỹ thuật' END,
+         NULL::uuid, NULL::uuid, NULL::uuid
+  FROM metalift.site_workflow_steps sws
+  JOIN metalift.site_workflows sw ON sw.site_id = sws.site_id
+  JOIN metalift.sites s ON s.id = sw.site_id
+  WHERE sw.project_id = :project_id AND sws.status = 'COMPLETED'
 ) events
 WHERE (CAST(:site_id AS UUID) IS NULL OR "siteId" = :site_id)
   AND (CAST(:from_at AS TIMESTAMPTZ) IS NULL OR "occurredAt" >= :from_at)
@@ -77,6 +103,11 @@ SELECT count(*) AS total FROM (
   SELECT ip.id, ip.completed_at, NULL::uuid
   FROM metalift.installation_plans ip
   WHERE ip.project_id = :project_id AND ip.completed_at IS NOT NULL
+  UNION ALL
+  SELECT sws.site_id, sws.completed_at, sws.site_id
+  FROM metalift.site_workflow_steps sws
+  JOIN metalift.site_workflows sw ON sw.site_id = sws.site_id
+  WHERE sw.project_id = :project_id AND sws.status = 'COMPLETED'
 ) events
 WHERE (CAST(:site_id AS UUID) IS NULL OR site_id = :site_id)
   AND (CAST(:from_at AS TIMESTAMPTZ) IS NULL OR occurred_at >= :from_at)
