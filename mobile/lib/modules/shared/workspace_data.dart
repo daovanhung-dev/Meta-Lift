@@ -16,6 +16,7 @@ abstract final class WorkspaceData {
     'visitSchedules',
     'upcomingVisits',
     'siteVisits',
+    'siteWorkflows',
     'milestones',
     'requests',
     'signingRecords',

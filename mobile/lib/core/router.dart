@@ -30,6 +30,7 @@ import 'package:metalift_mobile/modules/shared/init.dart';
 import 'package:metalift_mobile/modules/shared/role_feature_screens.dart';
 import 'package:metalift_mobile/modules/shared/role_workspace_controller.dart';
 import 'package:metalift_mobile/modules/shared/role_workspace_shell.dart';
+import 'package:metalift_mobile/modules/shared/site_workflow_screen.dart';
 
 /// Snapshot of mutable auth and bootstrap state used by route builders.
 class MetaLiftRouterState {
@@ -279,7 +280,20 @@ GoRouter createMetaLiftRouter(
                   builder: (context, state) => AdminProjectDetailScreen(
                     controller: dependencies.admin.projects,
                     projectId: state.pathParameters['projectId']!,
+                    onOpenWorkflow: (siteId) => context.push(
+                      '/admin/projects/${state.pathParameters['projectId']}/workflow/$siteId',
+                    ),
                   ),
+                  routes: [
+                    GoRoute(
+                      path: 'workflow/:siteId',
+                      builder: (context, state) => SiteWorkflowScreen(
+                        controller: dependencies.admin.siteWorkflow,
+                        siteId: state.pathParameters['siteId']!,
+                        viewerRole: 'ADMIN',
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -299,7 +313,11 @@ GoRouter createMetaLiftRouter(
                   path: ':employeeId',
                   builder: (context, state) => AdminEmployeeDetailScreen(
                     controller: dependencies.admin.employees,
+                    siteWorkflow: dependencies.admin.siteWorkflow,
                     employeeId: state.pathParameters['employeeId']!,
+                    canManageResponsibilities:
+                        dependencies.readState().adminSession?.adminScope ==
+                        'GLOBAL',
                   ),
                 ),
               ],
@@ -388,11 +406,23 @@ GoRouter createMetaLiftRouter(
                   path: 'handover',
                   builder: (context, state) => SaleProjectHandoverScreen(
                     controller: dependencies.sale.projectHandover,
+                    siteWorkflow: dependencies.sale.siteWorkflow,
                     onOpenRequest: (requestId) =>
                         context.push('/sale/handover/request/$requestId'),
                     onLinkCustomer: () => context.push('/sale/handover/link'),
+                    onOpenWorkflow: (site) => context.push(
+                      '/sale/handover/workflow/${WorkspaceData.idFrom(site, 'siteId')}',
+                    ),
                   ),
                   routes: [
+                    GoRoute(
+                      path: 'workflow/:siteId',
+                      builder: (context, state) => SiteWorkflowScreen(
+                        controller: dependencies.sale.siteWorkflow,
+                        siteId: state.pathParameters['siteId']!,
+                        viewerRole: 'SALE',
+                      ),
+                    ),
                     GoRoute(
                       path: 'link',
                       builder: (context, state) => SaleOwnerScreen(
@@ -401,11 +431,24 @@ GoRouter createMetaLiftRouter(
                     ),
                     GoRoute(
                       path: 'request/:requestId',
-                      builder: (context, state) =>
-                          SaleProjectRequestDetailScreen(
-                            controller: dependencies.sale.projectHandover,
-                            requestId: state.pathParameters['requestId']!,
+                      builder: (context, state) => SaleProjectRequestDetailScreen(
+                        controller: dependencies.sale.projectHandover,
+                        siteWorkflow: dependencies.sale.siteWorkflow,
+                        requestId: state.pathParameters['requestId']!,
+                        onOpenWorkflow: (site) => context.push(
+                          '/sale/handover/request/${state.pathParameters['requestId']}/workflow/${WorkspaceData.idFrom(site, 'siteId')}',
+                        ),
+                      ),
+                      routes: [
+                        GoRoute(
+                          path: 'workflow/:siteId',
+                          builder: (context, state) => SiteWorkflowScreen(
+                            controller: dependencies.sale.siteWorkflow,
+                            siteId: state.pathParameters['siteId']!,
+                            viewerRole: 'SALE',
                           ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -545,6 +588,14 @@ GoRouter createMetaLiftRouter(
                       ),
                     ),
                   ],
+                ),
+                GoRoute(
+                  path: 'workflow/:siteId',
+                  builder: (context, state) => SiteWorkflowScreen(
+                    controller: dependencies.sale.siteWorkflow,
+                    siteId: state.pathParameters['siteId']!,
+                    viewerRole: 'SALE',
+                  ),
                 ),
                 GoRoute(
                   path: 'signing/:recordId',
@@ -689,10 +740,22 @@ GoRouter createMetaLiftRouter(
               path: '/engineer/projects',
               builder: (context, state) => EngineerProjectListScreen(
                 controller: dependencies.engineer.projects,
+                siteWorkflow: dependencies.engineer.siteWorkflow,
                 onOpenProject: (projectId) =>
                     context.push('/engineer/projects/$projectId'),
+                onOpenWorkflow: (site) => context.push(
+                  '/engineer/projects/workflow/${WorkspaceData.idFrom(site, 'siteId')}',
+                ),
               ),
               routes: [
+                GoRoute(
+                  path: 'workflow/:siteId',
+                  builder: (context, state) => SiteWorkflowScreen(
+                    controller: dependencies.engineer.siteWorkflow,
+                    siteId: state.pathParameters['siteId']!,
+                    viewerRole: 'TECHNICIAN',
+                  ),
+                ),
                 GoRoute(
                   path: ':projectId',
                   builder: (context, state) => EngineerProjectDetailScreen(
@@ -704,7 +767,21 @@ GoRouter createMetaLiftRouter(
                     onInstallation: () => context.push(
                       '/engineer/installation/${state.pathParameters['projectId']}',
                     ),
+                    siteWorkflow: dependencies.engineer.siteWorkflow,
+                    onOpenWorkflow: (site) => context.push(
+                      '/engineer/projects/${state.pathParameters['projectId']}/workflow/${WorkspaceData.idFrom(site, 'siteId')}',
+                    ),
                   ),
+                  routes: [
+                    GoRoute(
+                      path: 'workflow/:siteId',
+                      builder: (context, state) => SiteWorkflowScreen(
+                        controller: dependencies.engineer.siteWorkflow,
+                        siteId: state.pathParameters['siteId']!,
+                        viewerRole: 'TECHNICIAN',
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -853,6 +930,15 @@ GoRouter createMetaLiftRouter(
                 onOpenFeedback: (siteVisitId) => context.push(
                   '/customer/feedback/${state.pathParameters['projectId'] ?? ''}/$siteVisitId',
                 ),
+                siteWorkflow: dependencies.customer.siteWorkflow,
+                onOpenWorkflow: (site) {
+                  final projectId = WorkspaceData.idFrom(site, 'projectId');
+                  final siteId = WorkspaceData.idFrom(site, 'siteId');
+                  if (projectId.isEmpty || siteId.isEmpty) return;
+                  context.push(
+                    '/customer/progress/$projectId/workflow/$siteId',
+                  );
+                },
               ),
               routes: [
                 GoRoute(
@@ -864,7 +950,22 @@ GoRouter createMetaLiftRouter(
                     onOpenFeedback: (siteVisitId) => context.push(
                       '/customer/feedback/${state.pathParameters['projectId']}/$siteVisitId',
                     ),
+                    siteWorkflow: dependencies.customer.siteWorkflow,
+                    onOpenWorkflow: (site) => context.push(
+                      '/customer/progress/${state.pathParameters['projectId']}/workflow/${WorkspaceData.idFrom(site, 'siteId')}',
+                    ),
                   ),
+                  routes: [
+                    GoRoute(
+                      path: 'workflow/:siteId',
+                      builder: (context, state) => SiteWorkflowScreen(
+                        controller: dependencies.customer.siteWorkflow,
+                        siteId: state.pathParameters['siteId']!,
+                        viewerRole: 'CUSTOMER',
+                        readOnly: true,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

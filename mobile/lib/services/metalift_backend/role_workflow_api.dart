@@ -66,6 +66,7 @@ import 'package:metalift_mobile/services/metalift_backend/post_engineer_maintena
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_milestone_completion_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_notification_read_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_plan_completion_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_engineer_service_reschedule_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_site_visit_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_visit_schedule_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_visit_schedule_change_request_api.dart';
@@ -83,8 +84,10 @@ import 'package:metalift_mobile/services/metalift_backend/post_sale_project_requ
 import 'package:metalift_mobile/services/metalift_backend/post_sale_signing_confirmation_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_sale_signing_photo_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_sale_signing_record_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_workflow_evidence_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/put_engineer_installation_agreement_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/put_engineer_site_condition_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/workflow_operation_api.dart';
 
 /// Đăng ký endpoint nghiệp vụ Sale, Engineer và Customer đã có backend route.
 class RoleWorkflowApi {
@@ -306,6 +309,169 @@ class RoleWorkflowApi {
         'engineer.service.complete': PostEngineerMaintenanceCompleteApi(
           serviceApi: serviceApi,
           setting: setting,
+        ),
+        'engineer.service.reschedule': PostEngineerServiceRescheduleApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'workflow.evidence.upload': PostWorkflowEvidenceApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'workflow.site': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.siteWorkflow,
+          method: 'GET',
+        ),
+        'workflow.project.sites': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.projectSiteWorkflows,
+          method: 'GET',
+        ),
+        'workflow.my.sites': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.mySiteWorkflows,
+          method: 'GET',
+        ),
+        'workflow.form.save': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.siteWorkflowForm,
+          method: 'PUT',
+        ),
+        'workflow.form.decision': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.siteWorkflowFormDecision,
+          method: 'POST',
+        ),
+        'workflow.step.complete': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.siteWorkflowStepComplete,
+          method: 'POST',
+        ),
+        'workflow.assignment': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.siteWorkflowAssignment,
+          method: 'POST',
+        ),
+        'workflow.reconcile': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.siteWorkflowReconcile,
+          method: 'POST',
+        ),
+        'workflow.notice': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.siteWorkflowNotice,
+          method: 'POST',
+        ),
+        'workflow.delivery': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.siteWorkflowDelivery,
+          method: 'POST',
+        ),
+        'workflow.issue.create': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.siteWorkflowIssue,
+          method: 'POST',
+        ),
+        'workflow.issue.update': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.siteWorkflowIssueDetail,
+          method: 'PATCH',
+        ),
+        'workflow.issue.review': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.siteWorkflowIssueReview,
+          method: 'POST',
+        ),
+        'workflow.issue.gap-decision': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.siteWorkflowGapDecision,
+          method: 'POST',
+        ),
+        'workflow.task.create': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.siteWorkflowTasks,
+          method: 'POST',
+        ),
+        'workflow.task.sent': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.siteWorkflowTaskSent,
+          method: 'POST',
+        ),
+        'workflow.measurement-plan': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.siteWorkflowMeasurementPlan,
+          method: 'PUT',
+        ),
+        'workflow.maintenance.acceptance': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.siteWorkflowMaintenanceAcceptance,
+          method: 'POST',
+        ),
+        'workflow.maintenance.template': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.workflowMaintenanceTemplate,
+          method: 'GET',
+        ),
+        'workflow.maintenance.templates.list': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.workflowMaintenanceTemplatesList,
+          method: 'GET',
+        ),
+        'workflow.maintenance.template.create': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.workflowMaintenanceTemplates,
+          method: 'POST',
+        ),
+        'workflow.maintenance.template.decision': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.workflowMaintenanceTemplateDecision,
+          method: 'POST',
+        ),
+        'workflow.maintenance.technicians': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.workflowMaintenanceTechnicians,
+          method: 'GET',
+        ),
+        'workflow.technical.technicians': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.workflowTechnicalTechnicians,
+          method: 'GET',
+        ),
+        'workflow.contract.amount': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.workflowContractAmount,
+          method: 'PUT',
+        ),
+        'workflow.contract.payments': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.workflowContractPayments,
+          method: 'GET',
+        ),
+        'workflow.contract.payment.record': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.workflowContractPayments,
+          method: 'POST',
+        ),
+        'workflow.contract.payment.confirm': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.workflowContractPaymentConfirm,
+          method: 'POST',
+        ),
+        'workflow.staff.responsibilities': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.workflowStaffResponsibilities,
+          method: 'PUT',
+        ),
+        'workflow.staff.responsibilities.revoke': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.workflowStaffResponsibility,
+          method: 'DELETE',
+        ),
+        'workflow.my.responsibilities': WorkflowOperationApi(
+          serviceApi: serviceApi,
+          path: setting.metaLiftApi.workflowMyResponsibilities,
+          method: 'GET',
         ),
         'guest.maintenance': GetGuestMaintenanceApi(
           serviceApi: serviceApi,

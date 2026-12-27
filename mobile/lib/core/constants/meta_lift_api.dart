@@ -41,6 +41,8 @@ class MetaLiftApi {
   final String adminProjectRequestDetail =
       '/api/v1/admin/project-requests/{requestId}';
   final String adminTechnicians = '/api/v1/admin/technicians';
+  final String maintenanceTechnicians =
+      '/api/v1/workflow/maintenance-technicians';
   final String adminAssignments =
       '/api/v1/admin/project-requests/{requestId}/assignments';
 
@@ -65,6 +67,62 @@ class MetaLiftApi {
   final String adminCommunicationDetail =
       '/api/v1/admin/communications/{communicationId}';
   final String mediaAccess = '/api/v1/media/{mediaRef}/access';
+  final String workflowEvidenceUpload =
+      '/api/v1/media/sites/{siteId}/workflow-evidence';
+  final String siteWorkflow = '/api/v1/sites/{site_id}/workflow';
+  final String projectSiteWorkflows =
+      '/api/v1/projects/{project_id}/site-workflows';
+  final String mySiteWorkflows = '/api/v1/workflow/my/sites';
+  final String siteWorkflowForm =
+      '/api/v1/sites/{site_id}/workflow/forms/{form_code}';
+  final String siteWorkflowFormDecision =
+      '/api/v1/sites/{site_id}/workflow/forms/{form_code}/decision';
+  final String siteWorkflowStepComplete =
+      '/api/v1/sites/{site_id}/workflow/steps/{step_number}/complete';
+  final String siteWorkflowAssignment =
+      '/api/v1/sites/{site_id}/workflow/assignments';
+  final String siteWorkflowReconcile =
+      '/api/v1/sites/{site_id}/workflow/reconcile';
+  final String siteWorkflowNotice = '/api/v1/sites/{site_id}/workflow/notices';
+  final String siteWorkflowDelivery =
+      '/api/v1/sites/{site_id}/workflow/deliveries';
+  final String siteWorkflowIssue = '/api/v1/sites/{site_id}/workflow/issues';
+  final String siteWorkflowIssueReview =
+      '/api/v1/sites/{site_id}/workflow/issues/review';
+  final String siteWorkflowIssueDetail =
+      '/api/v1/sites/{site_id}/workflow/issues/{issue_id}';
+  final String siteWorkflowGapDecision =
+      '/api/v1/sites/{site_id}/workflow/issues/{issue_id}/gap-decision';
+  final String siteWorkflowTasks = '/api/v1/sites/{site_id}/workflow/tasks';
+  final String siteWorkflowTaskSent =
+      '/api/v1/sites/{site_id}/workflow/tasks/{task_id}/sent';
+  final String siteWorkflowMeasurementPlan =
+      '/api/v1/sites/{site_id}/workflow/measurement-plan';
+  final String siteWorkflowMaintenanceAcceptance =
+      '/api/v1/sites/{site_id}/workflow/maintenance-acceptance';
+  final String workflowMaintenanceTemplate =
+      '/api/v1/sites/{site_id}/workflow/maintenance-template';
+  final String workflowMaintenanceTemplates =
+      '/api/v1/workflow/maintenance-templates';
+  final String workflowMaintenanceTemplatesList =
+      '/api/v1/workflow/maintenance-templates';
+  final String workflowMaintenanceTemplateDecision =
+      '/api/v1/workflow/maintenance-templates/{template_id}/decision';
+  final String workflowMaintenanceTechnicians =
+      '/api/v1/workflow/maintenance-technicians';
+  final String workflowTechnicalTechnicians =
+      '/api/v1/workflow/technical-technicians';
+  final String workflowContractAmount =
+      '/api/v1/contracts/{contract_id}/amount';
+  final String workflowContractPayments =
+      '/api/v1/contracts/{contract_id}/payments';
+  final String workflowContractPaymentConfirm =
+      '/api/v1/contracts/{contract_id}/payments/{receipt_id}/confirm';
+  final String workflowStaffResponsibilities =
+      '/api/v1/admin/staff/{user_id}/responsibilities';
+  final String workflowStaffResponsibility =
+      '/api/v1/admin/staff/{user_id}/responsibilities/{responsibility}';
+  final String workflowMyResponsibilities = '/api/v1/staff/responsibilities';
 
   /// Các endpoint thông báo và trợ lý AI.
   final String adminNotifications = '/api/v1/admin/notifications';
@@ -158,6 +216,8 @@ class MetaLiftApi {
       '/api/v1/engineer/service-schedules/{serviceScheduleId}/checkin';
   final String engineerServiceComplete =
       '/api/v1/engineer/service-schedules/{serviceScheduleId}/complete';
+  final String engineerServiceReschedule =
+      '/api/v1/engineer/service-schedules/{serviceScheduleId}/reschedule';
   final String adminSiteMaintenance =
       '/api/v1/admin/sites/{siteId}/maintenance';
   final String guestProjectMaintenance =

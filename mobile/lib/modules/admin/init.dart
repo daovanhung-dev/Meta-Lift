@@ -9,6 +9,7 @@ import 'package:metalift_mobile/modules/admin/lead_management/controller.dart';
 import 'package:metalift_mobile/modules/admin/notifications/controller.dart';
 import 'package:metalift_mobile/modules/admin/projects/controller.dart';
 import 'package:metalift_mobile/modules/admin/system_configuration/controller.dart';
+import 'package:metalift_mobile/modules/shared/site_workflow_controller.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_ai_findings_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_ai_instruction_requests_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_communication_detail_api.dart';
@@ -28,6 +29,7 @@ import 'package:metalift_mobile/services/metalift_backend/get_admin_session_api.
 import 'package:metalift_mobile/services/metalift_backend/get_admin_technicians_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_templates_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_visit_feedback_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_maintenance_technicians_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_media_access_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_ai_instruction_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_assignment_api.dart';
@@ -68,7 +70,7 @@ class AdminModule {
            serviceApi: serviceApi,
            setting: setting,
          ),
-         techniciansApi: GetAdminTechniciansApi(
+         maintenanceTechniciansApi: GetMaintenanceTechniciansApi(
            serviceApi: serviceApi,
            setting: setting,
          ),
@@ -156,7 +158,8 @@ class AdminModule {
          ),
        ),
        leadManagement = AdminLeadManagementController(api: roleApi),
-       systemConfiguration = const AdminSystemConfigurationController();
+       systemConfiguration = const AdminSystemConfigurationController(),
+       siteWorkflow = SiteWorkflowController(api: roleApi);
 
   final AdminDashboardController dashboard;
   final AdminProjectsController projects;
@@ -167,4 +170,5 @@ class AdminModule {
   final AdminAiController ai;
   final AdminLeadManagementController leadManagement;
   final AdminSystemConfigurationController systemConfiguration;
+  final SiteWorkflowController siteWorkflow;
 }
