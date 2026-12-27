@@ -42,3 +42,4 @@ Sẽ nhắc kỹ thuật tới bảo hành thang máy cho khách trước 3 ngà
 
 G. Chức năng quản lý và trợ lý AI:
 Admin sẽ nhận thông báo và AI sẽ rà soát và quét tình hình liên tục và sẽ hỏi và chờ admin đưa ra chỉ thị.
+Tài liệu bổ sung(Đọc khi cần làm việc các task liên quan tới role kỹ thuật): [Quy trình kỹ thuật](/home/daovanhung/Desktop/Develop/Meta_Lift/docs/bd/QT-KT-01_Quy-trinh-ky-thuat_V261226.md)
