@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:metalift_mobile/modules/customer/project_progress/controller.dart';
+import 'package:metalift_mobile/modules/shared/site_workflow_controller.dart';
+import 'package:metalift_mobile/modules/shared/site_workflow_sites_panel.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
 
@@ -10,12 +12,16 @@ class CustomerProjectProgressScreen extends StatelessWidget {
     this.projectId,
     required this.onOpenProject,
     required this.onOpenFeedback,
+    required this.siteWorkflow,
+    required this.onOpenWorkflow,
     super.key,
   });
   final CustomerProjectProgressController controller;
   final String? projectId;
   final ValueChanged<String> onOpenProject;
   final ValueChanged<String> onOpenFeedback;
+  final SiteWorkflowController siteWorkflow;
+  final ValueChanged<Map<String, Object?>> onOpenWorkflow;
 
   @override
   Widget build(BuildContext context) => RoleFeatureScreen(
@@ -25,6 +31,12 @@ class CustomerProjectProgressScreen extends StatelessWidget {
     headerWidgets: [
       if (projectId != null)
         AddressPanel(controller: controller, id: projectId!),
+      if (projectId != null)
+        SiteWorkflowSitesPanel(
+          controller: siteWorkflow,
+          projectId: projectId!,
+          onOpenSite: onOpenWorkflow,
+        ),
     ],
     endpointKey: projectId == null
         ? 'guest.projects'
