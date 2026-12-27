@@ -10,6 +10,7 @@ class AdminProjectDetailScreen extends StatefulWidget {
   const AdminProjectDetailScreen({
     required this.controller,
     required this.projectId,
+    required this.onOpenWorkflow,
     super.key,
   });
 
@@ -18,6 +19,9 @@ class AdminProjectDetailScreen extends StatefulWidget {
 
   /// ID opaque của dự án.
   final String projectId;
+
+  /// Mở quy trình riêng theo từng công trình.
+  final ValueChanged<String> onOpenWorkflow;
 
   @override
   State<AdminProjectDetailScreen> createState() =>
@@ -190,6 +194,16 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: adminOptionalString(site['siteId']) == null
+                          ? null
+                          : () => widget.onOpenWorkflow(
+                              adminOptionalString(site['siteId'])!,
+                            ),
+                      icon: const Icon(Icons.alt_route),
+                      label: const Text('Quy trình QT-KT-01'),
+                    ),
                     if (project.stage == 'COMPLETED') ...[
                       const SizedBox(height: 8),
                       OutlinedButton.icon(
@@ -287,7 +301,6 @@ class _AssignMaintenanceDialog extends StatefulWidget {
 class _AssignMaintenanceDialogState extends State<_AssignMaintenanceDialog> {
   List<AdminTechnicianModel> _technicians = const [];
   AdminTechnicianModel? _selected;
-  final TextEditingController _days = TextEditingController(text: '60');
   bool _loading = true;
   bool _saving = false;
   String? _error;
@@ -296,12 +309,6 @@ class _AssignMaintenanceDialogState extends State<_AssignMaintenanceDialog> {
   void initState() {
     super.initState();
     _load();
-  }
-
-  @override
-  void dispose() {
-    _days.dispose();
-    super.dispose();
   }
 
   Future<void> _load() async {
@@ -316,10 +323,9 @@ class _AssignMaintenanceDialogState extends State<_AssignMaintenanceDialog> {
   }
 
   Future<void> _save() async {
-    final days = int.tryParse(_days.text);
     final technician = _selected;
-    if (technician == null || days == null || days < 1 || days > 88) {
-      setState(() => _error = 'Chọn kỹ thuật và nhập chu kỳ từ 1 đến 88 ngày.');
+    if (technician == null) {
+      setState(() => _error = 'Chọn kỹ thuật bảo trì.');
       return;
     }
     setState(() {
@@ -330,7 +336,6 @@ class _AssignMaintenanceDialogState extends State<_AssignMaintenanceDialog> {
       await widget.controller.assignMaintenance(
         siteId: widget.siteId,
         technicianId: technician.technicianId,
-        intervalDays: days,
       );
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
@@ -368,13 +373,11 @@ class _AssignMaintenanceDialogState extends State<_AssignMaintenanceDialog> {
                       ? null
                       : (value) => setState(() => _selected = value),
                 ),
-              TextField(
-                controller: _days,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Chu kỳ (ngày)',
-                  helperText: 'Từ 1 đến 88 ngày',
-                ),
+              const ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.event_repeat_outlined),
+                title: Text('Chu kỳ cố định: hai tháng/lần'),
+                subtitle: Text('Lịch kế tiếp tính từ ngày bảo trì thực tế.'),
               ),
               if (_error != null) ...[
                 const SizedBox(height: 8),

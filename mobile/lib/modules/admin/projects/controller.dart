@@ -4,7 +4,7 @@ import 'package:metalift_mobile/services/metalift_backend/get_admin_project_deta
 import 'package:metalift_mobile/services/metalift_backend/get_admin_project_requests_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_project_timeline_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_projects_api.dart';
-import 'package:metalift_mobile/services/metalift_backend/get_admin_technicians_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_maintenance_technicians_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_site_maintenance_api.dart';
 
 /// Đọc danh sách, bàn giao và timeline dự án Admin.
@@ -15,7 +15,7 @@ class AdminProjectsController extends AdminControllerSupport {
     required this.projectDetailApi,
     required this.projectTimelineApi,
     required this.projectRequestsApi,
-    required this.techniciansApi,
+    required this.maintenanceTechniciansApi,
     required this.maintenanceApi,
   });
 
@@ -23,24 +23,21 @@ class AdminProjectsController extends AdminControllerSupport {
   final GetAdminProjectDetailApi projectDetailApi;
   final GetAdminProjectTimelineApi projectTimelineApi;
   final GetAdminProjectRequestsApi projectRequestsApi;
-  final GetAdminTechniciansApi techniciansApi;
+  final GetMaintenanceTechniciansApi maintenanceTechniciansApi;
   final PostAdminSiteMaintenanceApi maintenanceApi;
 
   /// Trả về kỹ thuật đang hoạt động để lập lịch bảo trì.
-  Future<List<AdminTechnicianModel>> loadTechnicians() async => (await readList(
-    techniciansApi.call(queryParameters: const {'page': 1, 'pageSize': 100}),
-  )).map(AdminTechnicianModel.fromJson).toList();
+  Future<List<AdminTechnicianModel>> loadTechnicians() async =>
+      (await readList(maintenanceTechniciansApi.call()))
+          .map(AdminTechnicianModel.fromJson)
+          .toList();
 
   /// Phân công kỹ thuật bảo trì và sinh lịch đầu tiên ở backend.
   Future<void> assignMaintenance({
     required String siteId,
     required String technicianId,
-    required int intervalDays,
   }) async {
-    final payload = {
-      'technicianId': technicianId,
-      'intervalDays': intervalDays,
-    };
+    final payload = {'technicianId': technicianId};
     await readData(
       maintenanceApi.call(
         pathParameters: {'siteId': siteId},

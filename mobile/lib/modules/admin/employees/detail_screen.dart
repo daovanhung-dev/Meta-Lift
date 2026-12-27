@@ -5,22 +5,28 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:metalift_mobile/modules/admin/admin_models.dart';
 import 'package:metalift_mobile/modules/admin/employees/controller.dart';
+import 'package:metalift_mobile/modules/admin/employees/responsibility_panel.dart';
 import 'package:metalift_mobile/modules/admin/shared/widgets.dart';
+import 'package:metalift_mobile/modules/shared/site_workflow_controller.dart';
 
 /// Hồ sơ nhân viên kèm đánh giá và ghi âm có quyền truy cập từ backend.
 class AdminEmployeeDetailScreen extends StatefulWidget {
   /// Tạo màn chi tiết nhân viên.
   const AdminEmployeeDetailScreen({
     required this.controller,
+    required this.siteWorkflow,
     required this.employeeId,
+    required this.canManageResponsibilities,
     super.key,
   });
 
   /// Controller API Admin.
   final AdminEmployeesController controller;
+  final SiteWorkflowController siteWorkflow;
 
   /// ID nhân viên.
   final String employeeId;
+  final bool canManageResponsibilities;
 
   @override
   State<AdminEmployeeDetailScreen> createState() =>
@@ -150,6 +156,12 @@ class _AdminEmployeeDetailScreenState extends State<AdminEmployeeDetailScreen> {
           AdminStateMessage(message: _error!, onRetry: _load)
         else if (data != null && employee != null) ...[
           _EmployeeHero(employee: employee),
+          const SizedBox(height: 12),
+          AdminEmployeeResponsibilityPanel(
+            controller: widget.siteWorkflow,
+            employeeId: employee.employeeId,
+            canManage: widget.canManageResponsibilities,
+          ),
           const SizedBox(height: 16),
           _EmployeeSummary(data: data),
           const SizedBox(height: 12),
