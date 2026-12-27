@@ -51,6 +51,21 @@ GRANT SELECT, INSERT, UPDATE ON metalift.ai_instruction_executions, metalift.ai_
 GRANT SELECT, INSERT, UPDATE ON metalift.guest_notifications TO metalift_app;
 GRANT SELECT, INSERT, UPDATE ON metalift.sale_analysis_operations, metalift.sale_analysis_outbox TO metalift_app;
 GRANT SELECT, INSERT ON metalift.media_assets TO metalift_app;
+GRANT SELECT, INSERT, UPDATE ON metalift.staff_responsibilities,
+    metalift.staff_responsibility_events, metalift.site_workflows,
+    metalift.site_workflow_assignments, metalift.site_workflow_steps,
+    metalift.site_workflow_forms, metalift.site_workflow_events,
+    metalift.site_workflow_notices, metalift.site_workflow_issues,
+    metalift.site_workflow_deliveries, metalift.site_workflow_evidence,
+    metalift.contract_payment_receipts, metalift.service_maintenance_templates,
+    metalift.site_workflow_tasks TO metalift_app;
+GRANT SELECT ON metalift.site_workflow_legacy_snapshots TO metalift_app;
+GRANT SELECT, INSERT ON metalift.service_schedule_change_history TO metalift_app;
+GRANT UPDATE (total_amount) ON metalift.contracts TO metalift_app;
+GRANT UPDATE (interval_months) ON metalift.service_plans TO metalift_app;
+GRANT UPDATE (template_id, homeowner_name, homeowner_signature_ref,
+              technician_signature_ref, photos, next_scheduled_at)
+    ON metalift.service_records TO metalift_app;
 GRANT SELECT, INSERT, UPDATE ON metalift.sale_notifications TO metalift_app;
 GRANT INSERT ON metalift.contract_creation_requests TO metalift_app;
 GRANT INSERT ON metalift.project_requests, metalift.projects TO metalift_app;

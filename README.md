@@ -56,7 +56,15 @@ Với volume đã khởi tạo, áp dụng migration tiến tới bằng tài kh
     docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20261226_admin_api_audit_and_read_support.sql
     docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20261227_admin_domain_sources.sql
     docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20261228_guest_apis.sql
-    docker compose exec -T postgres sh /docker-entrypoint-initdb.d/005_app_role.sh
+    docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20261229_sale_apis.sql
+    docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20261230_engineer_read_apis.sql
+    docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20261231_admin_lead_intake.sql
+    docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20270101_workflow.sql
+    docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20270102_chat.sql
+    docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20270103_service.sql
+    docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20270104_qt_kt_site_workflow.sql
+    docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20270105_qt_kt_internal_tasks.sql
+    docker compose exec -T postgres sh /docker-entrypoint-initdb.d/014_app_role.sh
 
 Init scripts chỉ chạy khi PostgreSQL tạo volume mới. Với volume hiện hữu, chạy lần lượt các migration theo thứ tự trên bằng tài khoản quản trị; chúng không xóa hoặc reset dữ liệu.
 
