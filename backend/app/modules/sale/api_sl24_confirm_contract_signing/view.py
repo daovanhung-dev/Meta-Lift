@@ -11,6 +11,7 @@ from app.core.database import execute_query, get_db, query_many, query_one
 from app.core.responses import ApiResponse, error_response, success_response
 from app.core.security.authorization import AuthenticatedPrincipal, get_active_sale
 from app.modules.admin.shared import _command_complete
+from app.modules.commercial import ensure_payment_request
 from app.modules.sale.shared import (
     ConfirmSigningRequest,
     _audit_sale,
@@ -66,10 +67,12 @@ def confirm_contract_signing(
             """SELECT sr.id AS record_id, sr.status AS signing_status, sr.contract_id,
                       c.status AS contract_status, c.request_id, c.lead_id, c.sale_id,
                       cr.customer_name, cr.customer_age, cr.national_id,
-                      cr.customer_address, cr.service_name, l.phone
+                      cr.customer_address, cr.service_name, cr.quotation_id,
+                      q.total_amount AS quotation_total_amount, l.phone
                FROM metalift.contract_signing_records sr
                JOIN metalift.contracts c ON c.id = sr.contract_id
                JOIN metalift.contract_creation_requests cr ON cr.id = c.request_id
+               LEFT JOIN metalift.commercial_quotations q ON q.id = cr.quotation_id
                JOIN metalift.leads l ON l.id = c.lead_id
                WHERE sr.id = :record_id AND c.sale_id = :sale_id
                FOR UPDATE OF sr, c""",
@@ -163,12 +166,22 @@ def confirm_contract_signing(
             db,
             """UPDATE metalift.contracts
                SET status = 'SIGNED', customer_id = :customer_id, project_id = :project_id,
+                   commercial_quote_id = :quotation_id,
+                   total_amount = COALESCE(:total_amount,total_amount),
                    updated_at = clock_timestamp() WHERE id = :contract_id""",
             {
                 "customer_id": customer["customerId"],
                 "project_id": project["projectId"],
                 "contract_id": signing["contract_id"],
+                "quotation_id": signing["quotation_id"],
+                "total_amount": signing["quotation_total_amount"],
             },
+        )
+        payment_request = ensure_payment_request(
+            db,
+            signing["contract_id"],
+            "DEPOSIT",
+            actor_id=principal.user_id,
         )
         execute_query(
             db,
@@ -207,6 +220,7 @@ def confirm_contract_signing(
                 "photos": photos,
             },
             "projectId": project["projectId"],
+            "paymentRequest": payment_request,
         }
         if key is None:
             raise RuntimeError("Thiếu idempotency key sau validation.")

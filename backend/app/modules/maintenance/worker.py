@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.core.database import build_engine, build_session_factory, execute_query, query_one
+from app.modules.commercial_worker import process_commercial_documents
 from app.modules.notifications.push_delivery import process_push_outbox
 
 
@@ -430,6 +431,7 @@ def main() -> None:
                 instructions(db)
                 process(db, settings)
                 process_push_outbox(db, settings)
+                process_commercial_documents(db, settings)
         except Exception as exc:
             logging.error("Lỗi xử lý nền (%s)", type(exc).__name__)
         time.sleep(10)

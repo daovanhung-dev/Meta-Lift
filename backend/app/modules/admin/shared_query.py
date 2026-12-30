@@ -44,6 +44,10 @@ SQL_005 = """
 
 SQL_008 = """
         SELECT c.id AS "requestId", c.lead_id AS "leadId",
+            c.quotation_id AS "quotationId",
+            jsonb_build_object('id', q.id, 'version', q.version, 'status', q.status,
+                'totalAmount', q.total_amount, 'vatAmount', q.vat_amount,
+                'discountAmount', q.discount_amount, 'validUntil', q.valid_until) AS quotation,
             jsonb_build_object('saleId', c.sale_id, 'displayName', a.display_name) AS sale,
             c.customer_name AS "customerName",
             concat('********', right(c.national_id, 4)) AS "nationalIdMasked",
@@ -56,6 +60,7 @@ SQL_008 = """
                 'decidedBy', c.decided_by, 'decidedAt', c.decided_at) AS decision
         FROM metalift.contract_creation_requests c
         JOIN metalift.user_accounts a ON a.id = c.sale_id
+        LEFT JOIN metalift.commercial_quotations q ON q.id = c.quotation_id
         WHERE c.id = :request_id
         """
 

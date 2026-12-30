@@ -10,6 +10,7 @@ from app.core.database import execute_query, get_db, query_one
 from app.core.responses import ApiResponse, error_response, success_response
 from app.core.security.authorization import AuthenticatedPrincipal, get_active_sale
 from app.modules.admin.shared import _command_complete
+from app.modules.commercial import _queue_document, _quotation_snapshot
 from app.modules.sale.shared import (
     SigningScheduleRequest,
     _audit_sale,
@@ -40,7 +41,9 @@ def schedule_contract_signing(
     try:
         contract_request = query_one(
             db,
-            """SELECT id, lead_id, sale_id, status FROM metalift.contract_creation_requests
+            """SELECT id, lead_id, sale_id, quotation_id,status,
+                      customer_name,customer_address,service_name
+               FROM metalift.contract_creation_requests
                WHERE id = :request_id AND sale_id = :sale_id FOR UPDATE""",
             {"request_id": request_id, "sale_id": principal.user_id},
         )
@@ -57,14 +60,16 @@ def schedule_contract_signing(
             )
         contract = query_one(
             db,
-            """INSERT INTO metalift.contracts (request_id, lead_id, sale_id, status)
-               VALUES (:request_id, :lead_id, :sale_id, 'PENDING_SIGNATURE')
+            """INSERT INTO metalift.contracts
+               (request_id,lead_id,sale_id,commercial_quote_id,status)
+               VALUES (:request_id,:lead_id,:sale_id,:quotation,'PENDING_SIGNATURE')
                ON CONFLICT (request_id) DO NOTHING
                RETURNING id""",
             {
                 "request_id": request_id,
                 "lead_id": contract_request["lead_id"],
                 "sale_id": principal.user_id,
+                "quotation": contract_request["quotation_id"],
             },
         )
         if contract is None:
@@ -92,6 +97,28 @@ def schedule_contract_signing(
         )
         if signing is None or key is None:
             raise RuntimeError("Không tạo được lịch ký.")
+        quotation_snapshot = (
+            _quotation_snapshot(db, contract_request["quotation_id"])
+            if contract_request["quotation_id"] is not None
+            else {}
+        )
+        contract_snapshot = {
+            **quotation_snapshot,
+            "documentNumber": f"HD-{str(contract['id'])[:8].upper()}",
+            "customerName": contract_request["customer_name"],
+            "customerAddress": contract_request["customer_address"],
+            "serviceName": contract_request["service_name"],
+            "contractId": str(contract["id"]),
+            "draftNotice": "DỰ THẢO HỢP ĐỒNG — KIỂM TRA TRƯỚC KHI KÝ",
+        }
+        document = _queue_document(
+            db,
+            document_type="CONTRACT",
+            parent_type="CONTRACT",
+            parent_id=contract["id"],
+            actor_id=principal.user_id,
+            snapshot=contract_snapshot,
+        )
         result = {
             **signing,
             "requestId": request_id,
@@ -101,6 +128,8 @@ def schedule_contract_signing(
             "confirmedAt": None,
             "status": "SCHEDULED",
             "photos": [],
+            "contractId": contract["id"],
+            "document": document,
         }
         _audit_sale(db, principal.user_id, "CONTRACT_SIGNING_SCHEDULED", "CONTRACT", contract["id"])
         _command_complete(

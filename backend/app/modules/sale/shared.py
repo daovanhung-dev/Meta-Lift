@@ -145,6 +145,7 @@ class CreateContractRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     lead_id: UUID = Field(alias="leadId")
+    quotation_id: UUID | None = Field(default=None, alias="quotationId")
     customer: ContractCustomerInput
 
 

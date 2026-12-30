@@ -16,6 +16,12 @@ from app.core.security.authorization import (
     get_active_admin,
     get_active_media_user,
 )
+from app.modules.commercial import (
+    create_payment_receipt_document,
+    ensure_payment_request,
+    issue_payment_request,
+    settle_payment_requests,
+)
 
 router = APIRouter(tags=["qt-kt-workflow"])
 DB = Annotated[Session, Depends(get_db)]
@@ -947,6 +953,25 @@ def create_workflow_task(
         assignee = workflow["saleId"]
         if assignee is None:
             raise HTTPException(status_code=409, detail="Công trình chưa có KD phụ trách.")
+        if workflow["contractId"] is None:
+            raise HTTPException(status_code=409, detail="Công trình chưa có hợp đồng đã ký.")
+        if payload.installment is None:
+            raise HTTPException(status_code=422, detail="Đề nghị thanh toán cần có đợt thu.")
+        payment_request = ensure_payment_request(
+            db,
+            workflow["contractId"],
+            payload.installment,
+            site_id=site_id,
+            actor_id=principal.user_id,
+        )
+        if payment_request is None:
+            raise HTTPException(
+                status_code=409,
+                detail="Không còn số tiền phải đề nghị ở mốc thanh toán này.",
+            )
+        if payment_request["status"] == "DRAFT":
+            payment_request = issue_payment_request(db, payment_request["id"], principal.user_id)
+        payment_request_id = payment_request["id"]
         instructions = payload.instructions.strip()
     else:
         if not global_admin:
@@ -973,6 +998,7 @@ def create_workflow_task(
             )
         assignee = principal.user_id
         instructions = payload.instructions.strip()
+        payment_request_id = None
     duplicate = query_one(
         db,
         """SELECT id FROM metalift.site_workflow_tasks
@@ -992,11 +1018,12 @@ def create_workflow_task(
     task = query_one(
         db,
         """INSERT INTO metalift.site_workflow_tasks
-           (site_id,task_type,step_number,installment,assigned_to,created_by,instructions)
-           VALUES (:site,:type,:step,:installment,:assignee,:actor,:instructions)
+           (site_id,task_type,step_number,installment,assigned_to,created_by,instructions,
+            payment_request_id)
+           VALUES (:site,:type,:step,:installment,:assignee,:actor,:instructions,:payment_request)
            RETURNING id,task_type AS "taskType",step_number AS "stepNumber",installment,
                      assigned_to AS "assignedTo",created_by AS "createdBy",instructions,
-                     status,created_at AS "createdAt" """,
+                     status,created_at AS "createdAt",payment_request_id AS "paymentRequestId" """,
         {
             "site": site_id,
             "type": payload.taskType,
@@ -1005,6 +1032,7 @@ def create_workflow_task(
             "assignee": assignee,
             "actor": principal.user_id,
             "instructions": instructions,
+            "payment_request": payment_request_id,
         },
     )
     if task is None:
@@ -1036,7 +1064,7 @@ def mark_workflow_task_sent(
     global_admin = principal.role == "ADMIN" and principal.admin_scope == "GLOBAL"
     task = query_one(
         db,
-        """SELECT id,task_type,step_number,installment,assigned_to,status
+        """SELECT id,task_type,step_number,installment,assigned_to,status,payment_request_id
            FROM metalift.site_workflow_tasks
            WHERE id=:task AND site_id=:site FOR UPDATE""",
         {"task": task_id, "site": site_id},
@@ -1084,6 +1112,23 @@ def mark_workflow_task_sent(
     )
     if updated is None:
         raise HTTPException(status_code=409, detail="Giao việc vừa được cập nhật.")
+    if task["payment_request_id"] is not None:
+        payment_request = query_one(
+            db,
+            """UPDATE metalift.commercial_payment_requests
+               SET status='SENT',sent_by=:actor,sent_at=:sent,evidence_refs=CAST(:evidence AS jsonb)
+               WHERE id=:id AND status='ISSUED'
+               RETURNING id,status,sent_at AS "sentAt""",
+            {
+                "id": task["payment_request_id"],
+                "actor": principal.user_id,
+                "sent": sent_at,
+                "evidence": json.dumps(payload.evidenceRefs),
+            },
+        )
+        if payment_request is None:
+            raise HTTPException(status_code=409, detail="Đề nghị thanh toán vừa được cập nhật.")
+        updated["paymentRequest"] = payment_request
     _record_event(
         db,
         site_id,
@@ -1466,6 +1511,20 @@ def save_workflow_form(
         entity_id=result["formId"],
         details={"formCode": form_code, "status": status, "sequenceNumber": payload.sequenceNumber},
     )
+    if (
+        form_code == "BM-09"
+        and payload.submit
+        and payload.payload.get("inspectionPassed") is True
+        and payload.payload.get("customerHandoverComplete") is True
+        and workflow["contractId"] is not None
+    ):
+        ensure_payment_request(
+            db,
+            workflow["contractId"],
+            "HANDOVER",
+            site_id=site_id,
+            actor_id=principal.user_id,
+        )
     db.commit()
     return success_response(data=result, settings=request.app.state.settings)
 
@@ -1493,7 +1552,7 @@ def decide_workflow_form(
     request: Request,
     sequence_number: int = 1,
 ) -> ApiResponse:
-    _load_workflow(db, site_id, principal, lock=True)
+    workflow = _load_workflow(db, site_id, principal, lock=True)
     _require_responsibility(db, principal.user_id, "TECHNICAL_MANAGER")
     if payload.decision == "REQUEST_CHANGES" and not (payload.reason or "").strip():
         raise HTTPException(status_code=422, detail="Cần nêu lý do yêu cầu sửa.")
@@ -1533,6 +1592,28 @@ def decide_workflow_form(
                production_approved_by=:actor,updated_at=clock_timestamp() WHERE site_id=:site""",
             {"site": site_id, "actor": principal.user_id},
         )
+        if workflow["contractId"] is not None:
+            ensure_payment_request(
+                db,
+                workflow["contractId"],
+                "PRODUCTION",
+                site_id=site_id,
+                actor_id=principal.user_id,
+            )
+    if form_code == "BM-09" and payload.decision == "APPROVE" and workflow["contractId"]:
+        form = _form(db, site_id, "BM-09")
+        form_payload = form["payload"] if form else {}
+        if (
+            form_payload.get("inspectionPassed") is True
+            and form_payload.get("customerHandoverComplete") is True
+        ):
+            ensure_payment_request(
+                db,
+                workflow["contractId"],
+                "HANDOVER",
+                site_id=site_id,
+                actor_id=principal.user_id,
+            )
     db.commit()
     return success_response(
         data={"formId": result["id"], "status": status}, settings=request.app.state.settings
@@ -2453,6 +2534,14 @@ def complete_site_workflow_step(
            updated_at=clock_timestamp() WHERE site_id=:site""",
         {"site": site_id, "next": min(next_step, 16)},
     )
+    if next_step == 9 and workflow["contractId"] is not None:
+        ensure_payment_request(
+            db,
+            workflow["contractId"],
+            "DELIVERY",
+            site_id=site_id,
+            actor_id=principal.user_id,
+        )
     if step_number == 3:
         execute_query(
             db,
@@ -2601,9 +2690,19 @@ def set_contract_amount(
            updated_at=clock_timestamp() WHERE id=:id""",
         {"id": contract_id, "amount": payload.totalAmount},
     )
+    payment_request = ensure_payment_request(
+        db,
+        contract_id,
+        "DEPOSIT",
+        actor_id=principal.user_id,
+    )
     db.commit()
     return success_response(
-        data={"contractId": contract_id, "totalAmount": payload.totalAmount},
+        data={
+            "contractId": contract_id,
+            "totalAmount": payload.totalAmount,
+            "paymentRequest": payment_request,
+        },
         settings=request.app.state.settings,
     )
 
@@ -2824,6 +2923,9 @@ def confirm_payment(
     )
     if receipt is None:
         raise HTTPException(status_code=409, detail="Khoản thu vừa được xác nhận ở phiên khác.")
+    confirmation_document = create_payment_receipt_document(db, receipt_id, principal.user_id)
+    receipt["confirmationDocument"] = confirmation_document
+    settle_payment_requests(db, contract_id)
     if contract and contract["project_id"]:
         sites = query_many(
             db,

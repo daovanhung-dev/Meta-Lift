@@ -44,6 +44,29 @@ def create_contract_request(
         if lead is None:
             db.rollback()
             return error_response(status_code=404, settings=settings)
+        if payload.quotation_id is not None:
+            quotation = query_one(
+                db,
+                """SELECT id FROM metalift.commercial_quotations
+                   WHERE id=:id AND lead_id=:lead AND sale_id=:sale
+                     AND status='ACCEPTED' AND valid_until>=CURRENT_DATE
+                   FOR UPDATE""",
+                {
+                    "id": payload.quotation_id,
+                    "lead": payload.lead_id,
+                    "sale": principal.user_id,
+                },
+            )
+            if quotation is None:
+                db.rollback()
+                return error_response(
+                    status_code=409,
+                    business_code=settings.constants.resource_state_conflict,
+                    message=(
+                        "Chỉ báo giá đã được khách chấp thuận và còn hạn mới tạo hợp đồng được."
+                    ),
+                    settings=settings,
+                )
         existing = query_one(
             db,
             """SELECT id FROM metalift.contract_creation_requests
@@ -62,9 +85,10 @@ def create_contract_request(
         created = query_one(
             db,
             """INSERT INTO metalift.contract_creation_requests
-               (lead_id, sale_id, customer_name, customer_age, national_id,
+               (lead_id, sale_id, quotation_id, customer_name, customer_age, national_id,
                 customer_address, service_name)
-               VALUES (:lead_id, :sale_id, :customer_name, :customer_age, :national_id,
+               VALUES (:lead_id, :sale_id, :quotation_id, :customer_name,
+                       :customer_age, :national_id,
                        :customer_address, :service_name)
                RETURNING id AS "requestId", lead_id AS "leadId",
                          customer_name AS "customerName",
@@ -74,6 +98,7 @@ def create_contract_request(
             {
                 "lead_id": payload.lead_id,
                 "sale_id": principal.user_id,
+                "quotation_id": payload.quotation_id,
                 "customer_name": customer.full_name,
                 "customer_age": customer.age,
                 "national_id": customer.national_id,

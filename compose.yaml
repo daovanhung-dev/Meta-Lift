@@ -28,6 +28,8 @@ services:
       - ./infra/migrations/20270105_qt_kt_internal_tasks.sql:/docker-entrypoint-initdb.d/013_qt_kt_internal_tasks.sql:ro
       - ./infra/001_app_role.sh:/docker-entrypoint-initdb.d/014_app_role.sh:ro
       - ./infra/migrations/20270106_push_app_permissions.sql:/docker-entrypoint-initdb.d/015_push_app_permissions.sql:ro
+      - ./infra/migrations/20270107_commercial_automation.sql:/docker-entrypoint-initdb.d/016_commercial_automation.sql:ro
+      - ./infra/migrations/20270108_commercial_worker_recovery.sql:/docker-entrypoint-initdb.d/017_commercial_worker_recovery.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U metalift_owner -d metalift"]
       interval: 5s

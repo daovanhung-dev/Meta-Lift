@@ -78,6 +78,7 @@ from app.modules.auth.api_au03_push_devices.view import router as push_devices_r
 from app.modules.auth.first_login import router as first_login_router
 from app.modules.auth.web_session import router as web_auth_router
 from app.modules.chat import router as chat_router
+from app.modules.commercial import router as commercial_router
 from app.modules.engineer.api_en01_get_engineer_session.view import get_engineer_session
 from app.modules.engineer.api_en02_get_engineer_overview.view import get_engineer_overview
 from app.modules.engineer.api_en03_list_engineer_projects.view import list_engineer_projects
@@ -122,6 +123,7 @@ router.include_router(owner_router)
 router.include_router(chat_router)
 router.include_router(service_router)
 router.include_router(qt_kt_workflow_router)
+router.include_router(commercial_router)
 
 
 # Tiếp nhận yêu cầu đăng nhập công khai và chuyển cho View xác thực.

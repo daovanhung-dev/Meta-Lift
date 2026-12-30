@@ -2,6 +2,10 @@ FROM ghcr.io/astral-sh/uv:0.12.5 AS uvbin
 
 FROM python:3.13-slim
 
+RUN apt-get update \
+    && apt-get install --no-install-recommends -y fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     UV_COMPILE_BYTECODE=1 \
