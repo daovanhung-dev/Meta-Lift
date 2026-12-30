@@ -1,0 +1,10 @@
+
+metalift.site_workflows=metalift.site_workflows
+metalift.site_workflow_steps=metalift.site_workflow_steps
+metalift.site_workflow_tasks=metalift.site_workflow_tasks
+metalift.service_maintenance_templates=metalift.service_maintenance_templates
+metalift.push_devices=metalift.push_devices
+metalift.push_delivery_outbox=metalift.push_delivery_outbox
+active_admin_count=1
+synthetic_qa_admin_count=0
+app_role_privileges=(True, True, True)

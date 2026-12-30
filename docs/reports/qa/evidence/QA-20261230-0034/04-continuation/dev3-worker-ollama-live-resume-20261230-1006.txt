@@ -1,0 +1,2 @@
+
+model=qwen2.5:1.5b result_type=dict result_status=READY

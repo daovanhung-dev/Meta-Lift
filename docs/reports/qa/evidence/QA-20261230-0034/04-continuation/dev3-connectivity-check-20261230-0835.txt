@@ -1,0 +1,14 @@
+Dev3 public/Tailscale/POCO C40 read-only recheck
+Captured: 2026-12-30T08:35:13+07:00
+DNS A: 113.22.23.0
+Tailscale SSH 100.86.86.86:22: unavailable (TimeoutError)
+Public SSH 113.22.23.0:22: unavailable (TimeoutError)
+Public HTTP 113.22.23.0:80: unavailable (ConnectionRefusedError)
+Public HTTPS 113.22.23.0:443: unavailable (ConnectionRefusedError)
+Public alternate SSH 113.22.23.0:2222: unavailable (ConnectionRefusedError)
+Public readiness: unavailable (URLError)
+Tailscale backend: Running
+dev3server: Online=False Active=True LastSeen=2026-12-29T20:49:26.1Z
+POCO C40 Wi-Fi: NetworkAgentInfo{ ni{[type: WIFI[], state: CONNECTED/CONNECTED, reason: (unspecified), extra: , failover: false, available: true, roaming: false]}  network{110}  nethandle{475852099597}  lp{{InterfaceName: wlan0 LinkAddresses: [ 192.168.11.145/24,fe80::cded:fad0:e17a:eba5/64,fdde:13f2:b75a:0:9814:6143:898b:2a48/64,fdde:13f2:b75a:0:40a9:1ef0:53f4:6af5/64 ] DnsAddresses: [ /fdde:13f2:b75a::1,/192.168.11.1 ] Domains: lan MTU: 0 ServerAddress: /192.168.11.1 TcpBufferSizes: 524288,1048576,8808040,262144,524288,6710886 Routes: [ fe80::/64 -> :: wlan0 mtu 0,fdde:13f2:b75a::/48 -> fe80::6af0:bcff:fec1:6a0d wlan0 mtu 0,fdde:13f2:b75a::/64 -> :: wlan0 mtu 0,192.168.11.0/24 -> 0.0.0.0 wlan0 mtu 0,0.0.0.0/0 -> 192.168.11.1 wlan0 mtu 0 ]}}  nc{[ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED LinkUpBandwidth>=47025Kbps LinkDnBandwidth>=49500Kbps SignalStrength: -61 OwnerUid: 1000 SSID: "Free" RequestorUid: -1 RequestorPackageName: null]}  Score{60}  everValidated{true}  lastValidated{true}  created{true} lingering{false} explicitlySelected{false} acceptUnvalidated{false} everCaptivePortalDetected{false} lastCaptivePortalDetected{false} partialConnectivity{false} acceptPartialConnectivity{true} clat{mBaseIface: null, mIface: null, mState: IDLE} }
+QA app process: 24153
+No SSH credentials supplied; no server mutation attempted.

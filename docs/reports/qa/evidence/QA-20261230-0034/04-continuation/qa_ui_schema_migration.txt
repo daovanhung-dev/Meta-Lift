@@ -1,0 +1,4 @@
+Target: isolated Compose project metalift-bd-qa; database metalift; local QA only.
+Before site_workflow_tasks=metalift.site_workflow_tasks
+Migration already present; no schema mutation performed.
+After task_table=metalift.site_workflow_tasks,app_grants=3

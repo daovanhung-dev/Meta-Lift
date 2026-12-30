@@ -1,0 +1,8 @@
+Run QA-20261230-0034
+Observed: 2026-12-30 03:40-03:42 +0700
+
+On the real POCO C40, Admin opened the unread notification filter. The UI showed 3 unread items (C13). The selected AI notification linked to synthetic Sale account qa1801sa, verified by a read-only Dev3 query before opening it.
+
+Admin tapped the item. The updated app opened the linked Admin AI request screen (C14). Read-only Dev3 verification then showed request prefix ce9d488d as READ and the Admin unread count changed from 3 to 2. Returning to the inbox showed 2 unread (C15).
+
+No instruction was sent and no request state was changed. This verifies N07 mark-one-read behavior and the corrected AI notification route.

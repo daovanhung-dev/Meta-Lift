@@ -1,0 +1,19 @@
+Run QA-20261230-0034
+Observed: 2026-12-30 03:44 +0700
+
+Device: POCO C40 (220333QPG), Android 11, ADB serial 12b304f9.
+Network: Wi-Fi default network CONNECTED and VALIDATED; `everValidated=true`, `lastValidated=true`.
+Package: com.metalift.metalift_mobile.qa, version 1.0.2, versionCode 3.
+Installed base.apk SHA-256: 1305b4b78b95695015232d49c42c9b534190ccec4a7ae06aa920e51cd68c2f41
+Local QA APK SHA-256: 1305b4b78b95695015232d49c42c9b534190ccec4a7ae06aa920e51cd68c2f41
+Local and installed APK hashes match: True
+Updated with adb install -r; the app was not uninstalled and app data was not cleared. `run-as` confirms the app-private `metalift_test.db` remains present.
+The app was observed in foreground and controllable at continuation; after Admin logout and relaunch it remained on the login screen.
+Screenshots: M38_app_relaunch_no_data_clear.png; M40_admin_login_result.png; M41_admin_remember_login_relaunch.png; ../04-continuation/C01_app_live_resume.png; ../04-continuation/C19_admin_logged_out_after_relaunch.png.
+
+Continuation: 2026-12-30 04:32-04:36 +0700
+The latest debug QA APK was built with `METALIFT_QA_API_BASE_URL=https://metalift.s2w.click` and updated in place with `adb install -r`.
+Latest local and installed base.apk SHA-256: 7b750e6e393cc6bb92142f79aa6730883c9e8e9ef56fd4fd3d82f18739fd4cfb (match).
+Version remains 1.0.2/code 3. `run-as` confirmed `databases/metalift_test.db` remains present at 16,384 bytes; no uninstall or data clear occurred.
+App process was running at PID 13615 and the login screen was rendered on the physical device.
+Screenshots: ../04-continuation/C30_qa_endpoint_after_wait.png; ../04-continuation/C32_login_fields_filled.png; ../04-continuation/C33_login_network_failure_after_fix.png; ../04-continuation/C36_login_retry_result.png.

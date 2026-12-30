@@ -31,8 +31,10 @@ import 'package:metalift_mobile/services/metalift_backend/get_admin_templates_ap
 import 'package:metalift_mobile/services/metalift_backend/get_admin_visit_feedback_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_maintenance_technicians_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_media_access_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/patch_admin_employee_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_ai_instruction_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_assignment_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_admin_create_employee_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_notification_read_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_site_maintenance_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/role_workflow_api.dart';
@@ -129,6 +131,14 @@ class AdminModule {
            setting: setting,
          ),
          mediaAccessApi: GetMediaAccessApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         createEmployeeApi: PostAdminCreateEmployeeApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         updateEmployeeApi: PatchAdminEmployeeApi(
            serviceApi: serviceApi,
            setting: setting,
          ),

@@ -1,0 +1,26 @@
+Run QA-20261230-0034
+Observed: 2026-12-30 04:32-04:36 +0700
+
+Device: POCO C40 (220333QPG), Android 11, ADB serial 12b304f9. Android Wi-Fi remained CONNECTED/VALIDATED and the app process was running.
+
+Build and install:
+- `flutter build apk --debug --dart-define=METALIFT_QA_API_BASE_URL=https://metalift.s2w.click` completed successfully.
+- Package `com.metalift.metalift_mobile.qa`, version 1.0.2, versionCode 3.
+- Local and installed base.apk SHA-256 both equal `7b750e6e393cc6bb92142f79aa6730883c9e8e9ef56fd4fd3d82f18739fd4cfb`.
+- Installed with `adb install -r`; no uninstall or data clear. `run-as` confirmed `databases/metalift_test.db` still exists (16,384 bytes).
+- The APK was relaunched. The login UI rendered after cold-start initialization; its QA endpoint was supplied by the guarded build define.
+
+Root cause and fix:
+- Before the fix, `LoginController` passed null response data from a transport-level `DioException` into the API-envelope parser. That path displayed the same fallback as invalid credentials.
+- No-response errors now display `Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.`. A response with an API message still displays that server message. Added controller regression cases for connection failure and HTTP 401; added an Admin contract approval-confirmation regression.
+- The first debug build omitted the required QA define and was correctly blocked at startup by `Setting.resolveEnvironmentForBuild`. The QA build was repeated with the required Dev3 URL; `mobile/README.md` now documents the required command.
+
+Physical retry:
+- Public Dev3 readiness returned HTTP 000 and Tailscale marked dev3server offline at the time of the login attempt.
+- Entered the Admin QA identifier and user-provided test credential through the device UI, then submitted. The app stopped loading, displayed the connection-specific error, kept the form values and left the retry button available.
+- Repeated the submit while Dev3 remained unreachable; the app returned the same connection-specific error and remained responsive.
+- No successful authentication or server-backed action was possible during this outage; the credential is not recorded here.
+
+Regression:
+- `flutter analyze`: no issues.
+- `flutter test`: 62 tests passed.

@@ -1,0 +1,6 @@
+timestamp=2026-12-30T09:17:43+07:00
+test=R04 empty login after bootstrap APK
+steps=Return from Guest to login; submit with both fields empty; dismiss keyboard.
+result=PASS: both required-field messages remained after keyboard dismissal; app stayed on login
+6ed078526222546e65bc4f156847c3d6318a6992072822894b7ff08e902f5026  docs/reports/qa/evidence/QA-20261230-0034/04-continuation/C97_login_empty_validation_final.png
+0580d044adbc74312d92d35740aa1985b0676640226788dda42d944511e5ecc8  docs/reports/qa/evidence/QA-20261230-0034/04-continuation/C98_login_required_errors_keyboard_dismissed_final.png

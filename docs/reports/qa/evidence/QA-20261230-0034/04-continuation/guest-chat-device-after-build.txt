@@ -1,0 +1,4 @@
+Build package: com.metalift.metalift_mobile.qa 1.0.2+3.
+The first explicit component start using package/.MainActivity returned Android Error type 3 because the QA package suffix is not part of the Activity class name.
+Launcher start with adb shell monkey -p com.metalift.metalift_mobile.qa -c android.intent.category.LAUNCHER 1 succeeded; C46 captures the rendered Login screen.
+Final artifact/install and preserved database checks are in guest-chat-device-verification.txt.

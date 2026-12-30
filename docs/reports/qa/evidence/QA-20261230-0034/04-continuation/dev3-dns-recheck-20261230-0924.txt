@@ -1,0 +1,38 @@
+timestamp=2026-12-30T09:31:03+07:00
+
+Local resolver
+113.22.23.0     STREAM metalift.s2w.click
+113.22.23.0     DGRAM  
+113.22.23.0     RAW    
+dig unavailable
+
+Google DoH
+{
+  "Status": 0,
+  "Answer": [
+    {
+      "name": "metalift.s2w.click.",
+      "type": 1,
+      "TTL": 3600,
+      "data": "113.22.23.0"
+    }
+  ],
+  "Authority": null
+}
+
+Cloudflare DoH
+{
+  "Status": 0,
+  "Answer": [
+    {
+      "name": "metalift.s2w.click",
+      "type": 1,
+      "TTL": 3600,
+      "data": "113.22.23.0"
+    }
+  ],
+  "Authority": null
+}
+
+Resolver tools
+dnspython=False

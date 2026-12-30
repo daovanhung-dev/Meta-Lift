@@ -1,0 +1,57 @@
+
+dev3server
+HOST_UTC=2026-12-30T03:06:40Z
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp2s0           UP             192.168.1.33/24 metric 100 fe80::7a45:c4ff:fe3d:f265/64 
+tailscale0       UNKNOWN        100.86.86.86/32 fd7a:115c:a1e0::f74a:3c78/128 fe80::8c40:b136:3b38:e48a/64 
+docker0          DOWN           172.17.0.1/16 
+br-9d2db70667a9  UP             172.19.0.1/16 fe80::f403:97ff:fe9a:18ef/64 
+br-d7e78cd330e2  UP             172.18.0.1/16 fe80::e071:27ff:fe9d:1d9d/64 
+br-e53a4de2dcfe  UP             172.20.0.1/16 fe80::f0ec:67ff:fe86:561c/64 
+veth4d07879@if2  UP             fe80::9080:32ff:feed:6d6d/64 
+veth139873f@if2  UP             fe80::1c48:53ff:fe61:5600/64 
+veth75b78e9@if2  UP             fe80::74b8:9dff:fe1e:6106/64 
+vethff48200@if2  UP             fe80::bcf4:15ff:fe5c:d2e/64 
+vethccc41fe@if2  UP             fe80::bc60:bdff:fe78:95f5/64 
+vethbd8af2c@if2  UP             fe80::f042:13ff:fefd:e54b/64 
+vethf33861b@if2  UP             fe80::ac70:fbff:fe5d:fb97/64 
+vethc34e7cd@if2  UP             fe80::ccdc:bbff:fedb:3b1e/64 
+veth18cafda@if2  UP             fe80::c8bc:14ff:fec7:b081/64 
+1.1.1.1 via 192.168.1.1 dev enp2s0 src 192.168.1.33 uid 0 
+    cache 
+UFW
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), deny (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp on tailscale0       ALLOW IN    Anywhere                   # tailscale ssh
+8080/tcp on tailscale0     ALLOW IN    Anywhere                   # private work web
+8081/tcp on tailscale0     ALLOW IN    Anywhere                   # private study web
+22/tcp                     ALLOW IN    Anywhere                  
+80,443/tcp (Nginx Full)    ALLOW IN    Anywhere                  
+172.18.0.1 11434/tcp       ALLOW IN    172.18.0.0/16              # Study AI Ollama
+172.18.0.1 11434/tcp       ALLOW IN    172.20.0.0/16              # Meta Lift Ollama
+22/tcp (v6) on tailscale0  ALLOW IN    Anywhere (v6)              # tailscale ssh
+8080/tcp (v6) on tailscale0 ALLOW IN    Anywhere (v6)              # private work web
+8081/tcp (v6) on tailscale0 ALLOW IN    Anywhere (v6)              # private study web
+22/tcp (v6)                ALLOW IN    Anywhere (v6)             
+80,443/tcp (Nginx Full (v6)) ALLOW IN    Anywhere (v6)             
+
+INPUT_FILTER
+-P INPUT DROP
+-A INPUT -j ts-input
+-A INPUT -j ufw-before-logging-input
+-A INPUT -j ufw-before-input
+-A INPUT -j ufw-after-input
+-A INPUT -j ufw-after-logging-input
+-A INPUT -j ufw-reject-input
+-A INPUT -j ufw-track-input
+LOOPBACK_NGINX
+curl: (3) URL rejected: Bad hostname
+HTTP{"success":true,"businessCode":"ML-COM-000","message":"Ứng dụng sẵn sàng phục vụ.","data":{"status":"ready"},"meta":{},"traceId":"66963082-4e30-4e34-bc10-8630329f14dc","errors":[]}HTTPAPI_LOOPBACK
+{"success":true,"businessCode":"ML-COM-000","message":"Ứng dụng sẵn sàng phục vụ.","data":{"status":"ready"},"meta":{},"traceId":"f1d51cd7-1a41-4ea2-940a-1bb9441b8271","errors":[]}
+PUBLIC_EGRESS
+1.55.184.240

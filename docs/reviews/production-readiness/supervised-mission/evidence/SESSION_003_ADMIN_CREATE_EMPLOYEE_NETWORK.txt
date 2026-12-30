@@ -1,0 +1,7 @@
+17716. [GET] http://127.0.0.1:5174/api/v1/admin/employees?page=1&pageSize=100 => [200] OK
+17719. [POST] http://127.0.0.1:5174/api/v1/admin/employees => [201] Created
+17720. [GET] http://127.0.0.1:5174/api/v1/admin/employees?page=1&pageSize=100 => [200] OK
+17723. [POST] http://127.0.0.1:5174/api/v1/admin/employees => [201] Created
+17724. [GET] http://127.0.0.1:5174/api/v1/admin/employees?page=1&pageSize=100 => [200] OK
+
+Note: 1 static request not shown, run with "static" option to see it.

@@ -1,0 +1,30 @@
+Meta Lift Dev3 connectivity check
+2026-12-30 09:19:05 +0700
+
+DNS
+113.22.23.0     STREAM metalift.s2w.click
+113.22.23.0     DGRAM  
+113.22.23.0     RAW    
+
+Tailscale peer
+Running
+dev3server	false	true	2026-12-29T20:49:26.1Z
+
+Tailscale SSH TCP 22
+rc=124
+
+Public endpoints
+113.22.23.0:80 rc=1
+113.22.23.0:443 rc=1
+113.22.23.0:2222 rc=1
+
+Health live and ready
+curl: (7) Failed to connect to metalift.s2w.click port 443 after 12 ms: Could not connect to server
+/health/live http=000 connect=0.000000
+curl: (7) Failed to connect to metalift.s2w.click port 443 after 12 ms: Could not connect to server
+/health/ready http=000 connect=0.000000
+
+POCO C40
+Active default network: 110
+    mResumedActivity: ActivityRecord{2beaf23 u0 com.metalift.metalift_mobile.qa/com.metalift.metalift_mobile.MainActivity t57}
+    versionCode=3 minSdk=24 targetSdk=36

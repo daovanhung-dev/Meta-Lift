@@ -1,0 +1,21 @@
+timestamp=2026-12-30T09:12:20+07:00
+serial=12b304f9
+package=com.metalift.metalift_mobile.qa
+version_code_before=3
+database_sha256_before=32317ada8710da69eff48b6e01388e071ae544a566b254c955da0cf87cd8bc92
+apk_sha256=e6c5f0327dd1977099a6623f3c1461f92bfffa34dea9e557588dcf25f67292bb
+Performing Streamed Install
+Success
+    versionCode=3 minSdk=24 targetSdk=36
+database_sha256_after_install=32317ada8710da69eff48b6e01388e071ae544a566b254c955da0cf87cd8bc92
+    mResumedActivity: ActivityRecord{4afd22f u0 com.metalift.metalift_mobile.qa/com.metalift.metalift_mobile.MainActivity t56}
+    versionCode=3 minSdk=24 targetSdk=36
+database_sha256_after_launch=32317ada8710da69eff48b6e01388e071ae544a566b254c955da0cf87cd8bc92
+216a408339eb627e91b344266dd18e32a690aa9f8be69a6766396c4ebc498f75  docs/reports/qa/evidence/QA-20261230-0034/04-continuation/C82_bootstrap_native_splash_final.png
+61daa6b862bada29aa492c2d76225463cfb059553060f898793f48aa8a18e3be  docs/reports/qa/evidence/QA-20261230-0034/04-continuation/C83_bootstrap_splash_after_wait_final.png
+ed7a50d543d672758fe0c5d78f8e666bc96e9818fe1393e760d0ea294effcf34  docs/reports/qa/evidence/QA-20261230-0034/04-continuation/C84_login_after_bootstrap_final.png
+testcase=Startup app bootstrap
+steps=Force-stop QA app; launch from Android launcher; capture native splash at early intervals and completed login screen.
+result=App process remained resumed; final login screen captured; database checksum compared before and after install and launch.
+installed_base_apk_sha256=e6c5f0327dd1977099a6623f3c1461f92bfffa34dea9e557588dcf25f67292bb
+local_installed_apk_sha_match=yes

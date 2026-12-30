@@ -1,0 +1,12 @@
+
+HOST=dev3server
+HOST_UTC=2026-12-30T03:24:47Z
+active
+active
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/mapper/ubuntu--vg-ubuntu--lv   54G   29G   22G  57% /
+NAME                  IMAGE                                                                     COMMAND                  SERVICE    CREATED       STATUS                    PORTS
+metalift-postgres-1   postgres:17                                                               "docker-entrypoint.s…"   postgres   9 hours ago   Up 33 minutes (healthy)   127.0.0.1:5433->5432/tcp
+metalift-server-1     sha256:ca951948cb656ecb5d4d417fd1ce800baff52ce91fcba81b91c5cb44529549b9   "uvicorn app.main:ap…"   server     9 hours ago   Up 33 minutes (healthy)   127.0.0.1:8000->8000/tcp
+metalift-worker-1     metalift-server:latest                                                    "python -m app.modul…"   worker     8 hours ago   Up 33 minutes             8000/tcp
+{"success":true,"businessCode":"ML-COM-000","message":"Ứng dụng sẵn sàng phục vụ.","data":{"status":"ready"},"meta":{},"traceId":"abf0ef3f-7c32-4cb1-b592-82cfa5eb74e9","errors":[]}

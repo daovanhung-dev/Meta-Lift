@@ -1,0 +1,4 @@
+Read-only connectivity evidence; no SSH authentication attempted.
+2026-12-30 04:58:24 +0700 attempt=1 SSH TCP timeout; HTTPS /health/ready HTTP 000.
+2026-12-30 04:58:38 +0700 attempt=2 SSH TCP timeout; HTTPS /health/ready HTTP 000.
+2026-12-30 04:58:52 +0700 attempt=3 SSH TCP timeout; HTTPS /health/ready HTTP 000.

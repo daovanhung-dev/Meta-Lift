@@ -1,0 +1,13 @@
+17688. [GET] http://127.0.0.1:5174/api/v1/admin/employees?page=1&pageSize=100 => [200] OK
+17716. [GET] http://127.0.0.1:5174/api/v1/admin/employees?page=1&pageSize=100 => [200] OK
+17719. [POST] http://127.0.0.1:5174/api/v1/admin/employees => [201] Created
+17720. [GET] http://127.0.0.1:5174/api/v1/admin/employees?page=1&pageSize=100 => [200] OK
+17723. [POST] http://127.0.0.1:5174/api/v1/admin/employees => [201] Created
+17724. [GET] http://127.0.0.1:5174/api/v1/admin/employees?page=1&pageSize=100 => [200] OK
+17776. [GET] http://127.0.0.1:5174/api/v1/admin/employees?page=1&pageSize=100 => [200] OK
+17779. [PATCH] http://127.0.0.1:5174/api/v1/admin/employees/9ccaaed3-7adb-4f76-b47d-ef879173e70c => [200] OK
+17780. [GET] http://127.0.0.1:5174/api/v1/admin/employees?page=1&pageSize=100 => [200] OK
+17783. [PATCH] http://127.0.0.1:5174/api/v1/admin/employees/9ccaaed3-7adb-4f76-b47d-ef879173e70c => [200] OK
+17784. [GET] http://127.0.0.1:5174/api/v1/admin/employees?page=1&pageSize=100 => [200] OK
+
+Note: 49 static requests not shown, run with "static" option to see them.

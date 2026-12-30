@@ -1,0 +1,59 @@
+Session: SESSION_003 — local QA only
+Timestamp: 2026-12-29 05:22 Asia/Ho_Chi_Minh
+
+$ flutter analyze
+Analyzing mobile...
+No issues found!
+exit=0
+
+$ flutter test
+All tests passed! — 46 tests
+exit=0
+
+$ flutter build web --debug --dart-define=METALIFT_QA_API_BASE_URL=http://127.0.0.1:5174
+Compiling lib/main.dart for the Web... 85.7s
+Built build/web
+exit=0
+
+The loopback port 5174 is a local proxy to the isolated QA API on port 8002. This is a debug QA artifact, not a release build.
+
+$ curl http://127.0.0.1:8002/health/ready
+HTTP 200; data.status=ready
+
+Responsive Web QA:
+- Viewport emulation: 390x844 CSS px.
+- Employee screen and create dialog opened without horizontal overflow.
+- This is browser viewport evidence only, not real-device Android E2E.
+
+Read-only production connectivity checks:
+- SSH `dev3@100.86.86.86:22`: connection timed out before authentication.
+- `https://metalift.s2w.click/health/live`: HTTP 000, could not connect from this workstation.
+- `https://metalift.s2w.click/health/ready`: HTTP 000, could not connect from this workstation.
+
+
+Follow-up after adding Admin employee account status UI (2026-12-29, local QA):
+
+$ dart format --output=none --set-exit-if-changed lib/modules/admin/employees/controller.dart lib/modules/admin/employees/screen.dart lib/modules/admin/init.dart lib/services/metalift_backend/patch_admin_employee_api.dart
+PASS; no changes reported.
+
+$ flutter analyze
+PASS; no issues found.
+
+$ flutter test
+PASS; all 46 tests.
+
+$ flutter build web --debug --dart-define=METALIFT_QA_API_BASE_URL=http://127.0.0.1:5174
+PASS; rebuilt after the status UI source change (87.2s).
+
+Web runtime follow-up:
+- Fresh isolated browser context loaded the QA build with 0 console errors and 0 failed requests.
+- Admin status dialog was opened at 390x844 CSS px. Blank reason validation rendered without horizontal overflow and issued no PATCH.
+- This is viewport emulation, not Android E2E.
+
+Final regression after correcting the lock snackbar to use the API session count:
+- dart format check on the five affected employee/API files: PASS, 0 files changed.
+- flutter analyze: PASS, no issues.
+- flutter test: PASS, all 46 tests.
+- flutter build web --debug with METALIFT_QA_API_BASE_URL=http://127.0.0.1:5174: PASS, 91.4 seconds.
+- Fresh isolated Web login and Admin employee screen: no console errors; no failed requests.
+- Synthetic Sale lock: PATCH 200, sessionsRevoked=0; UI stated that no session needed revocation. Unlock PATCH 200; PostgreSQL confirmed the account active again.

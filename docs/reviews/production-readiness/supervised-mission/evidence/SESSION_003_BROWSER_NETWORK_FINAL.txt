@@ -1,0 +1,8 @@
+17674. [POST] http://127.0.0.1:5174/api/v1/auth/login => [200] OK
+17675. [GET] http://127.0.0.1:5174/api/v1/sale/session => [200] OK
+17677. [GET] http://127.0.0.1:5174/api/v1/sale/overview => [200] OK
+17679. [GET] http://127.0.0.1:5174/api/v1/sale/leads?page=1&pageSize=100 => [200] OK
+17680. [GET] http://127.0.0.1:5174/api/v1/sale/leads/de99bb2e-3e59-4a78-86b9-0d76ca15e7a4 => [200] OK
+17681. [GET] http://127.0.0.1:5174/api/v1/sale/leads/de99bb2e-3e59-4a78-86b9-0d76ca15e7a4/care-evaluations?page=1&pageSize=100 => [200] OK
+
+Note: 7 static requests not shown, run with "static" option to see them.

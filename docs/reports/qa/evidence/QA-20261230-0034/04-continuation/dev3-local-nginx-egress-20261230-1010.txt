@@ -1,0 +1,5 @@
+host=dev3server
+host_utc=2026-12-30T03:09:57Z
+2: enp2s0    inet 192.168.1.33/24 metric 100 brd 192.168.1.255 scope global enp2s0\       valid_lft forever preferred_lft forever
+egress_ip=1.55.184.240
+local_nginx=200

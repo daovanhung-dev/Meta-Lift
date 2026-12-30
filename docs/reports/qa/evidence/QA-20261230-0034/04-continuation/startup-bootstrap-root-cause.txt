@@ -1,0 +1,13 @@
+QA-20261230-0034 startup bootstrap fix and evidence
+
+Detected regression
+The first focused run of startup_screen_test.dart failed on bootstrap retry. Flutter raised `setState() callback argument returned a Future` at `_AppBootstrapAppState._retry`; the arrow callback returned the Future assigned to `_initialization`, so the retry state update was rejected and the app did not swap back to QA ready.
+
+Root cause and fix
+Changed retry to create the initialization Future outside setState, then assign it in a synchronous void setState block. Wrapped initialization with `Future<Widget>.sync` so both synchronous throws and asynchronous failures reach the retry UI. Changed startup retry test to throw synchronously on its first attempt. The test now verifies recovery on the second attempt.
+
+Analyzer finding
+Changing main() to launch AppBootstrapApp synchronously made main() return void. The pre-existing integration test still awaited `app.main()`, which produced `await_only_futures` and `use_of_void_result`. Removed the invalid await; the integration test continues pumping until login fields appear.
+
+Retest
+Focused startup and Guest tests passed 7/7 after the retry fix. Final full Flutter suite passed 69/69 after adding the synchronous-throw retry regression. Final flutter analyze returned `No issues found`. The final QA APK was built with the Dev3 HTTPS define, installed with `adb install -r`, and its local/pulled APK SHA-256 values matched. POCO C40 screenshots C82-C98 show the physical launch, login and Guest/login regressions. The app database checksum remained unchanged.

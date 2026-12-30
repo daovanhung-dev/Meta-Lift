@@ -1,0 +1,11 @@
+Run QA-20261230-0034
+Observed: 2026-12-30 03:44 +0700
+
+SSH: connected to dev3@100.86.86.86; host dev3server.
+Docker: active. Nginx: active.
+Disk: 54G total, 29G used, 22G available, 57% used.
+Meta Lift Compose: postgres Up 3 hours (healthy); server Up 3 hours (healthy); worker Up about an hour.
+Public HTTPS https://metalift.s2w.click/health/live: HTTP 200, TLS verification result 0.
+Public HTTPS https://metalift.s2w.click/health/ready: HTTP 200, TLS verification result 0.
+
+ADB: POCO C40 serial 12b304f9 online; Wi-Fi default network connected and validated. App package com.metalift.metalift_mobile.qa remains installed and running. Local QA APK and installed base.apk SHA-256 match at 1305b4b78b95695015232d49c42c9b534190ccec4a7ae06aa920e51cd68c2f41. App-private database remains present. No uninstall or data clear.

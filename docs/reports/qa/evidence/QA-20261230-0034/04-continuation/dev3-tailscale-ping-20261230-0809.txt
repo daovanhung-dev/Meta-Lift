@@ -1,0 +1,4 @@
+Checked: 2026-12-30T08:08:46+07:00
+exit=1
+ping "100.86.86.86" timed out
+no reply

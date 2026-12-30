@@ -1,0 +1,4 @@
+
+qa_admin_username_collision_count=0
+elevator_type_constraint=CHECK (((elevator_type IS NULL) OR ((elevator_type)::text = ANY ((ARRAY['GLASS'::character varying, 'MASONRY'::character varying])::text[]))))
+active_maintenance_templates=[]

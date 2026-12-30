@@ -1,0 +1,20 @@
+Checked: 2026-12-30T07:25:44+07:00
+DNS A: 113.22.23.0
+TCP 100.86.86.86:22: TimeoutError: timed out
+TCP 113.22.23.0:22: TimeoutError: timed out
+TCP 113.22.23.0:80: ConnectionRefusedError: [Errno 111] Connection refused
+TCP 113.22.23.0:443: ConnectionRefusedError: [Errno 111] Connection refused
+TCP 113.22.23.0:2222: ConnectionRefusedError: [Errno 111] Connection refused
+GET /health/ready: URLError: <urlopen error [Errno 111] Connection refused>
+Tailscale status:
+100.66.34.89    mypc            daohungmt2005@  linux  -                                                             
+100.86.86.86    dev3server      daohungmt2005@  linux  active; relay "hkg"; offline, last seen 3h ago, tx 2808 rx 0  
+100.94.236.121  iphone-11-pro   daohungmt2005@  iOS    offline, last seen 18d ago                                    
+100.121.97.61   my-pc           daohungmt2005@  linux  offline, last seen 8d ago                                     
+100.86.238.91   nanobio-server  daohungmt2005@  linux  -                                                             
+
+# Health check:
+#     - Some peers are advertising routes but --accept-routes is false
+Tailscale ping exit: 1
+ping "100.86.86.86" timed out
+no reply

@@ -1,0 +1,65 @@
+Total messages: 140 (Errors: 9, Warnings: 4)
+Returning 9 messages for level "error"
+
+[ERROR] WebSocket connection to 'ws://127.0.0.1:5173/$dwdsSseHandler' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/dwds/src/injected/client.js:8368
+[ERROR] WebSocket connection to 'ws://127.0.0.1:5173/$dwdsSseHandler' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/dwds/src/injected/client.js:8368
+[ERROR] WebSocket connection to 'ws://127.0.0.1:5173/$dwdsSseHandler' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/dwds/src/injected/client.js:8368
+[ERROR] WebSocket connection to 'ws://127.0.0.1:5173/$dwdsSseHandler' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/dwds/src/injected/client.js:8368
+[ERROR] WebSocket connection to 'ws://127.0.0.1:5173/$dwdsSseHandler' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5174/dwds/src/injected/client.js:8368
+[ERROR] WebSocket connection to 'ws://127.0.0.1:5173/$dwdsSseHandler' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5174/dwds/src/injected/client.js:8368
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/?s003=ADMIN-NAV#/login:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/favicon.ico:1
+DartError: Unsupported operation: SQLite token storage chỉ hỗ trợ Android và iOS.
+    at Object.throw_ [as throw] (http://127.0.0.1:5173/dart_sdk.js:3805:11)
+    at http://127.0.0.1:5173/packages/metalift_mobile/core/database.dart.lib.js:87:25
+    at http://127.0.0.1:5173/dart_sdk.js:41700:13
+    at http://127.0.0.1:5173/dart_sdk.js:41710:7
+    at Object._asyncStartSync (http://127.0.0.1:5173/dart_sdk.js:41658:5)
+    at AppDatabase.open (http://127.0.0.1:5173/packages/metalift_mobile/core/database.dart.lib.js:192:20)
+    at http://127.0.0.1:5173/packages/metalift_mobile/main.dart.lib.js:114:115
+    at http://127.0.0.1:5173/dart_sdk.js:41700:13
+    at http://127.0.0.1:5173/dart_sdk.js:41710:7
+    at http://127.0.0.1:5173/dart_sdk.js:41677:42
+    at _RootZone.runUnary (http://127.0.0.1:5173/dart_sdk.js:40235:59)
+    at dartDevEmbedder.defineLibrary.async._FutureListener.thenAwait.handleValue (http://127.0.0.1:5173/dart_sdk.js:33256:26)
+    at handleValueCallback (http://127.0.0.1:5173/dart_sdk.js:33891:47)
+    at _Future._propagateToListeners (http://127.0.0.1:5173/dart_sdk.js:33929:15)
+    at [_completeWithValue] (http://127.0.0.1:5173/dart_sdk.js:33748:21)
+    at dartDevEmbedder.defineLibrary.async._AsyncAwaitCompleter.new.complete (http://127.0.0.1:5173/dart_sdk.js:41107:42)
+    at Object._asyncReturn (http://127.0.0.1:5173/dart_sdk.js:41668:15)
+    at http://127.0.0.1:5173/packages/flutter_dotenv/src/dotenv.dart.lib.js:297:28
+    at http://127.0.0.1:5173/dart_sdk.js:41700:13
+    at http://127.0.0.1:5173/dart_sdk.js:41710:7
+    at http://127.0.0.1:5173/dart_sdk.js:41677:42
+    at _RootZone.runUnary (http://127.0.0.1:5173/dart_sdk.js:40235:59)
+    at dartDevEmbedder.defineLibrary.async._FutureListener.thenAwait.handleValue (http://127.0.0.1:5173/dart_sdk.js:33256:26)
+    at handleValueCallback (http://127.0.0.1:5173/dart_sdk.js:33891:47)
+    at _Future._propagateToListeners (http://127.0.0.1:5173/dart_sdk.js:33929:15)
+    at [_completeWithValue] (http://127.0.0.1:5173/dart_sdk.js:33748:21)
+    at dartDevEmbedder.defineLibrary.async._AsyncAwaitCompleter.new.complete (http://127.0.0.1:5173/dart_sdk.js:41107:42)
+    at Object._asyncReturn (http://127.0.0.1:5173/dart_sdk.js:41668:15)
+    at http://127.0.0.1:5173/packages/flutter_dotenv/src/dotenv.dart.lib.js:392:28
+    at http://127.0.0.1:5173/dart_sdk.js:41700:13
+    at http://127.0.0.1:5173/dart_sdk.js:41710:7
+    at http://127.0.0.1:5173/dart_sdk.js:41677:42
+    at _RootZone.runUnary (http://127.0.0.1:5173/dart_sdk.js:40235:59)
+    at dartDevEmbedder.defineLibrary.async._FutureListener.thenAwait.handleValue (http://127.0.0.1:5173/dart_sdk.js:33256:26)
+    at handleValueCallback (http://127.0.0.1:5173/dart_sdk.js:33891:47)
+    at _Future._propagateToListeners (http://127.0.0.1:5173/dart_sdk.js:33929:15)
+    at [_completeWithValue] (http://127.0.0.1:5173/dart_sdk.js:33748:21)
+    at dartDevEmbedder.defineLibrary.async._AsyncAwaitCompleter.new.complete (http://127.0.0.1:5173/dart_sdk.js:41107:42)
+    at Object._asyncReturn (http://127.0.0.1:5173/dart_sdk.js:41668:15)
+    at http://127.0.0.1:5173/packages/flutter/src/services/text_editing_delta.dart.lib.js:23009:28
+    at http://127.0.0.1:5173/dart_sdk.js:41700:13
+    at http://127.0.0.1:5173/dart_sdk.js:41710:7
+    at http://127.0.0.1:5173/dart_sdk.js:41677:42
+    at _RootZone.runUnary (http://127.0.0.1:5173/dart_sdk.js:40235:59)
+    at dartDevEmbedder.defineLibrary.async._FutureListener.thenAwait.handleValue (http://127.0.0.1:5173/dart_sdk.js:33256:26)
+    at handleValueCallback (http://127.0.0.1:5173/dart_sdk.js:33891:47)
+    at _Future._propagateToListeners (http://127.0.0.1:5173/dart_sdk.js:33929:15)
+    at [_completeWithValue] (http://127.0.0.1:5173/dart_sdk.js:33748:21)
+    at http://127.0.0.1:5173/dart_sdk.js:33794:33
+    at Object._microtaskLoop (http://127.0.0.1:5173/dart_sdk.js:42060:43)
+    at Object._startMicrotaskLoop (http://127.0.0.1:5173/dart_sdk.js:42067:13)
+    at tear (http://127.0.0.1:5173/dart_sdk.js:3850:46)
+    at http://127.0.0.1:5173/dart_sdk.js:34216:73

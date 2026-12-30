@@ -1,0 +1,17 @@
+Run: QA-20261230-0034
+Device: POCO C40 (Android 11), QA app 1.0.2+3
+Feature: Login validation on the real device
+
+R04-A — Username only
+1. Enter `qa` in the username field.
+2. Leave password empty and tap `Đăng nhập`.
+3. The app stays on login and shows `Nhập mật khẩu.`
+Evidence: C58_login_username_only_validation.png
+
+R04-B — Password only
+1. Clear username; enter a synthetic dummy value in password.
+2. Tap `Đăng nhập`.
+3. The app stays on login and shows `Nhập số điện thoại hoặc tên đăng nhập.`
+Evidence: C59_login_password_only_validation.png
+
+Both missing-field checks were performed with Dev3 unavailable. No account credential was used. The synthetic form values were cleared after capture. The observed result is client-side required-field validation; no server authentication outcome is claimed.

@@ -5,6 +5,7 @@ SELECT vs.id AS "scheduleId", vs.project_id AS "projectId", vs.site_id AS "siteI
        vs.technician_id AS "technicianId", vs.scheduled_at AS "scheduledAt",
        vs.purpose, vs.status, vs.replaces_schedule_id AS "replacesScheduleId",
        vs.created_at AS "createdAt",
+       s.address AS "siteAddress",
        coalesce(p.owner_service_name, cu.service_name, p.owner_full_name,
                 cu.full_name, p.id::text) AS "projectName",
        jsonb_build_object('displayName', coalesce(p.owner_full_name, cu.full_name, ''),

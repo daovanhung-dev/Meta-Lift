@@ -88,10 +88,6 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
       return;
     }
     final isReplacement = activeTechnicianId != null;
-    if (!isReplacement && _template == null) {
-      setState(() => _error = 'Hãy chọn mẫu lắp đặt.');
-      return;
-    }
     final reason = _reasonController.text.trim();
     if (isReplacement && reason.isEmpty) {
       setState(
@@ -155,20 +151,42 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
                     ),
                   ),
           ),
-          if (data != null && request?.activeTechnicianId == null)
-            DropdownButtonFormField<String>(
-              key: ValueKey(data),
-              initialValue: _template,
-              decoration: const InputDecoration(labelText: 'Mẫu lắp đặt'),
-              items: [
-                for (final row in data.templates)
-                  DropdownMenuItem(
-                    value: row['templateId'].toString(),
-                    child: Text("${row['shaftType']} · v${row['version']}"),
-                  ),
-              ],
-              onChanged: (value) => setState(() => _template = value),
-            ),
+          if (data != null && request?.activeTechnicianId == null) ...[
+            if (data.templates.isEmpty)
+              const AdminCard(
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.info_outline_rounded,
+                      color: AdminDesignColors.blue,
+                    ),
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Chưa có mẫu lắp đặt hoạt động. Bạn vẫn có thể phân công Kỹ thuật; checklist lắp đặt chưa khả dụng.',
+                        style: TextStyle(
+                          color: AdminDesignColors.secondaryText,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              DropdownButtonFormField<String>(
+                key: ValueKey(data),
+                initialValue: _template,
+                decoration: const InputDecoration(labelText: 'Mẫu lắp đặt'),
+                items: [
+                  for (final row in data.templates)
+                    DropdownMenuItem(
+                      value: row['templateId'].toString(),
+                      child: Text(_templateLabel(row)),
+                    ),
+                ],
+                onChanged: (value) => setState(() => _template = value),
+              ),
+          ],
           const SizedBox(height: 12),
           const Text(
             'Phân công kỹ thuật',
@@ -406,6 +424,7 @@ class _AssignmentProjectCard extends StatelessWidget {
       ),
     );
   }
+
 }
 
 class _TechnicianChoiceCard extends StatelessWidget {
@@ -503,3 +522,16 @@ String _initials(String value) {
 
 String _shortId(String value) =>
     value.length <= 8 ? value : value.substring(value.length - 8).toUpperCase();
+
+String _templateLabel(Map<String, Object?> row) {
+  final shaftType = row['shaftType']?.toString();
+  final displayName = switch (shaftType) {
+    'GLASS' => 'Thang kính',
+    'MASONRY' => 'Thang hố gạch',
+    _ => shaftType ?? 'Mẫu lắp đặt',
+  };
+  final version = row['version']?.toString();
+  return version == null || version.isEmpty
+      ? displayName
+      : '$displayName · v$version';
+}

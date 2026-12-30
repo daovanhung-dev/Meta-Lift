@@ -1,0 +1,56 @@
+QA-20261229-1801 Dev3 recheck
+
+dev3@100.86.86.86's password: 
+Welcome to Ubuntu 26.04.1 LTS (GNU/Linux 7.0.0-48-generic x86_64)
+
+ * Documentation:  https://docs.ubuntu.com
+ * Management:     https://landscape.canonical.com
+ * Support:        https://ubuntu.com/pro
+
+ System information as of Tue Dec 29 04:25:56 PM UTC 2026
+
+  System load:  0.41               Temperature:             30.0 C
+  Usage of /:   52.2% of 53.21GB   Processes:               183
+  Memory usage: 25%                Users logged in:         0
+  Swap usage:   5%                 IPv4 address for enp2s0: 192.168.1.33
+
+ * Canonical Workshop gives developers fast, composable, reproducible, and
+   secure developer environments that are perfect for agentic workflows.
+
+   https://ubuntu.com/workshop
+
+2 devices have a firmware upgrade available.
+Run `fwupdmgr get-upgrades` for more information.
+
+
+Expanded Security Maintenance for Applications is not enabled.
+
+81 updates can be applied immediately.
+To see these additional updates run: apt list --upgradable
+
+1 additional security update can be applied with ESM Apps.
+Learn more about enabling ESM Apps service at https://ubuntu.com/esm
+
+
+
+2 devices have a firmware upgrade available.
+Run `fwupdmgr get-upgrades` for more information.
+
+Last login: Tue Dec 29 16:08:02 2026 from 100.66.34.89
+]3008;start=aa65ddd5-04af-41a9-b057-a047b195f688;machineid=2ccf46df502a470486bad1e546835694;user=dev3;hostname=dev3server;bootid=9bc8dd32-0382-4e5d-8498-e890aff45f0a;pid=00000000000000217016;type=shell;cwd=/home/dev3\[?2004h]0;dev3@dev3server: ~[01;32mdev3@dev3server[00m:[01;34m~[00m$ hostname; uptime -p; df -h /; printf 'services '; systemctl is-active docker nginx ollama; cd /home/dev3/deploy/metalift && sudo -S -p '__SUDO_PROMPT__' bash -lc 'docker compose ps -a; curl -fsS --max-time 10 http://127.0.0.1:8000/health/ready'; exit
+[?2004l[REDACTED]
+]3008;start=7bba5e48-ec50-4d03-a112-9a1b6dcfcc23;machineid=2ccf46df502a470486bad1e546835694;user=dev3;hostname=dev3server;bootid=9bc8dd32-0382-4e5d-8498-e890aff45f0a;pid=00000000000000217016;type=command;cwd=/home/dev3\dev3server
+up 5 hours, 28 minutes
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/mapper/ubuntu--vg-ubuntu--lv   54G   28G   23G  55% /
+services active
+active
+active
+[sudo: __SUDO_PROMPT__] Password: ***   
+NAME                  IMAGE                                                                     COMMAND                  SERVICE    CREATED          STATUS                 PORTS
+metalift-postgres-1   postgres:17                                                               "docker-entrypoint.s…"   postgres   3 days ago       Up 5 hours (healthy)   127.0.0.1:5433->5432/tcp
+metalift-server-1     sha256:d92f653362e14fee089367c594f0f9da44478e82f568e41f3fb04bb739e72b49   "uvicorn app.main:ap…"   server     3 days ago       Up 5 hours (healthy)   127.0.0.1:8000->8000/tcp
+metalift-worker-1     metalift-server:latest                                                    "python -m app.modul…"   worker     59 minutes ago   Up 59 minutes          8000/tcp
+{"success":true,"businessCode":"ML-COM-000","message":"Ứng dụng sẵn sàng phục vụ.","data":{"status":"ready"},"meta":{},"traceId":"435b5e83-ed7c-49ad-a698-33b586c19ba9","errors":[]}logout
+Connection to 100.86.86.86 closed.
+

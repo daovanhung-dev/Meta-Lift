@@ -20,7 +20,7 @@ Các method `get`, `post`, `put`, `patch`, `delete` và `request` hỗ trợ bod
 
 ## SQLite token session
 
-`AppDatabase` mở `metalift.db` trong sandbox Android/iOS và cung cấp CRUD tổng quát `insert`, `query`, `update`, `delete`. Composition root quản lý vòng đời và truyền database qua constructor. DDL khởi tạo được gom trong `constants/schema_database.dart`; các thao tác theo bảng nằm trong `query_database/`, mỗi bảng một file.
+`AppDatabase` mở `metalift.db` trong sandbox Android/iOS và cung cấp CRUD tổng quát `insert`, `query`, `update`, `delete`. Web chỉ được chạy ở `APP_ENV=test`; token dùng bộ nhớ tạm để kiểm thử UI với backend QA và không được lưu bền hoặc dùng cho release. Composition root quản lý vòng đời và truyền database qua constructor. DDL khởi tạo được gom trong `constants/schema_database.dart`; các thao tác theo bảng nằm trong `query_database/`, mỗi bảng một file.
 
 `query_database/auth.dart` quản lý bảng `auth_tokens`, chỉ lưu một cặp access/refresh token hiện tại. LoginController dùng `AuthTokensQuery` để lưu, đọc và xóa phiên; không ghi password vào SQLite.
 

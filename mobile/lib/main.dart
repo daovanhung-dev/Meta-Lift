@@ -7,6 +7,7 @@ import 'package:metalift_mobile/app.dart';
 import 'package:metalift_mobile/core/config.dart';
 import 'package:metalift_mobile/core/database.dart';
 import 'package:metalift_mobile/core/service_api.dart';
+import 'package:metalift_mobile/core/startup_screen.dart';
 import 'package:metalift_mobile/modules/admin/init.dart';
 import 'package:metalift_mobile/modules/auth/init.dart';
 import 'package:metalift_mobile/modules/common/init.dart';
@@ -16,27 +17,20 @@ import 'package:metalift_mobile/modules/sale/init.dart';
 import 'package:metalift_mobile/modules/shared/init.dart';
 import 'package:metalift_mobile/services/push/android_push_notifications.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  runApp(const AppBootstrapApp(initialize: _initializeMetaLiftApp));
+}
+
+Future<Widget> _initializeMetaLiftApp() async {
   await dotenv.load(fileName: '.env');
 
   const qaApiBaseUrl = String.fromEnvironment('METALIFT_QA_API_BASE_URL');
-  final environment = Map<String, String>.of(dotenv.env);
-  if (qaApiBaseUrl.isNotEmpty) {
-    if (!kDebugMode) {
-      throw const FormatException('QA API chỉ dùng được trong bản debug.');
-    }
-    final uri = Uri.tryParse(qaApiBaseUrl);
-    if (uri == null ||
-        uri.scheme != 'http' ||
-        !const {'127.0.0.1', 'localhost'}.contains(uri.host)) {
-      throw const FormatException(
-        'QA API phải dùng HTTP qua loopback USB tới máy phát triển.',
-      );
-    }
-    environment['APP_ENV'] = 'test';
-    environment['API_BASE_URL'] = qaApiBaseUrl;
-  }
+  final environment = Setting.resolveEnvironmentForBuild(
+    environment: dotenv.env,
+    isReleaseBuild: kReleaseMode,
+    qaApiBaseUrl: qaApiBaseUrl,
+  );
   final setting = Setting(environment: environment);
   final database = await AppDatabase.open(setting: setting);
   final authServiceApi = ServiceApi(setting: setting);
@@ -46,36 +40,56 @@ Future<void> main() async {
     setting: setting,
   );
   final serviceApi = ServiceApi(setting: setting, authSession: auth.login);
-  final pushNotifications = AndroidPushNotifications(
-    setting: setting,
-    serviceApi: serviceApi,
-  );
-  await pushNotifications.initialize();
   final shared = SharedModule(serviceApi: serviceApi, setting: setting);
   final admin = AdminModule(
     serviceApi: serviceApi,
     setting: setting,
     roleApi: shared.roleApi,
   );
+  final pushNotifications = AndroidPushNotifications(
+    notificationLoader: (role) async {
+      if (role.toUpperCase() == 'ADMIN') {
+        return (await admin.notifications.loadNotifications())
+            .map(
+              (notification) => <String, Object?>{
+                'notificationId': notification.notificationId,
+                'kind': notification.kind,
+                'message': notification.message,
+                'createdAt': notification.createdAt,
+                'readAt': notification.isRead
+                    ? (notification.createdAt ?? 'read')
+                    : null,
+                'referenceType': notification.relatedEntityType,
+                'referenceId': notification.relatedEntityId,
+              },
+            )
+            .toList(growable: false);
+      }
+      final result = await shared.notifications.loadNotifications(role);
+      if (result.error != null) {
+        throw StateError('Không tải được hộp thư.');
+      }
+      return result.notifications;
+    },
+  );
+  await pushNotifications.initialize();
   final common = CommonModule(api: shared.roleApi);
   final customer = CustomerModule(api: shared.roleApi);
   final engineer = EngineerModule(api: shared.roleApi);
   final sale = SaleModule(api: shared.roleApi);
 
-  runApp(
-    MetaLiftApp(
-      setting: setting,
-      database: database,
-      authServiceApi: authServiceApi,
-      serviceApi: serviceApi,
-      admin: admin,
-      auth: auth,
-      common: common,
-      customer: customer,
-      engineer: engineer,
-      sale: sale,
-      shared: shared,
-      pushNotifications: pushNotifications,
-    ),
+  return MetaLiftApp(
+    setting: setting,
+    database: database,
+    authServiceApi: authServiceApi,
+    serviceApi: serviceApi,
+    admin: admin,
+    auth: auth,
+    common: common,
+    customer: customer,
+    engineer: engineer,
+    sale: sale,
+    shared: shared,
+    pushNotifications: pushNotifications,
   );
 }

@@ -1,0 +1,20 @@
+Run QA-20261230-0034
+Observed: 2026-12-30 02:31–02:32 +0700
+
+Changed component: backend/app/modules/maintenance/worker.py (criterion-specific evidence validation). Regression test: backend/tests/modules/maintenance/test_worker_analysis.py.
+
+Checks run from backend/:
+- pytest tests -o addopts='' -ra: 105 passed, 3 skipped, 0 failed (6.96s).
+- Focused Worker tests: 18 passed.
+- ruff check app tests: passed.
+- ruff format --check app tests: 392 files already formatted.
+- mypy app: passed, 371 source files.
+
+The three skipped tests require a separate PostgreSQL QA DATABASE_URL. These skips are not represented as passes. The live Dev3 Worker build and POCO C40 retest are pending.
+
+Live Dev3 post-fix verification:
+- Dev3 Worker container was rebuilt from the updated backend image and recreated alone; API container was not recreated.
+- Source SHA inside the running Worker matches local SHA-256 9f154ca261f750cfd5855a9cde91f34bcf35a89ce5f9cf27a70130b2a5436eaa.
+- Public live and ready remained HTTP 200 with valid TLS.
+- POCO C40 Sale UI submitted a fresh synthetic note. Worker operation SUCCEEDED, outbox PUBLISHED, score=0/100, C01=0 and zero citation-bearing criteria. The phone displayed the result.
+- The pre-fix synthetic evaluation remains unchanged as QA history; no database row was edited or deleted.

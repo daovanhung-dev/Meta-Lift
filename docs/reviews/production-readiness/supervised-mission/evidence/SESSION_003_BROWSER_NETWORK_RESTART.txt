@@ -1,0 +1,19 @@
+9161. [GET] http://127.0.0.1:5174/assets/FontManifest.json => [200] OK
+9162. [GET] http://127.0.0.1:5174/assets/fonts/MaterialIcons-Regular.otf => [200] OK
+9163. [GET] http://127.0.0.1:5174/assets/assets/fonts/PlusJakartaSans-Variable.ttf => [200] OK
+9164. [GET] http://127.0.0.1:5174/assets/assets/fonts/PlusJakartaSans-Variable.ttf => [200] OK
+9165. [GET] http://127.0.0.1:5174/assets/assets/fonts/Inter-Variable.ttf => [200] OK
+9166. [GET] http://127.0.0.1:5174/assets/assets/fonts/Inter-Variable.ttf => [200] OK
+9167. [GET] http://127.0.0.1:5174/assets/assets/fonts/JetBrainsMono-Variable.ttf => [200] OK
+9168. [GET] http://127.0.0.1:5174/assets/assets/fonts/JetBrainsMono-Variable.ttf => [200] OK
+9169. [GET] http://127.0.0.1:5174/assets/packages/cupertino_icons/assets/CupertinoIcons.ttf => [200] OK
+9170. [GET] https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2 => [200] 
+9171. [GET] http://127.0.0.1:5174/assets/.env => [200] OK
+9172. [GET] http://127.0.0.1:5174/assets/AssetManifest.bin.json => [200] OK
+9173. [GET] http://127.0.0.1:5174/assets/assets/logo.jpg => [200] OK
+9174. [POST] http://127.0.0.1:5174/api/v1/auth/login => [200] OK
+9175. [GET] http://127.0.0.1:5174/api/v1/guest/session => [200] OK
+9177. [GET] http://127.0.0.1:5174/api/v1/guest/projects?page=1&pageSize=100 => [200] OK
+9178. [GET] http://127.0.0.1:5174/?s003=ADMIN-NAV => [502] Local QA proxy upstream unavailable
+
+Note: 184 static requests not shown, run with "static" option to see them.

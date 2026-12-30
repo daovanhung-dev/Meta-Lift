@@ -317,10 +317,13 @@ class _EngineerSurveyCheckinScreenState
     final distance = WorkspaceData.firstValue(location, const [
       'distanceMeters',
     ]);
-    final siteTitle = WorkspaceData.firstValue(site, const [
+    final nestedSiteTitle = WorkspaceData.firstValue(site, const [
       'address',
       'siteName',
     ]);
+    final siteTitle = nestedSiteTitle.isNotEmpty
+        ? nestedSiteTitle
+        : WorkspaceData.firstValue(schedule, const ['siteAddress']);
     return MetaLiftPage(
       title: 'Check-in và khảo sát',
       subtitle: purpose.isEmpty
@@ -366,9 +369,10 @@ class _EngineerSurveyCheckinScreenState
                   Text(
                     'Địa chỉ: ${WorkspaceData.firstValue(site, const ['address'])}',
                   ),
-                if (WorkspaceData.firstValue(schedule, const [
-                  'siteAddress',
-                ]).isNotEmpty)
+                if (WorkspaceData.firstValue(site, const ['address']).isEmpty &&
+                    WorkspaceData.firstValue(schedule, const [
+                      'siteAddress',
+                    ]).isNotEmpty)
                   Text(
                     'Địa chỉ: ${WorkspaceData.firstValue(schedule, const ['siteAddress'])}',
                   ),

@@ -1,0 +1,44 @@
+cold_start=2026-12-30 09:14:10 +0700
+captures=1s,6s,11s,16s,21s,26s,31s after launch command
+12-30 09:14:10.946 W/ActivityTaskManager( 1406): Force removing ActivityRecord{4afd22f u0 com.metalift.metalift_mobile.qa/com.metalift.metalift_mobile.MainActivity t56 f}}: app died, no saved state
+12-30 09:14:11.607 I/ActivityTaskManager( 1406): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.metalift.metalift_mobile.qa/com.metalift.metalift_mobile.MainActivity} from uid 2000
+12-30 09:14:11.616 V/ActivityTaskManager( 1406): Starting new activity ActivityRecord{2beaf23 u0 com.metalift.metalift_mobile.qa/com.metalift.metalift_mobile.MainActivity t57} in new task Task{c9f6c20 #57 visible=true type=standard mode=fullscreen translucent=true I=com.metalift.metalift_mobile.qa/com.metalift.metalift_mobile.MainActivity U=0 StackId=57 sz=1}
+12-30 09:14:11.662 D/Boost   ( 1406): hostingType=pre-top-activity, hostingName={com.metalift.metalift_mobile.qa/com.metalift.metalift_mobile.MainActivity}, callerPackage=com.android.shell, isSystem=true, isBoostNeeded=false.
+12-30 09:14:11.663 I/ActivityManager( 1406): Start proc 28607:com.metalift.metalift_mobile.qa/u0a558 for pre-top-activity {com.metalift.metalift_mobile.qa/com.metalift.metalift_mobile.MainActivity} caller=com.android.shell
+12-30 09:14:12.146 D/WM-WrkMgrInitializer(28607): Initializing WorkManager with default configuration.
+12-30 09:14:12.297 D/FlutterJNI(28607): Beginning load of flutter...
+12-30 09:14:12.312 D/FlutterJNI(28607): flutter (null) was loaded normally!
+12-30 09:14:12.418 I/flutter (28607): [IMPORTANT:flutter/shell/platform/android/android_context_vk_impeller.cc(62)] Using the Impeller rendering backend (Vulkan).
+12-30 09:14:12.439 I/flutter (28607): [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(104)] Using the Impeller rendering backend (OpenGLES).
+12-30 09:14:12.696 D/BoundBrokerSvc( 2203): onUnbind: Intent { act=com.google.android.gms.notifications.capping.api.NotificationsCappingApiService.START dat=chimera-action: cmp=com.google.android.gms/.chimera.GmsApiService }
+12-30 09:14:12.889 I/flutter (28607): The Dart VM service is listening on http://127.0.0.1:40067/3oppulN3Jj0=/
+12-30 09:14:13.936 D/FlutterGeolocator(28607): Attaching Geolocator to activity
+12-30 09:14:14.059 D/FlutterRenderer(28607): Width is zero. 0,0
+12-30 09:14:14.080 W/Activity(28607): Slow Operation: Activity com.metalift.metalift_mobile.qa/com.metalift.metalift_mobile.MainActivity onCreate took 1811ms
+12-30 09:14:14.126 V/MiuiActivityTaskManagerServiceEx( 1406): dispatchActivityLifeState r = ActivityRecord{2beaf23 u0 com.metalift.metalift_mobile.qa/com.metalift.metalift_mobile.MainActivity t57}
+12-30 09:14:14.127 D/RecentsImpl( 2028): mActivityStateObserver com.metalift.metalift_mobile.MainActivity
+12-30 09:14:14.132 W/Looper  (28607): PerfMonitor looperActivity : package=com.metalift.metalift_mobile.qa/com.metalift.metalift_mobile.MainActivity time=1896ms latency=447ms running=1797ms  procState=2 ClientTransaction{ callbacks=[android.app.servertransaction.LaunchActivityItem] lifecycleRequest=android.app.servertransaction.ResumeActivityItem } historyMsgCount=3 (msgIndex=3 wall=425ms seq=3 running=382ms runnable=28ms binder=16ms late=26ms h=android.app.ActivityThread$H w=110)
+12-30 09:14:17.897 W/Looper  (28607): PerfMonitor looperActivity : package=com.metalift.metalift_mobile.qa/com.metalift.metalift_mobile.MainActivity time=1ms latency=6111ms running=0ms  procState=2 ClientTransaction{ callbacks=[android.app.servertransaction.TopResumedActivityChangeItem] } historyMsgCount=4 (msgIndex=3 wall=425ms seq=3 running=382ms runnable=28ms binder=16ms late=26ms h=android.app.ActivityThread$H w=110) (msgIndex=4 wall=1896ms seq=4 running=1797ms runnable=11ms binder=45ms late=447ms h=android.app.ActivityThread$H w=159)
+12-30 09:14:18.046 D/FlutterRenderer(28607): Width is zero. 0,0
+12-30 09:14:18.054 V/WindowManager( 1406): Orientation start waiting for draw, mDrawState=DRAW_PENDING in Window{282952b mode=0 rootTaskId=57 u0 com.metalift.metalift_mobile.qa/com.metalift.metalift_mobile.MainActivity}, surfaceController Surface(name=com.metalift.metalift_mobile.qa/com.metalift.metalift_mobile.MainActivity)/@0x8e23346
+12-30 09:14:18.066 D/WindowManager( 1406): Input focus has changed to Window{282952b mode=0 rootTaskId=57 u0 com.metalift.metalift_mobile.qa/com.metalift.metalift_mobile.MainActivity}
+12-30 09:14:18.077 D/FlutterRenderer(28607): Width is zero. 0,0
+12-30 09:14:18.088 D/FlutterJNI(28607): Sending viewport metrics to the engine.
+12-30 09:14:18.407 D/FlutterGeolocator(28607): Creating service.
+12-30 09:14:18.408 D/FlutterGeolocator(28607): Binding to location service.
+12-30 09:14:19.099 D/FlutterJNI(28607): Sending viewport metrics to the engine.
+12-30 09:14:19.150 I/Timeline( 1406): Timeline: Activity_windows_visible id: ActivityRecord{2beaf23 u0 com.metalift.metalift_mobile.qa/com.metalift.metalift_mobile.MainActivity t57} time:64370421
+12-30 09:14:19.151 I/ActivityTaskManager( 1406): Displayed com.metalift.metalift_mobile.qa/com.metalift.metalift_mobile.MainActivity: +7s542ms
+12-30 09:14:19.151 I/ActivityTaskManager( 1406): Fully drawn com.metalift.metalift_mobile.qa/com.metalift.metalift_mobile.MainActivity: +7s542ms
+12-30 09:14:19.165 D/FlutterGeolocator(28607): Geolocator foreground service connected
+12-30 09:14:19.165 D/FlutterGeolocator(28607): Initializing Geolocator services
+12-30 09:14:19.166 D/FlutterGeolocator(28607): Flutter engine connected. Connected engine count 1
+12-30 09:14:19.300 D/FlutterJNI(28607): Sending viewport metrics to the engine.
+    mResumedActivity: ActivityRecord{2beaf23 u0 com.metalift.metalift_mobile.qa/com.metalift.metalift_mobile.MainActivity t57}
+3b3e315b1886c567103c8b19b22f647060379e1085b88ffc4eb458dcc2a2872e  docs/reports/qa/evidence/QA-20261230-0034/04-continuation/C85_startup_t1.png
+3b3e315b1886c567103c8b19b22f647060379e1085b88ffc4eb458dcc2a2872e  docs/reports/qa/evidence/QA-20261230-0034/04-continuation/C86_startup_t6.png
+d51bb0c2d4310849717a26621afbabc15eb0a76f899d2e3da56051c2d08e8232  docs/reports/qa/evidence/QA-20261230-0034/04-continuation/C87_startup_t11.png
+d51bb0c2d4310849717a26621afbabc15eb0a76f899d2e3da56051c2d08e8232  docs/reports/qa/evidence/QA-20261230-0034/04-continuation/C88_startup_t16.png
+d51bb0c2d4310849717a26621afbabc15eb0a76f899d2e3da56051c2d08e8232  docs/reports/qa/evidence/QA-20261230-0034/04-continuation/C89_startup_t21.png
+d51bb0c2d4310849717a26621afbabc15eb0a76f899d2e3da56051c2d08e8232  docs/reports/qa/evidence/QA-20261230-0034/04-continuation/C90_startup_t26.png
+d51bb0c2d4310849717a26621afbabc15eb0a76f899d2e3da56051c2d08e8232  docs/reports/qa/evidence/QA-20261230-0034/04-continuation/C91_startup_t31.png

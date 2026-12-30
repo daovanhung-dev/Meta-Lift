@@ -1,0 +1,15 @@
+Dev3 full read-only connectivity recheck
+Captured: 2026-12-30T08:41:31+07:00
+DNS A: 113.22.23.0
+Tailscale SSH 100.86.86.86:22: unavailable (TimeoutError)
+Public SSH 113.22.23.0:22: unavailable (TimeoutError)
+Public HTTP 113.22.23.0:80: unavailable (ConnectionRefusedError)
+Public HTTPS 113.22.23.0:443: unavailable (ConnectionRefusedError)
+Public alternate SSH 113.22.23.0:2222: unavailable (ConnectionRefusedError)
+Public readiness: unavailable (URLError)
+Tailscale backend: Running
+dev3server: Online=False Active=True LastSeen=2026-12-29T20:49:26.1Z
+Tailscale ping: unavailable (TimeoutExpired)
+POCO C40 QA app process: 24153
+POCO C40 Wi-Fi VALIDATED: yes
+No credentials supplied and no server changes attempted.

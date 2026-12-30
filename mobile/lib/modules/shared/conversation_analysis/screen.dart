@@ -136,11 +136,13 @@ class _SharedAiConversationAnalysisScreenState
                     'subjectType',
                   ]),
                 ),
-          message: WorkspaceData.firstValue(latest, const [
-            'sentiment',
-            'summary',
-            'recommendation',
-          ]),
+          message: WorkspaceData.humanizeValue(
+            WorkspaceData.firstValue(latest, const [
+              'sentiment',
+              'summary',
+              'recommendation',
+            ]),
+          ),
           status: WorkspaceData.firstValue(latest, const ['status']),
         ),
         const SizedBox(height: 12),

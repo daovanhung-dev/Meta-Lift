@@ -1,0 +1,237 @@
+Total messages: 193 (Errors: 181, Warnings: 0)
+Returning 181 messages for level "error"
+
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/lzma/lzma_decoder.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/lzma/range_decoder.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/lzma/range_decoder_web.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/xz/_xz_parallel_stub.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/lzma/range_decoder_table.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/xz/xz_parallel.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/bcj_x86.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/xz/xz_block_dispatch.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/xz/xz_chunked.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/bzip2_decoder.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/xz_encoder.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/bzip2/bz2_bit_reader.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/bzip2/bzip2.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/bzip2_encoder.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/util/aes.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/archive/compression_type.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/util/_zip_name.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/zip/zip_directory.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/bzip2/bz2_bit_writer.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/archive/archive_file.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/archive/archive.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/util/_link_target.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/zip_decoder.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/util/_cast.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/tar_decoder.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/zip/zip_chunked.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/tar_encoder.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/tar/tar_chunked.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/util/_pieces.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/tar/_tar_entry_file_web.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/tar/_tar_entry_file.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/zlib/_gzip_encoder.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/gzip_encoder.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/gzip_decoder.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/codecs/zlib/_gzip_decoder.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml_events/annotations/has_name.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/excel_plus/src/platform/isolate_stub.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/excel_plus/src/platform/save_web.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/archive/src/archive/encryption_type.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml/visitors/normalizer.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml_events/converters/event_encoder.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml/enums/node_type.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml/utils/token.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml/enums/attribute_type.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml/entities/entity_mapping.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml/dtd/external_id.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml/entities/named_entities.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml_events/annotations/has_location.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml/entities/default_mapping.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml_events/utils/conversion_sink.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml_events/annotations/has_buffer.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/core.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml_events/utils/list_converter.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml/exceptions/format_exception.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml/exceptions/tag_exception.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml_events/streams/with_parent.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/shared/pragma.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml/exceptions/exception.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/misc/newline.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml_events/streams/subtree_selector.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml/utils/predicate.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml_events/streams/flatten.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml_events/streams/each_event.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml_events/streams/normalizer.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml/exceptions/parser_exception.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml/utils/namespace.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml/exceptions/namespace_exception.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml/entities/null_mapping.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml_events/parser.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml_events/converters/event_decoder.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml/utils/character_data_parser.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/petitparser.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/parser.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/utils/labeled.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/utils/failure_joiner.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/utils/resolvable.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/utils/separated_list.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/repeater/possessive.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/repeater/separated.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/repeater/unbounded.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/repeater/limited.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/repeater/repeating.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/utils/sequential.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/repeater/lazy.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/predicate/unicode_character.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/repeater/character.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/predicate/constant.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/predicate.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/predicate/string.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/action/flatten.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/predicate/predicate.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/shared/types.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/misc/epsilon.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/pattern.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/predicate/converter.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/predicate/pattern.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/utils/optimize.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/predicate/range.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/predicate/lookup.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/predicate/char.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/utils/code.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/predicate/not.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/char.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/any.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/misc/end.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/combinator/skip.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/combinator/sequence.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/combinator/generated/sequence_9.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/action/map.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/combinator/generated/sequence_7.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/combinator/generated/sequence_8.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/combinator/generated/sequence_5.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/combinator/generated/sequence_6.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/combinator/generated/sequence_4.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/combinator/generated/sequence_3.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/combinator/generated/sequence_2.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/combinator/list.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/combinator/choice.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/misc/position.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/misc/label.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/combinator/settable.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/misc/failure.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/combinator/optional.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/combinator/not.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/combinator/and.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/word.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/predicate/word.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/whitespace.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/predicate/whitespace.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/uppercase.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/predicate/uppercase.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/range.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/none_of.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/lowercase.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/letter.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/predicate/lowercase.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/predicate/letter.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/digit.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/predicate/digit.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/character/any_of.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/action/permute.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/action/trim.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/action/where.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/action/constant.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/action/continuation.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/action/pick.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/action/cast_list.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/parser/action/cast.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/matcher.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/matcher/pattern.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/expression.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/matcher/accept.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/expression/group.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/matcher/pattern/pattern_iterator.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/expression/utils.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/expression/result.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/reflection/iterable.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/definition.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/expression/builder.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/definition/internal/undefined.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/definition/resolve.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/definition/internal/reference.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml/utils/cache.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/petitparser/src/definition/grammar.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml_events/annotations/annotator.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/metalift_mobile/modules/admin/employees/screen.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml_events/iterable.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml_events/codec/event_codec.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/xml/src/xml_events/iterator.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/metalift_mobile/modules/admin/employees/responsibility_panel.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/metalift_mobile/modules/admin/dashboard/screen.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/metalift_mobile/modules/admin/employees/detail_screen.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/metalift_mobile/modules/admin/contract_requests/screen.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/metalift_mobile/modules/admin/assignment/screen.dart.lib.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/packages/metalift_mobile/modules/admin/ai/screen.dart.lib.js:1
+[ERROR] Failed to load DDC scripts after 6 tries @ http://127.0.0.1:5174/ddc_module_loader.js:1129
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/on_load_end_bootstrap.js:1
+[ERROR] Failed to load resource: the server responded with a status of 502 (Local QA proxy upstream unavailable) @ http://127.0.0.1:5174/favicon.png:1
+[ERROR] WebSocket connection to 'ws://127.0.0.1:5173/$dwdsSseHandler' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5174/dwds/src/injected/client.js:8368
+[ERROR] WebSocket connection to 'ws://127.0.0.1:5173/$dwdsSseHandler' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5174/dwds/src/injected/client.js:8368
+DartError: Unsupported operation: SQLite token storage chỉ hỗ trợ Android và iOS.
+    at Object.throw_ [as throw] (http://127.0.0.1:5173/dart_sdk.js:3805:11)
+    at http://127.0.0.1:5173/packages/metalift_mobile/core/database.dart.lib.js:87:25
+    at http://127.0.0.1:5173/dart_sdk.js:41700:13
+    at http://127.0.0.1:5173/dart_sdk.js:41710:7
+    at Object._asyncStartSync (http://127.0.0.1:5173/dart_sdk.js:41658:5)
+    at AppDatabase.open (http://127.0.0.1:5173/packages/metalift_mobile/core/database.dart.lib.js:192:20)
+    at http://127.0.0.1:5173/packages/metalift_mobile/main.dart.lib.js:114:115
+    at http://127.0.0.1:5173/dart_sdk.js:41700:13
+    at http://127.0.0.1:5173/dart_sdk.js:41710:7
+    at http://127.0.0.1:5173/dart_sdk.js:41677:42
+    at _RootZone.runUnary (http://127.0.0.1:5173/dart_sdk.js:40235:59)
+    at dartDevEmbedder.defineLibrary.async._FutureListener.thenAwait.handleValue (http://127.0.0.1:5173/dart_sdk.js:33256:26)
+    at handleValueCallback (http://127.0.0.1:5173/dart_sdk.js:33891:47)
+    at _Future._propagateToListeners (http://127.0.0.1:5173/dart_sdk.js:33929:15)
+    at [_completeWithValue] (http://127.0.0.1:5173/dart_sdk.js:33748:21)
+    at dartDevEmbedder.defineLibrary.async._AsyncAwaitCompleter.new.complete (http://127.0.0.1:5173/dart_sdk.js:41107:42)
+    at Object._asyncReturn (http://127.0.0.1:5173/dart_sdk.js:41668:15)
+    at http://127.0.0.1:5173/packages/flutter_dotenv/src/dotenv.dart.lib.js:297:28
+    at http://127.0.0.1:5173/dart_sdk.js:41700:13
+    at http://127.0.0.1:5173/dart_sdk.js:41710:7
+    at http://127.0.0.1:5173/dart_sdk.js:41677:42
+    at _RootZone.runUnary (http://127.0.0.1:5173/dart_sdk.js:40235:59)
+    at dartDevEmbedder.defineLibrary.async._FutureListener.thenAwait.handleValue (http://127.0.0.1:5173/dart_sdk.js:33256:26)
+    at handleValueCallback (http://127.0.0.1:5173/dart_sdk.js:33891:47)
+    at _Future._propagateToListeners (http://127.0.0.1:5173/dart_sdk.js:33929:15)
+    at [_completeWithValue] (http://127.0.0.1:5173/dart_sdk.js:33748:21)
+    at dartDevEmbedder.defineLibrary.async._AsyncAwaitCompleter.new.complete (http://127.0.0.1:5173/dart_sdk.js:41107:42)
+    at Object._asyncReturn (http://127.0.0.1:5173/dart_sdk.js:41668:15)
+    at http://127.0.0.1:5173/packages/flutter_dotenv/src/dotenv.dart.lib.js:392:28
+    at http://127.0.0.1:5173/dart_sdk.js:41700:13
+    at http://127.0.0.1:5173/dart_sdk.js:41710:7
+    at http://127.0.0.1:5173/dart_sdk.js:41677:42
+    at _RootZone.runUnary (http://127.0.0.1:5173/dart_sdk.js:40235:59)
+    at dartDevEmbedder.defineLibrary.async._FutureListener.thenAwait.handleValue (http://127.0.0.1:5173/dart_sdk.js:33256:26)
+    at handleValueCallback (http://127.0.0.1:5173/dart_sdk.js:33891:47)
+    at _Future._propagateToListeners (http://127.0.0.1:5173/dart_sdk.js:33929:15)
+    at [_completeWithValue] (http://127.0.0.1:5173/dart_sdk.js:33748:21)
+    at dartDevEmbedder.defineLibrary.async._AsyncAwaitCompleter.new.complete (http://127.0.0.1:5173/dart_sdk.js:41107:42)
+    at Object._asyncReturn (http://127.0.0.1:5173/dart_sdk.js:41668:15)
+    at http://127.0.0.1:5173/packages/flutter/src/services/text_editing_delta.dart.lib.js:23009:28
+    at http://127.0.0.1:5173/dart_sdk.js:41700:13
+    at http://127.0.0.1:5173/dart_sdk.js:41710:7
+    at http://127.0.0.1:5173/dart_sdk.js:41677:42
+    at _RootZone.runUnary (http://127.0.0.1:5173/dart_sdk.js:40235:59)
+    at dartDevEmbedder.defineLibrary.async._FutureListener.thenAwait.handleValue (http://127.0.0.1:5173/dart_sdk.js:33256:26)
+    at handleValueCallback (http://127.0.0.1:5173/dart_sdk.js:33891:47)
+    at _Future._propagateToListeners (http://127.0.0.1:5173/dart_sdk.js:33929:15)
+    at [_completeWithValue] (http://127.0.0.1:5173/dart_sdk.js:33748:21)
+    at http://127.0.0.1:5173/dart_sdk.js:33794:33
+    at Object._microtaskLoop (http://127.0.0.1:5173/dart_sdk.js:42060:43)
+    at Object._startMicrotaskLoop (http://127.0.0.1:5173/dart_sdk.js:42067:13)
+    at tear (http://127.0.0.1:5173/dart_sdk.js:3850:46)
+    at http://127.0.0.1:5173/dart_sdk.js:34216:73

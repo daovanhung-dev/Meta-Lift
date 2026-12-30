@@ -35,14 +35,20 @@ def test_signed_project(tmp_path, monkeypatch, kind, floors):
     phone = "+849" + str(uuid4().int)[:8]
     password = uuid4().hex
     with create_engine(url).begin() as db:
-        for role in ("ADMIN", "SALE", "TECHNICIAN"):
+        for role, suffix in (
+            ("ADMIN", ""),
+            ("SALE", ""),
+            ("TECHNICIAN", ""),
+            ("CUSTOMER", ""),
+            ("CUSTOMER", "-OTHER"),
+        ):
             db.execute(
                 text("""INSERT INTO metalift.user_accounts
                 (role,username,display_name,password_hash,is_active,admin_scope)
                 VALUES (:role,:name,:role,:password,true,:scope)"""),
                 dict(
                     role=role,
-                    name="qa" + prefix + role,
+                    name="QA-S003-" + prefix + "-" + role + suffix,
                     password=hash_password(password),
                     scope="GLOBAL" if role == "ADMIN" else None,
                 ),
@@ -60,13 +66,17 @@ def test_signed_project(tmp_path, monkeypatch, kind, floors):
             return r.json()["data"]
 
         # Đăng nhập bằng tài khoản thử nghiệm riêng.
-        def login(role):
-            return call("auth/login", dict(identifier="qa" + prefix + role, password=password))
+        def login(role, suffix=""):
+            return call(
+                "auth/login",
+                dict(identifier="QA-S003-" + prefix + "-" + role + suffix, password=password),
+            )
 
         manager = login("ADMIN")
         admin = manager["accessToken"]
         sale = login("SALE")
         tech = login("TECHNICIAN")
+        other_customer = login("CUSTOMER", "-OTHER")
         st = sale["accessToken"]
         lead = dict(
             phone=phone,
@@ -135,6 +145,27 @@ def test_signed_project(tmp_path, monkeypatch, kind, floors):
         call("auth/first-password", change)
         call("auth/first-password", change, code=401)
         guest = call("auth/login", dict(identifier=phone, password=password))["accessToken"]
+        # Chỉ Customer được liên kết mới nhìn thấy Project và tiến độ của mình.
+        own_project = client.get(
+            f"/api/v1/guest/projects/{project}",
+            headers={"Authorization": "Bearer " + guest},
+        )
+        assert own_project.status_code == 200, own_project.text
+        foreign_list = client.get(
+            "/api/v1/guest/projects",
+            headers={"Authorization": "Bearer " + other_customer["accessToken"]},
+        )
+        assert foreign_list.status_code == 200, foreign_list.text
+        assert all(row["projectId"] != project for row in foreign_list.json()["data"])
+        for path in (
+            f"/api/v1/guest/projects/{project}",
+            f"/api/v1/guest/projects/{project}/progress",
+        ):
+            foreign_detail = client.get(
+                path,
+                headers={"Authorization": "Bearer " + other_customer["accessToken"]},
+            )
+            assert foreign_detail.status_code == 404, (path, foreign_detail.text)
         handover = dict(
             projectId=project,
             ownerDetails=dict(fullName=owner["fullName"], address=owner["address"], phone=phone),
@@ -656,3 +687,36 @@ def test_signed_project(tmp_path, monkeypatch, kind, floors):
             "SKIPPED" if not glass and i == 8 else "COMPLETED" for i in range(1, 17)
         ]
         assert call(workflow, None, guest, method="GET")["tasks"] == []
+
+        # Kiểm tra refresh-token xoay vòng và phát hiện replay trên DB QA thật.
+        auth_user = login("CUSTOMER")
+        refreshed = call("auth/refresh", {"refreshToken": auth_user["refreshToken"]})
+        assert refreshed["accessToken"]
+        assert refreshed["refreshToken"] != auth_user["refreshToken"]
+        call("auth/refresh", {"refreshToken": auth_user["refreshToken"]}, code=401)
+
+        # Tài khoản bị vô hiệu hóa không thể đăng nhập hoặc làm mới phiên.
+        with create_engine(url).begin() as db:
+            db.execute(
+                text("UPDATE metalift.user_accounts SET is_active=false WHERE username=:username"),
+                {"username": "QA-S003-" + prefix + "-CUSTOMER-OTHER"},
+            )
+        try:
+            call(
+                "auth/login",
+                dict(identifier="QA-S003-" + prefix + "-CUSTOMER-OTHER", password=password),
+                code=401,
+            )
+            call(
+                "auth/refresh",
+                {"refreshToken": other_customer["refreshToken"]},
+                code=401,
+            )
+        finally:
+            with create_engine(url).begin() as db:
+                db.execute(
+                    text(
+                        "UPDATE metalift.user_accounts SET is_active=true WHERE username=:username"
+                    ),
+                    {"username": "QA-S003-" + prefix + "-CUSTOMER-OTHER"},
+                )

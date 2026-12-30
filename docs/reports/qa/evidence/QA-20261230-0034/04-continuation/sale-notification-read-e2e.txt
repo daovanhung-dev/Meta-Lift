@@ -1,0 +1,6 @@
+Run QA-20261230-0034
+Observed: 2026-12-30 03:35-03:36 +0700
+
+On the real POCO C40, Sale inbox initially showed 3 unread notifications (C01). Sale tapped Đánh dấu đã đọc on the first synthetic QA notice. The same card changed to Đã đọc and the unread count changed to 2 (C02).
+
+Read-only Dev3 verification for account qa-sale-20261230-0034 showed the newest CARE_INSIGHT notification as READ; the two earlier CARE_INSIGHT items remained UNREAD. This is supplemental Sale-role evidence; N07 remains mapped to the Admin-role case.

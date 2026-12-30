@@ -1,0 +1,8 @@
+Checked: 2026-12-30T07:56:41+07:00
+Read-only SSH handshake attempts; BatchMode enabled, no credential supplied.
+$ ssh -o BatchMode=yes -o ConnectTimeout=4 -o ConnectionAttempts=1 dev3@100.86.86.86 true
+exit=255
+ssh: connect to host 100.86.86.86 port 22: Connection timed out
+$ ssh -p 2222 -o BatchMode=yes -o ConnectTimeout=4 -o ConnectionAttempts=1 dev3@metalift.s2w.click true
+exit=255
+ssh: connect to host metalift.s2w.click port 2222: Connection refused

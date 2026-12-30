@@ -1,0 +1,33 @@
+
+QA APK SHA-256: local=54e45e3d3670366a7a46594e11f24fcfda45cfd3597ea0a6b1ef987bd781dfcc installed=54e45e3d3670366a7a46594e11f24fcfda45cfd3597ea0a6b1ef987bd781dfcc
+Package version:
+versionCode=3 minSdk=24 targetSdk=36
+versionName=1.0.2
+lastUpdateTime=2026-12-30 05:52:18
+App DB before launch: 32317ada8710da69eff48b6e01388e071ae544a566b254c955da0cf87cd8bc92  databases/metalift_test.db
+App DB after launch: 32317ada8710da69eff48b6e01388e071ae544a566b254c955da0cf87cd8bc92  databases/metalift_test.db
+Launcher result: bash arg: -p
+  bash arg: com.metalift.metalift_mobile.qa
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=68ms (0ms mobile, 0ms wifi, 68ms not connected)
+Login screenshot: docs/reports/qa/evidence/QA-20261230-0034/04-continuation/C46_login_after_in_place_update.png (131314 bytes)
+APK checksum match: True
+DB checksum unchanged: True
+
+Continuation device recheck: 2026-12-30 06:20 +0700
+ADB serial 12b304f9 remained connected; package process was present (pid 19407), versionCode 3.
+The POCO C40 accepted the Guest empty-invite interaction and captured C54_guest_empty_invite_blocked.png.
+A final 500-line logcat scan found no AndroidRuntime FATAL EXCEPTION or FormatException.
+
+R04 device recheck: 2026-12-30 06:35 +0700; package process 19407 remained active after empty-login validation. Screenshot: C55_login_empty_validation.png.
+
+Post-C54/C55/C56 data check: 2026-12-30 06:55:22 +0700
+metalift_test.db SHA-256: 32317ada8710da69eff48b6e01388e071ae544a566b254c955da0cf87cd8bc92 (unchanged from pre-build baseline)
+No uninstall or app-data clear was run.
+
+Periodic task check: 2026-12-30 07:07 +0700
+ADB serial 12b304f9 connected; package process 19407 active.
+DB SHA-256 remains 32317ada8710da69eff48b6e01388e071ae544a566b254c955da0cf87cd8bc92.

@@ -1,0 +1,17 @@
+
+HOST=dev3server UTC=2026-12-30T03:04:32Z
+LISTEN 0      4096                                127.0.0.1:5433       0.0.0.0:*    users:(("docker-proxy",pid=2750,fd=8))                                         
+LISTEN 0      4096                                127.0.0.1:8000       0.0.0.0:*    users:(("docker-proxy",pid=2886,fd=8))                                         
+LISTEN 0      4096                                  0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=1187,fd=3),("systemd",pid=1,fd=107))                        
+LISTEN 0      511                                   0.0.0.0:80         0.0.0.0:*    users:(("nginx",pid=1303,fd=5),("nginx",pid=1302,fd=5),("nginx",pid=1299,fd=5))
+LISTEN 0      511                                   0.0.0.0:443        0.0.0.0:*    users:(("nginx",pid=1303,fd=7),("nginx",pid=1302,fd=7),("nginx",pid=1299,fd=7))
+LISTEN 0      4096                                     [::]:22            [::]:*    users:(("sshd",pid=1187,fd=4),("systemd",pid=1,fd=108))                        
+LISTEN 0      511                                      [::]:80            [::]:*    users:(("nginx",pid=1303,fd=6),("nginx",pid=1302,fd=6),("nginx",pid=1299,fd=6))
+LISTEN 0      511                                      [::]:443           [::]:*    users:(("nginx",pid=1303,fd=8),("nginx",pid=1302,fd=8),("nginx",pid=1299,fd=8))
+COMPOSE
+NAME                  IMAGE                                                                     COMMAND                  SERVICE    CREATED       STATUS                    PORTS
+metalift-postgres-1   postgres:17                                                               "docker-entrypoint.s…"   postgres   9 hours ago   Up 12 minutes (healthy)   127.0.0.1:5433->5432/tcp
+metalift-server-1     sha256:ca951948cb656ecb5d4d417fd1ce800baff52ce91fcba81b91c5cb44529549b9   "uvicorn app.main:ap…"   server     9 hours ago   Up 12 minutes (healthy)   127.0.0.1:8000->8000/tcp
+metalift-worker-1     metalift-server:latest                                                    "python -m app.modul…"   worker     7 hours ago   Up 12 minutes             8000/tcp
+OLLAMA_SMOKE
+sudo: interactive authentication is required

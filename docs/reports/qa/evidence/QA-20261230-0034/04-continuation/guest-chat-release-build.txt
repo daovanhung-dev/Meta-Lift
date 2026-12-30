@@ -1,0 +1,12 @@
+2026-12-30 06:01:53 +0700
+Command: flutter build apk --release
+Result: built successfully; not installed or deployed.
+SHA-256: b049bc541434f132e0221653ab5947902093f84ed88f9ee2a8a37068eed99602
+package: name='com.metalift.metalift_mobile' versionCode='3' versionName='1.0.2' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'24'
+targetSdkVersion:'36'
+Verifies
+Verified using v2 scheme (APK Signature Scheme v2): true
+Number of signers: 1
+Signer #1 certificate DN: CN=Meta Lift Android Release, OU=Mobile, O=Meta Lift, L=Ho Chi Minh City, ST=Ho Chi Minh City, C=VN
+Signer #1 certificate SHA-256 digest: f1ca577519b994d4e8f39b07ff32b71bb9a320ad0811ef768b4b9eb8cb99407c

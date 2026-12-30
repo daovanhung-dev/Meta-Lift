@@ -44,7 +44,12 @@ class LoginController implements AuthTokenSession {
       _ticket = null;
       return await login(data);
     } on DioException catch (error) {
-      throw AuthException(_errorMessage(error.response?.data));
+      throw AuthException(
+        _errorMessage(
+          error.response?.data,
+          hasResponse: error.response != null,
+        ),
+      );
     }
   }
 
@@ -111,7 +116,12 @@ class LoginController implements AuthTokenSession {
         persistenceWarning: persistenceWarning,
       );
     } on DioException catch (error) {
-      throw AuthException(_errorMessage(error.response?.data));
+      throw AuthException(
+        _errorMessage(
+          error.response?.data,
+          hasResponse: error.response != null,
+        ),
+      );
     }
   }
 
@@ -212,7 +222,7 @@ class LoginController implements AuthTokenSession {
   Map<String, Object?> _readResponseData(Object? rawData) {
     final envelope = _asMap(rawData);
     if (envelope['success'] != true) {
-      throw AuthException(_errorMessage(rawData));
+      throw AuthException(_errorMessage(rawData, hasResponse: true));
     }
     return _asMap(envelope['data']);
   }
@@ -245,7 +255,10 @@ class LoginController implements AuthTokenSession {
   }
 
   /// Lấy message an toàn từ server hoặc dùng nội dung mặc định.
-  String _errorMessage(Object? rawData) {
+  String _errorMessage(Object? rawData, {required bool hasResponse}) {
+    if (!hasResponse) {
+      return 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.';
+    }
     try {
       final envelope = _asMap(rawData);
       final message = envelope['message'];
@@ -253,9 +266,9 @@ class LoginController implements AuthTokenSession {
         return message;
       }
     } on AuthException {
-      return 'Không thể đăng nhập. Vui lòng kiểm tra thông tin và thử lại.';
+      return 'Dịch vụ đăng nhập phản hồi không hợp lệ. Vui lòng thử lại.';
     }
-    return 'Không thể kết nối dịch vụ đăng nhập. Vui lòng thử lại.';
+    return 'Không thể đăng nhập. Vui lòng kiểm tra thông tin và thử lại.';
   }
 }
 

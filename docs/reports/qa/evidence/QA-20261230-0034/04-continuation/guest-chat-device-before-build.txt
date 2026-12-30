@@ -1,0 +1,15 @@
+package paths:
+package:/data/app/~~d5I9jo2giKgoK_kZvqOiXA==/com.metalift.metalift_mobile.qa-iflI-Iqgf1bmOmiD1AdUPw==/base.apk
+
+package version:
+versionCode=3 minSdk=24 targetSdk=36
+versionName=1.0.2
+lastUpdateTime=2026-12-30 04:29:59
+
+private database:
+total 20
+-rw------- 1 u0_a558 u0_a558 16384 2026-12-30 01:40 metalift_test.db
+-rw------- 1 u0_a558 u0_a558   512 2026-12-29 18:27 metalift_test.db-journal
+
+process:
+13615

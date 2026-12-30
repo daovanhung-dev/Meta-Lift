@@ -332,6 +332,7 @@ GoRouter createMetaLiftRouter(
                 controller: dependencies.admin.ai,
                 session: dependencies.readState().adminSession!,
                 onLogout: dependencies.onLogout,
+                focusRequestId: state.uri.queryParameters['requestId'],
               ),
             ),
           ],
@@ -478,6 +479,7 @@ GoRouter createMetaLiftRouter(
                   path: 'new',
                   builder: (context, state) => SaleCreateLeadScreen(
                     controller: dependencies.sale.leadIntake,
+                    onCreated: () => context.pop(true),
                   ),
                 ),
                 GoRoute(

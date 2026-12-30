@@ -9,6 +9,8 @@ import 'package:metalift_mobile/services/metalift_backend/get_admin_sales_api.da
 import 'package:metalift_mobile/services/metalift_backend/get_admin_technicians_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_visit_feedback_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_media_access_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/patch_admin_employee_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_admin_create_employee_api.dart';
 
 /// Ghép danh sách nhân sự, hiệu suất, giao tiếp và đánh giá theo role.
 class AdminEmployeesController extends AdminControllerSupport {
@@ -23,6 +25,8 @@ class AdminEmployeesController extends AdminControllerSupport {
     required this.leadCommunicationsApi,
     required this.communicationDetailApi,
     required this.mediaAccessApi,
+    required this.createEmployeeApi,
+    required this.updateEmployeeApi,
   });
 
   final GetAdminEmployeesApi employeesApi;
@@ -34,6 +38,59 @@ class AdminEmployeesController extends AdminControllerSupport {
   final GetAdminLeadCommunicationsApi leadCommunicationsApi;
   final GetAdminCommunicationDetailApi communicationDetailApi;
   final GetMediaAccessApi mediaAccessApi;
+  final PostAdminCreateEmployeeApi createEmployeeApi;
+  final PatchAdminEmployeeApi updateEmployeeApi;
+
+  /// Tạo tài khoản Sale hoặc Kỹ thuật và giữ cùng idempotency key khi thử lại.
+  Future<AdminJson> createEmployee({
+    required String displayName,
+    required String role,
+    required String password,
+    String? username,
+    String? phone,
+  }) async {
+    final normalizedUsername = username?.trim();
+    final normalizedPhone = phone?.trim();
+    final payload = <String, Object?>{
+      'displayName': displayName.trim(),
+      'role': role,
+      'password': password,
+      if (normalizedUsername != null && normalizedUsername.isNotEmpty)
+        'username': normalizedUsername,
+      if (normalizedPhone != null && normalizedPhone.isNotEmpty)
+        'phone': normalizedPhone,
+    };
+    const operation = 'employee-create';
+    final key = idempotencyKey(operation, payload);
+    final created = await readData(
+      createEmployeeApi.call(data: payload, headers: {'Idempotency-Key': key}),
+    );
+    forgetIdempotencyKey(operation, payload);
+    return created;
+  }
+
+  /// Đổi trạng thái account, lưu lý do và thu hồi phiên theo API Admin.
+  Future<AdminJson> updateEmployeeStatus({
+    required String employeeId,
+    required bool isActive,
+    required String reason,
+  }) async {
+    final payload = <String, Object?>{
+      'isActive': isActive,
+      'reason': reason.trim(),
+    };
+    final operation = 'employee-status:$employeeId';
+    final key = idempotencyKey(operation, payload);
+    final updated = await readData(
+      updateEmployeeApi.call(
+        pathParameters: {'employeeId': employeeId},
+        data: payload,
+        headers: {'Idempotency-Key': key},
+      ),
+    );
+    forgetIdempotencyKey(operation, payload);
+    return updated;
+  }
 
   /// Ghép danh sách nhân sự với các chỉ số Sale/Kỹ thuật có nguồn thật.
   Future<AdminEmployeesPageData> loadEmployees({

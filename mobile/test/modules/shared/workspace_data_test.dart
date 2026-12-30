@@ -67,6 +67,14 @@ void main() {
       );
     });
 
+    test('translates AI care insight fields and sentiment', () {
+      expect(WorkspaceData.labelFor('approachAdvice'), 'Gợi ý tiếp cận');
+      expect(WorkspaceData.labelFor('analyzedAt'), 'Thời điểm phân tích');
+      expect(WorkspaceData.labelFor('lastConversationAt'), 'Liên hệ gần nhất');
+      expect(WorkspaceData.labelFor('lastActivityAt'), 'Hoạt động gần nhất');
+      expect(WorkspaceData.humanizeValue('NEUTRAL'), 'Trung lập');
+    });
+
     test('does not treat nested detail arrays as top-level record lists', () {
       expect(
         WorkspaceData.hasRecordList(<String, Object?>{

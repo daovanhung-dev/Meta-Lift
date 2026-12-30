@@ -1,0 +1,82 @@
+
+metalift.site_workflows=metalift.site_workflows
+metalift.site_workflow_steps=metalift.site_workflow_steps
+metalift.site_workflow_tasks=metalift.site_workflow_tasks
+metalift.service_maintenance_templates=metalift.service_maintenance_templates
+metalift.push_devices=metalift.push_devices
+metalift.push_delivery_outbox=metalift.push_delivery_outbox
+Traceback (most recent call last):
+  File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1977, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/.venv/lib/python3.13/site-packages/psycopg/cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.UndefinedColumn: column "ADMIN" does not exist
+LINE 1: ...t count(*) from metalift.user_accounts where role="ADMIN" an...
+                                                             ^
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    from sqlalchemy import text; from app.core.config import get_settings; from app.core.database import build_engine; e=build_engine(get_settings()); c=e.connect(); names="metalift.site_workflows,metalift.site_workflow_steps,metalift.site_workflow_tasks,metalift.service_maintenance_templates,metalift.push_devices,metalift.push_delivery_outbox".split(","); [print(n+"="+str(c.execute(text("select to_regclass(:n)"),{"n":n}).scalar())) for n in names]; print("active_admin_count="+str(c.execute(text("select count(*) from metalift.user_accounts where role=\"ADMIN\" and is_active")).scalar())); print("synthetic_qa_admin_count="+str(c.execute(text("select count(*) from metalift.user_accounts where role=\"ADMIN\" and is_active and display_name=\"QA Administrator\"")).scalar())); print("app_role_privileges="+str(c.execute(text("select has_table_privilege(\"metalift_app\",\"metalift.push_devices\",\"SELECT\"),has_table_privilege(\"metalift_app\",\"metalift.push_delivery_outbox\",\"SELECT\"),has_table_privilege(\"metalift_app\",\"metalift.site_workflow_tasks\",\"INSERT\")")).one())); c.close(); e.dispose()
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1494, in execute
+    return meth(
+        self,
+        distilled_parameters,
+        execution_options or NO_OPTIONS,
+    )
+  File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/sql/elements.py", line 534, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self, distilled_params, execution_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1714, in _execute_clauseelement
+    ret = self._execute_context(
+        dialect,
+    ...<9 lines>...
+        param_dict=param_dict,
+    )
+  File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1868, in _execute_context
+    return self._exec_single_context(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        dialect, context, statement, parameters
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1996, in _exec_single_context
+    self._handle_dbapi_exception(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        e, str_statement, effective_parameters, cursor, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 2351, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1977, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/.venv/lib/python3.13/site-packages/psycopg/cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedColumn) column "ADMIN" does not exist
+LINE 1: ...t count(*) from metalift.user_accounts where role="ADMIN" an...
+                                                             ^
+[SQL: select count(*) from metalift.user_accounts where role="ADMIN" and is_active]
+(Background on this error at: https://sqlalche.me/e/21/f405)

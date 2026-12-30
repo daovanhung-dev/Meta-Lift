@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:metalift_mobile/core/back_navigation.dart';
 import 'package:metalift_mobile/core/constants/meta_lift_design_tokens.dart';
+import 'package:metalift_mobile/modules/shared/workspace_navigation_selection_scope.dart';
 
 /// Mục điều hướng shell cho từng vai trò.
 ///
@@ -152,7 +153,12 @@ class RoleWorkspaceShell extends StatelessWidget {
                 ],
               ),
             ),
-            Expanded(child: navigationShell),
+            Expanded(
+              child: WorkspaceNavigationSelectionScope(
+                selectedBranch: navigationShell.currentIndex,
+                child: navigationShell,
+              ),
+            ),
           ],
         ),
       ),

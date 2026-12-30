@@ -33,6 +33,8 @@ class _AdminEmployeesScreenState extends State<AdminEmployeesScreen> {
   String _role = 'ALL';
   String? _error;
   bool _loading = true;
+  bool _creating = false;
+  final Set<String> _updatingStatusFor = {};
 
   @override
   void initState() {
@@ -70,6 +72,84 @@ class _AdminEmployeesScreenState extends State<AdminEmployeesScreen> {
     }
   }
 
+  Future<void> _createEmployee() async {
+    final draft = await showDialog<_EmployeeCreateDraft>(
+      context: context,
+      builder: (context) => const _EmployeeCreateDialog(),
+    );
+    if (draft == null || !mounted) return;
+
+    setState(() => _creating = true);
+    try {
+      final created = await widget.controller.createEmployee(
+        displayName: draft.displayName,
+        role: draft.role,
+        username: draft.username,
+        phone: draft.phone,
+        password: draft.password,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Đã tạo tài khoản ${created['displayName'] ?? draft.displayName}.',
+          ),
+        ),
+      );
+      await _load();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.toString())));
+      }
+    } finally {
+      if (mounted) setState(() => _creating = false);
+    }
+  }
+
+  Future<void> _updateEmployeeStatus(AdminEmployeeModel employee) async {
+    final isActive = !employee.isActive;
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (context) => _EmployeeStatusDialog(isActive: isActive),
+    );
+    if (reason == null || !mounted) return;
+
+    setState(() => _updatingStatusFor.add(employee.employeeId));
+    try {
+      final updated = await widget.controller.updateEmployeeStatus(
+        employeeId: employee.employeeId,
+        isActive: isActive,
+        reason: reason,
+      );
+      if (!mounted) return;
+      final sessionsRevoked = updated['sessionsRevoked'] is num
+          ? (updated['sessionsRevoked'] as num).toInt()
+          : 0;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isActive
+                ? 'Đã mở khóa tài khoản ${employee.displayName}.'
+                : sessionsRevoked > 0
+                ? 'Đã khóa tài khoản ${employee.displayName} và thu hồi $sessionsRevoked phiên đăng nhập.'
+                : 'Đã khóa tài khoản ${employee.displayName}. Không có phiên đăng nhập cần thu hồi.',
+          ),
+        ),
+      );
+      await _load();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.toString())));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _updatingStatusFor.remove(employee.employeeId));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final data = _data;
@@ -101,33 +181,50 @@ class _AdminEmployeesScreenState extends State<AdminEmployeesScreen> {
         const SizedBox(height: 14),
         _AverageSummary(data: data),
         const SizedBox(height: 10),
-        const AdminCard(
-          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
+        AdminCard(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                Icons.person_add_alt_1_outlined,
-                color: AdminDesignColors.gold,
+              const Row(
+                children: [
+                  Icon(
+                    Icons.person_add_alt_1_outlined,
+                    color: AdminDesignColors.gold,
+                  ),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Thêm nhân sự',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
               ),
-              SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Thêm nhân sự',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+              const SizedBox(height: 8),
+              const Text(
+                'Tạo tài khoản cho nhân viên Sale hoặc Kỹ thuật.',
+                style: TextStyle(
+                  color: AdminDesignColors.secondaryText,
+                  fontSize: 12,
                 ),
               ),
-              OutlinedButton(onPressed: null, child: Text('Chưa hỗ trợ')),
+              const SizedBox(height: 10),
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton.icon(
+                  onPressed: _creating ? null : _createEmployee,
+                  icon: _creating
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.person_add_alt_1),
+                  label: Text(_creating ? 'Đang tạo…' : 'Thêm nhân sự'),
+                ),
+              ),
             ],
-          ),
-        ),
-        const Padding(
-          padding: EdgeInsets.only(left: 4, top: 5),
-          child: Text(
-            'Backend chưa có API tạo tài khoản nhân sự.',
-            style: TextStyle(
-              color: AdminDesignColors.secondaryText,
-              fontSize: 11,
-            ),
           ),
         ),
         const SizedBox(height: 15),
@@ -173,6 +270,8 @@ class _AdminEmployeesScreenState extends State<AdminEmployeesScreen> {
           for (final employee in employees) ...[
             _EmployeeCard(
               employee: employee,
+              statusUpdating: _updatingStatusFor.contains(employee.employeeId),
+              onToggleStatus: () => _updateEmployeeStatus(employee),
               onTap: () =>
                   context.push('/admin/employees/${employee.employeeId}'),
             ),
@@ -215,6 +314,248 @@ class _AdminEmployeesScreenState extends State<AdminEmployeesScreen> {
   void _selectRole(String role) {
     setState(() => _role = role);
     _load();
+  }
+}
+
+class _EmployeeCreateDraft {
+  const _EmployeeCreateDraft({
+    required this.displayName,
+    required this.role,
+    required this.password,
+    this.username,
+    this.phone,
+  });
+
+  final String displayName;
+  final String role;
+  final String password;
+  final String? username;
+  final String? phone;
+}
+
+class _EmployeeCreateDialog extends StatefulWidget {
+  const _EmployeeCreateDialog();
+
+  @override
+  State<_EmployeeCreateDialog> createState() => _EmployeeCreateDialogState();
+}
+
+class _EmployeeCreateDialogState extends State<_EmployeeCreateDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _displayNameController = TextEditingController();
+  final _usernameController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+  String _role = 'SALE';
+  bool _showPassword = false;
+
+  @override
+  void dispose() {
+    _displayNameController.dispose();
+    _usernameController.dispose();
+    _phoneController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Tạo tài khoản nhân sự'),
+      content: SizedBox(
+        width: 440,
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: _displayNameController,
+                  autofocus: true,
+                  textCapitalization: TextCapitalization.words,
+                  maxLength: 255,
+                  decoration: const InputDecoration(labelText: 'Họ và tên *'),
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? 'Nhập họ và tên.'
+                      : null,
+                ),
+                DropdownButtonFormField<String>(
+                  initialValue: _role,
+                  decoration: const InputDecoration(labelText: 'Vai trò *'),
+                  items: const [
+                    DropdownMenuItem(value: 'SALE', child: Text('Sale')),
+                    DropdownMenuItem(
+                      value: 'TECHNICIAN',
+                      child: Text('Kỹ thuật'),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) setState(() => _role = value);
+                  },
+                ),
+                TextFormField(
+                  controller: _usernameController,
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(
+                    labelText: 'Tên đăng nhập',
+                    helperText: 'Nhập tên đăng nhập hoặc số điện thoại.',
+                  ),
+                  validator: (value) {
+                    if ((value == null || value.trim().isEmpty) &&
+                        _phoneController.text.trim().isEmpty) {
+                      return 'Cần có tên đăng nhập hoặc số điện thoại.';
+                    }
+                    return null;
+                  },
+                ),
+                TextFormField(
+                  controller: _phoneController,
+                  keyboardType: TextInputType.phone,
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(
+                    labelText: 'Số điện thoại',
+                    helperText: 'Tùy chọn nếu đã nhập tên đăng nhập.',
+                  ),
+                ),
+                TextFormField(
+                  controller: _passwordController,
+                  obscureText: !_showPassword,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.newPassword],
+                  decoration: InputDecoration(
+                    labelText: 'Mật khẩu khởi tạo *',
+                    helperText: 'Tối thiểu 12 ký tự.',
+                    suffixIcon: IconButton(
+                      tooltip: _showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu',
+                      onPressed: () =>
+                          setState(() => _showPassword = !_showPassword),
+                      icon: Icon(
+                        _showPassword
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                      ),
+                    ),
+                  ),
+                  validator: (value) => value == null || value.length < 12
+                      ? 'Mật khẩu cần ít nhất 12 ký tự.'
+                      : null,
+                ),
+                TextFormField(
+                  controller: _confirmPasswordController,
+                  obscureText: !_showPassword,
+                  textInputAction: TextInputAction.done,
+                  decoration: const InputDecoration(
+                    labelText: 'Nhập lại mật khẩu *',
+                  ),
+                  validator: (value) => value != _passwordController.text
+                      ? 'Mật khẩu nhập lại chưa khớp.'
+                      : null,
+                  onFieldSubmitted: (_) => _submit(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Hủy'),
+        ),
+        FilledButton(onPressed: _submit, child: const Text('Tạo tài khoản')),
+      ],
+    );
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    Navigator.pop(
+      context,
+      _EmployeeCreateDraft(
+        displayName: _displayNameController.text.trim(),
+        role: _role,
+        username: _usernameController.text.trim(),
+        phone: _phoneController.text.trim(),
+        password: _passwordController.text,
+      ),
+    );
+  }
+}
+
+class _EmployeeStatusDialog extends StatefulWidget {
+  const _EmployeeStatusDialog({required this.isActive});
+
+  final bool isActive;
+
+  @override
+  State<_EmployeeStatusDialog> createState() => _EmployeeStatusDialogState();
+}
+
+class _EmployeeStatusDialogState extends State<_EmployeeStatusDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _reasonController = TextEditingController();
+
+  @override
+  void dispose() {
+    _reasonController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final action = widget.isActive ? 'Mở khóa' : 'Khóa';
+    return AlertDialog(
+      title: Text('$action tài khoản?'),
+      content: SizedBox(
+        width: 420,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                widget.isActive
+                    ? 'Tài khoản sẽ đăng nhập lại được sau khi mở khóa.'
+                    : 'Hệ thống sẽ thu hồi các phiên đăng nhập hiện tại. Nếu nhân viên còn công việc đang mở, máy chủ sẽ từ chối thao tác.',
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _reasonController,
+                autofocus: true,
+                maxLength: 1000,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'Lý do *',
+                  hintText: 'Nhập lý do thay đổi trạng thái tài khoản.',
+                ),
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Nhập lý do trước khi tiếp tục.'
+                    : null,
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Hủy'),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: Text(widget.isActive ? 'Mở khóa tài khoản' : 'Khóa tài khoản'),
+        ),
+      ],
+    );
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    Navigator.pop(context, _reasonController.text.trim());
   }
 }
 
@@ -361,10 +702,17 @@ class _RoleFilter extends StatelessWidget {
 }
 
 class _EmployeeCard extends StatelessWidget {
-  const _EmployeeCard({required this.employee, required this.onTap});
+  const _EmployeeCard({
+    required this.employee,
+    required this.onTap,
+    required this.onToggleStatus,
+    required this.statusUpdating,
+  });
 
   final AdminEmployeeModel employee;
   final VoidCallback onTap;
+  final VoidCallback onToggleStatus;
+  final bool statusUpdating;
 
   @override
   Widget build(BuildContext context) {
@@ -444,12 +792,25 @@ class _EmployeeCard extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
-                    onPressed: null,
-                    icon: const Icon(Icons.lock_outline_rounded, size: 15),
+                    onPressed: statusUpdating ? null : onToggleStatus,
+                    icon: statusUpdating
+                        ? const SizedBox(
+                            width: 15,
+                            height: 15,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Icon(
+                            employee.isActive
+                                ? Icons.lock_outline_rounded
+                                : Icons.lock_open_outlined,
+                            size: 15,
+                          ),
                     label: Text(
-                      employee.isActive
-                          ? 'Khóa tài khoản chưa được hỗ trợ'
-                          : 'Mở khóa chưa được hỗ trợ',
+                      statusUpdating
+                          ? 'Đang cập nhật…'
+                          : employee.isActive
+                          ? 'Khóa tài khoản'
+                          : 'Mở khóa tài khoản',
                     ),
                     style: TextButton.styleFrom(
                       padding: EdgeInsets.zero,

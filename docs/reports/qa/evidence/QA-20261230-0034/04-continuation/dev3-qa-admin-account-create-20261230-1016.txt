@@ -1,0 +1,8 @@
+environment=Dev3 owner-designated QA
+operation=created synthetic QA Administrator through documented create_account CLI
+username=qa-admin-agent-20261230
+role=ADMIN
+admin_scope=GLOBAL
+account_id=e1e3ebb6-6fb5-4833-b073-7756e059cd20
+password_file_mode=0600
+password_value=excluded

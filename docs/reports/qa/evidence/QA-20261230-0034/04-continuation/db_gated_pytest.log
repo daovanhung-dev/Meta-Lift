@@ -1,0 +1,11 @@
+Target: local isolated Docker Compose project metalift-qa, PostgreSQL host port 5434.
+Command: uv run --locked pytest -q tests/test_workflow_db.py tests/test_push_trigger_db.py
+Observed process exit code: 0. Captured pytest output: ... [100%] (3 passing collected cases).
+Collected cases (read-only collection):
+- tests/test_workflow_db.py::test_signed_project[GLASS-6]
+- tests/test_workflow_db.py::test_signed_project[MASONRY-4]
+- tests/test_push_trigger_db.py::test_push_triggers_enqueue_only_active_devices
+The workflow tests use synthetic records and HTTP TestClient against the current backend source. This is automated local QA regression evidence, not physical-device workflow acceptance and not a Dev3 schema check.
+
+Captured pytest output:
+... [100%]

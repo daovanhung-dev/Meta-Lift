@@ -1,0 +1,2 @@
+Observed at 05:37:45 +0700 after debugger hot restart without the QA dart-define: Flutter logged an unhandled FormatException stating that debug/profile requires METALIFT_QA_API_BASE_URL to point to QA.
+Recovery: stopped flutter attach; reinstalled the built QA APK with adb install -r; the installed base.apk SHA-256 matched the local APK and the existing app DB checksum was unchanged. The app then rendered Login and Guest screens from the installed APK.

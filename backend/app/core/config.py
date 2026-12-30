@@ -48,6 +48,7 @@ class SettingsConstants:
     first_login_minutes: int = 5
     guest_password_min_length: int = 12
     business_timezone: str = "Asia/Ho_Chi_Minh"
+    client_clock_skew_tolerance_seconds: int = 30
     gps_max_distance_meters: int = 50
     media_max_upload_bytes: int = 10_485_760
     media_max_image_pixels: int = 25_000_000

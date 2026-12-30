@@ -1,0 +1,19 @@
+Apps service at https://ubuntu.com/esm
+
+
+
+2 devices have a firmware upgrade available.
+Run `fwupdmgr get-upgrades` for more information.
+
+Last login: Tue Dec 29 16:55:54 2026 from 100.66.34.89
+]3008;start=83d94d62-1691-419f-99de-371c5d0eff26;machineid=2ccf46df502a470486bad1e546835694;user=dev3;hostname=dev3server;bootid=9bc8dd32-0382-4e5d-8498-e890aff45f0a;pid=00000000000000241057;type=shell;cwd=/home/dev3\[?2004h]0;dev3@dev3server: ~[01;32mdev3@dev3server[00m:[01;34m~[00m$ sudo -S -p '__SUDO_PROMPT__' bash -c 'cd /home/dev3/deploy/metalift && python3 -c "import base64; exec(base64.b64decode(\"aW1wb3J0IHN1YnByb2Nlc3MKc3FsPSIiIlNFTEVDVCBsYy5pZDo6dGV4dCwgby5zdGF0dXMsIENPQUxFU0NFKG8uZmFpbHVyZV9jb2RlLCctJyksIGxlbmd0aChsYy5jb250ZW50X3RleHQpOjp0ZXh0LCBMRUZUKGxjLmNvbnRlbnRfdGV4dCwyMDApLCBDT0FMRVNDRShjZS5zY29yZTo6dGV4dCwnLScpLCBDT0FMRVNDRSgoU0VMRUNUIGNvdW50KCopOjp0ZXh0IEZST00ganNvbmJfYXJyYXlfZWxlbWVudHMoY2UuY3JpdGVyaWEpIGl0ZW0gV0hFUkUganNvbmJfYXJyYXlfbGVuZ3RoKENPQUxFU0NFKGl0ZW0tPidldmlkZW5jZVJlZnMnLCdbXSc6Ompzb25iKSk+MCksICcwJyksIENPQUxFU0NFKGNpLnBvdGVudGlhbCwnLScpLCBDT0FMRVNDRShjaS5zZW50aW1lbnQsJy0nKSBGUk9NIG1ldGFsaWZ0LmxlYWRfY29tbXVuaWNhdGlvbnMgbGMgTEVGVCBKT0lOIG1ldGFsaWZ0LnNhbGVfYW5hbHlzaXNfb3BlcmF0aW9ucyBvIE9OIG8uY29tbXVuaWNhdGlvbl9pZD1sYy5pZCBMRUZUIEpPSU4gbWV0YWxpZnQuY2FyZV9ldmFsdWF0aW9ucyBjZSBPTiBjZS5pZD1vLmV2YWx1YXRpb25faWQgTEVGVCBKT0lOIG1ldGFsaWZ0LmN1c3RvbWVyX2luc2lnaHRzIGNpIE9OIGNpLmlkPW8uaW5zaWdodF9pZCBXSEVSRSBsYy5sZWFkX2lkPSdlYzZjZGFiNi00NjYyLTQ0NmQtOGEwMy1jZGNmZDU4NWVmYTcnIEFORCBsYy5raW5kPSdNRVNTQUdFJyBPUkRFUiBCWSBsYy5vY2N1cnJlZF9hdCBERVNDIExJTUlUIDQ7IiIiCnI9c3VicHJvY2Vzcy5ydW4oWyJkb2NrZXIiLCJjb21wb3NlIiwiZXhlYyIsIi1UIiwicG9zdGdyZXMiLCJwc3FsIiwiLVUiLCJtZXRhbGlmdF9hcHAiLCItZCIsIm1ldGFsaWZ0IiwiLVgiLCItQSIsIi1GIiwifCIsIi12IiwiT05fRVJST1JfU1RPUD0xIiwiLWMiLHNxbF0sdGV4dD1UcnVlLGNhcHR1cmVfb3V0cHV0PVRydWUpCnByaW50KCJwc3FsX3JldHVybmNvZGU9IitzdHIoci5yZXR1cm5jb2RlKSk7cHJpbnQoci5zdGRvdXQuc3RyaXAoKSk7cHJpbnQoci5zdGRlcnIuc3RyaXAoKSkK\"))"'
+[?2004l]3008;start=75cbea39-3252-46d9-a544-62ec12f62ed8;machineid=2ccf46df502a470486bad1e546835694;user=dev3;hostname=dev3server;bootid=9bc8dd32-0382-4e5d-8498-e890aff45f0a;pid=00000000000000241057;type=command;cwd=/home/dev3\[sudo: __SUDO_PROMPT__] Password: ***   
+psql_returncode=0
+id|status|coalesce|length|left|coalesce|coalesce|coalesce|coalesce
+cd5db0c1-20c4-47e7-95b5-c66872f62d35|SUCCEEDED|-|183|QA follow up no external contact fictional customer confirms five floors and wants written quote this week Sale explains survey needs pit dimensions and agrees to follow up in the app|10.00|1|UNKNOWN|UNKNOWN
+2f272cfb-673b-4b16-a23b-46faf0b34ece|SUCCEEDED|-|165|QA test only no external contact fictional customer wants elevator for five floors needs a quote this week please confirm floor count and pit dimensions in app tact.|0.00|0|COOL|NEUTRAL
+(2 rows)
+
+]3008;end=75cbea39-3252-46d9-a544-62ec12f62ed8;exit=success\]3008;start=83d94d62-1691-419f-99de-371c5d0eff26;machineid=2ccf46df502a470486bad1e546835694;user=dev3;hostname=dev3server;bootid=9bc8dd32-0382-4e5d-8498-e890aff45f0a;pid=00000000000000241057;type=shell;cwd=/home/dev3\[?2004h]0;dev3@dev3server: ~[01;32mdev3@dev3server[00m:[01;34m~[00m$ exit
+[?2004l]3008;start=db93db10-30f9-4834-9f49-bc358c624de8;machineid=2ccf46df502a470486bad1e546835694;user=dev3;hostname=dev3server;bootid=9bc8dd32-0382-4e5d-8498-e890aff45f0a;pid=00000000000000241057;type=command;cwd=/home/dev3\logout
+Connection to 100.86.86.86 closed.

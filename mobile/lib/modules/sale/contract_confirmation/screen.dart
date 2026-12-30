@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -33,6 +33,7 @@ class _SaleContractConfirmationScreenState
   final ImagePicker _picker = ImagePicker();
   Object? _record;
   XFile? _photo;
+  Uint8List? _photoBytes;
   DateTime? _signedAt;
   String? _photoId;
   String? _error;
@@ -71,8 +72,10 @@ class _SaleContractConfirmationScreenState
         imageQuality: 88,
       );
       if (photo != null && mounted) {
+        final photoBytes = await photo.readAsBytes();
         setState(() {
           _photo = photo;
+          _photoBytes = photoBytes;
           _photoId = null;
           _notice = null;
         });
@@ -94,7 +97,8 @@ class _SaleContractConfirmationScreenState
       _notice = null;
     });
     try {
-      final size = await File(photo.path).length();
+      final photoBytes = _photoBytes ?? await photo.readAsBytes();
+      final size = photoBytes.length;
       if (size == 0 || size > 10 * 1024 * 1024) {
         throw const WorkspaceApiException(
           'Ảnh phải có dữ liệu và không vượt quá 10 MiB.',
@@ -104,7 +108,7 @@ class _SaleContractConfirmationScreenState
         'sale.signing.photo',
         pathParameters: {'recordId': widget.recordId},
         data: FormData.fromMap({
-          'file': await MultipartFile.fromFile(photo.path),
+          'file': MultipartFile.fromBytes(photoBytes, filename: photo.name),
           'metadata': jsonEncode({
             'capturedAt': DateTime.now().toUtc().toIso8601String(),
           }),
@@ -283,11 +287,11 @@ class _SaleContractConfirmationScreenState
                 ),
                 const SizedBox(height: 16),
                 const MetaLiftSectionTitle('Ảnh ký hợp đồng'),
-                if (_photo != null)
+                if (_photoBytes != null)
                   ClipRRect(
                     borderRadius: BorderRadius.circular(14),
-                    child: Image.file(
-                      File(_photo!.path),
+                    child: Image.memory(
+                      _photoBytes!,
                       height: 180,
                       width: double.infinity,
                       fit: BoxFit.cover,

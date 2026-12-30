@@ -9,10 +9,94 @@ void main() {
       expect(setting.appEnv, 'test');
       expect(setting.apiBaseUrl.toString(), 'https://metalift.s2w.click');
       expect(setting.servers['metalift'], setting.apiBaseUrl);
+      expect(setting.databaseName, 'metalift_test.db');
       expect(setting.connectTimeout.inMilliseconds, 2500);
       expect(setting.receiveTimeout.inMilliseconds, 4000);
       expect(setting.colors.gold.toARGB32(), 0xFFF4B900);
       expect(setting.strings.login, 'Đăng nhập');
+    });
+
+    test('uses a separate local database for production', () {
+      final environment = _validEnvironment()..['APP_ENV'] = 'production';
+
+      expect(Setting(environment: environment).databaseName, 'metalift.db');
+    });
+
+    test('requires a loopback QA endpoint for non-release builds', () {
+      expect(
+        () => Setting.resolveEnvironmentForBuild(
+          environment: _validEnvironment(),
+          isReleaseBuild: false,
+          qaApiBaseUrl: '',
+        ),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    test('overrides the packaged production endpoint for QA builds', () {
+      final environment = Setting.resolveEnvironmentForBuild(
+        environment: _validEnvironment()
+          ..['APP_ENV'] = 'production'
+          ..['API_BASE_URL'] = 'https://metalift.s2w.click',
+        isReleaseBuild: false,
+        qaApiBaseUrl: 'http://127.0.0.1:8002',
+      );
+
+      expect(environment['APP_ENV'], 'test');
+      expect(environment['API_BASE_URL'], 'http://127.0.0.1:8002');
+    });
+
+    test('allows the approved HTTPS Dev3 endpoint for QA builds', () {
+      final environment = Setting.resolveEnvironmentForBuild(
+        environment: _validEnvironment(),
+        isReleaseBuild: false,
+        qaApiBaseUrl: 'https://metalift.s2w.click',
+      );
+
+      expect(environment['APP_ENV'], 'test');
+      expect(environment['API_BASE_URL'], 'https://metalift.s2w.click');
+    });
+
+    test('rejects remote and malformed QA endpoints', () {
+      for (final endpoint in [
+        'https://other.example.com',
+        'https://metalift.s2w.click.evil.example',
+        'http://metalift.s2w.click',
+        'http://192.168.1.10:8002',
+        'http://user@127.0.0.1:8002',
+        'http://127.0.0.1:8002/api',
+      ]) {
+        expect(
+          () => Setting.resolveEnvironmentForBuild(
+            environment: _validEnvironment(),
+            isReleaseBuild: false,
+            qaApiBaseUrl: endpoint,
+          ),
+          throwsA(isA<FormatException>()),
+          reason: endpoint,
+        );
+      }
+    });
+
+    test('release builds retain packaged production configuration only', () {
+      final resolved = Setting.resolveEnvironmentForBuild(
+        environment: _validEnvironment()
+          ..['APP_ENV'] = 'production'
+          ..['API_BASE_URL'] = 'https://metalift.s2w.click',
+        isReleaseBuild: true,
+        qaApiBaseUrl: '',
+      );
+
+      expect(resolved['APP_ENV'], 'production');
+      expect(resolved['API_BASE_URL'], 'https://metalift.s2w.click');
+      expect(
+        () => Setting.resolveEnvironmentForBuild(
+          environment: _validEnvironment(),
+          isReleaseBuild: true,
+          qaApiBaseUrl: 'http://127.0.0.1:8002',
+        ),
+        throwsA(isA<FormatException>()),
+      );
     });
 
     test('rejects an invalid API base URL', () {

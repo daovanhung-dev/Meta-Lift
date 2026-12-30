@@ -1,0 +1,10 @@
+Checked: 2026-12-30 06:21 +0700
+DNS: metalift.s2w.click resolves to 113.22.23.0.
+TCP from the QA runner:
+- 113.22.23.0:80 refused
+- 113.22.23.0:443 refused
+- 113.22.23.0:2222 refused
+- 100.86.86.86:22 timed out
+HTTPS /health/ready returned HTTP 000 with curl connection error 7.
+Conclusion: DNS resolution succeeds. Public listeners are refusing connections and the Tailscale SSH endpoint is not reachable. Host firewall/service binding versus network routing needs authenticated host-side inspection; it cannot be distinguished from this runner while SSH is unavailable.
+No credentials were sent and no authenticated SSH session was started.

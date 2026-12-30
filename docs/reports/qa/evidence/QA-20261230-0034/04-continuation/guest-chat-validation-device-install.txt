@@ -1,0 +1,11 @@
+Build APK SHA-256: 89675d1edacac58c8b798b0e6970cbbb498f2b2b4a6027eab3381dde9001ff97
+Install command: adb install -r /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/build/app/outputs/flutter-apk/app-debug.apk
+Install output: Performing Streamed Install
+Success
+Installed package: com.metalift.metalift_mobile.qa
+Package metadata: versionCode=3 minSdk=24 targetSdk=36; versionName=1.0.2
+Database SHA-256 before install: 32317ada8710da69eff48b6e01388e071ae544a566b254c955da0cf87cd8bc92  databases/metalift_test.db
+Database SHA-256 after install: 32317ada8710da69eff48b6e01388e071ae544a566b254c955da0cf87cd8bc92  databases/metalift_test.db
+Database unchanged: True
+No uninstall or clear-data command was run.
+App screenshot: /home/daovanhung/Desktop/Develop/Meta_Lift/docs/reports/qa/evidence/QA-20261230-0034/04-continuation/C65_login_after_blank_invite_validation_build.png

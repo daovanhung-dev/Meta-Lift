@@ -1,0 +1,13 @@
+Read-only TCP/HTTPS health monitor; no credential authentication.
+2026-12-30 05:17:16 +0700 attempt=1 ssh=port-down:TimeoutError health=000
+2026-12-30 05:17:51 +0700 attempt=2 ssh=port-down:TimeoutError health=000
+2026-12-30 05:18:26 +0700 attempt=3 ssh=port-down:TimeoutError health=000
+2026-12-30 05:19:01 +0700 attempt=4 ssh=port-down:TimeoutError health=000
+2026-12-30 05:19:36 +0700 attempt=5 ssh=port-down:TimeoutError health=000
+2026-12-30 05:20:11 +0700 attempt=6 ssh=port-down:TimeoutError health=000
+2026-12-30 05:20:46 +0700 attempt=7 ssh=port-down:TimeoutError health=000
+2026-12-30 05:21:21 +0700 attempt=8 ssh=port-down:TimeoutError health=000
+2026-12-30 05:21:56 +0700 attempt=9 ssh=port-down:TimeoutError health=000
+2026-12-30 05:22:32 +0700 attempt=10 ssh=port-down:TimeoutError health=000
+2026-12-30 05:22:56 +0700 tailscale_dev3server online=false last_seen=2026-12-29T20:49:26.1Z
+2026-12-30 05:22:56 +0700 https_live=000

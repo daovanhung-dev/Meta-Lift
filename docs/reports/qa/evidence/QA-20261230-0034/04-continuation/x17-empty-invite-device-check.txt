@@ -1,0 +1,7 @@
+Test: X17 - leave the Guest invite code empty.
+Device: POCO C40, package com.metalift.metalift_mobile.qa, version 1.0.2/code 3.
+Steps: Open Guest chat, leave the invite field blank, tap "Mở trò chuyện".
+Expected: Keep the invite form; do not open a conversation or message composer.
+Actual: The form remained open and no composer appeared. The button returned without making a chat request. Screenshot: C54_guest_empty_invite_blocked.png.
+Regression: mobile/test/modules/shared/chat/screen_test.dart verifies that an empty invite makes zero controller requests.
+Limit: This proves client-side empty-input handling only. X17 remains PARTIAL until invalid and valid invite responses are verified against Dev3.

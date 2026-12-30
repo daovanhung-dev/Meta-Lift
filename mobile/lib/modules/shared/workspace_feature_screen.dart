@@ -6,6 +6,7 @@ import 'package:metalift_mobile/core/constants/meta_lift_design_tokens.dart';
 import 'package:metalift_mobile/modules/shared/meta_lift_components.dart';
 import 'package:metalift_mobile/modules/shared/role_feature_controller.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
+import 'package:metalift_mobile/modules/shared/workspace_navigation_selection_scope.dart';
 
 /// Định nghĩa field cho một form tạo/cập nhật được backend hỗ trợ.
 ///
@@ -137,6 +138,8 @@ class RoleFeatureScreen extends StatefulWidget {
     this.footerWidgets = const [],
     this.stickyFooter,
     this.stickyAction = false,
+    this.refreshRevision = 0,
+    this.onActionCompleted,
     this.searchEnabled = false,
     this.onLogout,
     super.key,
@@ -196,6 +199,12 @@ class RoleFeatureScreen extends StatefulWidget {
   /// Hiển thị CTA cấu hình ở bottom bar thay vì trong phần nội dung.
   final bool stickyAction;
 
+  /// Phiên bản dữ liệu tăng khi route con tạo thành công một bản ghi.
+  final int refreshRevision;
+
+  /// Callback chạy sau khi lệnh ghi thành công và màn đã tải lại.
+  final FutureOr<void> Function()? onActionCompleted;
+
   /// Cờ cho biết renderer có cung cấp ô tìm kiếm cho danh sách.
   final bool searchEnabled;
 
@@ -219,12 +228,29 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
   String _selectedLeadAssignment = 'Tất cả';
   String _selectedLeadPotential = 'Tất cả';
   String _selectedLeadSource = 'Tất cả';
+  int? _lastSelectedBranch;
 
   /// Tải endpoint đầu tiên sau khi state được gắn vào cây widget.
   @override
   void initState() {
     super.initState();
     unawaited(_load());
+  }
+
+  /// Nạp lại dashboard khi người dùng quay về tab Tổng quan.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final selectedBranch =
+        WorkspaceNavigationSelectionScope.maybeSelectedBranchOf(context);
+    final previousBranch = _lastSelectedBranch;
+    _lastSelectedBranch = selectedBranch;
+    if (previousBranch != null &&
+        previousBranch != selectedBranch &&
+        selectedBranch == 0 &&
+        const {'S01', 'E01', 'G01'}.contains(widget.screenId)) {
+      unawaited(_load());
+    }
   }
 
   /// Tải lại khi endpoint hoặc path/query params đổi giữa hai cấu hình route.
@@ -236,7 +262,8 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
         !mapEquals(
           oldWidget.queryParameters ?? const {},
           widget.queryParameters ?? const {},
-        )) {
+        ) ||
+        oldWidget.refreshRevision != widget.refreshRevision) {
       unawaited(_load());
     }
   }
@@ -308,6 +335,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
         );
       }
       await _load();
+      await widget.onActionCompleted?.call();
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context)

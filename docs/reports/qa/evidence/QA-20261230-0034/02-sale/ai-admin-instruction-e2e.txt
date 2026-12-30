@@ -1,0 +1,10 @@
+Run: QA-20261230-0034
+Observed: 2026-12-30 03:29-03:32 +0700
+
+Admin notification routing was retested on the updated POCO C40 build. Tapping the AI request opened the Admin AI page with the request selected in the visible list (N30-N32). Read-only Dev3 checks mapped the notification request prefix `155819c2` to an active synthetic Sale subject.
+
+The Admin submitted a QA-only instruction stating that only synthetic QA data should be used and no real customer should be contacted. The Admin UI confirmed "Đã gửi chỉ thị cho AI." (A44-A45).
+
+Dev3 readback for request `155819c2`: ANSWERED; outbox ACKNOWLEDGED; execution SUCCEEDED; exactly one matching Sale notification; recipient is a QA account. The Sale QA account logged in on the same physical device and its notification inbox showed the instruction at 03:29 (A46, N33).
+
+The app used its Dev3 HTTPS API. No customer contact, payment, contract signature, or business-gate bypass occurred.

@@ -1,0 +1,7 @@
+25. [GET] http://127.0.0.1:5174/api/v1/admin/employees?page=1&pageSize=100 => [200] OK
+28. [PATCH] http://127.0.0.1:5174/api/v1/admin/employees/9ccaaed3-7adb-4f76-b47d-ef879173e70c => [200] OK
+29. [GET] http://127.0.0.1:5174/api/v1/admin/employees?page=1&pageSize=100 => [200] OK
+32. [PATCH] http://127.0.0.1:5174/api/v1/admin/employees/9ccaaed3-7adb-4f76-b47d-ef879173e70c => [200] OK
+33. [GET] http://127.0.0.1:5174/api/v1/admin/employees?page=1&pageSize=100 => [200] OK
+
+Note: 7 static requests not shown, run with "static" option to see them.

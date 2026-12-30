@@ -46,10 +46,10 @@ Access token có hạn mặc định 15 phút. Refresh token opaque được xoa
 
 ## Database
 
-- [Schema PostgreSQL](infra/metalift_schema.sql) tạo các bảng nền account, auth, audit và idempotency. Compose áp dụng các migration Admin và Guest theo thứ tự trước khi cấp quyền cho role ứng dụng.
-- Role ứng dụng được khởi tạo từ [script Compose](infra/001_app_role.sh) với quyền giới hạn trên các bảng cần dùng.
+- [Schema PostgreSQL](infra/metalift_schema.sql) tạo các bảng nền account, auth, audit và idempotency. Compose áp dụng migration nghiệp vụ, Android Push và QT-KT theo thứ tự trước khi cấp quyền cho role ứng dụng.
+- Role ứng dụng được khởi tạo từ [script Compose](infra/001_app_role.sh). Migration `20270106_push_app_permissions.sql` cấp lại quyền Push sau khi role đã tồn tại, cả khi tạo volume mới lẫn nâng cấp volume hiện hữu.
 
-Với volume đã khởi tạo, áp dụng migration tiến tới bằng tài khoản quản trị. Migration có thể chạy lại an toàn và không xóa dữ liệu account hiện hữu.
+Với volume hiện hữu, áp dụng migration tiến tới bằng tài khoản quản trị. Các migration SQL dưới đây có thể chạy lại an toàn và không xóa dữ liệu account hiện hữu. Không chạy lại script `014_app_role.sh` chỉ để cập nhật quyền Push vì script này cũng cập nhật mật khẩu role theo cấu hình môi trường.
 
     docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20261224_employee_creation.sql
     docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20261225_admin_api_workflows.sql
@@ -62,9 +62,12 @@ Với volume đã khởi tạo, áp dụng migration tiến tới bằng tài kh
     docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20270101_workflow.sql
     docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20270102_chat.sql
     docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20270103_service.sql
+    docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20261231_android_push.sql
     docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20270104_qt_kt_site_workflow.sql
     docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20270105_qt_kt_internal_tasks.sql
-    docker compose exec -T postgres sh /docker-entrypoint-initdb.d/014_app_role.sh
+    docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20270106_push_app_permissions.sql
+
+Với volume mới, Compose tự chạy các migration ở trên sau schema và chạy `014_app_role.sh` trước migration `20270106_push_app_permissions.sql`. Với volume hiện hữu chưa có `metalift_app`, chỉ chạy script tạo role sau khi đã áp dụng các migration tạo bảng; sau đó chạy migration `20270106_push_app_permissions.sql`. Nếu role đã tồn tại, chỉ chạy các migration SQL còn thiếu.
 
 Init scripts chỉ chạy khi PostgreSQL tạo volume mới. Với volume hiện hữu, chạy lần lượt các migration theo thứ tự trên bằng tài khoản quản trị; chúng không xóa hoặc reset dữ liệu.
 

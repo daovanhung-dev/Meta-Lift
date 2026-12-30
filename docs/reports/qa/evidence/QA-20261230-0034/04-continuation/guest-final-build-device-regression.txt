@@ -1,0 +1,8 @@
+QA-20261230-0034 POCO C40 Guest regression after final APK
+1. Opened Guest invite from login; form and Open chat button rendered. Screenshot C92.
+2. Submitted empty invite; form stayed open with local validation. Screenshot C93.
+3. Submitted synthetic invalid invite. Dev3 HTTPS was unavailable; request error shown, entered code retained and composer not displayed. Screenshot C95. This run cannot verify Dev3 authorization response.
+138ea998de01597380e6c72d80812be265cee5d58a6633bc45c04aba239fe6e4  docs/reports/qa/evidence/QA-20261230-0034/04-continuation/C92_guest_form_after_final_build.png
+a2e2157e7440fc2a18341df75ee5f0b02f2ff7f433f8779f4bf80fb5ea2f157d  docs/reports/qa/evidence/QA-20261230-0034/04-continuation/C93_guest_empty_invite_validation_final.png
+cd46fc7e3bec823099745f959b002b9ec9bf6ccaa4e118f384a29e473942bede  docs/reports/qa/evidence/QA-20261230-0034/04-continuation/C94_guest_invalid_invite_entered_final.png
+f30f345d6c8975f11b11bb2ad72163944763f0485f87c8f2aac532de12bb929d  docs/reports/qa/evidence/QA-20261230-0034/04-continuation/C95_guest_dev3_unavailable_final.png

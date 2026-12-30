@@ -1,0 +1,5 @@
+9174. [POST] http://127.0.0.1:5174/api/v1/auth/login => [200] OK
+9175. [GET] http://127.0.0.1:5174/api/v1/guest/session => [200] OK
+9177. [GET] http://127.0.0.1:5174/api/v1/guest/projects?page=1&pageSize=100 => [200] OK
+
+Note: 984 static requests not shown, run with "static" option to see them.

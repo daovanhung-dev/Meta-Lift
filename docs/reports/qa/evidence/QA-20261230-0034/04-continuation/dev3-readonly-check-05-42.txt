@@ -1,0 +1,6 @@
+2026-12-30 05:42:41 +0700
+dev3 tailscale SSH 100.86.86.86:22: unavailable (TimeoutError)
+public SSH alternate metalift.s2w.click:2222: unavailable (ConnectionRefusedError)
+/health/live: HTTP 000
+/health/ready: HTTP 000
+Tailscale: 100.86.86.86    dev3server      daohungmt2005@  linux  active; relay "hkg"; offline, last seen 1h ago, tx 312 rx 0

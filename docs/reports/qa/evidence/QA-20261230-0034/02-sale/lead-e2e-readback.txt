@@ -1,0 +1,7 @@
+Run QA-20261230-0034
+Observed: 2026-12-30 02:00:30 +0700
+
+Device UI flow: QA Sale logged in, opened customer intake, submitted synthetic QA-Lead-0034 to Dev3, saw the server-accepted message and the same record in the Sale list, then opened the CRM detail.
+Observed state: list and detail both show QA-Lead-0034 and its synthetic QA site/objective values. The form default remained “Chưa đánh giá”.
+No phone call, SMS, external message, payment, direct database write, or business-gate bypass was performed.
+Screenshots: A09_lead_form_final_before_submit.png; A10_lead_submit_response.png; A11_lead_detail_readback.png.

@@ -1,0 +1,7 @@
+QA stack: isolated local metalift-bd-qa (API port 8002 / PostgreSQL port 5435).
+Synthetic target: qa-s003-ui-sale-fedb76 (SALE).
+Final rebuilt QA Web UI: lock PATCH HTTP 200 with sessionsRevoked=0; unlock PATCH HTTP 200. Employee list refreshed after both actions. Lock success message accurately stated that no session needed revocation.
+Database result:
+id=9ccaaed3-7adb-4f76-b47d-ef879173e70c username=qa-s003-ui-sale-fedb76 role=SALE active=True all_audit_events=5 status_events=4 lock_events=2 unlock_events=2 revoked_refresh_tokens=0
+No refresh session was created for this target account during the UI status runs. Backend tests separately cover revocation of two active refresh sessions and deactivation rejection with open work.
+All records are synthetic. No credential or token is stored here.

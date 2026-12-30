@@ -37,9 +37,9 @@ void main() {
 
     expect(find.text('Lịch trình và nhắc lịch'), findsOneWidget);
     expect(find.text('Tạo khách hàng tiềm năng'), findsNothing);
-    final engineerItems = RoleFeatureCatalog.groups['Kỹ thuật']!
-        .values
-        .expand((items) => items);
+    final engineerItems = RoleFeatureCatalog.groups['Kỹ thuật']!.values.expand(
+      (items) => items,
+    );
     expect(
       engineerItems.where((item) => item.status == 'Chưa hỗ trợ').length,
       2,

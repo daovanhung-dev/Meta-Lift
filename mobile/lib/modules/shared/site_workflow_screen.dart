@@ -706,8 +706,10 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
   Future<void> _reviewIssues() async {
     final notes = await showDialog<String>(
       context: context,
-      builder: (_) =>
-          const _TaskInstructionDialog(title: 'Rà soát tuần BM-10', review: true),
+      builder: (_) => const _TaskInstructionDialog(
+        title: 'Rà soát tuần BM-10',
+        review: true,
+      ),
     );
     if (notes == null) return;
     await _command(
@@ -3684,10 +3686,12 @@ class _IssueDialogState extends State<_IssueDialog> {
               controller: _summary,
               minLines: 2,
               maxLines: 4,
+              onChanged: (_) => setState(() {}),
               decoration: const InputDecoration(labelText: 'Mô tả phát sinh'),
             ),
             TextField(
               controller: _owner,
+              onChanged: (_) => setState(() {}),
               decoration: const InputDecoration(
                 labelText: 'Người/đơn vị xử lý',
               ),

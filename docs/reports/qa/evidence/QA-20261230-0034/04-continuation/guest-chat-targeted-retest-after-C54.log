@@ -1,0 +1,5 @@
+00:00 +0: loading /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/shared/chat/screen_test.dart
+00:00 +0: guest invite stays locked until the server verifies it
+00:00 +1: empty invite does not request a conversation
+00:01 +2: invite input stays locked while server verification is pending
+00:01 +3: All tests passed!

@@ -1,0 +1,68 @@
+00:00 +0: loading /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/services/workflow_operation_api_test.dart
+00:00 +0: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/services/workflow_operation_api_test.dart: resolves camelCase workflow parameters to backend path names
+00:00 +1: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/services/workflow_operation_api_test.dart: resolves camelCase workflow parameters to backend path names
+00:00 +2: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/services/workflow_operation_api_test.dart: resolves camelCase workflow parameters to backend path names
+00:00 +3: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/services/workflow_operation_api_test.dart: resolves camelCase workflow parameters to backend path names
+00:00 +4: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/services/workflow_operation_api_test.dart: resolves camelCase workflow parameters to backend path names
+00:00 +5: loading /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/shared/feature_catalog_screen_test.dart
+00:01 +5: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/shared/feature_catalog_screen_test.dart: catalog groups expose only the selected role
+00:01 +6: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/shared/feature_catalog_screen_test.dart: renders role-specific available and unavailable features
+00:01 +7: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/shared/chat/screen_test.dart: guest invite stays locked until the server verifies it
+00:02 +8: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/shared/chat/screen_test.dart: empty invite does not request a conversation
+00:03 +9: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/shared/site_workflow_screen_test.dart: BM-10 enables save after required fields are entered
+00:03 +10: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/shared/site_workflow_screen_test.dart: BM-10 enables save after required fields are entered
+00:04 +11: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/sale/dashboard/screen_test.dart: refreshes Sale overview when returning to its tab
+00:05 +12: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/sale/dashboard/screen_test.dart: refreshes Sale overview when returning to its tab
+00:05 +13: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/shared/site_workflow_screen_test.dart: BM-11 draft keeps the masonry elevator type
+00:05 +14: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/shared/site_workflow_screen_test.dart: BM-11 template create action requires maintenance role
+00:06 +15: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/sale/customers/screen_test.dart: reloads the Sale lead list after a new lead is saved
+00:07 +16: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/admin/assignment/screen_test.dart: allows assignment without an installation template
+00:07 +17: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/sale/customers/screen_test.dart: calls completion only after the create request succeeds
+00:08 +18: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/admin/assignment/screen_test.dart: selects a localized shaft template during first assignment
+00:08 +19: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/sale/customers/screen_test.dart: requires age before sending a new Sale lead
+00:10 +20: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/admin/lead_management/lead_excel_workbook_test.dart: LeadExcelWorkbook reads the Lead sheet after an empty sheet with absolute targets
+00:10 +21: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/admin/lead_management/lead_excel_workbook_test.dart: LeadExcelWorkbook reads the Lead sheet after an empty sheet with absolute targets
+00:11 +22: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/admin/lead_management/lead_potential_field_test.dart: LeadPotentialField shows an unsupported imported value without crashing and can be corrected
+00:11 +23: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/admin/lead_management/lead_potential_field_test.dart: LeadPotentialField shows an unsupported imported value without crashing and can be corrected
+00:11 +24: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/admin/lead_management/lead_potential_field_test.dart: LeadPotentialField shows an unsupported imported value without crashing and can be corrected
+00:11 +25: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/admin/lead_management/lead_potential_field_test.dart: LeadPotentialField shows an unsupported imported value without crashing and can be corrected
+00:12 +26: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/admin/lead_management/lead_potential_field_test.dart: LeadPotentialField prompts for an empty value without crashing
+00:12 +27: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/admin/contract_requests/screen_test.dart: Admin must confirm before approving a contract request
+00:13 +28: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/admin/notifications/screen_test.dart: opens the linked AI request after marking its notice read
+00:14 +29: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen reflows at a short viewport with keyboard and large text
+00:15 +30: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen reflows at a short viewport with keyboard and large text
+00:15 +31: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen reflows at a short viewport with keyboard and large text
+00:15 +32: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen validates required fields before calling the API
+00:16 +33: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen submits credentials, remember choice, and auth callback
+00:16 +34: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen submits credentials, remember choice, and auth callback
+00:16 +35: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen submits credentials, remember choice, and auth callback
+00:16 +36: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen submits credentials, remember choice, and auth callback
+00:16 +37: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen submits credentials, remember choice, and auth callback
+00:16 +38: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen submits credentials, remember choice, and auth callback
+00:16 +39: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen submits credentials, remember choice, and auth callback
+00:16 +40: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen submits credentials, remember choice, and auth callback
+00:16 +41: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen shows a recoverable server error and keeps entered values
+00:16 +42: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen prevents duplicate submission and exposes busy state
+00:17 +43: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen prevents duplicate submission and exposes busy state
+00:17 +44: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen prevents duplicate submission and exposes busy state
+00:17 +45: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen prevents duplicate submission and exposes busy state
+00:17 +46: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen prevents duplicate submission and exposes busy state
+00:17 +47: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen prevents duplicate submission and exposes busy state
+00:17 +48: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen prevents duplicate submission and exposes busy state
+00:17 +49: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen prevents duplicate submission and exposes busy state
+00:17 +50: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen prevents duplicate submission and exposes busy state
+00:17 +51: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen prevents duplicate submission and exposes busy state
+00:17 +52: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen keeps the first-login password transition
+00:17 +53: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/core/service_api_test.dart: ServiceApi routes all HTTP methods through the selected server client
+00:17 +54: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/core/service_api_test.dart: ServiceApi rejects an alias that has no configured client
+00:17 +55: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/core/service_api_test.dart: ServiceApi keeps Dio HTTP errors available to the caller
+00:17 +56: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/core/service_api_test.dart: ServiceApi attaches the access token and retries once after token refresh
+00:18 +57: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/core/back_navigation_test.dart: workspace back navigation pops a nested screen before handling tab back
+00:19 +58: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/core/back_navigation_test.dart: workspace back navigation walks back through visited tabs in order
+00:19 +59: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/core/back_navigation_test.dart: workspace back navigation falls back to Home from a tab opened without history
+00:19 +60: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/core/back_navigation_test.dart: workspace back navigation asks before exiting Home and stays when cancelled
+00:19 +61: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/core/back_navigation_test.dart: root route back navigation asks before leaving Bootstrap without history
+00:19 +62: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/core/back_navigation_test.dart: root route back navigation asks before leaving Login without history
+00:19 +63: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/core/back_navigation_test.dart: root route back navigation Guest Chat back returns to Login
+00:19 +64: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/core/back_navigation_test.dart: root route back navigation direct Guest Chat route asks before exiting
+00:19 +65: All tests passed!

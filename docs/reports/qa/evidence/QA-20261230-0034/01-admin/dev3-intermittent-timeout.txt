@@ -1,0 +1,22 @@
+Run QA-20261230-0034
+Observed: 2026-12-30 approximately 03:57-03:59 +0700
+
+The last successful SSH and public health check was at 03:44 +0700 (see dev3-continuation-live-check.txt). Subsequent direct checks did not reach Dev3:
+
+- SSH to 100.86.86.86:22 timed out (8-second and 5-second connect timeouts).
+- HTTPS https://metalift.s2w.click/health/live timed out (12-second and 6-second request timeouts; HTTP code 000).
+- Tailscale ping to 100.86.86.86 returned no reply.
+
+Retry at 04:06 +0700 also reported SSH down and HTTPS readiness down.
+
+At 04:10 +0700 the local `tailscaled` service was active, while `tailscale status` marked dev3server offline (last seen 21 minutes earlier). DNS still resolved metalift.s2w.click to 113.22.23.0. This points to the Dev3 node/connectivity being offline, not a local Tailscale daemon failure or DNS lookup failure.
+
+Direct SSH fallback at 04:12 +0700 to metalift.s2w.click:2222 was refused by the target. No remote command or deployment ran.
+
+Automated read-only retry at 04:15 +0700: SSH and HTTPS readiness both remained unavailable.
+
+The phone remained online over validated Wi-Fi and ADB. The Admin login error seen after 03:55 was inconclusive while the API was unreachable. Subsequent physical retry is documented separately below; no credential value is included.
+
+Continuation at 04:34 +0700: SSH to 100.86.86.86:22 still timed out. HTTPS `https://metalift.s2w.click/health/ready` failed to connect (HTTP 000). Tailscale remained active locally but reported dev3server offline (last seen 44 minutes earlier). The POCO C40 had a validated Wi-Fi default route. Its QA app showed a connection-specific login error after submitting and retained the form; no server-backed write occurred. See `../04-continuation/auth-network-error-retest.txt` and screenshots C32/C33/C36. Reconnection attempts and independent local checks continue.
+
+Read-only reachability check at 04:47 +0700: SSH port 22 timed out before authentication, public HTTPS readiness returned HTTP 000, and Tailscale still marked dev3server offline (last seen 57 minutes earlier). This check did not send a credential or run a remote command. Authenticated retries are waiting for confirmation that the protected askpass file contains the newly authorized credential, as required by the active security directives.

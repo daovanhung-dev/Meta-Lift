@@ -27,8 +27,10 @@ class _ChatState extends State<SharedChatScreen> {
   Timer? timer;
   String? code, lead, peer, error, title, invite, clientId;
   bool loading = false, sending = false, more = false;
+  bool guestInviteVerified = false;
   List<Map<String, dynamic>> rows = [];
-  bool get opened => lead != null || code != null;
+  bool get opened =>
+      widget.guest ? code != null && guestInviteVerified : lead != null;
   @override
   void initState() {
     super.initState();
@@ -47,6 +49,8 @@ class _ChatState extends State<SharedChatScreen> {
 
   Future<void> load({bool older = false}) async {
     if (loading) return;
+    final verifyingGuestInvite =
+        widget.guest && code != null && !guestInviteVerified;
     setState(() => loading = true);
     try {
       final data = await widget.controller.request(
@@ -64,6 +68,7 @@ class _ChatState extends State<SharedChatScreen> {
       final list = (data is Map ? data['messages'] : data) as List;
       final items = list.cast<Map<String, dynamic>>();
       setState(() {
+        if (verifyingGuestInvite) guestInviteVerified = true;
         if (data is Map) title = data['name'].toString();
         if (!opened) {
           rows = items
@@ -84,14 +89,26 @@ class _ChatState extends State<SharedChatScreen> {
         error = null;
       });
     } catch (e) {
-      if (mounted) setState(() => error = e.toString());
+      if (mounted) {
+        setState(() {
+          error = e.toString();
+          if (verifyingGuestInvite) {
+            input.text = code!;
+            code = null;
+          }
+        });
+      }
     } finally {
       if (mounted) setState(() => loading = false);
     }
   }
 
   Future<void> send() async {
-    if (sending || input.text.trim().isEmpty) return;
+    if (sending ||
+        input.text.trim().isEmpty ||
+        (widget.guest && !guestInviteVerified)) {
+      return;
+    }
     setState(() => sending = true);
     clientId ??= const Uuid().v4();
     try {
@@ -159,20 +176,30 @@ class _ChatState extends State<SharedChatScreen> {
                 children: [
                   TextField(
                     controller: input,
+                    enabled: !loading,
                     autocorrect: false,
+                    onChanged: (_) {
+                      if (error != null) setState(() => error = null);
+                    },
                     decoration: const InputDecoration(
                       labelText: 'Mã mời từ Sale',
                     ),
                   ),
                   FilledButton(
-                    onPressed: () {
-                      if (input.text.trim().isEmpty) return;
-                      setState(() {
-                        code = input.text.trim();
-                        input.clear();
-                      });
-                      load();
-                    },
+                    onPressed: loading
+                        ? null
+                        : () {
+                            if (input.text.trim().isEmpty) {
+                              setState(() => error = 'Vui lòng nhập mã mời.');
+                              return;
+                            }
+                            setState(() {
+                              code = input.text.trim();
+                              input.clear();
+                              error = null;
+                            });
+                            load();
+                          },
                     child: const Text('Mở trò chuyện'),
                   ),
                 ],

@@ -1,0 +1,15 @@
+QA APK SHA-256: 6527478446df056998c8cdbe0caf40805d37c900c793f232d1dd1113469caaf0
+Install: adb install -r -> Performing Streamed Install
+Success
+Database before: 32317ada8710da69eff48b6e01388e071ae544a566b254c955da0cf87cd8bc92  databases/metalift_test.db
+Database after: 32317ada8710da69eff48b6e01388e071ae544a566b254c955da0cf87cd8bc92  databases/metalift_test.db
+Database unchanged: True
+No uninstall or clear-data command was run.
+C77 captured about 2 seconds after launch; C78 about 16 seconds; C79 about 26 seconds.
+App process: 27641
+Startup stage timings from Android logcat:
+12-30 09:03:35.538 I/flutter (27641): META_LIFT_BOOT 47ms startup screen mounted
+12-30 09:03:39.103 I/flutter (27641): META_LIFT_BOOT 3639ms dotenv loaded
+12-30 09:03:42.814 I/flutter (27641): META_LIFT_BOOT 7353ms database opened
+12-30 09:03:43.298 I/flutter (27641): META_LIFT_BOOT 7837ms notification plugins initialized
+12-30 09:03:43.316 I/flutter (27641): META_LIFT_BOOT 7855ms MetaLift app mounted

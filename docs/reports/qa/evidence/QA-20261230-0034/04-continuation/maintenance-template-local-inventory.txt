@@ -1,0 +1,5 @@
+Read-only inventory; local Compose QA databases only, not Dev3 or Production.
+metalift-qa: latest ACTIVE GLASS v2 and MASONRY v2; each has 2 checklist items.
+metalift-bd-qa: latest ACTIVE GLASS v8 and MASONRY v8; each has 2 checklist items.
+Backend source returns the highest ACTIVE version for a site elevator type.
+The local QA records do not prove the requested approved samples exist on Dev3; no remote template was created or approved.

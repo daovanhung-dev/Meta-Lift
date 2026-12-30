@@ -8,7 +8,7 @@ import 'package:metalift_mobile/core/constants/meta_lift_api.dart';
 class Setting {
   factory Setting({Map<String, String>? environment}) {
     final values = Map<String, String>.unmodifiable(environment ?? dotenv.env);
-    final appEnv = _requiredValue(values, 'APP_ENV');
+    final appEnv = _parseAppEnv(_requiredValue(values, 'APP_ENV'));
     final apiBaseUrl = _parseBaseUrl(_requiredValue(values, 'API_BASE_URL'));
     final connectTimeout = _parseTimeout(values, 'CONNECT_TIMEOUT_MS');
     final receiveTimeout = _parseTimeout(values, 'RECEIVE_TIMEOUT_MS');
@@ -16,6 +16,9 @@ class Setting {
     return Setting._(
       appEnv: appEnv,
       apiBaseUrl: apiBaseUrl,
+      databaseName: appEnv == 'production'
+          ? 'metalift.db'
+          : 'metalift_$appEnv.db',
       connectTimeout: connectTimeout,
       receiveTimeout: receiveTimeout,
       servers: Map<String, Uri>.unmodifiable({'metalift': apiBaseUrl}),
@@ -26,6 +29,7 @@ class Setting {
   const Setting._({
     required this.appEnv,
     required this.apiBaseUrl,
+    required this.databaseName,
     required this.connectTimeout,
     required this.receiveTimeout,
     required this.servers,
@@ -38,10 +42,61 @@ class Setting {
   final Duration receiveTimeout;
   final Map<String, Uri> servers;
   final MetaLiftApi metaLiftApi;
-  final String databaseName = 'metalift.db';
+  final String databaseName;
   final int databaseVersion = 1;
   final AppColors colors = const AppColors();
   final AppStrings strings = const AppStrings();
+
+  /// Chọn endpoint an toàn theo build mode và không cho debug fallback production.
+  static Map<String, String> resolveEnvironmentForBuild({
+    required Map<String, String> environment,
+    required bool isReleaseBuild,
+    required String qaApiBaseUrl,
+  }) {
+    final resolved = Map<String, String>.of(environment);
+    final qaBaseUrl = qaApiBaseUrl.trim();
+
+    if (isReleaseBuild) {
+      if (qaBaseUrl.isNotEmpty) {
+        throw const FormatException(
+          'Bản release không được cấu hình endpoint QA.',
+        );
+      }
+      return Map<String, String>.unmodifiable(resolved);
+    }
+
+    if (qaBaseUrl.isEmpty) {
+      throw const FormatException(
+        'Bản debug/profile cần METALIFT_QA_API_BASE_URL trỏ tới QA.',
+      );
+    }
+
+    final uri = Uri.tryParse(qaBaseUrl);
+    final isLocalQa = uri != null &&
+        uri.scheme == 'http' &&
+        const {'127.0.0.1', 'localhost'}.contains(uri.host) &&
+        uri.hasPort &&
+        uri.port > 0;
+    final isDev3Qa = uri != null &&
+        uri.scheme == 'https' &&
+        uri.host == 'metalift.s2w.click' &&
+        !uri.hasPort;
+    if (uri == null ||
+        !uri.hasAuthority ||
+        !(isLocalQa || isDev3Qa) ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment ||
+        (uri.path.isNotEmpty && uri.path != '/')) {
+      throw const FormatException(
+        'Bản debug/profile chỉ được dùng QA loopback hoặc HTTPS Dev3.',
+      );
+    }
+
+    resolved['APP_ENV'] = 'test';
+    resolved['API_BASE_URL'] = uri.toString();
+    return Map<String, String>.unmodifiable(resolved);
+  }
 
   /// Trả về giá trị môi trường bắt buộc và loại bỏ khoảng trắng thừa.
   static String _requiredValue(Map<String, String> values, String key) {
@@ -50,6 +105,15 @@ class Setting {
       throw FormatException('Thiếu cấu hình $key trong file .env.');
     }
     return value;
+  }
+
+  /// Chuẩn hóa tên môi trường dùng để tách dữ liệu SQLite trên thiết bị.
+  static String _parseAppEnv(String value) {
+    final normalized = value.toLowerCase();
+    if (!RegExp(r'^[a-z0-9][a-z0-9_-]{0,31}$').hasMatch(normalized)) {
+      throw const FormatException('APP_ENV phải là tên môi trường hợp lệ.');
+    }
+    return normalized;
   }
 
   /// Kiểm tra base URL có scheme HTTP(S) và hostname hợp lệ.

@@ -1,0 +1,10 @@
+00:00 +0: loading /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart
+00:00 +0: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/controller_test.dart: shows a connection message when login has no HTTP response
+00:00 +1: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen reflows at a short viewport with keyboard and large text
+00:00 +2: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen reflows at a short viewport with keyboard and large text
+00:00 +3: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen validates required fields before calling the API
+00:01 +4: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen submits credentials, remember choice, and auth callback
+00:01 +5: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen shows a recoverable server error and keeps entered values
+00:01 +6: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen prevents duplicate submission and exposes busy state
+00:02 +7: /home/daovanhung/Desktop/Develop/Meta_Lift/mobile/test/modules/auth/login/screen_test.dart: LoginScreen keeps the first-login password transition
+00:02 +8: All tests passed!

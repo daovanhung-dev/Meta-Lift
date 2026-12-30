@@ -1,0 +1,15 @@
+Run: QA-20261230-0034
+Observed: 2026-12-30 03:33 +0700
+
+SSH to dev3@100.86.86.86 succeeded using the existing protected local askpass helper. No credential value was printed or saved in this evidence.
+Host: dev3server
+Docker: active
+Nginx: active
+Disk: 57% used, 22G available
+Compose: postgres running/healthy; server running/healthy; worker running
+Worker source SHA-256: 9f154ca261f750cfd5855a9cde91f34bcf35a89ce5f9cf27a70130b2a5436eaa
+Local /health/ready: HTTP 200
+Public https://metalift.s2w.click/health/live: HTTP 200, TLS verify result 0
+Public https://metalift.s2w.click/health/ready: HTTP 200, TLS verify result 0
+
+Admin AI QA request `155819c2` on Dev3 reached ANSWERED; its outbox was ACKNOWLEDGED and execution SUCCEEDED. The app reported one matching Sale notification. The recipient was an active synthetic QA Sale account.

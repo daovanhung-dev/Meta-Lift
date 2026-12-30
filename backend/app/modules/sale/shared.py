@@ -1,7 +1,7 @@
 """Các command Sale tối thiểu được Admin đọc và giám sát."""
 
 import re
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Literal
 from uuid import UUID
 
@@ -121,8 +121,12 @@ class CreateConversationRequest(BaseModel):
     def validate_conversation(self) -> "CreateConversationRequest":
         if self.occurred_at.tzinfo is None or self.occurred_at.utcoffset() is None:
             raise ValueError("occurredAt phải có UTC offset.")
-        if self.occurred_at > datetime.now(UTC):
+        server_now = datetime.now(UTC)
+        tolerance = timedelta(seconds=Settings.constants.client_clock_skew_tolerance_seconds)
+        if self.occurred_at > server_now + tolerance:
             raise ValueError("occurredAt không được ở tương lai.")
+        if self.occurred_at > server_now:
+            self.occurred_at = server_now
         if self.consented_at is not None and (
             self.consented_at.tzinfo is None or self.consented_at.utcoffset() is None
         ):

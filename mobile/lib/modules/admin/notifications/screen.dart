@@ -80,6 +80,8 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
     final destination = switch (type) {
       'PROJECT' => id == null ? null : '/admin/projects/$id',
       'LEAD' => id == null ? null : '/admin/leads',
+      'AI_INSTRUCTION_REQUEST' =>
+        id == null ? null : '/admin/ai?requestId=${Uri.encodeComponent(id)}',
       _ => null,
     };
     if (destination != null) {

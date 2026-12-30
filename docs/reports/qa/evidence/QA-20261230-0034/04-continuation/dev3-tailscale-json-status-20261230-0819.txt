@@ -1,0 +1,11 @@
+Checked: 2026-12-30T08:18:41+07:00
+BackendState: Running
+DERP map available: False
+HostName: dev3server
+DNSName: dev3server.tail5fbf55.ts.net.
+Online: False
+Active: True
+LastSeen: 2026-12-29T20:49:26.1Z
+Relay: hkg
+CurAddr: 
+TailscaleIPs: ['100.86.86.86', 'fd7a:115c:a1e0::f74a:3c78']

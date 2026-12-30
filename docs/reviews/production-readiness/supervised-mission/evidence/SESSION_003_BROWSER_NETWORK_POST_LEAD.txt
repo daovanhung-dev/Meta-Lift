@@ -1,0 +1,7 @@
+13765. [POST] http://127.0.0.1:5174/api/v1/auth/login => [200] OK
+13766. [GET] http://127.0.0.1:5174/api/v1/sale/session => [200] OK
+13768. [GET] http://127.0.0.1:5174/api/v1/sale/overview => [200] OK
+13770. [GET] http://127.0.0.1:5174/api/v1/sale/leads?page=1&pageSize=100 => [200] OK
+13771. [POST] http://127.0.0.1:5174/api/v1/sale/leads => [201] Created
+
+Note: 982 static requests not shown, run with "static" option to see them.

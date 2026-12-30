@@ -1,0 +1,11 @@
+Run QA-20261230-0034
+Observed: 2026-12-30 04:47 +0700
+
+Command: `flutter build apk --release`
+Result: PASS — Gradle assembleRelease completed successfully in 251.5 seconds. APK size: 67,824,488 bytes.
+Artifact: `mobile/build/app/outputs/flutter-apk/app-release.apk`
+Package: `com.metalift.metalift_mobile`, version 1.0.2, versionCode 3.
+APK SHA-256: `6279faee763d05a024bede8feb1723694f725b491346be04d537cfd90811ac18`.
+`apksigner verify`: v2 signature verified. Signer certificate SHA-256: `f1ca577519b994d4e8f39b07ff32b71bb9a320ad0811ef768b4b9eb8cb99407c`.
+
+The artifact was built locally and not installed or deployed. It is not production acceptance; runtime endpoint, complete E2E, migration, backup/rollback, security and independent release gates remain open.

@@ -1,0 +1,9 @@
+Run QA-20261230-0034
+Observed: 2026-12-30 02:00:30 +0700
+
+Executed inside the running Dev3 Worker container by calling the deployed worker generate() function.
+Configured model: qwen2.5:1.5b
+Generated JSON status: READY
+Result type: dict
+Worker source SHA-256 (local and inspected live source): baadd032885e66d2df13339f69bc00c37fd76524c2c6754623dc0ec330b88771
+This is a connectivity/inference smoke check. It does not mark the AI business cases G01-G14 or X18 as passed.

@@ -1,0 +1,6 @@
+Run QA-20261230-0034
+Observed: 2026-12-30 02:11:24 +0700
+
+On POCO C40, Sale QA submitted a contract-creation request for synthetic QA-Lead-0034 through the app. The server accepted it. The Sale contract list and detail both read back status PENDING/Chờ xử lý; the identifier field is masked in the UI. While pending, the detail screen shows no signing-schedule action.
+No contract was approved or signed. No payment was created. No real customer data or contact was used.
+Screenshots: C04_contract_request_filled.png; C05_contract_request_submitted.png; C06_contract_request_list.png; C07_contract_request_detail.png.

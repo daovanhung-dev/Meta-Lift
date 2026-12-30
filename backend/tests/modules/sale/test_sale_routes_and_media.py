@@ -15,6 +15,7 @@ from app.modules.sale.media import (
     _sign_media_url,
     _validate_image_content,
 )
+from app.modules.sale.shared import CreateConversationRequest
 
 
 # Đảm bảo 32 API trong Sale contract cùng endpoint media dùng chung đã đăng ký.
@@ -90,6 +91,31 @@ def test_signing_photo_metadata_requires_offset_and_rejects_future() -> None:
     future = datetime.now(UTC) + timedelta(minutes=1)
     with pytest.raises(ValidationError):
         SigningPhotoMetadata.model_validate({"capturedAt": future.isoformat()})
+
+
+# Chấp nhận clock lệch nhỏ của thiết bị và chuẩn hóa thời điểm về clock server.
+def test_sale_conversation_normalizes_small_client_clock_skew() -> None:
+    slightly_future = datetime.now(UTC) + timedelta(seconds=1)
+    payload = CreateConversationRequest.model_validate(
+        {
+            "kind": "CALL",
+            "channel": "PHONE",
+            "occurredAt": slightly_future.isoformat(),
+            "contentText": "QA synthetic note",
+        }
+    )
+
+    assert payload.occurred_at <= datetime.now(UTC)
+    too_far_future = datetime.now(UTC) + timedelta(seconds=31)
+    with pytest.raises(ValidationError):
+        CreateConversationRequest.model_validate(
+            {
+                "kind": "CALL",
+                "channel": "PHONE",
+                "occurredAt": too_far_future.isoformat(),
+                "contentText": "QA synthetic note",
+            }
+        )
 
 
 # Ký URL media theo đúng reference và thời hạn để client không sửa được token.

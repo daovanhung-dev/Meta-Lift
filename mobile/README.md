@@ -17,12 +17,21 @@
 ```bash
 cp .env.example .env
 flutter pub get
-flutter run
+flutter run --dart-define=METALIFT_QA_API_BASE_URL=https://metalift.s2w.click
 ```
+
+Debug và profile bắt buộc truyền `METALIFT_QA_API_BASE_URL`; ứng dụng từ chối khởi chạy nếu thiếu giá trị này để tránh gửi dữ liệu thử nghiệm tới môi trường thật. Build QA Android dùng cùng tham số và tạo package `.qa`:
+
+```bash
+flutter build apk --debug \
+  --dart-define=METALIFT_QA_API_BASE_URL=https://metalift.s2w.click
+```
+
+Có thể dùng `http://127.0.0.1:<port>` hoặc `http://localhost:<port>` cho QA loopback. Release không truyền biến QA này.
 
 Trên Android Emulator dùng `http://10.0.2.2:8000`. Trên iOS Simulator dùng `http://localhost:8000`.
 
-Alias `metalift` lấy base URL từ `API_BASE_URL`, mặc định trong file `.env` là `https://metalift.s2w.click`. Các path endpoint được ghép theo API contract. Website Meta Lift cũng dùng cùng server URL qua cấu hình môi trường frontend.
+Alias `metalift` lấy base URL từ `API_BASE_URL`. Debug/profile thay giá trị đó bằng endpoint QA đã xác thực trong `METALIFT_QA_API_BASE_URL`; các path endpoint được ghép theo API contract. Website Meta Lift cũng dùng cùng server URL qua cấu hình môi trường frontend.
 
 ### Android push
 

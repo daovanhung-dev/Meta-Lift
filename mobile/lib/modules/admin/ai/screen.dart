@@ -9,6 +9,7 @@ class AdminAiScreen extends StatefulWidget {
   const AdminAiScreen({
     required this.controller,
     required this.session,
+    this.focusRequestId,
     this.onLogout,
     super.key,
   });
@@ -18,6 +19,9 @@ class AdminAiScreen extends StatefulWidget {
 
   /// Phiên Admin hiện tại.
   final AdminSessionModel session;
+
+  /// Yêu cầu AI cần đưa vào vùng nhìn thấy khi mở từ thông báo.
+  final String? focusRequestId;
 
   /// Thoát phiên Admin hiện tại.
   final VoidCallback? onLogout;
@@ -32,6 +36,7 @@ class _AdminAiScreenState extends State<AdminAiScreen> {
   String? _sendingRequestId;
   String _statusFilter = 'Tất cả';
   bool _loading = true;
+  final GlobalKey _focusedRequestKey = GlobalKey();
 
   @override
   void initState() {
@@ -48,6 +53,7 @@ class _AdminAiScreenState extends State<AdminAiScreen> {
       final data = await widget.controller.loadAiPage();
       if (mounted) {
         setState(() => _data = data);
+        _scrollToFocusedRequest();
       }
     } catch (error) {
       if (mounted) {
@@ -58,6 +64,21 @@ class _AdminAiScreenState extends State<AdminAiScreen> {
         setState(() => _loading = false);
       }
     }
+  }
+
+  /// Cuộn tới yêu cầu gắn với thông báo sau khi danh sách được dựng.
+  void _scrollToFocusedRequest() {
+    if (widget.focusRequestId == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = _focusedRequestKey.currentContext;
+      if (!mounted || context == null) return;
+      Scrollable.ensureVisible(
+        context,
+        alignment: 0.12,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    });
   }
 
   Future<void> _answerRequest(AdminAiInstructionRequestModel request) async {
@@ -220,6 +241,9 @@ class _AdminAiScreenState extends State<AdminAiScreen> {
           else
             for (final request in requests) ...[
               _AiRequestCard(
+                key: request.requestId == widget.focusRequestId
+                    ? _focusedRequestKey
+                    : null,
                 request: request,
                 isSending: _sendingRequestId == request.requestId,
                 onAnswer: () => _answerRequest(request),
@@ -253,7 +277,12 @@ class _AdminAiScreenState extends State<AdminAiScreen> {
             )
           else
             for (final request in instructionHistory) ...[
-              _InstructionHistoryCard(request: request),
+              _InstructionHistoryCard(
+                key: request.requestId == widget.focusRequestId
+                    ? _focusedRequestKey
+                    : null,
+                request: request,
+              ),
               const SizedBox(height: 9),
             ],
         ],
@@ -340,6 +369,7 @@ class _AiRequestCard extends StatelessWidget {
     required this.request,
     required this.isSending,
     required this.onAnswer,
+    super.key,
   });
 
   final AdminAiInstructionRequestModel request;
@@ -595,7 +625,7 @@ class _InstructionDialogState extends State<_InstructionDialog> {
 }
 
 class _InstructionHistoryCard extends StatelessWidget {
-  const _InstructionHistoryCard({required this.request});
+  const _InstructionHistoryCard({required this.request, super.key});
 
   final AdminAiInstructionRequestModel request;
 

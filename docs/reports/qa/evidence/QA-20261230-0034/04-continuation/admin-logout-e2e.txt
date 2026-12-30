@@ -1,0 +1,6 @@
+Run QA-20261230-0034
+Observed: 2026-12-30 03:39-03:43 +0700
+
+Admin logged in on the POCO C40 and opened the Admin workspace (C11). Admin selected the profile menu and tapped Đăng xuất (C17-C18). The app returned to the login screen. After force-stop and relaunch, it remained at login and did not restore the Admin workspace (C19).
+
+The device stayed connected to Dev3. No app data was cleared and the APK was not uninstalled.

@@ -4,8 +4,13 @@ import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
 
 /// Form tạo Lead theo đúng body POST /sale/leads.
 class SaleCreateLeadScreen extends StatelessWidget {
-  const SaleCreateLeadScreen({required this.controller, super.key});
+  const SaleCreateLeadScreen({
+    required this.controller,
+    required this.onCreated,
+    super.key,
+  });
   final SaleLeadIntakeController controller;
+  final VoidCallback onCreated;
 
   @override
   Widget build(BuildContext context) => RoleFeatureScreen(
@@ -14,6 +19,7 @@ class SaleCreateLeadScreen extends StatelessWidget {
     subtitle: 'Hồ sơ sẽ được gắn với tài khoản Sale đang đăng nhập.',
     screenId: 'S07',
     stickyAction: true,
+    onActionCompleted: onCreated,
     action: const WorkspaceFormAction(
       label: 'Lưu khách hàng',
       endpointKey: 'sale.lead.create',
@@ -36,6 +42,7 @@ class SaleCreateLeadScreen extends StatelessWidget {
         WorkspaceFormField(
           keyName: 'age',
           label: 'Tuổi',
+          required: true,
           keyboardType: TextInputType.number,
           section: 'Thông tin khách hàng',
         ),

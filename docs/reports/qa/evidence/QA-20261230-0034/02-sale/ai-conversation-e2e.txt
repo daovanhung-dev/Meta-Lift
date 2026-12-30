@@ -1,0 +1,43 @@
+Run QA-20261230-0034
+Observed: 2026-12-30 02:20 +0700
+
+Device and role: POCO C40, Android 11, Sale QA-0034, connected to Dev3.
+
+Steps: In the Sale app, open the synthetic QA Lead, submit a care note marked as simulated/no real call, then open care history, the note detail, and AI analysis. The app accepted the note; history and analysis screens read back the record. No real customer was contacted.
+
+Read-only Dev3 record check, joined by Lead and conversation:
+- Conversation analysis: SUCCEEDED; outbox: PUBLISHED; operation: SUCCEEDED.
+- Evaluation and customer insight records exist for that conversation.
+- Care score: 10/100; 1 of 10 criteria has an exact source-text match. The worker only awards criterion points when its quote is an exact substring of the Sale-authored source.
+- Potential and sentiment: UNKNOWN. The input has no customer-authored message, so no customer classification or emotion was inferred.
+- Advice shown in the app: continue in Vietnamese, confirm the customer's needs, and agree on a next step before advising.
+
+Case outcomes:
+- G01 PASS: a Sale-authored UI record created the Worker task.
+- G02 PASS: the completed operation, insight, and UI result belong to the submitted conversation.
+- G03 PASS: the evaluation awards only one exact source-backed criterion and reports 10/100; no customer text was assigned to the Sale.
+- G04 PARTIAL: the system safely retained UNKNOWN, but customer-originated content needed to verify potential classification is not present.
+- G05 PASS: sentiment remains UNKNOWN rather than inventing an emotion.
+- G06 PASS: the advice asks Sale to verify needs and agree on a next step; it makes no commitment for the customer.
+
+Device screenshots: A16_synthetic_care_note_ready.png; A17_synthetic_care_note_submitted.png; A20_conversation_history_readback.png; A21_synthetic_conversation_detail.png; A22_ai_analysis_readback.png.
+
+Finding and correction checkpoint:
+- The pre-fix Worker attached the exact synthetic note to C01 (greeting) even though the note had no greeting. Exact-source matching alone is insufficient to validate criterion semantics.
+- G03 is FAIL for the pre-fix result. Do not treat the 10/100 score as a valid evaluation; the one source match was assigned to the wrong criterion.
+- Root cause: worker._build_criteria checked only whether the model quote was a substring of the Sale source; it did not check whether the quote fit the criterion index.
+- Fix in progress: require a criterion-specific language cue as well as an exact source match, and add regression coverage for this misclassification. The deployed Dev3 Worker and phone retest are pending.
+
+Post-fix live retest:
+- Deployed Dev3 Worker source SHA-256: 9f154ca261f750cfd5855a9cde91f34bcf35a89ce5f9cf27a70130b2a5436eaa (matches local source). Only the Worker container was recreated; API health remained HTTP 200 for live and ready.
+- On the POCO C40, Sale QA submitted a new synthetic note with no greeting and no customer-authored quote. The app history/detail showed the new note and analysis status SUCCEEDED.
+- Read-only Dev3 readback for the new conversation: outbox PUBLISHED, operation SUCCEEDED, score 0/100, C01=0, zero scored criteria, zero citation-bearing criteria, potential UNKNOWN, sentiment UNKNOWN.
+- The AI screen on the phone showed 0.0/100.0 and the safe UNKNOWN values. This verifies the previous exact-substring false positive no longer earns C01 points. G03 is PASS after this live retest.
+- The earlier pre-fix 10/100 evaluation remains as historical synthetic QA data; it was not edited or deleted.
+- Screenshots: A26_score_retest_note_ready.png; A27_score_retest_note_submitted.png; A29_score_retest_history.png; A30_score_retest_note_detail.png; A33_ai_score_retest_readback_scrolled.png.
+
+Notification case G07 and foreground observation:
+- The POCO C40 showed the new Care Insight in Android's notification shade while the Sale app session was active. The corresponding in-app notification row was timestamped 02:38 and showed the advice.
+- Read-only Dev3 verification found one CARE_INSIGHT notification for the retest conversation; its recipient was the Lead owner and its reference pointed to that same conversation.
+- At shade capture (about 02:40), Android displayed the newest item as 3 minutes old. This does not establish seconds-level delivery latency, so M11 remains PARTIAL for the user's immediate-delivery criterion and background/reconnect catch-up.
+- G07 PASS for correct Sale recipient, advice content, and conversation association. Screenshots: N25_ai_care_notification_foreground_shade.png; N27_ai_care_notification_open_target.png.

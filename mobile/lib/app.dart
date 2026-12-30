@@ -71,7 +71,7 @@ class MetaLiftApp extends StatefulWidget {
   /// API role workflow, session coordinator và controller dùng chung.
   final SharedModule shared;
 
-  /// Cấu hình FCM và đồng bộ token Android với phiên hiện tại.
+  /// Đồng bộ hộp thư máy chủ với thông báo cục bộ trên Android.
   final AndroidPushNotifications pushNotifications;
 
   /// Tạo state quản lý session và vòng đời router.
@@ -282,7 +282,7 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
         });
       }
       _router.go(destination);
-      unawaited(widget.pushNotifications.registerForRole(role));
+      unawaited(widget.pushNotifications.registerForRole(role, result.user.id));
       _routeAfterPushOpen();
     } catch (error) {
       String notice;
@@ -363,7 +363,8 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
     if (authorized) {
       final role = _session?.role ?? _workspaceSession?.role;
       if (role != null) {
-        unawaited(widget.pushNotifications.registerForRole(role));
+        final userId = _session?.adminId ?? _workspaceSession?.userId ?? '';
+        unawaited(widget.pushNotifications.registerForRole(role, userId));
       }
       _routeAfterPushOpen();
     }
@@ -425,6 +426,8 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
         'PROJECT' => '/admin/projects/$id',
         'PROJECT_REQUEST' => '/admin/projects/assignment/$id',
         'CONTRACT_REQUEST' => '/admin/contract-requests',
+        'AI_INSTRUCTION_REQUEST' =>
+          '/admin/ai?requestId=${Uri.encodeComponent(id)}',
         _ => null,
       };
     } else if (sessionRole == 'SALE') {

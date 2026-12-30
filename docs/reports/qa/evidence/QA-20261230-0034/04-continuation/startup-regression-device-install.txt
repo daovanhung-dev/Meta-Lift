@@ -1,0 +1,10 @@
+QA APK SHA-256: e911988431c69319d33c1bfeeaae234fe34d935e17ef13f8f6ee291c26971c58
+Install: adb install -r -> Performing Streamed Install
+Success
+Package: com.metalift.metalift_mobile.qa; versionCode=3 minSdk=24 targetSdk=36; versionName=1.0.2
+Database before install: 32317ada8710da69eff48b6e01388e071ae544a566b254c955da0cf87cd8bc92  databases/metalift_test.db
+Database after install and app launch: 32317ada8710da69eff48b6e01388e071ae544a566b254c955da0cf87cd8bc92  databases/metalift_test.db
+Database unchanged: True
+No uninstall or clear-data command was run.
+C74 captured about 2 seconds after launch; C75 captured about 16 seconds after launch.
+App process: 27017

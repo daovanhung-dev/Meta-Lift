@@ -1,0 +1,11 @@
+Read-only TCP/HTTPS health monitor; no credential authentication.
+2026-12-30 04:59:59 +0700 attempt=1 ssh=port-down:TimeoutError health=000
+2026-12-30 05:00:34 +0700 attempt=2 ssh=port-down:TimeoutError health=000
+2026-12-30 05:01:09 +0700 attempt=3 ssh=port-down:TimeoutError health=000
+2026-12-30 05:01:44 +0700 attempt=4 ssh=port-down:TimeoutError health=000
+2026-12-30 05:02:19 +0700 attempt=5 ssh=port-down:TimeoutError health=000
+2026-12-30 05:02:55 +0700 attempt=6 ssh=port-down:TimeoutError health=000
+2026-12-30 05:03:30 +0700 attempt=7 ssh=port-down:TimeoutError health=000
+2026-12-30 05:04:05 +0700 attempt=8 ssh=port-down:TimeoutError health=000
+2026-12-30 05:04:40 +0700 attempt=9 ssh=port-down:TimeoutError health=000
+2026-12-30 05:05:15 +0700 attempt=10 ssh=port-down:TimeoutError health=000

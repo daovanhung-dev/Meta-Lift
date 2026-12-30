@@ -1,0 +1,6 @@
+QA stack: metalift-bd-qa (local isolated port 8002 / PostgreSQL 5435)
+Query scope: synthetic usernames created through the Admin Flutter Web form; no password/hash values selected or printed.
+
+qa-s003-ui-sale-fedb76: found=True role=SALE active=True audit_events=1
+qa-s003-ui-technician-67da75: found=True role=TECHNICIAN active=True audit_events=1
+
