@@ -10,7 +10,7 @@ void main() {
   ) async {
     await tester.pumpWidget(const AppStartupScreen());
 
-    expect(find.text('META LIFT'), findsOneWidget);
+    expect(find.text('Meta Lift'), findsOneWidget);
     expect(find.text('Đang khởi động ứng dụng…'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });

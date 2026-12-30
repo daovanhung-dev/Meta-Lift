@@ -1,10 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/admin/admin_models.dart';
 import 'package:metalift_mobile/modules/admin/assignment/controller.dart';
-import 'package:metalift_mobile/modules/admin/shared/widgets.dart';
 
-/// Màn xem hồ sơ bàn giao, chọn Kỹ thuật và gửi lệnh phân công.
+/// Màn xem hồ sơ bàn giao, chọn mẫu lắp đặt và phân công Kỹ thuật viên.
 class AdminAssignmentScreen extends StatefulWidget {
   /// Tạo màn phân công kỹ thuật.
   const AdminAssignmentScreen({
@@ -13,10 +15,7 @@ class AdminAssignmentScreen extends StatefulWidget {
     super.key,
   });
 
-  /// Controller API Admin.
   final AdminAssignmentController controller;
-
-  /// ID request bàn giao.
   final String requestId;
 
   @override
@@ -35,7 +34,7 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   @override
@@ -61,13 +60,9 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
         });
       }
     } catch (error) {
-      if (mounted) {
-        setState(() => _error = error.toString());
-      }
+      if (mounted) setState(() => _error = error.toString());
     } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
+      if (mounted) setState(() => _loading = false);
     }
   }
 
@@ -83,7 +78,8 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
     final activeTechnicianId = data.request.activeTechnicianId;
     if (activeTechnicianId != null && activeTechnicianId == technicianId) {
       setState(
-        () => _error = 'Kỹ thuật này đang phụ trách dự án. Hãy chọn người khác để thay thế.',
+        () => _error =
+            'Kỹ thuật này đang phụ trách dự án. Hãy chọn người khác để thay thế.',
       );
       return;
     }
@@ -106,22 +102,17 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
         reason: isReplacement ? reason : null,
         templateId: isReplacement ? null : _template,
       );
-      if (mounted) {
-        context.pop(true);
-      }
+      if (mounted) context.pop(true);
     } catch (error) {
-      if (mounted) {
-        setState(() => _error = error.toString());
-      }
+      if (mounted) setState(() => _error = error.toString());
     } finally {
-      if (mounted) {
-        setState(() => _submitting = false);
-      }
+      if (mounted) setState(() => _submitting = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.ml.colors;
     final data = _data;
     final request = data?.request;
     final owner = request?.ownerDetails ?? const <String, Object?>{};
@@ -134,297 +125,125 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
     final alreadyAssigned =
         request?.activeTechnicianId != null &&
         _selectedTechnicianId == request?.activeTechnicianId;
-    return Scaffold(
-      backgroundColor: AdminDesignColors.background,
-      body: AdminPageContainer(
-        children: [
-          AdminDetailHeader(
-            onBack: () => context.pop(),
-            trailing: request == null
-                ? null
-                : Text(
-                    _shortId(request.projectId),
-                    style: const TextStyle(
-                      color: Color(0xFF9A6800),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-          ),
-          if (data != null && request?.activeTechnicianId == null) ...[
-            if (data.templates.isEmpty)
-              const AdminCard(
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline_rounded,
-                      color: AdminDesignColors.blue,
-                    ),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Chưa có mẫu lắp đặt hoạt động. Bạn vẫn có thể phân công Kỹ thuật; checklist lắp đặt chưa khả dụng.',
-                        style: TextStyle(
-                          color: AdminDesignColors.secondaryText,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            else
-              DropdownButtonFormField<String>(
-                key: ValueKey(data),
-                initialValue: _template,
-                decoration: const InputDecoration(labelText: 'Mẫu lắp đặt'),
-                items: [
-                  for (final row in data.templates)
-                    DropdownMenuItem(
-                      value: row['templateId'].toString(),
-                      child: Text(_templateLabel(row)),
-                    ),
-                ],
-                onChanged: (value) => setState(() => _template = value),
-              ),
-          ],
-          const SizedBox(height: 12),
-          const Text(
-            'Phân công kỹ thuật',
-            style: TextStyle(
-              color: AdminDesignColors.text,
-              fontSize: 27,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 12),
-          if (_loading && data == null)
-            const AdminStateMessage(
-              message: 'Đang tải hồ sơ bàn giao…',
-              isLoading: true,
-            )
-          else if (_error != null && data == null)
-            AdminStateMessage(message: _error!, onRetry: _load)
-          else if (data != null && request != null) ...[
-            _AssignmentProjectCard(
-              request: request,
-              phone: phone,
-              serviceName: serviceName,
-              notes: notes,
-            ),
-            const SizedBox(height: 20),
-            AdminSectionHeader(
-              title: 'Chọn kỹ thuật phụ trách',
-              trailing: '${data.technicians.length} người',
-            ),
-            const SizedBox(height: 9),
-            if (data.technicians.isEmpty)
-              const AdminStateMessage(
-                message: 'Không có kỹ thuật đang hoạt động để chọn.',
-              )
-            else
-              for (final technician in data.technicians) ...[
-                _TechnicianChoiceCard(
-                  technician: technician,
-                  isSelected: technician.technicianId == _selectedTechnicianId,
-                  onTap: () => setState(
-                    () => _selectedTechnicianId = technician.technicianId,
-                  ),
-                ),
-                const SizedBox(height: 8),
-              ],
-            if (isReplacement) ...[
-              const SizedBox(height: 9),
-              TextField(
-                controller: _reasonController,
-                minLines: 2,
-                maxLines: 4,
-                decoration: InputDecoration(
-                  labelText: 'Lý do thay đổi kỹ thuật *',
-                  hintText: 'Nhập lý do để lưu vào lịch sử phân công',
-                  filled: true,
-                  fillColor: AdminDesignColors.surface,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(
-                      color: AdminDesignColors.border,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-            const SizedBox(height: 16),
-            const AdminSectionHeader(title: 'Lịch khảo sát đầu tiên'),
-            const SizedBox(height: 8),
-            const AdminCard(
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.lock_outline_rounded,
-                    color: AdminDesignColors.secondaryText,
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Đặt lịch khảo sát',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        Text(
-                          'API phân công chưa nhận thời gian khảo sát.',
-                          style: TextStyle(
-                            color: AdminDesignColors.secondaryText,
-                            fontSize: 11,
-                            height: 1.3,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(Icons.lock_outline_rounded, size: 17),
-                ],
-              ),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 10),
-              Text(
-                _error!,
-                style: const TextStyle(
-                  color: AdminDesignColors.danger,
-                  fontSize: 12,
-                ),
-              ),
-            ],
-            const SizedBox(height: 14),
-          ],
-        ],
-      ),
-      bottomNavigationBar: data == null || request == null
+
+    return MlPageScaffold(
+      title: 'Phân công kỹ thuật',
+      subtitle: request?.saleName == null
+          ? 'Chọn kỹ thuật viên và mẫu checklist lắp đặt phù hợp.'
+          : 'Hồ sơ bàn giao từ Sale ${request!.saleName}.',
+      onBack: () => context.pop(),
+      stickyBottom: data == null || request == null
           ? null
-          : SafeArea(
-              top: false,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                decoration: const BoxDecoration(
-                  color: AdminDesignColors.surface,
-                  border: Border(
-                    top: BorderSide(color: AdminDesignColors.border),
-                  ),
-                ),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 568),
-                  child: AdminPrimaryButton(
-                    label: isReplacement
-                        ? 'Xác nhận thay đổi kỹ thuật'
-                        : 'Xác nhận phân công',
-                    onPressed: alreadyAssigned ? null : _submit,
-                    icon: Icons.check_circle_outline,
-                    isLoading: _submitting,
-                  ),
-                ),
+          : MlGlassSurface(
+              variant: MlGlassVariant.text,
+              borderRadius: MlShapes.pillRadius,
+              padding: const EdgeInsets.all(6),
+              child: MlButton(
+                label: isReplacement
+                    ? 'Xác nhận thay đổi kỹ thuật'
+                    : 'Xác nhận phân công',
+                icon: Icons.check_circle_outline_rounded,
+                isBusy: _submitting,
+                expand: true,
+                onPressed: alreadyAssigned ? null : _submit,
               ),
             ),
-    );
-  }
-}
-
-class _AssignmentProjectCard extends StatelessWidget {
-  const _AssignmentProjectCard({
-    required this.request,
-    required this.phone,
-    required this.serviceName,
-    required this.notes,
-  });
-
-  final AdminProjectRequestModel request;
-  final String? phone;
-  final String? serviceName;
-  final String? notes;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        color: AdminDesignColors.darkSurface,
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  request.saleName == null
-                      ? 'Hồ sơ bàn giao'
-                      : 'Hồ sơ từ Sale ${request.saleName}',
-                  style: const TextStyle(
-                    color: AdminDesignColors.gold,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              AdminStatusBadge(
-                label: request.status == 'ASSIGNED'
-                    ? 'Đã phân công'
-                    : 'Chờ thợ',
-                kind: request.status == 'ASSIGNED'
-                    ? AdminStatusKind.success
-                    : AdminStatusKind.warning,
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            request.ownerName.isEmpty
+      children: [
+        if (_loading && data == null)
+          const MlLoadingState(label: 'Đang tải hồ sơ bàn giao…')
+        else if (_error != null && data == null)
+          MlErrorState(message: _error!, onRetry: _load)
+        else if (data != null && request != null) ...[
+          MlHeroCard(
+            eyebrow: request.saleName == null
+                ? 'Hồ sơ bàn giao'
+                : 'Hồ sơ từ Sale ${request.saleName}',
+            title: request.ownerName.isEmpty
                 ? 'Chủ nhà chưa cập nhật'
                 : request.ownerName,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            [
-              if (serviceName != null && serviceName!.isNotEmpty) serviceName!,
-              'Project ${_shortId(request.projectId)}',
-            ].join(' • '),
-            style: const TextStyle(color: Color(0xFFD1D1D4), fontSize: 12),
-          ),
-          const SizedBox(height: 11),
-          Text(
-            [
-              if (phone != null && phone!.isNotEmpty) phone!,
+            subtitle: [
+              if (serviceName != null && serviceName.isNotEmpty) serviceName,
+              if (phone != null && phone.isNotEmpty) phone,
               if (request.address.isNotEmpty) request.address,
+              if (notes != null && notes.isNotEmpty) notes,
             ].join('\n'),
-            style: const TextStyle(
-              color: Color(0xFFD1D1D4),
-              fontSize: 12,
-              height: 1.5,
+            trailing: MlStatusBadge(
+              label: request.status == 'ASSIGNED' ? 'Đã phân công' : 'Chờ thợ',
+              kind: request.status == 'ASSIGNED'
+                  ? MlStatusKind.success
+                  : MlStatusKind.warning,
             ),
           ),
-          if (notes != null && notes!.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              notes!,
-              style: const TextStyle(
-                color: Color(0xFFD1D1D4),
-                fontSize: 12,
-                height: 1.4,
+          if (request.activeTechnicianId == null) ...[
+            const SizedBox(height: MlSpacing.lg),
+            const MlSectionHeader('Mẫu checklist lắp đặt'),
+            if (data.templates.isEmpty)
+              const MlBanner(
+                message:
+                    'Chưa có mẫu lắp đặt hoạt động. Bạn vẫn có thể phân công Kỹ thuật; checklist lắp đặt chưa khả dụng.',
+                kind: MlStatusKind.info,
+              )
+            else
+              MlCard(
+                padding: const EdgeInsets.all(MlSpacing.md),
+                child: DropdownButtonFormField<String>(
+                  key: ValueKey(data),
+                  initialValue: _template,
+                  dropdownColor: colors.surface,
+                  decoration: const InputDecoration(labelText: 'Mẫu lắp đặt'),
+                  items: [
+                    for (final row in data.templates)
+                      DropdownMenuItem(
+                        value: row['templateId'].toString(),
+                        child: Text(_templateLabel(row)),
+                      ),
+                  ],
+                  onChanged: (value) => setState(() => _template = value),
+                ),
+              ),
+          ],
+          const SizedBox(height: MlSpacing.xl),
+          MlSectionHeader(
+            'Chọn kỹ thuật phụ trách',
+            trailingText: '${data.technicians.length} người',
+          ),
+          if (data.technicians.isEmpty)
+            const MlEmptyState(
+              title: 'Chưa có kỹ thuật khả dụng',
+              message: 'Không có kỹ thuật viên đang hoạt động để phân công.',
+              icon: Icons.engineering_outlined,
+            )
+          else
+            for (final technician in data.technicians) ...[
+              _TechnicianChoiceCard(
+                technician: technician,
+                isSelected: technician.technicianId == _selectedTechnicianId,
+                onTap: () => setState(
+                  () => _selectedTechnicianId = technician.technicianId,
+                ),
+              ),
+              const SizedBox(height: MlSpacing.sm),
+            ],
+          if (isReplacement) ...[
+            const SizedBox(height: MlSpacing.md),
+            MlCard(
+              child: MlTextField(
+                controller: _reasonController,
+                label: 'Lý do thay đổi kỹ thuật *',
+                hint: 'Nhập lý do để lưu vào lịch sử phân công',
+                minLines: 2,
+                maxLines: 4,
               ),
             ),
           ],
+          if (_error != null) ...[
+            const SizedBox(height: MlSpacing.md),
+            MlBanner(message: _error!, kind: MlStatusKind.error),
+          ],
         ],
-      ),
+      ],
     );
   }
-
 }
 
 class _TechnicianChoiceCard extends StatelessWidget {
@@ -440,6 +259,8 @@ class _TechnicianChoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
     final average = technician.feedbackAverage;
     final subtitle = [
       if (average != null) '${average.toStringAsFixed(1)}★',
@@ -449,38 +270,30 @@ class _TechnicianChoiceCard extends StatelessWidget {
       else
         '${technician.upcomingVisitCount} lịch sắp tới',
     ].join(' • ');
-    return AdminCard(
+
+    return MlCard(
       onTap: onTap,
+      backgroundColor: isSelected
+          ? Color.alphaBlend(colors.accentSoft, colors.surface)
+          : null,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 18,
-            backgroundColor: isSelected
-                ? AdminDesignColors.darkSurface
-                : const Color(0xFFE8E8EB),
-            child: Text(
-              _initials(technician.displayName),
-              style: TextStyle(
-                color: isSelected
-                    ? AdminDesignColors.gold
-                    : AdminDesignColors.text,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+          MlAvatar(
+            initials: MlAvatar.initialsFrom(technician.displayName),
+            size: 40,
+            backgroundColor: isSelected ? colors.accent : null,
+            foregroundColor: isSelected ? colors.onAccent : null,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: MlSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   technician.displayName,
-                  style: const TextStyle(
-                    color: AdminDesignColors.text,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                  style: theme.typography.subheadEmphasized.copyWith(
+                    color: colors.label,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -488,40 +301,27 @@ class _TechnicianChoiceCard extends StatelessWidget {
                   subtitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AdminDesignColors.secondaryText,
-                    fontSize: 11,
+                  style: theme.typography.caption1.copyWith(
+                    color: technician.overdueVisitCount > 0
+                        ? colors.warning
+                        : colors.secondaryLabel,
                   ),
                 ),
               ],
             ),
           ),
           Icon(
-            isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
-            color: isSelected
-                ? AdminDesignColors.text
-                : AdminDesignColors.secondaryText,
+            isSelected
+                ? Icons.check_circle_rounded
+                : Icons.radio_button_unchecked_rounded,
+            color: isSelected ? colors.accent : colors.tertiaryLabel,
+            size: 22,
           ),
         ],
       ),
     );
   }
 }
-
-String _initials(String value) {
-  final parts = value.trim().split(RegExp(r'\s+'));
-  if (parts.isEmpty || parts.first.isEmpty) {
-    return '—';
-  }
-  if (parts.length == 1) {
-    return parts.first.characters.first.toUpperCase();
-  }
-  return '${parts.first.characters.first}${parts.last.characters.first}'
-      .toUpperCase();
-}
-
-String _shortId(String value) =>
-    value.length <= 8 ? value : value.substring(value.length - 8).toUpperCase();
 
 String _templateLabel(Map<String, Object?> row) {
   final shaftType = row['shaftType']?.toString();

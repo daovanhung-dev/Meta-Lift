@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/admin/reviews/controller.dart';
 import 'package:metalift_mobile/modules/admin/shared/model.dart';
 import 'package:metalift_mobile/modules/admin/shared/widgets.dart';
@@ -26,7 +29,7 @@ class _AdminLocationReviewsScreenState
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {
@@ -47,16 +50,20 @@ class _AdminLocationReviewsScreenState
   }
 
   Future<void> _openDetail(String siteVisitId) async {
-    final decided = await showDialog<bool>(
+    final decided = await showMlGlassSheet<bool>(
       context: context,
-      builder: (_) => _LocationReviewDetailDialog(
+      title: 'Chi tiết ngoại lệ vị trí GPS',
+      subtitle: 'Kiểm tra khoảng cách thực tế và lý do kỹ thuật gửi lên.',
+      builder: (_) => _LocationReviewDetailSheet(
         controller: widget.controller,
         siteVisitId: siteVisitId,
       ),
     );
     if (decided == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Đã lưu quyết định rà soát vị trí GPS.')),
+      showMlToast(
+        context,
+        'Đã lưu quyết định rà soát vị trí GPS.',
+        kind: MlStatusKind.success,
       );
       await _load();
     }
@@ -64,59 +71,41 @@ class _AdminLocationReviewsScreenState
 
   @override
   Widget build(BuildContext context) {
-    return AdminPageContainer(
-      children: [
-        AdminDetailHeader(onBack: () => context.pop()),
-        const SizedBox(height: 12),
-        const Text(
-          'Rà soát vị trí GPS',
-          style: TextStyle(
-            color: AdminDesignColors.text,
-            fontSize: 25,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 6),
-        const Text(
+    return MlPageScaffold(
+      title: 'Rà soát vị trí GPS',
+      subtitle:
           'Duyệt hoặc từ chối các lượt check-in thiếu GPS hoặc sai lệch khoảng cách.',
-          style: TextStyle(
-            color: AdminDesignColors.secondaryText,
-            fontSize: 12,
-          ),
+      onBack: () => context.pop(),
+      onRefresh: _load,
+      actions: [
+        MlIconChip(
+          icon: Icons.refresh_rounded,
+          tooltip: 'Làm mới',
+          onPressed: _loading ? null : _load,
         ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          children: [
-            ChoiceChip(
-              label: const Text('Chờ duyệt'),
-              selected: _filter == 'PENDING',
-              onSelected: (_) {
-                setState(() => _filter = 'PENDING');
-                _load();
-              },
-            ),
-            ChoiceChip(
-              label: const Text('Tất cả'),
-              selected: _filter == 'ALL',
-              onSelected: (_) {
-                setState(() => _filter = 'ALL');
-                _load();
-              },
-            ),
+      ],
+      children: [
+        MlSegmentedControl<String>(
+          options: const [
+            MlSegmentOption(value: 'PENDING', label: 'Chờ duyệt'),
+            MlSegmentOption(value: 'ALL', label: 'Tất cả'),
           ],
+          selected: _filter,
+          onChanged: (value) {
+            setState(() => _filter = value);
+            unawaited(_load());
+          },
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: MlSpacing.lg),
         if (_loading && _items.isEmpty)
-          const AdminStateMessage(
-            message: 'Đang tải danh sách rà soát vị trí…',
-            isLoading: true,
-          )
+          const MlLoadingState(label: 'Đang tải danh sách rà soát vị trí…')
         else if (_error != null && _items.isEmpty)
-          AdminStateMessage(message: _error!, onRetry: _load)
+          MlErrorState(message: _error!, onRetry: _load)
         else if (_items.isEmpty)
-          const AdminStateMessage(
-            message: 'Không có yêu cầu rà soát vị trí GPS nào.',
+          const MlEmptyState(
+            title: 'Không có ngoại lệ GPS',
+            message: 'Chưa có lượt check-in nào cần rà soát vị trí.',
+            icon: Icons.location_on_outlined,
           )
         else
           for (final item in _items) ...[
@@ -124,16 +113,8 @@ class _AdminLocationReviewsScreenState
               item: item,
               onTap: () => _openDetail((item['siteVisitId'] ?? '').toString()),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: MlSpacing.sm),
           ],
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            onPressed: _load,
-            icon: const Icon(Icons.refresh, size: 18),
-            label: const Text('Làm mới'),
-          ),
-        ),
       ],
     );
   }
@@ -147,6 +128,8 @@ class _LocationReviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
     final technician = item['technician'] is Map
         ? adminJsonMap(item['technician'])
         : const <String, Object?>{};
@@ -156,47 +139,52 @@ class _LocationReviewCard extends StatelessWidget {
     final reviewStatus = (item['reviewStatus'] ?? '').toString();
     final distance = item['distanceMeters'];
     final visitedAt = adminOptionalString(item['visitedAt']);
-    return AdminCard(
+
+    return MlCard(
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
+              MlAvatar(initials: MlAvatar.initialsFrom(techName), size: 38),
+              const SizedBox(width: MlSpacing.md),
               Expanded(
-                child: Text(
-                  techName,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      techName,
+                      style: theme.typography.subheadEmphasized.copyWith(
+                        color: colors.label,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'GPS: $gpsStatus${distance != null ? ' • $distance m' : ''}',
+                      style: theme.typography.caption1.tabular.copyWith(
+                        color: colors.secondaryLabel,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              AdminStatusBadge(
+              MlStatusBadge(
                 label: _reviewStatusLabel(reviewStatus),
                 kind: reviewStatus == 'PENDING'
-                    ? AdminStatusKind.warning
+                    ? MlStatusKind.warning
                     : reviewStatus == 'APPROVED' || reviewStatus == 'OVERRIDDEN'
-                    ? AdminStatusKind.success
-                    : AdminStatusKind.danger,
+                    ? MlStatusKind.success
+                    : MlStatusKind.error,
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            'GPS: $gpsStatus${distance != null ? ' • Khoảng cách: $distance m' : ''}',
-            style: const TextStyle(
-              color: AdminDesignColors.secondaryText,
-              fontSize: 12,
-            ),
-          ),
           if (visitedAt != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 8),
             Text(
               'Thời điểm đến: ${adminFormatDate(visitedAt)}',
-              style: const TextStyle(
-                color: AdminDesignColors.secondaryText,
-                fontSize: 11,
+              style: theme.typography.caption1.tabular.copyWith(
+                color: colors.tertiaryLabel,
               ),
             ),
           ],
@@ -206,8 +194,8 @@ class _LocationReviewCard extends StatelessWidget {
   }
 }
 
-class _LocationReviewDetailDialog extends StatefulWidget {
-  const _LocationReviewDetailDialog({
+class _LocationReviewDetailSheet extends StatefulWidget {
+  const _LocationReviewDetailSheet({
     required this.controller,
     required this.siteVisitId,
   });
@@ -216,12 +204,12 @@ class _LocationReviewDetailDialog extends StatefulWidget {
   final String siteVisitId;
 
   @override
-  State<_LocationReviewDetailDialog> createState() =>
-      _LocationReviewDetailDialogState();
+  State<_LocationReviewDetailSheet> createState() =>
+      _LocationReviewDetailSheetState();
 }
 
-class _LocationReviewDetailDialogState
-    extends State<_LocationReviewDetailDialog> {
+class _LocationReviewDetailSheetState
+    extends State<_LocationReviewDetailSheet> {
   final _reasonController = TextEditingController();
   AdminJson? _detail;
   bool _loading = true;
@@ -231,7 +219,7 @@ class _LocationReviewDetailDialogState
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   @override
@@ -295,85 +283,101 @@ class _LocationReviewDetailDialogState
         ? adminJsonList(detail!['locationChecks'])
         : const <AdminJson>[];
     final latest = checks.isNotEmpty ? checks.last : const <String, Object?>{};
-    return AlertDialog(
-      title: const Text('Chi tiết ngoại lệ vị trí GPS'),
-      content: SizedBox(
-        width: 440,
-        child: _loading
-            ? const SizedBox(
-                height: 80,
-                child: Center(child: CircularProgressIndicator()),
-              )
-            : SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (detail != null) ...[
-                      Text('Công trình: ${site['address'] ?? '—'}'),
-                      const SizedBox(height: 4),
-                      Text('Trạng thái GPS: ${detail['gpsStatus'] ?? '—'}'),
-                      if (detail['distanceMeters'] != null)
-                        Text('Khoảng cách: ${detail['distanceMeters']} m'),
-                      if (latest['unavailableReason'] != null) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          'Lý do kỹ thuật báo: ${latest['unavailableReason']}',
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                      if (latest['accuracyMeters'] != null)
-                        Text('Độ chính xác GPS: ${latest['accuracyMeters']} m'),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Trạng thái duyệt: ${_reviewStatusLabel(reviewStatus)}',
-                      ),
-                      if (isPending) ...[
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: _reasonController,
-                          minLines: 2,
-                          maxLines: 3,
-                          decoration: const InputDecoration(
-                            labelText: 'Ghi chú / Lý do quyết định',
-                            border: OutlineInputBorder(),
-                          ),
-                        ),
-                      ],
-                    ],
-                    if (_error != null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        _error!,
-                        style: const TextStyle(color: AdminDesignColors.danger),
-                      ),
-                    ],
-                  ],
+
+    if (_loading) {
+      return const MlLoadingState(label: 'Đang tải chi tiết GPS…');
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (detail != null) ...[
+          MlInsetGroup(
+            children: [
+              MlKeyValueRow(
+                label: 'Công trình',
+                value: '${site['address'] ?? '—'}',
+              ),
+              MlKeyValueRow(
+                label: 'Trạng thái GPS',
+                value: '${detail['gpsStatus'] ?? '—'}',
+              ),
+              if (detail['distanceMeters'] != null)
+                MlKeyValueRow(
+                  label: 'Khoảng cách',
+                  value: '${detail['distanceMeters']} m',
+                ),
+              if (latest['accuracyMeters'] != null)
+                MlKeyValueRow(
+                  label: 'Độ chính xác GPS',
+                  value: '${latest['accuracyMeters']} m',
+                ),
+              MlKeyValueRow(
+                label: 'Trạng thái duyệt',
+                value: _reviewStatusLabel(reviewStatus),
+              ),
+            ],
+          ),
+          if (latest['unavailableReason'] != null) ...[
+            const SizedBox(height: MlSpacing.md),
+            MlBanner(
+              title: 'Lý do kỹ thuật báo',
+              message: '${latest['unavailableReason']}',
+              kind: MlStatusKind.warning,
+            ),
+          ],
+          if (isPending) ...[
+            const SizedBox(height: MlSpacing.md),
+            MlTextField(
+              controller: _reasonController,
+              label: 'Ghi chú / Lý do quyết định',
+              hint: 'Bắt buộc khi ghi đè hoặc từ chối vị trí.',
+              minLines: 2,
+              maxLines: 3,
+            ),
+          ],
+        ],
+        if (_error != null) ...[
+          const SizedBox(height: MlSpacing.md),
+          MlBanner(message: _error!, kind: MlStatusKind.error),
+        ],
+        const SizedBox(height: MlSpacing.lg),
+        if (isPending) ...[
+          MlButton(
+            label: 'Duyệt ngoại lệ',
+            icon: Icons.check_rounded,
+            isBusy: _submitting,
+            expand: true,
+            onPressed: () => _decide('APPROVE'),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: MlButton(
+                  label: 'Ghi đè',
+                  variant: MlButtonVariant.secondary,
+                  onPressed: _submitting ? null : () => _decide('OVERRIDE'),
                 ),
               ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _submitting ? null : () => Navigator.pop(context, false),
-          child: const Text('Đóng'),
-        ),
-        if (!_loading && isPending) ...[
-          TextButton(
-            onPressed: _submitting ? null : () => _decide('REJECT'),
-            child: const Text(
-              'Từ chối',
-              style: TextStyle(color: AdminDesignColors.danger),
-            ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: MlButton(
+                  label: 'Từ chối',
+                  variant: MlButtonVariant.destructive,
+                  onPressed: _submitting ? null : () => _decide('REJECT'),
+                ),
+              ),
+            ],
           ),
-          OutlinedButton(
-            onPressed: _submitting ? null : () => _decide('OVERRIDE'),
-            child: const Text('Ghi đè'),
+        ] else
+          MlButton(
+            label: 'Đóng',
+            variant: MlButtonVariant.secondary,
+            expand: true,
+            onPressed: () => Navigator.pop(context, false),
           ),
-          FilledButton(
-            onPressed: _submitting ? null : () => _decide('APPROVE'),
-            child: Text(_submitting ? 'Đang gửi…' : 'Duyệt ngoại lệ'),
-          ),
-        ],
       ],
     );
   }

@@ -1,10 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/admin/admin_models.dart';
 import 'package:metalift_mobile/modules/admin/projects/controller.dart';
 import 'package:metalift_mobile/modules/admin/shared/widgets.dart';
 
-/// Chi tiết một dự án và timeline dữ liệu đã được backend ghi nhận.
+/// Chi tiết dự án, nhân sự phụ trách, công trình QT-KT-01, bảo trì và dòng thời gian.
 class AdminProjectDetailScreen extends StatefulWidget {
   /// Tạo màn chi tiết dự án.
   const AdminProjectDetailScreen({
@@ -14,13 +17,8 @@ class AdminProjectDetailScreen extends StatefulWidget {
     super.key,
   });
 
-  /// Controller API Admin.
   final AdminProjectsController controller;
-
-  /// ID opaque của dự án.
   final String projectId;
-
-  /// Mở quy trình riêng theo từng công trình.
   final ValueChanged<String> onOpenWorkflow;
 
   @override
@@ -34,7 +32,27 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
   bool _loading = true;
   bool _assignmentChanged = false;
 
-  /// Tải lại chi tiết dự án sau khi assignment được lưu.
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final data = await widget.controller.loadProject(widget.projectId);
+      if (mounted) setState(() => _data = data);
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
   Future<void> _openAssignment(String requestId) async {
     final assigned = await context.push<bool>(
       '/admin/projects/assignment/$requestId',
@@ -46,9 +64,11 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
   }
 
   Future<void> _openMaintenance(String siteId) async {
-    final assigned = await showDialog<bool>(
+    final assigned = await showMlGlassSheet<bool>(
       context: context,
-      builder: (_) => _AssignMaintenanceDialog(
+      title: 'Lập lịch bảo trì',
+      subtitle: 'Chu kỳ cố định 2 tháng/lần tính từ ngày bảo trì thực tế.',
+      builder: (_) => _AssignMaintenanceSheet(
         controller: widget.controller,
         siteId: siteId,
       ),
@@ -56,10 +76,10 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
     if (assigned == true && mounted) {
       await _load();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Đã giao kỹ thuật và tạo lịch bảo trì.'),
-          ),
+        showMlToast(
+          context,
+          'Đã giao kỹ thuật và tạo lịch bảo trì.',
+          kind: MlStatusKind.success,
         );
       }
     }
@@ -69,65 +89,26 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
     try {
       final url = await widget.controller.loadMediaUrl(mediaRef);
       if (!mounted) return;
-      await showDialog<void>(
+      await showMlPhotoLightbox(
         context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: Text(title),
-          content: SizedBox(
-            width: 360,
-            child: Image.network(
-              url,
-              fit: BoxFit.contain,
-              errorBuilder: (_, _, _) =>
-                  const Text('Không tải được ảnh minh chứng.'),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Đóng'),
-            ),
-          ],
-        ),
+        imageUrl: url,
+        title: title,
       );
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Không mở được ảnh: $error')),
+        showMlToast(
+          context,
+          'Không mở được ảnh: $error',
+          kind: MlStatusKind.error,
         );
       }
     }
   }
 
   @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final data = await widget.controller.loadProject(widget.projectId);
-      if (mounted) {
-        setState(() => _data = data);
-      }
-    } catch (error) {
-      if (mounted) {
-        setState(() => _error = error.toString());
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
     final data = _data;
     final detail = data?.detail;
     final project = detail?.project;
@@ -135,206 +116,267 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
     final ownerName =
         adminOptionalString(owner['fullName']) ?? project?.ownerName;
     final ownerAddress = adminOptionalString(owner['address']);
+    final serviceName = adminOptionalString(owner['serviceName']);
     final requestId = project?.requestId;
-    return AdminPageContainer(
-      children: [
-        AdminDetailHeader(
-          onBack: () => context.pop(_assignmentChanged),
-          trailing: project == null
-              ? null
-              : AdminStatusBadge(
-                  label: project.isOverdue
-                      ? 'Quá hạn lịch'
-                      : adminStageLabel(project.stage),
-                  kind: adminStageKind(
-                    project.stage,
-                    isOverdue: project.isOverdue,
-                  ),
-                ),
+
+    return MlPageScaffold(
+      title: ownerName?.isNotEmpty == true ? ownerName! : 'Hồ sơ dự án',
+      subtitle: [
+        if (serviceName != null && serviceName.isNotEmpty) serviceName,
+        if (ownerAddress != null && ownerAddress.isNotEmpty) ownerAddress,
+      ].join(' • '),
+      onBack: () => context.pop(_assignmentChanged),
+      onRefresh: _load,
+      actions: [
+        MlIconChip(
+          icon: Icons.refresh_rounded,
+          tooltip: 'Làm mới hồ sơ',
+          onPressed: _loading ? null : _load,
         ),
-        const SizedBox(height: 16),
+      ],
+      children: [
         if (_loading && data == null)
-          const AdminStateMessage(
-            message: 'Đang tải hồ sơ dự án…',
-            isLoading: true,
-          )
+          const MlLoadingState(label: 'Đang tải hồ sơ dự án…')
         else if (_error != null && data == null)
-          AdminStateMessage(message: _error!, onRetry: _load)
+          MlErrorState(message: _error!, onRetry: _load)
         else if (data != null && detail != null && project != null) ...[
-          Text(
-            '${ownerName?.isNotEmpty == true ? ownerName : 'Dự án'} · ${_shortId(project.projectId)}',
-            style: const TextStyle(
-              color: AdminDesignColors.text,
-              fontSize: 25,
-              fontWeight: FontWeight.w700,
+          MlHeroCard(
+            eyebrow: 'Hồ sơ dự án',
+            title: ownerName?.isNotEmpty == true
+                ? ownerName!
+                : 'Dự án thi công',
+            subtitle: [
+              if (ownerAddress != null && ownerAddress.isNotEmpty) ownerAddress,
+              if (serviceName != null && serviceName.isNotEmpty) serviceName,
+            ].join(' • '),
+            trailing: MlStatusBadge(
+              label: project.isOverdue
+                  ? 'Quá hạn lịch'
+                  : adminStageLabel(project.stage),
+              kind: _stageKind(project.stage, isOverdue: project.isOverdue),
             ),
-          ),
-          const SizedBox(height: 12),
-          _ProjectHeroCard(
-            project: project,
-            ownerName: ownerName,
-            ownerAddress: ownerAddress,
-            serviceName: adminOptionalString(owner['serviceName']),
-            onChangeTechnician: requestId == null || requestId.isEmpty
-                ? null
-                : () => _openAssignment(requestId),
-          ),
-          const SizedBox(height: 20),
-          const AdminSectionHeader(title: 'Nhân sự phụ trách'),
-          const SizedBox(height: 9),
-          AdminCard(
-            child: Column(
+            bottom: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _ProjectPersonRow(
-                  initials: _initials(project.technicianName),
-                  name: project.technicianName ?? 'Chưa phân công kỹ thuật',
-                  subtitle: 'Kỹ thuật phụ trách',
-                  isLast: project.saleName == null,
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _HeroPill(
+                      icon: Icons.location_city_outlined,
+                      label: '${project.siteCount} công trình',
+                    ),
+                    if (project.nextVisitAt != null)
+                      _HeroPill(
+                        icon: Icons.event_outlined,
+                        label: adminFormatDate(project.nextVisitAt),
+                      ),
+                  ],
                 ),
-                if (project.saleName != null)
-                  _ProjectPersonRow(
-                    initials: _initials(project.saleName),
-                    name: project.saleName!,
-                    subtitle: 'Sale bàn giao dự án',
-                    isLast: true,
+                if (requestId != null && requestId.isNotEmpty) ...[
+                  const SizedBox(height: MlSpacing.md),
+                  MlButton(
+                    label: project.technicianName == null
+                        ? 'Giao kỹ thuật'
+                        : 'Đổi kỹ thuật phụ trách',
+                    icon: Icons.assignment_ind_outlined,
+                    size: MlButtonSize.compact,
+                    onPressed: () => _openAssignment(requestId),
                   ),
+                ],
               ],
             ),
           ),
+          const SizedBox(height: MlSpacing.xl),
+          const MlSectionHeader('Nhân sự phụ trách'),
+          MlInsetGroup(
+            children: [
+              MlListRow(
+                title: project.technicianName ?? 'Chưa phân công kỹ thuật',
+                subtitle: 'Kỹ thuật phụ trách',
+                leading: MlAvatar(
+                  initials: MlAvatar.initialsFrom(
+                    project.technicianName ?? 'KT',
+                  ),
+                  size: 38,
+                ),
+                showChevron: false,
+              ),
+              if (project.saleName != null)
+                MlListRow(
+                  title: project.saleName!,
+                  subtitle: 'Sale bàn giao dự án',
+                  leading: MlAvatar(
+                    initials: MlAvatar.initialsFrom(project.saleName!),
+                    size: 38,
+                  ),
+                  showChevron: false,
+                ),
+            ],
+          ),
           if (detail.sites.isNotEmpty) ...[
-            const SizedBox(height: 18),
-            const AdminSectionHeader(title: 'Công trình'),
-            const SizedBox(height: 9),
+            const SizedBox(height: MlSpacing.xl),
+            MlSectionHeader(
+              'Công trình',
+              trailingText: '${detail.sites.length} địa điểm',
+            ),
             for (final site in detail.sites) ...[
-              AdminCard(
+              MlCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(
-                          Icons.location_on_outlined,
-                          color: AdminDesignColors.gold,
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            color: colors.goldSoft,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            Icons.location_on_outlined,
+                            color: colors.gold,
+                            size: 18,
+                          ),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: MlSpacing.md),
                         Expanded(
                           child: Text(
                             adminOptionalString(site['address']) ??
-                                'Chưa có địa chỉ Site',
-                            style: const TextStyle(
-                              color: AdminDesignColors.text,
+                                'Chưa có địa chỉ công trình',
+                            style: theme.typography.subheadEmphasized.copyWith(
+                              color: colors.label,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      onPressed: adminOptionalString(site['siteId']) == null
-                          ? null
-                          : () => widget.onOpenWorkflow(
-                              adminOptionalString(site['siteId'])!,
-                            ),
-                      icon: const Icon(Icons.alt_route),
-                      label: const Text('Quy trình QT-KT-01'),
+                    const SizedBox(height: MlSpacing.md),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        MlButton(
+                          label: 'Quy trình QT-KT-01',
+                          icon: Icons.alt_route_rounded,
+                          variant: MlButtonVariant.tonal,
+                          size: MlButtonSize.compact,
+                          onPressed: adminOptionalString(site['siteId']) == null
+                              ? null
+                              : () => widget.onOpenWorkflow(
+                                  adminOptionalString(site['siteId'])!,
+                                ),
+                        ),
+                        if (project.stage == 'COMPLETED')
+                          MlButton(
+                            label: 'Giao lịch bảo trì',
+                            icon: Icons.build_circle_outlined,
+                            variant: MlButtonVariant.secondary,
+                            size: MlButtonSize.compact,
+                            onPressed:
+                                adminOptionalString(site['siteId']) == null
+                                ? null
+                                : () => _openMaintenance(
+                                    adminOptionalString(site['siteId'])!,
+                                  ),
+                          ),
+                      ],
                     ),
-                    if (project.stage == 'COMPLETED') ...[
-                      const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                        onPressed: adminOptionalString(site['siteId']) == null
-                            ? null
-                            : () => _openMaintenance(
-                                adminOptionalString(site['siteId'])!,
-                              ),
-                        icon: const Icon(Icons.build_circle_outlined),
-                        label: const Text('Giao lịch bảo trì'),
-                      ),
-                    ],
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: MlSpacing.md),
             ],
           ],
           if (data.maintenanceHistory.isNotEmpty) ...[
-            const SizedBox(height: 18),
-            AdminSectionHeader(
-              title: 'Lịch sử bảo trì & đánh giá khách hàng',
-              trailing: '${data.maintenanceHistory.length} lượt',
+            const SizedBox(height: MlSpacing.lg),
+            MlSectionHeader(
+              'Lịch sử bảo trì & đánh giá',
+              trailingText: '${data.maintenanceHistory.length} lượt',
             ),
-            const SizedBox(height: 9),
             for (final record in data.maintenanceHistory) ...[
               _MaintenanceHistoryCard(
                 record: record,
                 onViewMedia: _openEvidenceImage,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: MlSpacing.md),
             ],
           ],
-          const SizedBox(height: 14),
-          AdminSectionHeader(
-            title: 'Hồ sơ & bằng chứng xuyên suốt',
-            trailing: '${data.timeline.length} sự kiện',
+          const SizedBox(height: MlSpacing.lg),
+          MlSectionHeader(
+            'Hồ sơ & bằng chứng xuyên suốt',
+            trailingText: '${data.timeline.length} sự kiện',
           ),
-          const SizedBox(height: 4),
-          const Text(
-            'Các mốc dưới đây là hoạt động đã được backend ghi nhận.',
-            style: TextStyle(
-              color: AdminDesignColors.secondaryText,
-              fontSize: 11,
-            ),
-          ),
-          const SizedBox(height: 9),
           if (data.timeline.isEmpty)
-            const AdminStateMessage(
-              message: 'Chưa có sự kiện được backend ghi nhận.',
+            const MlEmptyState(
+              title: 'Chưa có sự kiện',
+              message: 'Các mốc khảo sát, thi công và lắp đặt sẽ hiển thị tại đây.',
+              icon: Icons.timeline_outlined,
             )
           else
-            AdminCard(
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: [
-                  for (var index = 0; index < data.timeline.length; index++)
-                    _TimelineRow(
-                      event: data.timeline[index],
-                      isLast: index == data.timeline.length - 1,
-                    ),
-                ],
-              ),
+            MlTimeline(
+              entries: [
+                for (final event in data.timeline)
+                  MlTimelineEntry(
+                    title: _timelineLabel(event.eventType),
+                    timestamp: adminFormatDate(event.occurredAt),
+                    subtitle: event.summary,
+                    actor: event.actorName,
+                    statusKind: _timelineKind(event.eventType),
+                  ),
+              ],
             ),
-          if (requestId == null || requestId.isEmpty) ...[
-            const SizedBox(height: 12),
-            const Text(
-              'Không có yêu cầu bàn giao để mở luồng phân công.',
-              style: TextStyle(
-                color: AdminDesignColors.secondaryText,
-                fontSize: 12,
-              ),
-            ),
-          ],
           if (_error != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              'Làm mới thất bại: $_error',
-              style: const TextStyle(color: AdminDesignColors.danger),
+            const SizedBox(height: MlSpacing.md),
+            MlBanner(
+              message: 'Làm mới thất bại: $_error',
+              kind: MlStatusKind.error,
             ),
           ],
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: _load,
-              icon: const Icon(Icons.refresh, size: 18),
-              label: const Text('Làm mới hồ sơ'),
-            ),
-          ),
         ],
       ],
     );
   }
 }
 
-class _AssignMaintenanceDialog extends StatefulWidget {
-  const _AssignMaintenanceDialog({
+class _HeroPill extends StatelessWidget {
+  const _HeroPill({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.ml.colors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.onElevatedHero.withValues(alpha: 0.12),
+        borderRadius: MlShapes.pillRadius,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: colors.gold, size: 14),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              style: context.ml.typography.caption1Emphasized.tabular.copyWith(
+                color: colors.onElevatedHero,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AssignMaintenanceSheet extends StatefulWidget {
+  const _AssignMaintenanceSheet({
     required this.controller,
     required this.siteId,
   });
@@ -343,11 +385,11 @@ class _AssignMaintenanceDialog extends StatefulWidget {
   final String siteId;
 
   @override
-  State<_AssignMaintenanceDialog> createState() =>
-      _AssignMaintenanceDialogState();
+  State<_AssignMaintenanceSheet> createState() =>
+      _AssignMaintenanceSheetState();
 }
 
-class _AssignMaintenanceDialogState extends State<_AssignMaintenanceDialog> {
+class _AssignMaintenanceSheetState extends State<_AssignMaintenanceSheet> {
   List<AdminTechnicianModel> _technicians = const [];
   AdminTechnicianModel? _selected;
   bool _loading = true;
@@ -357,7 +399,7 @@ class _AssignMaintenanceDialogState extends State<_AssignMaintenanceDialog> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {
@@ -395,276 +437,71 @@ class _AssignMaintenanceDialogState extends State<_AssignMaintenanceDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Lập lịch bảo trì'),
-    content: _loading
-        ? const SizedBox(
-            height: 70,
-            child: Center(child: CircularProgressIndicator()),
-          )
-        : Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (_technicians.isEmpty)
-                const Text('Không có kỹ thuật đang hoạt động.')
-              else
-                DropdownButtonFormField<AdminTechnicianModel>(
-                  initialValue: _selected,
-                  decoration: const InputDecoration(labelText: 'Kỹ thuật'),
-                  items: [
-                    for (final technician in _technicians)
-                      DropdownMenuItem(
-                        value: technician,
-                        child: Text(technician.displayName),
-                      ),
-                  ],
-                  onChanged: _saving
-                      ? null
-                      : (value) => setState(() => _selected = value),
-                ),
-              const ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.event_repeat_outlined),
-                title: Text('Chu kỳ cố định: hai tháng/lần'),
-                subtitle: Text('Lịch kế tiếp tính từ ngày bảo trì thực tế.'),
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 8),
-                Text(_error!, style: const TextStyle(color: Colors.red)),
-              ],
-            ],
-          ),
-    actions: [
-      TextButton(
-        onPressed: _saving ? null : () => Navigator.pop(context, false),
-        child: const Text('Đóng'),
-      ),
-      FilledButton(
-        onPressed: _loading || _saving || _technicians.isEmpty ? null : _save,
-        child: Text(_saving ? 'Đang lưu…' : 'Tạo lịch'),
-      ),
-    ],
-  );
-}
-
-class _ProjectHeroCard extends StatelessWidget {
-  const _ProjectHeroCard({
-    required this.project,
-    required this.ownerName,
-    required this.ownerAddress,
-    required this.serviceName,
-    required this.onChangeTechnician,
-  });
-
-  final AdminProjectModel project;
-  final String? ownerName;
-  final String? ownerAddress;
-  final String? serviceName;
-  final VoidCallback? onChangeTechnician;
-
-  @override
   Widget build(BuildContext context) {
-    final addressParts = [
-      if (ownerAddress != null && ownerAddress!.isNotEmpty) ownerAddress!,
-      if (serviceName != null && serviceName!.isNotEmpty) serviceName!,
-    ];
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        color: AdminDesignColors.darkSurface,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x22000000),
-            blurRadius: 8,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  ownerName?.isNotEmpty == true
-                      ? ownerName!
-                      : 'Project ${_shortId(project.projectId)}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              Text(
-                adminStageLabel(project.stage),
-                style: const TextStyle(
-                  color: AdminDesignColors.gold,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 7),
-          Text(
-            addressParts.isEmpty
-                ? 'Chưa có thông tin bổ sung từ server.'
-                : addressParts.join(' • '),
-            style: const TextStyle(
-              color: Color(0xFFCACACE),
-              fontSize: 12,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _ProjectHeroMetric(
-                icon: Icons.location_city_outlined,
-                label: '${project.siteCount} công trình',
-              ),
-              if (project.nextVisitAt != null)
-                _ProjectHeroMetric(
-                  icon: Icons.event_outlined,
-                  label: adminFormatDate(project.nextVisitAt),
-                ),
-            ],
-          ),
-          const SizedBox(height: 13),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: null,
-                  style: OutlinedButton.styleFrom(
-                    disabledForegroundColor: const Color(0xFFB9B9BE),
-                    side: const BorderSide(color: Color(0xFF656569)),
-                    shape: const StadiumBorder(),
-                  ),
-                  icon: const Icon(Icons.lock_outline_rounded, size: 17),
-                  label: const Text('Nhắc kỹ thuật'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton(
-                  onPressed: onChangeTechnician,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF424246),
-                    foregroundColor: Colors.white,
-                    shape: const StadiumBorder(),
-                  ),
-                  child: Text(
-                    project.technicianName == null ? 'Giao thợ' : 'Đổi thợ',
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const Padding(
-            padding: EdgeInsets.only(top: 7),
-            child: Text(
-              'Backend chưa có API gửi nhắc kỹ thuật.',
-              style: TextStyle(color: Color(0xFFFFD976), fontSize: 11),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ProjectHeroMetric extends StatelessWidget {
-  const _ProjectHeroMetric({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-    decoration: BoxDecoration(
-      color: const Color(0xFF343438),
-      borderRadius: BorderRadius.circular(999),
-    ),
-    child: Row(
+    final colors = context.ml.colors;
+    if (_loading) {
+      return const MlLoadingState(label: 'Đang tải danh sách kỹ thuật…');
+    }
+    return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Icon(icon, color: AdminDesignColors.gold, size: 15),
-        const SizedBox(width: 5),
-        Text(label, style: const TextStyle(color: Colors.white, fontSize: 11)),
-      ],
-    ),
-  );
-}
-
-class _ProjectPersonRow extends StatelessWidget {
-  const _ProjectPersonRow({
-    required this.initials,
-    required this.name,
-    required this.subtitle,
-    required this.isLast,
-  });
-
-  final String initials;
-  final String name;
-  final String subtitle;
-  final bool isLast;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(
-        border: isLast
-            ? null
-            : const Border(bottom: BorderSide(color: AdminDesignColors.border)),
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 19,
-            backgroundColor: const Color(0xFFE8E8EB),
-            child: Text(
-              initials,
-              style: const TextStyle(
-                color: AdminDesignColors.text,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
+        if (_technicians.isEmpty)
+          const MlEmptyState(
+            title: 'Chưa có kỹ thuật khả dụng',
+            message: 'Không tìm thấy tài khoản kỹ thuật đang hoạt động.',
+            icon: Icons.engineering_outlined,
+          )
+        else
+          DropdownButtonFormField<AdminTechnicianModel>(
+            initialValue: _selected,
+            dropdownColor: colors.surface,
+            decoration: const InputDecoration(
+              labelText: 'Kỹ thuật bảo trì *',
+            ),
+            items: [
+              for (final technician in _technicians)
+                DropdownMenuItem(
+                  value: technician,
+                  child: Text(technician.displayName),
+                ),
+            ],
+            onChanged: _saving
+                ? null
+                : (value) => setState(() => _selected = value),
+          ),
+        const SizedBox(height: MlSpacing.md),
+        const MlBanner(
+          message:
+              'Chu kỳ bảo trì cố định 2 tháng/lần, lịch kế tiếp tính từ ngày bảo trì thực tế.',
+          kind: MlStatusKind.info,
+          icon: Icons.event_repeat_outlined,
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: MlSpacing.md),
+          MlBanner(message: _error!, kind: MlStatusKind.error),
+        ],
+        const SizedBox(height: MlSpacing.lg),
+        Row(
+          children: [
+            Expanded(
+              child: MlButton(
+                label: 'Đóng',
+                variant: MlButtonVariant.secondary,
+                onPressed: _saving ? null : () => Navigator.pop(context, false),
               ),
             ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  style: const TextStyle(
-                    color: AdminDesignColors.text,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Text(
-                  subtitle,
-                  style: const TextStyle(
-                    color: AdminDesignColors.secondaryText,
-                    fontSize: 11,
-                  ),
-                ),
-              ],
+            const SizedBox(width: 8),
+            Expanded(
+              child: MlButton(
+                label: 'Tạo lịch',
+                isBusy: _saving,
+                onPressed: _technicians.isEmpty ? null : _save,
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -680,6 +517,8 @@ class _MaintenanceHistoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
     final checklist = record['checklist'] is List
         ? adminJsonList(record['checklist'])
         : const <AdminJson>[];
@@ -697,211 +536,186 @@ class _MaintenanceHistoryCard extends StatelessWidget {
     final techName = adminOptionalString(record['technicianName']);
     final homeownerName = adminOptionalString(record['homeownerName']);
     final notes = adminOptionalString(record['resultSummary']);
-    return AdminCard(
-      child: ExpansionTile(
-        tilePadding: EdgeInsets.zero,
-        childrenPadding: const EdgeInsets.only(top: 6),
-        title: Text(
-          'Bảo trì ${scheduledAt ?? ''} • ${record['status'] ?? ''}',
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-        ),
-        subtitle: Text(
-          '${techName ?? 'KTV bảo trì'} • Checklist: $doneCount/${checklist.length}'
-          '${feedback != null ? ' • KH đánh giá ${feedback['rating']}★' : ''}',
-          style: const TextStyle(
-            color: AdminDesignColors.secondaryText,
-            fontSize: 12,
+
+    return MlCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: const EdgeInsets.only(bottom: 12, top: 4),
+          title: Text(
+            'Bảo trì ${scheduledAt ?? ''}',
+            style: theme.typography.subheadEmphasized.copyWith(
+              color: colors.label,
+            ),
           ),
-        ),
-        children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (performedAt != null)
-                  Text('Thực hiện lúc: ${adminFormatDate(performedAt)}'),
-                if (homeownerName != null)
-                  Text('Người ký đại diện: $homeownerName'),
-                if (notes != null && notes.isNotEmpty) ...[
-                  const SizedBox(height: 4),
-                  Text('Ghi chú BM-11: $notes'),
-                ],
-                if (checklist.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Hạng mục BM-11:',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-                  ),
-                  for (final item in checklist)
+          subtitle: Text(
+            '${techName ?? 'KTV bảo trì'} • Checklist $doneCount/${checklist.length}'
+            '${feedback != null ? ' • ${feedback['rating']}★' : ''}',
+            style: theme.typography.caption1.copyWith(
+              color: colors.secondaryLabel,
+            ),
+          ),
+          trailing: MlStatusBadge(
+            label: '${record['status'] ?? ''}',
+            kind: mlStatusKindFrom(record['status']),
+          ),
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (performedAt != null)
                     Text(
-                      '${item['completed'] == true ? '✓' : '☐'} ${item['item'] ?? ''}',
-                      style: const TextStyle(fontSize: 12),
+                      'Thực hiện lúc: ${adminFormatDate(performedAt)}',
+                      style: theme.typography.footnote.copyWith(
+                        color: colors.secondaryLabel,
+                      ),
                     ),
-                ],
-                if (photos.isNotEmpty ||
-                    homeownerSig != null ||
-                    techSig != null) ...[
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Ảnh hiện trạng & Chữ ký:',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-                  ),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (var i = 0; i < photos.length; i++)
-                        OutlinedButton.icon(
-                          onPressed: () =>
-                              onViewMedia('Ảnh bảo trì #${i + 1}', photos[i]),
-                          icon: const Icon(Icons.photo_outlined, size: 16),
-                          label: Text('Ảnh ${i + 1}'),
-                        ),
-                      if (homeownerSig != null)
-                        OutlinedButton.icon(
-                          onPressed: () =>
-                              onViewMedia('Chữ ký chủ nhà', homeownerSig),
-                          icon: const Icon(Icons.draw_outlined, size: 16),
-                          label: const Text('Chữ ký KH'),
-                        ),
-                      if (techSig != null)
-                        OutlinedButton.icon(
-                          onPressed: () =>
-                              onViewMedia('Chữ ký KTV bảo trì', techSig),
-                          icon: const Icon(Icons.draw_outlined, size: 16),
-                          label: const Text('Chữ ký KTV'),
-                        ),
-                    ],
-                  ),
-                ],
-                const SizedBox(height: 8),
-                if (feedback != null)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFF8E5),
-                      borderRadius: BorderRadius.circular(10),
+                  if (homeownerName != null)
+                    Text(
+                      'Người ký đại diện: $homeownerName',
+                      style: theme.typography.footnote.copyWith(
+                        color: colors.secondaryLabel,
+                      ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Đánh giá khách hàng: ${feedback['rating'] ?? 0}/5 sao',
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        if (adminOptionalString(feedback['comment']) != null)
-                          Text('${feedback['comment']}'),
-                        if (adminOptionalString(feedback['submittedAt']) !=
-                            null)
-                          Text(
-                            'Gửi lúc: ${adminFormatDate(adminOptionalString(feedback['submittedAt']))}',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: AdminDesignColors.secondaryText,
+                  if (notes != null && notes.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      'Ghi chú BM-11: $notes',
+                      style: theme.typography.footnote.copyWith(
+                        color: colors.label,
+                      ),
+                    ),
+                  ],
+                  if (checklist.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      'Hạng mục BM-11',
+                      style: theme.typography.caption1Emphasized.copyWith(
+                        color: colors.label,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    for (final item in checklist)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 3),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              item['completed'] == true
+                                  ? Icons.check_circle_rounded
+                                  : Icons.radio_button_unchecked_rounded,
+                              size: 16,
+                              color: item['completed'] == true
+                                  ? colors.success
+                                  : colors.tertiaryLabel,
                             ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                '${item['item'] ?? ''}',
+                                style: theme.typography.caption1.copyWith(
+                                  color: colors.label,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                  if (photos.isNotEmpty ||
+                      homeownerSig != null ||
+                      techSig != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      'Ảnh hiện trạng & Chữ ký',
+                      style: theme.typography.caption1Emphasized.copyWith(
+                        color: colors.label,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (var i = 0; i < photos.length; i++)
+                          MlButton(
+                            label: 'Ảnh ${i + 1}',
+                            icon: Icons.photo_outlined,
+                            variant: MlButtonVariant.secondary,
+                            size: MlButtonSize.compact,
+                            onPressed: () =>
+                                onViewMedia('Ảnh bảo trì #${i + 1}', photos[i]),
+                          ),
+                        if (homeownerSig != null)
+                          MlButton(
+                            label: 'Chữ ký KH',
+                            icon: Icons.draw_outlined,
+                            variant: MlButtonVariant.secondary,
+                            size: MlButtonSize.compact,
+                            onPressed: () =>
+                                onViewMedia('Chữ ký chủ nhà', homeownerSig),
+                          ),
+                        if (techSig != null)
+                          MlButton(
+                            label: 'Chữ ký KTV',
+                            icon: Icons.draw_outlined,
+                            variant: MlButtonVariant.secondary,
+                            size: MlButtonSize.compact,
+                            onPressed: () =>
+                                onViewMedia('Chữ ký KTV bảo trì', techSig),
                           ),
                       ],
                     ),
-                  )
-                else
-                  const Text(
-                    'Khách hàng chưa gửi đánh giá cho lượt bảo trì này.',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AdminDesignColors.secondaryText,
+                  ],
+                  const SizedBox(height: 10),
+                  if (feedback != null)
+                    MlBanner(
+                      title: 'Đánh giá khách hàng: ${feedback['rating'] ?? 0}/5 sao',
+                      message:
+                          adminOptionalString(feedback['comment']) ??
+                          'Khách hàng đã xác nhận hài lòng.',
+                      kind: MlStatusKind.gold,
+                      icon: Icons.star_rounded,
+                    )
+                  else
+                    Text(
+                      'Khách hàng chưa gửi đánh giá cho lượt bảo trì này.',
+                      style: theme.typography.caption1.copyWith(
+                        color: colors.secondaryLabel,
+                      ),
                     ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TimelineRow extends StatelessWidget {
-  const _TimelineRow({required this.event, required this.isLast});
-
-  final AdminProjectTimelineEventModel event;
-  final bool isLast;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            _timelineIcon(event.eventType),
-            color: AdminDesignColors.gold,
-            size: 18,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${adminFormatDate(event.occurredAt)} · ${_timelineLabel(event.eventType)}',
-                  style: const TextStyle(
-                    color: Color(0xFF8A5A00),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  event.summary,
-                  style: const TextStyle(
-                    color: AdminDesignColors.text,
-                    fontSize: 13,
-                    height: 1.4,
-                  ),
-                ),
-                if (event.actorName != null && event.actorName!.isNotEmpty) ...[
-                  const SizedBox(height: 3),
-                  Text(
-                    event.actorName!,
-                    style: const TextStyle(
-                      color: AdminDesignColors.secondaryText,
-                      fontSize: 11,
-                    ),
-                  ),
                 ],
-              ],
+              ),
             ),
-          ),
-          if (!isLast) const SizedBox.shrink(),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-String _initials(String? value) {
-  if (value == null || value.trim().isEmpty) {
-    return '—';
-  }
-  final parts = value.trim().split(RegExp(r'\s+'));
-  if (parts.length == 1) {
-    return parts.first.characters.first.toUpperCase();
-  }
-  return '${parts.first.characters.first}${parts.last.characters.first}'
-      .toUpperCase();
+MlStatusKind _stageKind(String stage, {required bool isOverdue}) {
+  if (isOverdue) return MlStatusKind.error;
+  return switch (stage) {
+    'COMPLETED' => MlStatusKind.success,
+    'INSTALLATION' => MlStatusKind.info,
+    'CONSTRUCTION_TO_OH' => MlStatusKind.warning,
+    _ => MlStatusKind.neutral,
+  };
 }
 
-IconData _timelineIcon(String type) => switch (type) {
-  'TECHNICIAN_ASSIGNED' => Icons.assignment_ind_outlined,
-  'VISIT_SCHEDULED' => Icons.event_outlined,
-  'SITE_VISIT_RECORDED' => Icons.location_on_outlined,
-  'CONSTRUCTION_REPORT_CREATED' => Icons.fact_check_outlined,
-  'INSTALLATION_COMPLETED' => Icons.check_circle_outline,
-  _ => Icons.timeline,
+MlStatusKind _timelineKind(String type) => switch (type) {
+  'INSTALLATION_COMPLETED' ||
+  'INSTALLATION_MILESTONE_COMPLETED' ||
+  'CONTRACT_SIGNED' => MlStatusKind.success,
+  'TECHNICIAN_ASSIGNED' || 'VISIT_SCHEDULED' => MlStatusKind.info,
+  'CONSTRUCTION_REPORT_CREATED' => MlStatusKind.gold,
+  _ => MlStatusKind.neutral,
 };
 
 String _timelineLabel(String type) => switch (type) {
@@ -920,6 +734,3 @@ String _timelineLabel(String type) => switch (type) {
   'SERVICE_RECORDED' => 'Bảo trì',
   _ => 'Cập nhật dự án',
 };
-
-String _shortId(String value) =>
-    value.length <= 8 ? value : value.substring(value.length - 8).toUpperCase();

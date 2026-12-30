@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/engineer/survey_schedule/controller.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
 
-/// Lên lịch khảo sát theo API và các trường nghiệp vụ được hỗ trợ.
+/// Lên lịch khảo sát công trình cho Kỹ thuật viên.
 class EngineerSurveyScheduleScreen extends StatelessWidget {
   const EngineerSurveyScheduleScreen({
     required this.controller,
@@ -11,6 +12,7 @@ class EngineerSurveyScheduleScreen extends StatelessWidget {
     required this.onOpenSchedule,
     super.key,
   });
+
   final EngineerSurveyScheduleController controller;
   final String projectId;
   final ValueChanged<String> onOpenSchedule;
@@ -19,7 +21,7 @@ class EngineerSurveyScheduleScreen extends StatelessWidget {
   Widget build(BuildContext context) => RoleFeatureScreen(
     controller: controller,
     title: 'Lên lịch khảo sát',
-    subtitle: 'Project $projectId',
+    subtitle: 'Tạo và quản lý lịch hẹn khảo sát, kiểm tra hố pit và hiện trạng.',
     screenId: 'E07',
     stickyAction: true,
     endpointKey: 'engineer.visit.schedules',
@@ -58,16 +60,14 @@ class EngineerSurveyScheduleScreen extends StatelessWidget {
           ],
         ),
       ],
-      notice: 'Backend tạo chuỗi nhắc lịch; client không tự tạo nhắc ngoài máy chủ.',
+      notice:
+          'Hệ thống tự động thiết lập chuỗi nhắc lịch cho bạn và khách hàng.',
     ),
   );
 }
 
-/// Chi tiết lịch khảo sát; đổi hoặc hủy lịch bằng yêu cầu chờ Admin.
-
-/// Chi tiết lịch khảo sát; đổi hoặc hủy lịch bằng yêu cầu chờ Admin.
+/// Chi tiết lịch khảo sát kèm nút mở check-in GPS và gửi yêu cầu đổi/hủy lịch.
 class EngineerVisitScheduleDetailScreen extends StatelessWidget {
-  /// Tạo màn lịch cùng callback mở check-in của lịch này.
   const EngineerVisitScheduleDetailScreen({
     required this.controller,
     required this.scheduleId,
@@ -83,7 +83,7 @@ class EngineerVisitScheduleDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) => RoleFeatureScreen(
     controller: controller,
     title: 'Chi tiết lịch khảo sát',
-    subtitle: 'Lịch $scheduleId',
+    subtitle: 'Check-in tại công trình hoặc gửi yêu cầu điều chỉnh lịch hẹn.',
     screenId: 'E07',
     stickyAction: true,
     endpointKey: 'engineer.visit.schedule.detail',
@@ -114,17 +114,17 @@ class EngineerVisitScheduleDetailScreen extends StatelessWidget {
         ),
       ],
       notice:
-          'Yêu cầu không thay đổi lịch hiện tại cho tới khi Admin quyết định.',
+          'Lịch hẹn hiện tại vẫn giữ nguyên cho đến khi Admin phê duyệt yêu cầu.',
     ),
     footerWidgets: [
-      const SizedBox(height: 10),
-      OutlinedButton.icon(
+      const SizedBox(height: MlSpacing.md),
+      MlButton(
+        label: 'Mở check-in và khảo sát',
+        icon: Icons.my_location_rounded,
+        variant: MlButtonVariant.tonal,
+        expand: true,
         onPressed: onCheckIn,
-        icon: const Icon(Icons.my_location_outlined),
-        label: const Text('Mở check-in và khảo sát'),
       ),
     ],
   );
 }
-
-/// Báo cáo OH đi qua endpoint construction-report gắn với SiteVisit.

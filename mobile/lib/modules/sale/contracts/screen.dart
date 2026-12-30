@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/sale/contracts/controller.dart';
-import 'package:metalift_mobile/modules/shared/meta_lift_components.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
 
-/// Quản lý yêu cầu hợp đồng và trạng thái ký do API Sale trả về.
+/// Quản lý yêu cầu hợp đồng và trạng thái ký cho nhân viên Sale.
 class SaleContractScreen extends StatefulWidget {
   const SaleContractScreen({
     required this.controller,
@@ -15,6 +15,7 @@ class SaleContractScreen extends StatefulWidget {
     required this.onOpenSigningRecords,
     super.key,
   });
+
   final SaleContractsController controller;
   final ValueChanged<String> onOpenRecord;
   final ValueChanged<String> onOpenRequest;
@@ -25,11 +26,11 @@ class SaleContractScreen extends StatefulWidget {
 }
 
 class _SaleContractScreenState extends State<SaleContractScreen> {
-  static const _statuses = [
-    ('PENDING', 'Chờ duyệt'),
-    ('APPROVED', 'Đã duyệt'),
-    ('NEEDS_INFO', 'Cần bổ sung'),
-    ('REJECTED', 'Từ chối'),
+  static const _statusOptions = [
+    MlSegmentOption(value: 'PENDING', label: 'Chờ duyệt'),
+    MlSegmentOption(value: 'APPROVED', label: 'Đã duyệt'),
+    MlSegmentOption(value: 'NEEDS_INFO', label: 'Bổ sung'),
+    MlSegmentOption(value: 'REJECTED', label: 'Từ chối'),
   ];
 
   String _status = 'PENDING';
@@ -38,28 +39,20 @@ class _SaleContractScreenState extends State<SaleContractScreen> {
   Widget build(BuildContext context) => RoleFeatureScreen(
     controller: widget.controller,
     title: 'Hợp đồng',
-    subtitle: 'Theo dõi yêu cầu hợp đồng, lịch ký và trạng thái xử lý.',
+    subtitle: 'Theo dõi yêu cầu phê duyệt hợp đồng và lịch ký với khách hàng.',
     screenId: 'S03',
     endpointKey: 'sale.contract.requests',
     queryParameters: {'page': 1, 'pageSize': 100, 'status': _status},
     headerWidgets: [
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final (status, label) in _statuses)
-            ChoiceChip(
-              label: Text(label),
-              selected: _status == status,
-              onSelected: (_) => setState(() => _status = status),
-            ),
-        ],
+      MlSegmentedControl<String>(
+        options: _statusOptions,
+        selected: _status,
+        onChanged: (value) => setState(() => _status = value),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: MlSpacing.md),
     ],
     searchEnabled: true,
-    unavailableMessage: 'Backend chưa có API đổi hoặc hủy lịch ký. Yêu cầu sai lịch cần xử lý qua quy trình Admin hiện hành.',
-    emptyMessage: 'Chưa có yêu cầu hợp đồng trong phạm vi tài khoản này.',
+    emptyMessage: 'Chưa có yêu cầu hợp đồng ở trạng thái này.',
     onOpenRecord: (row) {
       final recordId = WorkspaceData.idFrom(row, 'recordId');
       final requestId = WorkspaceData.idFrom(row, 'requestId');
@@ -86,24 +79,23 @@ class _SaleContractScreenState extends State<SaleContractScreen> {
         ),
       ],
       pathParameterFields: {'requestId': 'requestId'},
-      notice: 'Chỉ yêu cầu APPROVED mới được lập lịch; backend kiểm tra ngày và trạng thái.',
+      notice: 'Chỉ yêu cầu đã duyệt mới được lập lịch ký.',
     ),
     footerWidgets: [
-      const SizedBox(height: 10),
-      OutlinedButton.icon(
+      const SizedBox(height: MlSpacing.md),
+      MlButton(
+        label: 'Xem lịch ký hợp đồng',
+        icon: Icons.event_note_outlined,
+        variant: MlButtonVariant.secondary,
+        expand: true,
         onPressed: widget.onOpenSigningRecords,
-        icon: const Icon(Icons.event_note_outlined),
-        label: const Text('Xem lịch ký'),
       ),
     ],
   );
 }
 
-/// Danh sách SigningRecord và điều hướng đến xác nhận ký thực tế.
-
-/// Danh sách SigningRecord và điều hướng đến xác nhận ký thực tế.
+/// Danh sách lịch ký hợp đồng và điều hướng đến xác nhận ký thực tế.
 class SaleSigningRecordsScreen extends StatelessWidget {
-  /// Tạo màn hình với callback mở record đã chọn.
   const SaleSigningRecordsScreen({
     required this.controller,
     required this.onOpenRecord,
@@ -117,7 +109,7 @@ class SaleSigningRecordsScreen extends StatelessWidget {
   Widget build(BuildContext context) => RoleFeatureScreen(
     controller: controller,
     title: 'Lịch ký hợp đồng',
-    subtitle: 'Danh sách lịch đã được backend tạo.',
+    subtitle: 'Chọn hồ sơ để cập nhật ảnh chụp và xác nhận ký thực tế.',
     screenId: 'S03',
     endpointKey: 'sale.signing.records',
     queryParameters: const {'page': 1, 'pageSize': 100},
@@ -128,11 +120,8 @@ class SaleSigningRecordsScreen extends StatelessWidget {
   );
 }
 
-/// Chi tiết yêu cầu hợp đồng; chỉ trạng thái NEEDS_INFO cho phép gửi bổ sung.
-
-/// Chi tiết yêu cầu hợp đồng; chỉ trạng thái NEEDS_INFO cho phép gửi bổ sung.
+/// Chi tiết yêu cầu hợp đồng; hỗ trợ bổ sung hồ sơ khi NEEDS_INFO và lập lịch ký khi APPROVED.
 class SaleContractRequestDetailScreen extends StatefulWidget {
-  /// Tạo màn hình chi tiết cùng callback lập lịch ký đã duyệt.
   const SaleContractRequestDetailScreen({
     required this.controller,
     required this.requestId,
@@ -247,7 +236,7 @@ class _SaleContractRequestDetailScreenState
         },
       );
       if (mounted) {
-        setState(() => _notice = 'Yêu cầu bổ sung đã được máy chủ tiếp nhận.');
+        setState(() => _notice = 'Yêu cầu bổ sung đã được gửi lại duyệt.');
       }
       await _load();
     } catch (error) {
@@ -263,78 +252,80 @@ class _SaleContractRequestDetailScreenState
     final status = WorkspaceData.firstValue(request, const [
       'status',
     ]).toUpperCase();
-    return MetaLiftPage(
+
+    return MlPageScaffold(
       title: 'Chi tiết yêu cầu hợp đồng',
-      subtitle: widget.requestId,
+      subtitle: 'Thông tin hồ sơ pháp lý và quyết định phê duyệt.',
+      onRefresh: _load,
       children: [
         if (_loading)
-          const MetaLiftLoadingState()
+          const MlLoadingState(label: 'Đang tải chi tiết yêu cầu…')
         else if (_data != null)
           WorkspaceRecordCard(data: request)
         else
-          MetaLiftNotice(
-            title: 'Không tải được yêu cầu',
-            message: _error ?? 'Thử tải lại dữ liệu.',
-            kind: MetaLiftStatusKind.error,
+          MlErrorState(
+            message: _error ?? 'Không tải được yêu cầu hợp đồng.',
+            onRetry: _load,
           ),
         if (status == 'NEEDS_INFO') ...[
-          const SizedBox(height: 14),
-          const MetaLiftSectionTitle('Bổ sung hồ sơ theo phản hồi Admin'),
-          const SizedBox(height: 8),
-          MetaLiftTextField(controller: _fullName, label: 'Họ và tên'),
-          const SizedBox(height: 8),
-          MetaLiftTextField(
-            controller: _age,
-            label: 'Tuổi',
-            keyboardType: TextInputType.number,
-          ),
-          const SizedBox(height: 8),
-          MetaLiftTextField(
-            controller: _nationalId,
-            label: 'CCCD',
-            keyboardType: TextInputType.number,
-          ),
-          const SizedBox(height: 8),
-          MetaLiftTextField(controller: _address, label: 'Địa chỉ'),
-          const SizedBox(height: 8),
-          MetaLiftTextField(controller: _serviceName, label: 'Loại dịch vụ'),
-          const SizedBox(height: 10),
-          MetaLiftPrimaryButton(
-            label: 'Gửi lại yêu cầu',
-            icon: Icons.send_outlined,
-            isBusy: _submitting,
-            onPressed: _resubmit,
+          const SizedBox(height: MlSpacing.xl),
+          const MlSectionHeader('Bổ sung hồ sơ theo phản hồi Admin'),
+          MlCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                MlTextField(controller: _fullName, label: 'Họ và tên *'),
+                const SizedBox(height: MlSpacing.sm),
+                MlTextField(
+                  controller: _age,
+                  label: 'Tuổi',
+                  keyboardType: TextInputType.number,
+                ),
+                const SizedBox(height: MlSpacing.sm),
+                MlTextField(
+                  controller: _nationalId,
+                  label: 'CCCD',
+                  keyboardType: TextInputType.number,
+                ),
+                const SizedBox(height: MlSpacing.sm),
+                MlTextField(controller: _address, label: 'Địa chỉ *'),
+                const SizedBox(height: MlSpacing.sm),
+                MlTextField(controller: _serviceName, label: 'Loại dịch vụ *'),
+                const SizedBox(height: MlSpacing.lg),
+                MlButton(
+                  label: 'Gửi lại yêu cầu',
+                  icon: Icons.send_outlined,
+                  isBusy: _submitting,
+                  expand: true,
+                  onPressed: _resubmit,
+                ),
+              ],
+            ),
           ),
         ] else if (status == 'APPROVED') ...[
-          const SizedBox(height: 12),
-          MetaLiftPrimaryButton(
+          const SizedBox(height: MlSpacing.lg),
+          MlButton(
             label: 'Lập lịch ký',
             icon: Icons.event_available_outlined,
+            expand: true,
             onPressed: widget.onScheduleSigning,
           ),
         ],
         if (_notice != null) ...[
-          const SizedBox(height: 10),
-          MetaLiftNotice(title: 'Trạng thái', message: _notice!),
+          const SizedBox(height: MlSpacing.md),
+          MlBanner(message: _notice!, kind: MlStatusKind.success),
         ],
         if (_error != null && _data != null) ...[
-          const SizedBox(height: 10),
-          MetaLiftNotice(
-            title: 'Chưa hoàn tất',
-            message: _error!,
-            kind: MetaLiftStatusKind.error,
-          ),
+          const SizedBox(height: MlSpacing.md),
+          MlBanner(message: _error!, kind: MlStatusKind.error),
         ],
       ],
     );
   }
 }
 
-/// Tạo SigningRecord khi yêu cầu hợp đồng đã được Admin duyệt.
-
-/// Tạo SigningRecord khi yêu cầu hợp đồng đã được Admin duyệt.
+/// Tạo lịch ký hợp đồng cho yêu cầu đã được Admin duyệt.
 class SaleSigningScheduleScreen extends StatelessWidget {
-  /// Tạo form lập lịch theo requestId.
   const SaleSigningScheduleScreen({
     required this.controller,
     required this.requestId,
@@ -348,7 +339,7 @@ class SaleSigningScheduleScreen extends StatelessWidget {
   Widget build(BuildContext context) => RoleFeatureScreen(
     controller: controller,
     title: 'Lên lịch ký hợp đồng',
-    subtitle: 'Yêu cầu $requestId',
+    subtitle: 'Chọn ngày dự kiến ký hợp đồng cùng khách hàng.',
     screenId: 'S03',
     endpointKey: 'sale.contract.request.detail',
     pathParameters: {'requestId': requestId},
@@ -364,9 +355,7 @@ class SaleSigningScheduleScreen extends StatelessWidget {
           required: true,
         ),
       ],
-      notice: 'Máy chủ kiểm tra trạng thái APPROVED và ngày không ở quá khứ.',
+      notice: 'Chỉ lập lịch ký cho hồ sơ đã duyệt với ngày từ hôm nay trở đi.',
     ),
   );
 }
-
-/// Hiệu suất Sale hiển thị báo cáo tổng hợp thực tế và đánh giá chăm sóc.

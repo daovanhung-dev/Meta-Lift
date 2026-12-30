@@ -3,14 +3,13 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/engineer/installation/controller.dart';
-import 'package:metalift_mobile/modules/shared/meta_lift_components.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
 
-/// Kế hoạch, thỏa thuận, checklist và milestone lắp đặt theo API Engineer.
+/// Kế hoạch, thỏa thuận thời gian, checklist và milestone lắp đặt chuẩn Apple Liquid Glass.
 class EngineerInstallationScreen extends StatefulWidget {
-  /// Tạo màn lắp đặt theo Project đang được phân công.
   const EngineerInstallationScreen({
     required this.controller,
     required this.projectId,
@@ -66,12 +65,13 @@ class _EngineerInstallationScreenState
         final sites = projectDetail['sites'];
         if (sites is List && sites.isNotEmpty) {
           final firstSite = WorkspaceData.asMap(sites.first);
-          final id = WorkspaceData.firstValue(firstSite, const ['siteId', 'id']);
+          final id = WorkspaceData.firstValue(firstSite, const [
+            'siteId',
+            'id',
+          ]);
           if (id.isNotEmpty) _primarySiteId = id;
         }
-      } catch (_) {
-        // Giữ màn hình lắp đặt hoạt động dù chưa đọc được siteId phụ trợ.
-      }
+      } catch (_) {}
       final data = await widget.controller.read(
         'engineer.installation.plan',
         pathParameters: {'projectId': widget.projectId},
@@ -117,7 +117,7 @@ class _EngineerInstallationScreenState
         pathParameters: {'projectId': widget.projectId},
         data: {'agreedStart': start, 'agreedDays': days},
       );
-    }, success: 'Thời gian lắp đặt đã được máy chủ lưu.');
+    }, success: 'Thời gian lắp đặt đã được lưu.');
   }
 
   Future<void> _recordProgress() async {
@@ -125,36 +125,62 @@ class _EngineerInstallationScreenState
       'installationPlanId',
     ]);
     if (planId.isEmpty) {
-      setState(
-        () => _error = 'Lưu thỏa thuận để máy chủ tạo InstallationPlan trước.',
-      );
+      setState(() => _error = 'Hãy lưu thời gian thống nhất lắp đặt trước.');
       return;
     }
-    const action = WorkspaceFormAction(
-      label: 'Ghi nhật ký tiến độ',
-      endpointKey: 'engineer.installation.progress.create',
-      pathParameterFields: {'installationPlanId': 'installationPlanId'},
-      fields: [
-        WorkspaceFormField(
-          keyName: 'details',
-          label: 'Nội dung cập nhật',
-          required: true,
-          multiline: true,
-        ),
-      ],
-    );
-    final values = await showDialog<Map<String, Object?>>(
+    final detailsController = TextEditingController();
+    final details = await showMlGlassSheet<String>(
       context: context,
-      builder: (context) => const WorkspaceActionDialog(action: action),
+      title: 'Ghi nhật ký tiến độ',
+      subtitle: 'Cập nhật công việc đã hoàn thành trong ngày tại công trình.',
+      builder: (sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MlTextField(
+            controller: detailsController,
+            label: 'Nội dung cập nhật *',
+            hint: 'VD: Đã lắp xong ray dẫn hướng tầng 1-4…',
+            minLines: 3,
+            maxLines: 5,
+          ),
+          const SizedBox(height: MlSpacing.lg),
+          Row(
+            children: [
+              Expanded(
+                child: MlButton(
+                  label: 'Hủy',
+                  variant: MlButtonVariant.secondary,
+                  onPressed: () => Navigator.pop(sheetContext),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 2,
+                child: MlButton(
+                  label: 'Lưu nhật ký',
+                  icon: Icons.check_rounded,
+                  onPressed: () {
+                    final text = detailsController.text.trim();
+                    if (text.isEmpty) return;
+                    Navigator.pop(sheetContext, text);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
-    if (values == null || !mounted) return;
+    detailsController.dispose();
+    if (details == null || !mounted) return;
     await _submit('progress', () async {
       await widget.controller.submit(
-        action.endpointKey,
+        'engineer.installation.progress.create',
         pathParameters: {'installationPlanId': planId},
-        data: values,
+        data: {'details': details},
       );
-    }, success: 'Nhật ký tiến độ đã được máy chủ lưu.');
+    }, success: 'Nhật ký tiến độ đã được lưu.');
   }
 
   Future<void> _completeItem(
@@ -169,23 +195,25 @@ class _EngineerInstallationScreenState
     final label = WorkspaceData.firstValue(item, const ['description', 'code']);
     final choice = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Hoàn thành hạng mục'),
-        content: Text('Xác nhận hoàn thành: $label'),
+      builder: (dialogContext) => MlAlertDialog(
+        title: 'Hoàn thành hạng mục',
+        message: 'Xác nhận hoàn thành: $label',
         actions: [
-          TextButton(
+          MlButton(
+            label: 'Quay lại',
+            variant: MlButtonVariant.ghost,
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Quay lại'),
           ),
           if (_primarySiteId != null && _primarySiteId!.isNotEmpty)
-            OutlinedButton.icon(
+            MlButton(
+              label: 'Chụp ảnh & hoàn thành',
+              icon: Icons.photo_camera_outlined,
+              variant: MlButtonVariant.secondary,
               onPressed: () => Navigator.pop(dialogContext, 'photo'),
-              icon: const Icon(Icons.photo_camera_outlined, size: 18),
-              label: const Text('Chụp ảnh & hoàn thành'),
             ),
-          FilledButton(
+          MlButton(
+            label: 'Xác nhận',
             onPressed: () => Navigator.pop(dialogContext, 'confirm'),
-            child: const Text('Xác nhận'),
           ),
         ],
       ),
@@ -222,9 +250,7 @@ class _EngineerInstallationScreenState
         final mediaRef = WorkspaceData.firstValue(uploadResp, const [
           'mediaRef',
         ]);
-        if (mediaRef.isNotEmpty) {
-          evidenceRefs = [mediaRef];
-        }
+        if (mediaRef.isNotEmpty) evidenceRefs = [mediaRef];
       } catch (error) {
         if (mounted) {
           setState(() {
@@ -241,7 +267,7 @@ class _EngineerInstallationScreenState
         pathParameters: {'milestoneId': milestoneId, 'itemId': itemId},
         data: evidenceRefs.isEmpty ? null : {'evidenceRefs': evidenceRefs},
       );
-    }, success: 'Checklist item đã được máy chủ hoàn thành.');
+    }, success: 'Đã đánh dấu hoàn thành hạng mục.');
   }
 
   Future<void> _completeMilestone(Map<String, Object?> milestone) async {
@@ -259,8 +285,12 @@ class _EngineerInstallationScreenState
       );
       return;
     }
-    final approved = await _confirm(
-      'Xác nhận hoàn thành mốc ${WorkspaceData.firstValue(milestone, const ['name'])}?',
+    final approved = await showMlConfirmDialog(
+      context: context,
+      title: 'Chốt mốc lắp đặt?',
+      message:
+          'Xác nhận hoàn thành mốc ${WorkspaceData.firstValue(milestone, const ['name'])}?',
+      confirmLabel: 'Xác nhận',
     );
     if (!approved) return;
     await _submit('milestone:$id', () async {
@@ -268,7 +298,7 @@ class _EngineerInstallationScreenState
         'engineer.installation.milestone.complete',
         pathParameters: {'milestoneId': id},
       );
-    }, success: 'Milestone đã được máy chủ chốt.');
+    }, success: 'Đã chốt mốc lắp đặt.');
   }
 
   Future<void> _completePlan() async {
@@ -279,39 +309,25 @@ class _EngineerInstallationScreenState
     );
     if (planId.isEmpty || requiredMilestones.any((item) => !_complete(item))) {
       setState(
-        () => _error = 'Hoàn thành toàn bộ milestone bắt buộc trước khi chốt.',
+        () => _error = 'Hoàn thành toàn bộ mốc bắt buộc trước khi chốt.',
       );
       return;
     }
-    final approved = await _confirm('Chốt hoàn thành kế hoạch lắp đặt?');
+    final approved = await showMlConfirmDialog(
+      context: context,
+      title: 'Chốt hoàn thành lắp đặt?',
+      message:
+          'Xác nhận toàn bộ hạng mục lắp đặt đã hoàn tất để nghiệm thu và bàn giao.',
+      confirmLabel: 'Chốt hoàn thành',
+    );
     if (!approved) return;
     await _submit('plan', () async {
       await widget.controller.submit(
         'engineer.installation.plan.complete',
         pathParameters: {'installationPlanId': planId},
       );
-    }, success: 'Kế hoạch lắp đặt đã được máy chủ chốt.');
+    }, success: 'Kế hoạch lắp đặt đã hoàn tất.');
   }
-
-  Future<bool> _confirm(String text) async =>
-      await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Xác nhận thao tác'),
-          content: Text(text),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Quay lại'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Xác nhận'),
-            ),
-          ],
-        ),
-      ) ??
-      false;
 
   Future<void> _submit(
     String key,
@@ -354,6 +370,8 @@ class _EngineerInstallationScreenState
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
     final plan = WorkspaceData.asMap(_plan);
     final milestones = _milestones();
     final isComplete = _complete(plan);
@@ -378,96 +396,83 @@ class _EngineerInstallationScreenState
         : checklistItems.isEmpty
         ? null
         : completedItems * 100 / checklistItems.length;
-    return MetaLiftPage(
+    final projectName = WorkspaceData.firstValue(plan, const [
+      'projectName',
+      'name',
+    ]);
+
+    return MlPageScaffold(
       title: 'Lắp đặt',
-      subtitle: 'Project ${widget.projectId}',
-      bottomNavigationBar: !_loading
-          ? SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
-                child: MetaLiftPrimaryButton(
-                  label: plan.isEmpty
-                      ? 'Lưu thời gian lắp đặt'
-                      : isComplete
-                      ? 'Đã hoàn thành lắp đặt'
-                      : 'Chốt hoàn thành',
-                  icon: plan.isEmpty
-                      ? Icons.event_available_outlined
-                      : Icons.verified_outlined,
-                  isBusy: _busyKey == 'agreement' || _busyKey == 'plan',
-                  onPressed: plan.isEmpty
-                      ? _saveAgreement
-                      : canCompletePlan
-                      ? _completePlan
-                      : null,
-                ),
+      subtitle: 'Kế hoạch thi công, mốc nghiệm thu và nhật ký lắp đặt.',
+      onRefresh: _load,
+      actions: [
+        if (plan.isNotEmpty)
+          MlIconChip(
+            icon: Icons.post_add_rounded,
+            tooltip: 'Ghi nhật ký tiến độ',
+            onPressed: _busyKey == null ? _recordProgress : null,
+          ),
+      ],
+      stickyBottom: _loading
+          ? null
+          : MlGlassSurface(
+              variant: MlGlassVariant.text,
+              borderRadius: MlShapes.pillRadius,
+              padding: const EdgeInsets.all(6),
+              child: MlButton(
+                label: plan.isEmpty
+                    ? 'Lưu thời gian lắp đặt'
+                    : isComplete
+                    ? 'Đã hoàn thành lắp đặt'
+                    : 'Chốt hoàn thành',
+                icon: plan.isEmpty
+                    ? Icons.event_available_outlined
+                    : Icons.verified_outlined,
+                isBusy: _busyKey == 'agreement' || _busyKey == 'plan',
+                expand: true,
+                onPressed: plan.isEmpty
+                    ? _saveAgreement
+                    : canCompletePlan
+                    ? _completePlan
+                    : null,
               ),
-            )
-          : null,
+            ),
       children: [
         WorkspaceHeroCard(
           eyebrow: 'Tiến độ lắp đặt',
-          title:
-              WorkspaceData.firstValue(plan, const [
-                'projectName',
-                'name',
-              ]).isEmpty
-              ? 'Công trình ${widget.projectId}'
-              : WorkspaceData.firstValue(plan, const ['projectName', 'name']),
+          title: projectName.isEmpty ? 'Kế hoạch lắp đặt công trình' : projectName,
           message: checklistItems.isEmpty
-              ? 'Checklist do backend trả về sẽ hiển thị sau khi có kế hoạch.'
+              ? 'Checklist từng mốc sẽ hiển thị ngay khi kế hoạch được khởi tạo.'
               : '$completedItems / ${checklistItems.length} hạng mục hoàn thành',
           progress: progress,
           status: isComplete ? 'COMPLETED' : null,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: MlSpacing.md),
         if (_loading)
-          const MetaLiftLoadingState(label: 'Đang tải kế hoạch lắp đặt…')
+          const MlLoadingState(label: 'Đang tải kế hoạch lắp đặt…')
         else if (_error != null && _plan == null) ...[
-          MetaLiftNotice(
+          MlBanner(
             title: 'Chưa có kế hoạch lắp đặt',
-            message:
-                'Backend tạo InstallationPlan khi Project vào giai đoạn INSTALLATION. ${_error!}',
-            kind: MetaLiftStatusKind.warning,
+            message: _error!,
+            kind: MlStatusKind.warning,
           ),
-          const SizedBox(height: 12),
-          const MetaLiftSectionTitle('Thời gian thống nhất'),
-          const SizedBox(height: 8),
-          MetaLiftTextField(
-            controller: _agreedStart,
-            label: 'Ngày bắt đầu',
-            readOnly: true,
-            onTap: _chooseStartDate,
-          ),
-          const SizedBox(height: 8),
-          MetaLiftTextField(
-            controller: _agreedDays,
-            label: 'Số ngày dự kiến',
-            keyboardType: TextInputType.number,
-          ),
+          const SizedBox(height: MlSpacing.md),
+          _buildAgreementCard(colors),
         ] else if (plan.isNotEmpty) ...[
-          WorkspaceSummaryCard(fields: WorkspaceData.visibleScalarFields(plan)),
-          const SizedBox(height: 12),
-          const MetaLiftSectionTitle('Thời gian thống nhất'),
-          const SizedBox(height: 8),
-          MetaLiftTextField(
-            controller: _agreedStart,
-            label: 'Ngày bắt đầu',
-            readOnly: true,
-            onTap: _chooseStartDate,
+          if (WorkspaceData.visibleScalarFields(plan).isNotEmpty) ...[
+            WorkspaceSummaryCard(
+              fields: WorkspaceData.visibleScalarFields(plan),
+            ),
+            const SizedBox(height: MlSpacing.md),
+          ],
+          _buildAgreementCard(colors),
+          const SizedBox(height: MlSpacing.xl),
+          MlSectionHeader(
+            'Checklist & mốc lắp đặt',
+            trailingText: '${milestones.length} mốc',
           ),
-          const SizedBox(height: 8),
-          MetaLiftTextField(
-            controller: _agreedDays,
-            label: 'Số ngày dự kiến',
-            keyboardType: TextInputType.number,
-          ),
-          const SizedBox(height: 18),
-          const MetaLiftSectionTitle('Checklist và milestone'),
-          const SizedBox(height: 10),
           for (final milestone in milestones) ...[
-            MetaLiftCard(
+            MlCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -476,100 +481,135 @@ class _EngineerInstallationScreenState
                       Expanded(
                         child: Text(
                           WorkspaceData.firstValue(milestone, const ['name']),
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: theme.typography.headline.copyWith(
+                            color: colors.label,
+                          ),
                         ),
                       ),
-                      MetaLiftStatusBadge(
+                      const SizedBox(width: 8),
+                      MlStatusBadge(
                         label: milestone['required'] == true
                             ? 'Bắt buộc'
                             : 'Tùy chọn',
                         kind: milestone['required'] == true
-                            ? MetaLiftStatusKind.warning
-                            : MetaLiftStatusKind.neutral,
+                            ? MlStatusKind.warning
+                            : MlStatusKind.neutral,
                       ),
                     ],
                   ),
                   if (WorkspaceData.firstValue(milestone, const [
                     'scopeLabel',
-                  ]).isNotEmpty)
+                  ]).isNotEmpty) ...[
+                    const SizedBox(height: 4),
                     Text(
                       WorkspaceData.firstValue(milestone, const ['scopeLabel']),
+                      style: theme.typography.caption1.copyWith(
+                        color: colors.secondaryLabel,
+                      ),
                     ),
-                  const SizedBox(height: 8),
+                  ],
+                  const SizedBox(height: MlSpacing.sm),
                   if (milestone['checklistItems'] is List)
                     for (final item
                         in (milestone['checklistItems'] as List)
                             .whereType<Map<String, Object?>>())
-                      CheckboxListTile(
-                        value: _complete(item),
-                        onChanged:
-                            item['completedAt'] == null && _busyKey == null
-                            ? (_) => _completeItem(milestone, item)
-                            : null,
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(
-                          WorkspaceData.firstValue(item, const [
-                            'description',
-                            'code',
-                          ]),
-                        ),
-                        subtitle: Text(
-                          '${WorkspaceData.firstValue(item, const ['code'])}'
-                          '${item['required'] == true ? ' • Bắt buộc' : ''}'
-                          '${item['evidenceRefs'] is List && (item['evidenceRefs'] as List).isNotEmpty ? ' • ${(item['evidenceRefs'] as List).length} ảnh' : ''}',
-                        ),
-                        controlAffinity: ListTileControlAffinity.leading,
+                      MlChecklistTile(
+                        title: WorkspaceData.firstValue(item, const [
+                          'description',
+                          'code',
+                        ]),
+                        subtitle:
+                            '${WorkspaceData.firstValue(item, const ['code'])}'
+                            '${item['required'] == true ? ' • Bắt buộc' : ''}'
+                            '${item['evidenceRefs'] is List && (item['evidenceRefs'] as List).isNotEmpty ? ' • ${(item['evidenceRefs'] as List).length} ảnh' : ''}',
+                        checked: _complete(item),
+                        enabled: item['completedAt'] == null && _busyKey == null,
+                        onChanged: (_) => _completeItem(milestone, item),
                       ),
-                  const SizedBox(height: 6),
-                  OutlinedButton.icon(
+                  const SizedBox(height: MlSpacing.sm),
+                  MlButton(
+                    label: _complete(milestone)
+                        ? 'Đã chốt mốc'
+                        : 'Chốt mốc lắp đặt',
+                    icon: Icons.task_alt_rounded,
+                    variant: _complete(milestone)
+                        ? MlButtonVariant.secondary
+                        : MlButtonVariant.tonal,
+                    size: MlButtonSize.compact,
+                    expand: true,
                     onPressed: _complete(milestone) || _busyKey != null
                         ? null
                         : () => _completeMilestone(milestone),
-                    icon: const Icon(Icons.task_alt_rounded),
-                    label: Text(
-                      _complete(milestone)
-                          ? 'Đã chốt milestone'
-                          : 'Chốt milestone',
-                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: MlSpacing.md),
           ],
-          OutlinedButton.icon(
+          MlButton(
+            label: 'Ghi nhật ký tiến độ',
+            icon: Icons.post_add_rounded,
+            variant: MlButtonVariant.secondary,
+            expand: true,
             onPressed: _busyKey == null ? _recordProgress : null,
-            icon: const Icon(Icons.post_add_rounded),
-            label: const Text('Ghi nhật ký tiến độ'),
           ),
-          const SizedBox(height: 8),
-          if (plan['progressUpdates'] is List) ...[
-            const SizedBox(height: 18),
-            const MetaLiftSectionTitle('Nhật ký tiến độ'),
+          if (plan['progressUpdates'] is List &&
+              (plan['progressUpdates'] as List).isNotEmpty) ...[
+            const SizedBox(height: MlSpacing.xl),
+            const MlSectionHeader('Nhật ký tiến độ'),
             for (final update
                 in (plan['progressUpdates'] as List)
                     .whereType<Map<String, Object?>>()) ...[
-              const SizedBox(height: 8),
               WorkspaceRecordCard(data: update),
+              const SizedBox(height: MlSpacing.sm),
             ],
           ],
         ],
-        const SizedBox(height: 12),
         if (_notice != null) ...[
-          const SizedBox(height: 10),
-          MetaLiftNotice(title: 'Trạng thái', message: _notice!),
+          const SizedBox(height: MlSpacing.md),
+          MlBanner(message: _notice!, kind: MlStatusKind.success),
         ],
         if (_error != null && _plan != null) ...[
-          const SizedBox(height: 10),
-          MetaLiftNotice(
-            title: 'Chưa hoàn tất',
-            message: _error!,
-            kind: MetaLiftStatusKind.error,
-          ),
+          const SizedBox(height: MlSpacing.md),
+          MlBanner(message: _error!, kind: MlStatusKind.error),
         ],
       ],
     );
   }
-}
 
-/// Danh sách dịch vụ bảo trì do API Engineer trả về.
+  Widget _buildAgreementCard(MlColorTokens colors) => MlCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const MlSectionHeader('Thời gian thống nhất'),
+        MlTextField(
+          controller: _agreedStart,
+          label: 'Ngày bắt đầu',
+          readOnly: true,
+          onTap: _chooseStartDate,
+          suffixIcon: Icon(
+            Icons.calendar_month_outlined,
+            color: colors.secondaryLabel,
+          ),
+        ),
+        const SizedBox(height: MlSpacing.sm),
+        MlTextField(
+          controller: _agreedDays,
+          label: 'Số ngày dự kiến',
+          keyboardType: TextInputType.number,
+        ),
+        if (_plan != null) ...[
+          const SizedBox(height: MlSpacing.md),
+          MlButton(
+            label: 'Cập nhật thời gian thống nhất',
+            icon: Icons.event_available_outlined,
+            variant: MlButtonVariant.secondary,
+            size: MlButtonSize.compact,
+            isBusy: _busyKey == 'agreement',
+            onPressed: _saveAgreement,
+          ),
+        ],
+      ],
+    ),
+  );
+}

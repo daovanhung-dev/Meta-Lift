@@ -1,19 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:metalift_mobile/core/constants/meta_lift_design_tokens.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/customer/maintenance/controller.dart';
-import 'package:metalift_mobile/modules/shared/meta_lift_components.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
 
-/// Danh sách công trình và lịch sử bảo trì thuộc tài khoản khách.
+/// Danh sách công trình và lịch sử bảo trì thuộc tài khoản khách hàng.
 class CustomerMaintenanceScreen extends StatelessWidget {
   const CustomerMaintenanceScreen({
     required this.controller,
-    this.projectId,
     required this.onOpenProject,
+    this.projectId,
     this.onOpenSchedule,
     super.key,
   });
+
   final CustomerMaintenanceController controller;
   final String? projectId;
   final ValueChanged<String> onOpenProject;
@@ -25,11 +27,10 @@ class CustomerMaintenanceScreen extends StatelessWidget {
       return RoleFeatureScreen(
         controller: controller,
         title: 'Bảo trì',
-        subtitle: 'Lịch hẹn, kỹ thuật phụ trách và kết quả đã ghi nhận.',
+        subtitle: 'Lịch hẹn, kỹ thuật phụ trách và kết quả bảo trì định kỳ.',
         screenId: 'G05',
         endpointKey: 'guest.projects',
         emptyMessage: 'Chưa có dữ liệu dự án được liên kết.',
-        unavailableMessage: 'Chưa thể tải danh sách công trình bảo trì.',
         onOpenRecord: (row) {
           final id = WorkspaceData.idFrom(row, 'projectId');
           if (id.isNotEmpty) onOpenProject(id);
@@ -44,7 +45,6 @@ class CustomerMaintenanceScreen extends StatelessWidget {
   }
 }
 
-/// Hiển thị danh sách lượt bảo trì của một công trình để mở chi tiết/đánh giá.
 class _CustomerMaintenanceListView extends StatefulWidget {
   const _CustomerMaintenanceListView({
     required this.controller,
@@ -70,7 +70,7 @@ class _CustomerMaintenanceListViewState
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {
@@ -94,32 +94,20 @@ class _CustomerMaintenanceListViewState
   }
 
   @override
-  Widget build(BuildContext context) => MetaLiftPage(
+  Widget build(BuildContext context) => MlPageScaffold(
     title: 'Lịch sử bảo trì',
     subtitle: 'Chọn một lượt bảo trì để xem chi tiết và đánh giá kỹ thuật viên.',
-    onBack: Navigator.of(context).canPop()
-        ? () => Navigator.of(context).maybePop()
-        : null,
+    onRefresh: _load,
     children: [
       if (_loading)
-        const MetaLiftLoadingState(label: 'Đang tải lịch sử bảo trì…')
-      else if (_error != null) ...[
-        MetaLiftNotice(
-          title: 'Không thể tải lịch sử bảo trì',
-          message: _error!,
-          icon: Icons.error_outline_rounded,
-          kind: MetaLiftStatusKind.error,
-        ),
-        const SizedBox(height: 12),
-        MetaLiftPrimaryButton(
-          label: 'Thử lại',
-          icon: Icons.refresh_rounded,
-          onPressed: _load,
-        ),
-      ] else if (_records.isEmpty)
-        const MetaLiftEmptyState(
+        const MlLoadingState(label: 'Đang tải lịch sử bảo trì…')
+      else if (_error != null)
+        MlErrorState(message: _error!, onRetry: _load)
+      else if (_records.isEmpty)
+        const MlEmptyState(
           title: 'Chưa có lượt bảo trì',
-          message: 'Công trình này chưa có lịch bảo trì được tạo.',
+          message: 'Công trình này chưa có lịch bảo trì định kỳ được tạo.',
+          icon: Icons.build_circle_outlined,
         )
       else
         for (final row in _records) ...[
@@ -132,7 +120,7 @@ class _CustomerMaintenanceListViewState
               }
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: MlSpacing.sm),
         ],
     ],
   );
@@ -146,6 +134,8 @@ class _MaintenanceRecordCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
     final status = WorkspaceData.firstValue(row, const ['status']);
     final serviceDate = _formatDate(
       WorkspaceData.firstValue(row, const ['serviceDate']),
@@ -157,7 +147,8 @@ class _MaintenanceRecordCard extends StatelessWidget {
     final hasFeedback = myFeedback.isNotEmpty;
     final rating = WorkspaceData.firstValue(myFeedback, const ['rating']);
     final (statusLabel, statusKind) = _statusPresentation(status);
-    return MetaLiftCard(
+
+    return MlCard(
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -166,60 +157,72 @@ class _MaintenanceRecordCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  serviceDate.isEmpty ? 'Lượt bảo trì' : 'Ngày hẹn: $serviceDate',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
+                  serviceDate.isEmpty
+                      ? 'Lượt bảo trì'
+                      : 'Ngày hẹn: $serviceDate',
+                  style: theme.typography.headline.tabular.copyWith(
+                    color: colors.label,
                   ),
                 ),
               ),
-              MetaLiftStatusBadge(label: statusLabel, kind: statusKind),
+              const SizedBox(width: 8),
+              MlStatusBadge(label: statusLabel, kind: statusKind),
             ],
           ),
           if (technician.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text('Kỹ thuật viên: $technician'),
+            const SizedBox(height: 5),
+            Text(
+              'Kỹ thuật viên: $technician',
+              style: theme.typography.subhead.copyWith(color: colors.label),
+            ),
           ],
           if (address.isNotEmpty) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 3),
             Text(
               address,
-              style: const TextStyle(color: MetaLiftDesignTokens.secondaryText),
+              style: theme.typography.footnote.copyWith(
+                color: colors.secondaryLabel,
+              ),
             ),
           ],
           if (notes.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(notes, maxLines: 2, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 5),
+            Text(
+              notes,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.typography.footnote.copyWith(
+                color: colors.secondaryLabel,
+              ),
+            ),
           ],
-          const SizedBox(height: 10),
+          const SizedBox(height: MlSpacing.md),
           Row(
             children: [
               if (hasFeedback)
-                MetaLiftStatusBadge(
+                MlStatusBadge(
                   label: 'Đã đánh giá $rating/5 sao',
-                  kind: MetaLiftStatusKind.success,
+                  kind: MlStatusKind.success,
                 )
               else if (status == 'COMPLETED')
-                const MetaLiftStatusBadge(
+                const MlStatusBadge(
                   label: 'Chưa đánh giá',
-                  kind: MetaLiftStatusKind.warning,
+                  kind: MlStatusKind.warning,
                 ),
               const Spacer(),
               Text(
                 status == 'COMPLETED' && !hasFeedback
                     ? 'Xem và đánh giá'
                     : 'Xem chi tiết',
-                style: const TextStyle(
-                  color: MetaLiftDesignTokens.link,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
+                style: theme.typography.caption1Emphasized.copyWith(
+                  color: colors.accent,
                 ),
               ),
-              const SizedBox(width: 4),
-              const Icon(
+              const SizedBox(width: 2),
+              Icon(
                 Icons.chevron_right_rounded,
                 size: 18,
-                color: MetaLiftDesignTokens.link,
+                color: colors.accent,
               ),
             ],
           ),
@@ -229,7 +232,7 @@ class _MaintenanceRecordCard extends StatelessWidget {
   }
 }
 
-/// Màn hình chi tiết lượt bảo trì và form đánh giá kỹ thuật viên bảo trì.
+/// Chi tiết lượt bảo trì và form đánh giá kỹ thuật viên bảo trì chuẩn Apple Liquid Glass.
 class CustomerMaintenanceDetailScreen extends StatefulWidget {
   const CustomerMaintenanceDetailScreen({
     required this.controller,
@@ -261,7 +264,7 @@ class _CustomerMaintenanceDetailScreenState
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   @override
@@ -292,9 +295,9 @@ class _CustomerMaintenanceDetailScreenState
 
   Future<void> _submitFeedback() async {
     if (_selectedRating < 1 || _selectedRating > 5) {
-      setState(() {
-        _formError = 'Vui lòng chọn mức hài lòng từ 1 đến 5 sao.';
-      });
+      setState(
+        () => _formError = 'Vui lòng chọn mức hài lòng từ 1 đến 5 sao.',
+      );
       return;
     }
     setState(() {
@@ -331,6 +334,8 @@ class _CustomerMaintenanceDetailScreenState
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
     final status = WorkspaceData.firstValue(_detail, const ['status']);
     final serviceDate = _formatDate(
       WorkspaceData.firstValue(_detail, const ['serviceDate']),
@@ -347,149 +352,122 @@ class _CustomerMaintenanceDetailScreenState
     final hasFeedback = myFeedback.isNotEmpty;
     final (statusLabel, statusKind) = _statusPresentation(status);
 
-    return MetaLiftPage(
+    return MlPageScaffold(
       title: 'Chi tiết bảo trì',
       subtitle: serviceDate.isEmpty
           ? 'Thông tin lượt bảo trì và đánh giá kỹ thuật viên.'
           : 'Lịch bảo trì ngày $serviceDate',
-      onBack: Navigator.of(context).canPop()
-          ? () => Navigator.of(context).maybePop()
-          : null,
+      onRefresh: _load,
       children: [
         if (_loading)
-          const MetaLiftLoadingState(label: 'Đang tải chi tiết bảo trì…')
-        else if (_error != null) ...[
-          MetaLiftNotice(
-            title: 'Không thể tải chi tiết bảo trì',
-            message: _error!,
-            icon: Icons.error_outline_rounded,
-            kind: MetaLiftStatusKind.error,
-          ),
-          const SizedBox(height: 12),
-          MetaLiftPrimaryButton(
-            label: 'Thử lại',
-            icon: Icons.refresh_rounded,
-            onPressed: _load,
-          ),
-        ] else ...[
+          const MlLoadingState(label: 'Đang tải chi tiết bảo trì…')
+        else if (_error != null)
+          MlErrorState(message: _error!, onRetry: _load)
+        else ...[
           if (_successMessage != null) ...[
-            MetaLiftNotice(
-              title: 'Thành công',
-              message: _successMessage!,
-              icon: Icons.check_circle_outline_rounded,
-              kind: MetaLiftStatusKind.success,
-            ),
-            const SizedBox(height: 12),
+            MlBanner(message: _successMessage!, kind: MlStatusKind.success),
+            const SizedBox(height: MlSpacing.md),
           ],
-          MetaLiftCard(
+          MlCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Thông tin lượt bảo trì',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16,
+                        style: theme.typography.headline.copyWith(
+                          color: colors.label,
                         ),
                       ),
                     ),
-                    MetaLiftStatusBadge(label: statusLabel, kind: statusKind),
+                    const SizedBox(width: 8),
+                    MlStatusBadge(label: statusLabel, kind: statusKind),
                   ],
                 ),
-                const SizedBox(height: 12),
-                _DetailRow(label: 'Ngày hẹn', value: serviceDate),
-                _DetailRow(label: 'Kỹ thuật viên', value: technician),
-                _DetailRow(label: 'Địa chỉ', value: address),
-                if (completedAt.isNotEmpty)
-                  _DetailRow(label: 'Hoàn tất lúc', value: completedAt),
-                if (notes.isNotEmpty)
-                  _DetailRow(label: 'Ghi chú kết quả', value: notes),
+                const SizedBox(height: MlSpacing.md),
+                MlInsetGroup(
+                  children: [
+                    MlKeyValueRow(
+                      label: 'Ngày hẹn',
+                      value: serviceDate.isEmpty
+                          ? 'Chưa cập nhật'
+                          : serviceDate,
+                    ),
+                    MlKeyValueRow(
+                      label: 'Kỹ thuật viên',
+                      value: technician.isEmpty ? 'Chưa cập nhật' : technician,
+                    ),
+                    MlKeyValueRow(
+                      label: 'Địa chỉ',
+                      value: address.isEmpty ? 'Chưa cập nhật' : address,
+                    ),
+                    if (completedAt.isNotEmpty)
+                      MlKeyValueRow(label: 'Hoàn tất lúc', value: completedAt),
+                    if (notes.isNotEmpty)
+                      MlKeyValueRow(label: 'Ghi chú kết quả', value: notes),
+                  ],
+                ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: MlSpacing.lg),
           if (hasFeedback)
             _SubmittedFeedbackCard(feedback: myFeedback)
           else if (status != 'COMPLETED')
-            const MetaLiftNotice(
+            const MlBanner(
               title: 'Chưa thể đánh giá',
               message: 'Chỉ có thể đánh giá sau khi lượt bảo trì hoàn tất.',
               icon: Icons.schedule_rounded,
-              kind: MetaLiftStatusKind.warning,
+              kind: MlStatusKind.warning,
             )
           else
-            MetaLiftCard(
+            MlCard(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
+                  Text(
                     'Đánh giá kỹ thuật viên bảo trì',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Mỗi khách hàng chỉ gửi một đánh giá cho mỗi lượt bảo trì đã hoàn tất.',
-                    style: TextStyle(
-                      color: MetaLiftDesignTokens.secondaryText,
-                      height: 1.4,
+                    style: theme.typography.headline.copyWith(
+                      color: colors.label,
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      for (var star = 1; star <= 5; star++)
-                        Semantics(
-                          button: true,
-                          selected: star <= _selectedRating,
-                          label: '$star sao',
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(24),
-                            onTap: _submitting
-                                ? null
-                                : () => setState(() {
-                                    _selectedRating = star;
-                                    _formError = null;
-                                  }),
-                            child: SizedBox(
-                              width: 48,
-                              height: 48,
-                              child: Icon(
-                                star <= _selectedRating
-                                    ? Icons.star_rounded
-                                    : Icons.star_border_rounded,
-                                size: 36,
-                                color: star <= _selectedRating
-                                    ? MetaLiftDesignTokens.gold
-                                    : MetaLiftDesignTokens.secondaryText,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
+                  const SizedBox(height: 5),
+                  Text(
+                    'Mỗi khách hàng chỉ gửi một đánh giá cho mỗi lượt bảo trì đã hoàn tất.',
+                    style: theme.typography.footnote.copyWith(
+                      color: colors.secondaryLabel,
+                    ),
                   ),
-                  const SizedBox(height: 12),
-                  MetaLiftTextField(
+                  const SizedBox(height: MlSpacing.lg),
+                  MlStarRatingInput(
+                    rating: _selectedRating,
+                    onChanged: _submitting
+                        ? null
+                        : (star) => setState(() {
+                            _selectedRating = star;
+                            _formError = null;
+                          }),
+                  ),
+                  const SizedBox(height: MlSpacing.md),
+                  MlTextField(
                     controller: _commentController,
                     label: 'Nhận xét',
                     hint: 'Chia sẻ về thái độ và chất lượng bảo trì…',
                     maxLines: 4,
+                    minLines: 3,
                   ),
                   if (_formError != null) ...[
-                    const SizedBox(height: 10),
-                    Text(
-                      _formError!,
-                      style: const TextStyle(color: MetaLiftDesignTokens.error),
-                    ),
+                    const SizedBox(height: MlSpacing.sm),
+                    MlBanner(message: _formError!, kind: MlStatusKind.error),
                   ],
-                  const SizedBox(height: 16),
-                  MetaLiftPrimaryButton(
+                  const SizedBox(height: MlSpacing.lg),
+                  MlButton(
                     label: 'Gửi đánh giá',
                     icon: Icons.send_rounded,
                     isBusy: _submitting,
+                    expand: true,
                     onPressed: _submitFeedback,
                   ),
                 ],
@@ -508,60 +486,61 @@ class _SubmittedFeedbackCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rating = int.tryParse(
-          WorkspaceData.firstValue(feedback, const ['rating']),
-        ) ??
-        0;
+    final theme = context.ml;
+    final colors = theme.colors;
+    final rating =
+        int.tryParse(WorkspaceData.firstValue(feedback, const ['rating'])) ?? 0;
     final comment = WorkspaceData.firstValue(feedback, const ['comment']);
     final submittedAt = _formatDateTime(
       WorkspaceData.firstValue(feedback, const ['submittedAt']),
     );
-    return MetaLiftCard(
-      color: Color.alphaBlend(
-        MetaLiftDesignTokens.success.withAlpha(12),
-        Colors.white,
-      ),
+    return MlCard(
+      backgroundColor: Color.alphaBlend(colors.successSoft, colors.surface),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Đánh giá của bạn',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                  style: theme.typography.headline.copyWith(
+                    color: colors.label,
+                  ),
                 ),
               ),
-              MetaLiftStatusBadge(
+              MlStatusBadge(
                 label: '$rating/5 sao',
-                kind: MetaLiftStatusKind.success,
+                kind: MlStatusKind.success,
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: MlSpacing.sm),
           Row(
             children: [
               for (var star = 1; star <= 5; star++)
                 Icon(
-                  star <= rating ? Icons.star_rounded : Icons.star_border_rounded,
-                  color: star <= rating
-                      ? MetaLiftDesignTokens.gold
-                      : MetaLiftDesignTokens.secondaryText,
+                  star <= rating
+                      ? Icons.star_rounded
+                      : Icons.star_outline_rounded,
+                  color: star <= rating ? colors.gold : colors.tertiaryLabel,
                   size: 26,
                 ),
             ],
           ),
           if (comment.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Text(comment, style: const TextStyle(height: 1.4)),
+            const SizedBox(height: MlSpacing.sm),
+            Text(
+              comment,
+              style: theme.typography.subhead.copyWith(color: colors.label),
+            ),
           ],
           if (submittedAt.isNotEmpty) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
               'Đã gửi lúc: $submittedAt',
-              style: const TextStyle(
-                color: MetaLiftDesignTokens.secondaryText,
-                fontSize: 12,
+              style: theme.typography.caption1.tabular.copyWith(
+                color: colors.secondaryLabel,
               ),
             ),
           ],
@@ -571,34 +550,6 @@ class _SubmittedFeedbackCard extends StatelessWidget {
   }
 }
 
-class _DetailRow extends StatelessWidget {
-  const _DetailRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 118,
-          child: Text(
-            label,
-            style: const TextStyle(
-              color: MetaLiftDesignTokens.secondaryText,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        Expanded(child: Text(value.isEmpty ? 'Chưa cập nhật' : value)),
-      ],
-    ),
-  );
-}
-
 List<Map<String, Object?>> _extractList(Object? raw) {
   if (raw is List) {
     return raw.map(WorkspaceData.asMap).where((m) => m.isNotEmpty).toList();
@@ -606,14 +557,13 @@ List<Map<String, Object?>> _extractList(Object? raw) {
   return const [];
 }
 
-(String, MetaLiftStatusKind) _statusPresentation(String status) =>
-    switch (status) {
-      'COMPLETED' => ('Đã hoàn tất', MetaLiftStatusKind.success),
-      'SCHEDULED' => ('Đã lên lịch', MetaLiftStatusKind.warning),
-      'RESCHEDULED' => ('Đã đổi lịch', MetaLiftStatusKind.warning),
-      'CANCELLED' => ('Đã hủy', MetaLiftStatusKind.error),
-      _ => (status.isEmpty ? 'Chưa rõ' : status, MetaLiftStatusKind.neutral),
-    };
+(String, MlStatusKind) _statusPresentation(String status) => switch (status) {
+  'COMPLETED' => ('Đã hoàn tất', MlStatusKind.success),
+  'SCHEDULED' => ('Đã lên lịch', MlStatusKind.warning),
+  'RESCHEDULED' => ('Đã đổi lịch', MlStatusKind.warning),
+  'CANCELLED' => ('Đã hủy', MlStatusKind.error),
+  _ => (status.isEmpty ? 'Chưa rõ' : status, MlStatusKind.neutral),
+};
 
 String _formatDate(String raw) {
   final parsed = DateTime.tryParse(raw);

@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:metalift_mobile/core/config.dart';
-import 'package:metalift_mobile/core/constants/meta_lift_design_tokens.dart';
 import 'package:metalift_mobile/core/database.dart';
 import 'package:metalift_mobile/core/router.dart';
 import 'package:metalift_mobile/core/service_api.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/admin/admin_models.dart';
 import 'package:metalift_mobile/modules/admin/init.dart';
 import 'package:metalift_mobile/modules/auth/init.dart';
@@ -36,6 +36,9 @@ class MetaLiftApp extends StatefulWidget {
     required this.sale,
     required this.shared,
     required this.pushNotifications,
+    this.appearancePreferences = const MlAppearancePreferences(),
+    this.initialAppearance = const MlAppearanceSettings(),
+    this.glassCapabilities = const MlGlassCapabilities.fallback(),
     super.key,
   });
 
@@ -74,6 +77,15 @@ class MetaLiftApp extends StatefulWidget {
 
   /// Đồng bộ hộp thư máy chủ với thông báo cục bộ trên Android.
   final AndroidPushNotifications pushNotifications;
+
+  /// Lưu và đọc cấu hình giao diện Sáng/Tối và chất lượng Liquid Glass.
+  final MlAppearancePreferences appearancePreferences;
+
+  /// Snapshot hiển thị đã nạp ở composition root.
+  final MlAppearanceSettings initialAppearance;
+
+  /// Năng lực shader Impeller và hồ sơ hiệu năng Liquid Glass của thiết bị.
+  final MlGlassCapabilities glassCapabilities;
 
   /// Tạo state quản lý session và vòng đời router.
   @override
@@ -133,6 +145,15 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
 
   /// Cờ chống xử lý trùng lặp khi nhiều request cùng gặp 401 hết phiên.
   bool _handlingSessionExpiry = false;
+
+  /// Cấu hình giao diện Sáng/Tối và chất lượng Liquid Glass hiện hành.
+  late MlAppearanceSettings _appearance = widget.initialAppearance;
+
+  void _updateAppearance(MlAppearanceSettings next) {
+    if (!mounted) return;
+    setState(() => _appearance = next);
+    unawaited(widget.appearancePreferences.save(next));
+  }
 
   /// Route trang chính dựa trên loại session đã xác minh.
   String get _homePath =>
@@ -459,28 +480,21 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
     return role == null ? '/login' : '/shared/notifications?role=$role';
   }
 
-  /// Dựng Material app dùng router và theme chung của Meta Lift.
+  /// Dựng Material app dùng router và Meta Lift Apple Liquid Glass Design System.
   @override
-  Widget build(BuildContext context) => MaterialApp.router(
-    debugShowCheckedModeBanner: false,
-    title: widget.setting.strings.appName,
-    theme: ThemeData(
-      useMaterial3: true,
-      fontFamily: 'Inter',
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: MetaLiftDesignTokens.gold,
-        brightness: Brightness.light,
-        primary: MetaLiftDesignTokens.obsidian,
-        secondary: MetaLiftDesignTokens.gold,
-        surface: MetaLiftDesignTokens.surface,
-      ),
-      scaffoldBackgroundColor: MetaLiftDesignTokens.background,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: MetaLiftDesignTokens.background,
-        foregroundColor: MetaLiftDesignTokens.text,
-        surfaceTintColor: Colors.transparent,
-      ),
+  Widget build(BuildContext context) => MlDesignScope(
+    settings: _appearance,
+    capabilities: widget.glassCapabilities,
+    onSettingsChanged: _updateAppearance,
+    child: MaterialApp.router(
+      debugShowCheckedModeBanner: false,
+      title: widget.setting.strings.appName,
+      themeMode: _appearance.themeMode,
+      theme: MlThemeFactory.light(),
+      darkTheme: MlThemeFactory.dark(),
+      highContrastTheme: MlThemeFactory.highContrastLight(),
+      highContrastDarkTheme: MlThemeFactory.highContrastDark(),
+      routerConfig: _router,
     ),
-    routerConfig: _router,
   );
 }

@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:metalift_mobile/app.dart';
 import 'package:metalift_mobile/core/config.dart';
 import 'package:metalift_mobile/core/database.dart';
 import 'package:metalift_mobile/core/service_api.dart';
 import 'package:metalift_mobile/core/startup_screen.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/admin/init.dart';
 import 'package:metalift_mobile/modules/auth/init.dart';
 import 'package:metalift_mobile/modules/common/init.dart';
@@ -19,6 +21,14 @@ import 'package:metalift_mobile/services/push/android_push_notifications.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarDividerColor: Colors.transparent,
+    ),
+  );
   runApp(const AppBootstrapApp(initialize: _initializeMetaLiftApp));
 }
 
@@ -78,6 +88,10 @@ Future<Widget> _initializeMetaLiftApp() async {
   final engineer = EngineerModule(api: shared.roleApi);
   final sale = SaleModule(api: shared.roleApi);
 
+  const appearancePreferences = MlAppearancePreferences();
+  final initialAppearance = await appearancePreferences.load();
+  final glassCapabilities = await MlGlassCapabilities.initialize();
+
   return MetaLiftApp(
     setting: setting,
     database: database,
@@ -91,5 +105,8 @@ Future<Widget> _initializeMetaLiftApp() async {
     sale: sale,
     shared: shared,
     pushNotifications: pushNotifications,
+    appearancePreferences: appearancePreferences,
+    initialAppearance: initialAppearance,
+    glassCapabilities: glassCapabilities,
   );
 }

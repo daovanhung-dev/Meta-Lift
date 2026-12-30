@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/shared/role_feature_controller.dart';
 import 'package:metalift_mobile/modules/shared/site_workflow_controller.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 
-/// Liệt kê các công trình QT-KT-01 trong phạm vi của dự án hiện tại.
+/// Liệt kê các công trình QT-KT-01 thuộc một dự án với tiến độ X/16 bước trực quan.
 class SiteWorkflowSitesPanel extends StatefulWidget {
-  /// Tạo danh sách công trình và chuyển người dùng tới hồ sơ đã chọn.
+  /// Tạo danh sách công trình và chuyển người dùng tới hồ sơ QT-KT-01 đã chọn.
   const SiteWorkflowSitesPanel({
     required this.controller,
     required this.projectId,
@@ -21,7 +22,6 @@ class SiteWorkflowSitesPanel extends StatefulWidget {
   State<SiteWorkflowSitesPanel> createState() => _SiteWorkflowSitesPanelState();
 }
 
-/// Tải site list riêng và hiển thị trạng thái chờ, lỗi hoặc kết quả.
 class _SiteWorkflowSitesPanelState extends State<SiteWorkflowSitesPanel> {
   late Future<Object?> _request;
 
@@ -40,80 +40,73 @@ class _SiteWorkflowSitesPanelState extends State<SiteWorkflowSitesPanel> {
     }
   }
 
-  /// Tải danh sách bằng endpoint có kiểm tra phạm vi phía backend.
   Future<Object?> _load() => widget.controller.read(
     'workflow.project.sites',
     pathParameters: {'projectId': widget.projectId},
   );
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<Object?>(
-    future: _request,
-    builder: (context, snapshot) {
-      if (snapshot.connectionState == ConnectionState.waiting) {
-        return const Card(
-          child: Padding(
-            padding: EdgeInsets.all(16),
-            child: LinearProgressIndicator(),
-          ),
-        );
-      }
-      if (snapshot.hasError) {
-        return Card(
-          child: ListTile(
-            leading: const Icon(Icons.info_outline),
-            title: const Text('Quy trình công trình'),
-            subtitle: Text(snapshot.error.toString()),
-          ),
-        );
-      }
-      final rows = snapshot.data is List
-          ? (snapshot.data as List)
-                .map(WorkspaceData.asMap)
-                .toList(growable: false)
-          : const <Map<String, Object?>>[];
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Quy trình kỹ thuật',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              if (rows.isEmpty)
-                const Text('Chưa có công trình trong dự án này.')
-              else
-                for (final site in rows) ...[
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.location_on_outlined),
-                    title: Text(
-                      WorkspaceData.firstValue(site, const [
-                        'siteAddress',
-                      ]).ifEmpty('Địa chỉ công trình'),
-                    ),
-                    subtitle: Text(
-                      'Bước ${WorkspaceData.firstValue(site, const ['currentStep'])}/16 · ${WorkspaceData.firstValue(site, const ['completedStepCount'])} bước hoàn tất',
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
+  Widget build(BuildContext context) {
+    final colors = context.ml.colors;
+    return FutureBuilder<Object?>(
+      future: _request,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const MlLoadingState(
+            label: 'Đang tải quy trình kỹ thuật…',
+            skeletonCount: 0,
+          );
+        }
+        if (snapshot.hasError) {
+          return MlBanner(
+            title: 'Quy trình công trình',
+            message: snapshot.error.toString(),
+            kind: MlStatusKind.warning,
+          );
+        }
+        final rows = snapshot.data is List
+            ? (snapshot.data! as List)
+                  .map(WorkspaceData.asMap)
+                  .toList(growable: false)
+            : const <Map<String, Object?>>[];
+        if (rows.isEmpty) {
+          return const MlEmptyState(
+            title: 'Quy trình kỹ thuật',
+            message: 'Chưa có công trình trong dự án này.',
+            icon: Icons.alt_route_rounded,
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const MlSectionHeader('Quy trình kỹ thuật QT-KT-01'),
+            MlInsetGroup(
+              children: [
+                for (final site in rows)
+                  MlListRow(
+                    title: WorkspaceData.firstValue(site, const [
+                      'siteAddress',
+                    ]).ifEmpty('Địa chỉ công trình'),
+                    subtitle:
+                        'Bước ${WorkspaceData.firstValue(site, const ['currentStep'])}/16 • '
+                        '${WorkspaceData.firstValue(site, const ['completedStepCount'])} bước hoàn tất',
+                    icon: Icons.alt_route_rounded,
+                    iconColor: colors.accent,
+                    iconBackground: colors.accentSoft,
                     onTap: () => widget.onOpenSite(site),
                   ),
-                  if (site != rows.last) const Divider(height: 1),
-                ],
-            ],
-          ),
-        ),
-      );
-    },
-  );
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
 }
 
-/// Hiển thị hộp thư công trình theo quyền của tài khoản đang đăng nhập.
+/// Hiển thị hộp thư công trình QT-KT-01 theo quyền tài khoản đang đăng nhập.
 class MySiteWorkflowPanel extends StatefulWidget {
-  /// Tạo danh sách site và mở hồ sơ đã được backend cấp quyền.
+  /// Tạo danh sách công trình QT-KT-01 của tài khoản hiện tại.
   const MySiteWorkflowPanel({
     required this.controller,
     required this.onOpenSite,
@@ -127,7 +120,6 @@ class MySiteWorkflowPanel extends StatefulWidget {
   State<MySiteWorkflowPanel> createState() => _MySiteWorkflowPanelState();
 }
 
-/// Tải hộp thư một lần và giữ trạng thái rõ ràng khi lỗi hoặc chưa có công trình.
 class _MySiteWorkflowPanelState extends State<MySiteWorkflowPanel> {
   late Future<Object?> _request;
 
@@ -138,71 +130,68 @@ class _MySiteWorkflowPanelState extends State<MySiteWorkflowPanel> {
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<Object?>(
-    future: _request,
-    builder: (context, snapshot) {
-      if (snapshot.connectionState == ConnectionState.waiting) {
-        return const Card(
-          child: Padding(
-            padding: EdgeInsets.all(16),
-            child: LinearProgressIndicator(),
-          ),
-        );
-      }
-      if (snapshot.hasError) {
-        return Card(
-          child: ListTile(
-            leading: const Icon(Icons.info_outline),
-            title: const Text('Công trình QT-KT-01'),
-            subtitle: Text(snapshot.error.toString()),
-          ),
-        );
-      }
-      final sites = snapshot.data is List
-          ? (snapshot.data as List)
-                .map(WorkspaceData.asMap)
-                .toList(growable: false)
-          : const <Map<String, Object?>>[];
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Công trình QT-KT-01',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              if (sites.isEmpty)
-                const Text('Chưa có công trình trong phạm vi tài khoản.')
-              else
-                for (var index = 0; index < sites.length; index++) ...[
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.apartment_outlined),
-                    title: Text(
-                      WorkspaceData.firstValue(sites[index], const [
-                        'siteAddress',
-                      ]).ifEmpty('Công trình'),
-                    ),
-                    subtitle: Text(
-                      'Bước ${WorkspaceData.firstValue(sites[index], const ['currentStep'])}/16 · ${WorkspaceData.firstValue(sites[index], const ['elevatorType'])}',
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => widget.onOpenSite(sites[index]),
+  Widget build(BuildContext context) {
+    final colors = context.ml.colors;
+    return FutureBuilder<Object?>(
+      future: _request,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const MlLoadingState(
+            label: 'Đang tải công trình QT-KT-01…',
+            skeletonCount: 0,
+          );
+        }
+        if (snapshot.hasError) {
+          return MlBanner(
+            title: 'Công trình QT-KT-01',
+            message: snapshot.error.toString(),
+            kind: MlStatusKind.warning,
+          );
+        }
+        final sites = snapshot.data is List
+            ? (snapshot.data! as List)
+                  .map(WorkspaceData.asMap)
+                  .toList(growable: false)
+            : const <Map<String, Object?>>[];
+        if (sites.isEmpty) {
+          return const MlEmptyState(
+            title: 'Công trình QT-KT-01',
+            message: 'Chưa có công trình trong phạm vi tài khoản.',
+            icon: Icons.apartment_rounded,
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            MlSectionHeader(
+              'Công trình QT-KT-01',
+              trailingText: '${sites.length} công trình',
+            ),
+            MlInsetGroup(
+              children: [
+                for (final site in sites)
+                  MlListRow(
+                    title: WorkspaceData.firstValue(site, const [
+                      'siteAddress',
+                    ]).ifEmpty('Công trình'),
+                    subtitle:
+                        'Bước ${WorkspaceData.firstValue(site, const ['currentStep'])}/16 • '
+                        '${WorkspaceData.humanizeValue(site['elevatorType'])}',
+                    icon: Icons.apartment_rounded,
+                    iconColor: colors.gold,
+                    iconBackground: colors.goldSoft,
+                    onTap: () => widget.onOpenSite(site),
                   ),
-                  if (index < sites.length - 1) const Divider(height: 1),
-                ],
-            ],
-          ),
-        ),
-      );
-    },
-  );
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
 }
 
-/// Tìm projectId của yêu cầu bàn giao Sale rồi liệt kê các công trình của nó.
+/// Tìm projectId của yêu cầu bàn giao Sale rồi liệt kê các công trình QT-KT-01 của nó.
 class SaleRequestSiteWorkflowPanel extends StatefulWidget {
   /// Tạo panel QT-KT-01 trong chi tiết yêu cầu bàn giao của Sale.
   const SaleRequestSiteWorkflowPanel({
@@ -223,7 +212,6 @@ class SaleRequestSiteWorkflowPanel extends StatefulWidget {
       _SaleRequestSiteWorkflowPanelState();
 }
 
-/// Đọc yêu cầu bàn giao và chỉ dựng site list khi có mã dự án hợp lệ.
 class _SaleRequestSiteWorkflowPanelState
     extends State<SaleRequestSiteWorkflowPanel> {
   late Future<Object?> _request;
@@ -242,20 +230,16 @@ class _SaleRequestSiteWorkflowPanelState
     future: _request,
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.waiting) {
-        return const Card(
-          child: Padding(
-            padding: EdgeInsets.all(16),
-            child: LinearProgressIndicator(),
-          ),
+        return const MlLoadingState(
+          label: 'Đang tải quy trình kỹ thuật…',
+          skeletonCount: 0,
         );
       }
       if (snapshot.hasError) {
-        return Card(
-          child: ListTile(
-            leading: const Icon(Icons.info_outline),
-            title: const Text('Quy trình kỹ thuật'),
-            subtitle: Text(snapshot.error.toString()),
-          ),
+        return MlBanner(
+          title: 'Quy trình kỹ thuật',
+          message: snapshot.error.toString(),
+          kind: MlStatusKind.warning,
         );
       }
       final projectId = WorkspaceData.firstValue(
@@ -263,12 +247,10 @@ class _SaleRequestSiteWorkflowPanelState
         const ['projectId'],
       );
       if (projectId.isEmpty) {
-        return const Card(
-          child: ListTile(
-            leading: Icon(Icons.info_outline),
-            title: Text('Quy trình kỹ thuật'),
-            subtitle: Text('Yêu cầu chưa gắn với dự án.'),
-          ),
+        return const MlBanner(
+          title: 'Quy trình kỹ thuật',
+          message: 'Yêu cầu chưa gắn với dự án.',
+          kind: MlStatusKind.neutral,
         );
       }
       return SiteWorkflowSitesPanel(
@@ -281,6 +263,5 @@ class _SaleRequestSiteWorkflowPanelState
 }
 
 extension on String {
-  /// Dùng nhãn dự phòng cho giá trị API trống.
   String ifEmpty(String fallback) => isEmpty ? fallback : this;
 }

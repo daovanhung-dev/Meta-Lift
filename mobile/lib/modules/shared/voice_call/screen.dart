@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:metalift_mobile/core/constants/meta_lift_design_tokens.dart';
-import 'package:metalift_mobile/modules/shared/meta_lift_components.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/shared/voice_call/controller.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
-import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// Màn thực hiện cuộc gọi qua trình quay số thiết bị theo phong cách Apple Contacts.
 class SharedVoiceCallScreen extends StatefulWidget {
+  /// Tạo màn gọi điện cho một số điện thoại, Lead hoặc Kỹ thuật của dự án.
   const SharedVoiceCallScreen({
     required this.controller,
     this.phoneNumber,
@@ -17,6 +17,7 @@ class SharedVoiceCallScreen extends StatefulWidget {
     this.projectId,
     super.key,
   });
+
   final SharedVoiceCallController controller;
   final String? phoneNumber;
   final String? contactName;
@@ -72,9 +73,7 @@ class _SharedVoiceCallScreenState extends State<SharedVoiceCallScreen> {
   Future<void> _call() async {
     final phone = _phoneNumber?.trim() ?? '';
     if (phone.isEmpty) {
-      setState(
-        () => _notice = 'Không có số điện thoại trong dữ liệu được cấp.',
-      );
+      setState(() => _notice = 'Chưa có số điện thoại cho người liên hệ này.');
       return;
     }
     setState(() {
@@ -97,99 +96,79 @@ class _SharedVoiceCallScreenState extends State<SharedVoiceCallScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => MetaLiftPage(
-    title: 'Cuộc gọi',
-    subtitle: _contactName ?? 'Liên hệ qua ứng dụng điện thoại của thiết bị.',
-    children: [
-      WorkspaceHeroCard(
-        eyebrow: 'Liên hệ khách hàng',
-        title: _contactName ?? 'Người liên hệ',
-        message:
-            _phoneNumber ??
-            (_loadingContact
-                ? 'Đang tải số điện thoại…'
-                : 'Chưa có số điện thoại'),
-      ),
-      const SizedBox(height: 12),
-      MetaLiftCard(
-        color: MetaLiftDesignTokens.obsidian,
-        child: Column(
-          children: [
-            const CircleAvatar(
-              radius: 36,
-              backgroundColor: Color(0xFF3A3A3C),
-              child: Icon(
-                Icons.person_outline_rounded,
-                color: Colors.white,
-                size: 34,
-              ),
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'Cuộc gọi qua thiết bị',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              _phoneNumber ?? 'Ứng dụng sẽ mở trình gọi mặc định.',
-              style: const TextStyle(color: Color(0xFFAEAEB2)),
-            ),
-            const SizedBox(height: 24),
-            MetaLiftPrimaryButton(
-              label: 'Gọi bằng điện thoại',
-              icon: Icons.call_rounded,
-              isBusy: _busy,
-              onPressed: _phoneNumber == null || _phoneNumber!.isEmpty
-                  ? null
-                  : _call,
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                for (final action in const [
-                  'Tắt mic',
-                  'Loa ngoài',
-                  'Ghi chú',
-                ]) ...[
-                  const SizedBox(width: 7),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: null,
-                      icon: const Icon(Icons.lock_outline_rounded, size: 13),
-                      label: Text(
-                        action,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFFB9B9BE),
-                        side: const BorderSide(color: Color(0xFF545458)),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 14),
-      const MetaLiftNotice(
-        title: 'VoIP và ghi âm chưa được tích hợp',
-        message: 'Nút gọi mở trình điện thoại của thiết bị. Mic, loa và ghi chú trong ứng dụng đang bị khóa; Meta Lift chưa theo dõi trạng thái hoặc bản ghi cuộc gọi.',
-        kind: MetaLiftStatusKind.warning,
-        icon: Icons.mic_off_outlined,
-      ),
-      if (_notice != null) ...[
-        const SizedBox(height: 12),
-        MetaLiftNotice(title: 'Không thể gọi', message: _notice!),
-      ],
-    ],
-  );
-}
+  Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
+    final displayName = _contactName?.trim().isNotEmpty == true
+        ? _contactName!
+        : 'Người liên hệ';
 
-/// Chat dùng để ghi bằng chứng Sale; backend không chuyển phát tin trực tiếp.
+    return MlPageScaffold(
+      title: 'Cuộc gọi',
+      subtitle: 'Kết nối qua ứng dụng điện thoại trên thiết bị.',
+      maxWidth: 480,
+      children: [
+        MlCard(
+          radius: MlShapes.radiusPanel,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+          child: Column(
+            children: [
+              MlAvatar(
+                initials: MlAvatar.initialsFrom(displayName),
+                size: 76,
+                backgroundColor: colors.elevatedHero,
+                foregroundColor: colors.gold,
+              ),
+              const SizedBox(height: MlSpacing.lg),
+              Text(
+                displayName,
+                textAlign: TextAlign.center,
+                style: theme.typography.title2Emphasized.copyWith(
+                  color: colors.label,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                _loadingContact
+                    ? 'Đang tải số điện thoại…'
+                    : (_phoneNumber?.isNotEmpty == true
+                          ? _phoneNumber!
+                          : 'Chưa có số điện thoại'),
+                style: theme.typography.callout.tabular.copyWith(
+                  color: colors.secondaryLabel,
+                ),
+              ),
+              const SizedBox(height: MlSpacing.xl),
+              MlButton(
+                label: 'Gọi bằng điện thoại',
+                icon: Icons.call_rounded,
+                size: MlButtonSize.large,
+                isBusy: _busy,
+                expand: true,
+                onPressed: _phoneNumber == null || _phoneNumber!.isEmpty
+                    ? null
+                    : _call,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: MlSpacing.md),
+        const MlBanner(
+          title: 'Gọi qua trình quay số thiết bị',
+          message:
+              'Cuộc gọi được chuyển sang trình điện thoại mặc định. Sau khi gọi xong, bạn có thể lưu lại ghi chú trao đổi trong hồ sơ khách hàng.',
+          kind: MlStatusKind.info,
+          icon: Icons.phone_forwarded_rounded,
+        ),
+        if (_notice != null) ...[
+          const SizedBox(height: MlSpacing.md),
+          MlBanner(
+            title: 'Không thể thực hiện cuộc gọi',
+            message: _notice!,
+            kind: MlStatusKind.warning,
+          ),
+        ],
+      ],
+    );
+  }
+}

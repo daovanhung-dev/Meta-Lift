@@ -2,15 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:metalift_mobile/core/constants/meta_lift_design_tokens.dart';
-import 'package:metalift_mobile/modules/shared/meta_lift_components.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/shared/role_feature_controller.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 import 'package:metalift_mobile/modules/shared/workspace_navigation_selection_scope.dart';
 
 /// Định nghĩa field cho một form tạo/cập nhật được backend hỗ trợ.
-///
-/// `keyName` phải trùng field payload; các cờ ngày, giờ và options quyết định UI.
 class WorkspaceFormField {
   /// Tạo cấu hình một field và các quy tắc nhập liệu/hiển thị tương ứng.
   const WorkspaceFormField({
@@ -30,52 +27,23 @@ class WorkspaceFormField {
     this.dateTime = false,
   });
 
-  /// Tên field dùng làm key khi dựng payload gửi controller.
   final String keyName;
-
-  /// Nhãn người dùng nhìn thấy trong form.
   final String label;
-
-  /// Gợi ý tùy chọn về giá trị mong đợi.
   final String? hint;
-
-  /// Bắt buộc có text hoặc selection trước khi submit.
   final bool required;
-
-  /// Cờ cho biết field có hỗ trợ nhập nhiều dòng.
   final bool multiline;
-
-  /// Kiểu bàn phím phù hợp với nội dung field.
   final TextInputType? keyboardType;
-
-  /// Giá trị ban đầu trước khi người dùng chỉnh sửa.
   final String? initialValue;
-
-  /// Cờ cho biết nội dung nhập có được che như mật khẩu.
   final bool obscure;
-
-  /// Cờ cho biết bộ gõ có được tự sửa nội dung.
   final bool autocorrect;
-
-  /// Cờ cho biết gợi ý từ bàn phím có được bật.
   final bool enableSuggestions;
-
-  /// Tiêu đề nhóm; các field liên tiếp cùng section được gom về mặt trình bày.
   final String? section;
-
-  /// Các cặp giá trị API và nhãn hiển thị cho dropdown.
   final List<(String, String)>? options;
-
-  /// Chỉ chọn ngày và serialize thành YYYY-MM-DD.
   final bool dateOnly;
-
-  /// Chọn cả ngày/giờ và serialize kèm timezone offset.
   final bool dateTime;
 }
 
 /// Định nghĩa hành động form cho endpoint đã đăng ký.
-///
-/// Có thể trộn dữ liệu cố định, field gửi trong path và mapper payload.
 class WorkspaceFormAction {
   /// Tạo cấu hình submit; endpoint phải nằm trong write allowlist controller.
   const WorkspaceFormAction({
@@ -90,33 +58,18 @@ class WorkspaceFormAction {
     this.notice,
   });
 
-  /// Nhãn thao tác hiển thị trên CTA.
   final String label;
-
-  /// Endpoint key đã đăng ký trong API contract.
   final String endpointKey;
-
-  /// Các field tạo thành form nhập liệu.
   final List<WorkspaceFormField> fields;
-
-  /// Path parameter tĩnh gửi kèm request.
   final Map<String, String> pathParameters;
-
-  /// Giá trị cố định được trộn vào payload sau khi đọc form.
   final Map<String, Object?> dataOverrides;
-
-  /// Chuyển field form thành path parameter rồi loại field đó khỏi body.
   final Map<String, String> pathParameterFields;
-
-  /// Mapper tùy chọn để chuẩn hóa hoặc đổi shape body trước khi gửi.
   final Map<String, Object?> Function(Map<String, Object?> values)? mapValues;
   final IconData icon;
   final String? notice;
 }
 
-/// Trang API-backed dùng chung cho danh sách, dashboard và chi tiết.
-///
-/// Cách render được suy ra từ screenId, còn endpoint và thao tác được inject.
+/// Trang API-backed dùng chung chuẩn Apple Liquid Glass cho danh sách, chi tiết và biểu mẫu.
 class RoleFeatureScreen extends StatefulWidget {
   /// Tạo màn dùng chung với controller, route data và callback điều hướng.
   const RoleFeatureScreen({
@@ -145,79 +98,35 @@ class RoleFeatureScreen extends StatefulWidget {
     super.key,
   });
 
-  /// Controller giới hạn endpoint theo feature và gọi API workflow.
   final RoleFeatureController controller;
-
-  /// Tiêu đề chính của màn hình.
   final String title;
-
-  /// ID thiết kế dùng để chọn renderer và nội dung đặc thù.
   final String screenId;
-
-  /// Mô tả ngắn tùy chọn bên dưới tiêu đề.
   final String? subtitle;
-
-  /// Endpoint dùng để tải dữ liệu; null nếu màn chỉ dựng UI tĩnh.
   final String? endpointKey;
-
-  /// Path parameter thay thế trong endpoint.
   final Map<String, String> pathParameters;
-
-  /// Query parameter gửi cùng request đọc.
   final Map<String, Object?>? queryParameters;
-
-  /// Tiêu đề hiển thị khi API trả danh sách rỗng.
   final String emptyTitle;
-
-  /// Mô tả hiển thị khi API trả danh sách rỗng.
   final String emptyMessage;
-
-  /// Giải thích khi thao tác hoặc endpoint chưa được backend hỗ trợ.
   final String? unavailableMessage;
-
-  /// Cấu hình form action tùy chọn cho màn.
   final WorkspaceFormAction? action;
-
-  /// Nội dung bổ sung nằm trước phần dữ liệu API.
   final List<Widget> headerWidgets;
-
-  /// Callback nhận record khi người dùng mở chi tiết.
   final ValueChanged<Map<String, Object?>>? onOpenRecord;
-
-  /// Callback nhận record khi người dùng chọn thao tác phụ.
   final ValueChanged<Map<String, Object?>>? onSecondaryRecord;
-
-  /// Nhãn của thao tác phụ trên record card.
   final String? secondaryRecordLabel;
-
-  /// Widget hiển thị sau nội dung chính trong vùng cuộn.
   final List<Widget> footerWidgets;
-
-  /// Footer tùy chỉnh cố định; được ưu tiên khi màn cần hành động riêng.
   final Widget? stickyFooter;
-
-  /// Hiển thị CTA cấu hình ở bottom bar thay vì trong phần nội dung.
   final bool stickyAction;
-
-  /// Phiên bản dữ liệu tăng khi route con tạo thành công một bản ghi.
   final int refreshRevision;
-
-  /// Callback chạy sau khi lệnh ghi thành công và màn đã tải lại.
   final FutureOr<void> Function()? onActionCompleted;
-
-  /// Cờ cho biết renderer có cung cấp ô tìm kiếm cho danh sách.
   final bool searchEnabled;
-
-  /// Callback đăng xuất tùy chọn trong header của một số màn.
   final VoidCallback? onLogout;
 
-  /// Tạo state giữ dữ liệu API và filter cục bộ của màn.
   @override
   State<RoleFeatureScreen> createState() => _RoleFeatureScreenState();
 }
 
-/// Tải response, lọc record và dựng renderer dùng chung theo screen ID.
 class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
+  final TextEditingController _searchController = TextEditingController();
   Object? _data;
   List<Map<String, Object?>> _records = const [];
   Object? _error;
@@ -230,14 +139,18 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
   String _selectedLeadSource = 'Tất cả';
   int? _lastSelectedBranch;
 
-  /// Tải endpoint đầu tiên sau khi state được gắn vào cây widget.
   @override
   void initState() {
     super.initState();
     unawaited(_load());
   }
 
-  /// Nạp lại dashboard khi người dùng quay về tab Tổng quan.
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -253,7 +166,6 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     }
   }
 
-  /// Tải lại khi endpoint hoặc path/query params đổi giữa hai cấu hình route.
   @override
   void didUpdateWidget(covariant RoleFeatureScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -268,7 +180,6 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     }
   }
 
-  /// Đọc endpoint nếu có và chép state chuẩn hóa vào state giao diện.
   Future<void> _load() async {
     if (widget.endpointKey == null) {
       if (mounted) {
@@ -305,7 +216,6 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     }
   }
 
-  /// Mở form, tách path fields, map body rồi submit và tải lại danh sách.
   Future<void> _runAction() async {
     final action = widget.action;
     if (action == null || _submitting) return;
@@ -330,25 +240,27 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
         data: {...action.dataOverrides, ...mappedData},
       );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${action.label} đã được máy chủ tiếp nhận.')),
+        showMlToast(
+          context,
+          '${action.label} đã được máy chủ tiếp nhận.',
+          kind: MlStatusKind.success,
         );
       }
       await _load();
       await widget.onActionCompleted?.call();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.toString())));
+        showMlToast(context, error.toString(), kind: MlStatusKind.error);
       }
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
   }
 
-  /// Kết hợp loading/error/filter với renderer tương ứng screenId.
   @override
   Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
     final rows = _records;
     final statusValues = _statusValues(rows);
     final potentialValues = _facetValues(rows, const [
@@ -400,102 +312,59 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
               matchesSource;
         })
         .toList(growable: false);
-    return MetaLiftPage(
+
+    return MlPageScaffold(
       title: widget.title,
       subtitle: widget.subtitle,
-      bottomNavigationBar:
+      onRefresh: widget.endpointKey == null ? null : _load,
+      actions: [
+        if (widget.endpointKey != null)
+          MlIconChip(
+            icon: Icons.refresh_rounded,
+            tooltip: 'Làm mới',
+            onPressed: _loading ? null : _load,
+          ),
+      ],
+      stickyBottom:
           widget.stickyFooter ??
           (widget.stickyAction && widget.action != null
-              ? SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
-                    child: MetaLiftPrimaryButton(
-                      label: widget.action!.label,
-                      icon: widget.action!.icon,
-                      isBusy: _submitting,
-                      onPressed: _runAction,
-                    ),
+              ? MlGlassSurface(
+                  variant: MlGlassVariant.text,
+                  borderRadius: MlShapes.pillRadius,
+                  padding: const EdgeInsets.all(6),
+                  child: MlButton(
+                    label: widget.action!.label,
+                    icon: widget.action!.icon,
+                    isBusy: _submitting,
+                    expand: true,
+                    onPressed: _runAction,
                   ),
                 )
               : null),
       children: [
         ...widget.headerWidgets,
-        if (widget.screenId == 'A09') ...[
-          const WorkspaceHeroCard(
-            eyebrow: 'Quản trị Lead',
-            title: 'Phân phối data khách hàng',
-            message: 'Theo dõi mức tiềm năng, Sale phụ trách và lịch chăm sóc từ dữ liệu Admin.',
-          ),
-          const SizedBox(height: 12),
-          const WorkspaceUnavailableCard(
-            title: 'Thêm data khách hàng',
-            message: 'Backend chưa có API tạo Lead Admin, phân phối hoặc chuyển Lead giữa Sale.',
-          ),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: null,
-              icon: const Icon(Icons.lock_outline_rounded),
-              label: const Text('Thêm data khách hàng'),
-            ),
-          ),
-          const SizedBox(height: 18),
-        ] else if (widget.unavailableMessage != null) ...[
+        if (widget.unavailableMessage != null) ...[
           WorkspaceUnavailableCard(message: widget.unavailableMessage!),
-          const SizedBox(height: 16),
+          const SizedBox(height: MlSpacing.md),
         ],
         if (widget.searchEnabled) ...[
-          TextField(
+          MlSearchField(
+            controller: _searchController,
+            hintText: _searchHint,
             onChanged: (value) => setState(() => _query = value),
-            decoration: InputDecoration(
-              hintText: _searchHint,
-              prefixIcon: const Icon(Icons.search_rounded),
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(
-                  color: MetaLiftDesignTokens.border,
-                ),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(
-                  color: MetaLiftDesignTokens.border,
-                ),
-              ),
-            ),
+            onClear: () => setState(() => _query = ''),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: MlSpacing.md),
         ],
         if (statusValues.length > 1) ...[
-          SizedBox(
-            height: 42,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: statusValues.length,
-              separatorBuilder: (context, index) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final value = statusValues[index];
-                return ChoiceChip(
-                  label: Text(value),
-                  selected: _selectedStatus == value,
-                  onSelected: (_) => setState(() => _selectedStatus = value),
-                  selectedColor: MetaLiftDesignTokens.obsidian,
-                  labelStyle: TextStyle(
-                    color: _selectedStatus == value
-                        ? Colors.white
-                        : MetaLiftDesignTokens.text,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  side: const BorderSide(color: MetaLiftDesignTokens.border),
-                );
-              },
-            ),
+          MlFilterBar<String>(
+            options: [
+              for (final v in statusValues) MlSegmentOption(value: v, label: v),
+            ],
+            selected: _selectedStatus,
+            onChanged: (v) => setState(() => _selectedStatus = v),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: MlSpacing.md),
         ],
         if (widget.screenId == 'A09') ...[
           _ChoiceFilterRow(
@@ -506,7 +375,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
                 setState(() => _selectedLeadAssignment = value),
           ),
           if (potentialValues.length > 1) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: MlSpacing.sm),
             _ChoiceFilterRow(
               label: 'Tiềm năng',
               values: ['Tất cả', ...potentialValues],
@@ -516,7 +385,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
             ),
           ],
           if (sourceValues.length > 1) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: MlSpacing.sm),
             _ChoiceFilterRow(
               label: 'Nguồn',
               values: ['Tất cả', ...sourceValues],
@@ -525,21 +394,16 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
                   setState(() => _selectedLeadSource = value),
             ),
           ],
-          const SizedBox(height: 14),
+          const SizedBox(height: MlSpacing.md),
         ],
         if (_loading)
-          const MetaLiftLoadingState()
+          const MlLoadingState()
         else if (_error != null)
-          MetaLiftNotice(
-            title: 'Không tải được dữ liệu',
-            message: _error.toString(),
-            icon: Icons.error_outline_rounded,
-            kind: MetaLiftStatusKind.error,
-          )
+          MlErrorState(message: _error.toString(), onRetry: _load)
         else if (widget.endpointKey == null && widget.action != null)
           ..._renderForm(const <String, Object?>{})
         else if (widget.endpointKey == null)
-          MetaLiftEmptyState(
+          MlEmptyState(
             title: widget.emptyTitle,
             message: widget.emptyMessage,
             icon: Icons.info_outline_rounded,
@@ -548,45 +412,44 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
             (_data is Map && _scalarFields(_data).isNotEmpty))
           ..._renderData(rows, filteredRows)
         else
-          MetaLiftEmptyState(
-            title: widget.emptyTitle,
-            message: widget.emptyMessage,
-          ),
+          MlEmptyState(title: widget.emptyTitle, message: widget.emptyMessage),
         if (widget.action != null &&
+            !widget.stickyAction &&
             !const {'G04', 'S07', 'E07'}.contains(widget.screenId)) ...[
-          const SizedBox(height: 18),
+          const SizedBox(height: MlSpacing.lg),
           if (widget.action!.notice != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Text(
                 widget.action!.notice!,
-                style: const TextStyle(
-                  color: MetaLiftDesignTokens.secondaryText,
-                  height: 1.4,
+                style: theme.typography.footnote.copyWith(
+                  color: colors.secondaryLabel,
                 ),
               ),
             ),
-          MetaLiftPrimaryButton(
+          MlButton(
             label: widget.action!.label,
             icon: widget.action!.icon,
             isBusy: _submitting,
+            expand: true,
             onPressed: _runAction,
           ),
         ],
         ...widget.footerWidgets,
         if (widget.onLogout != null) ...[
-          const SizedBox(height: 18),
-          OutlinedButton.icon(
+          const SizedBox(height: MlSpacing.lg),
+          MlButton(
+            label: 'Đăng xuất',
+            icon: Icons.logout_rounded,
+            variant: MlButtonVariant.destructive,
+            expand: true,
             onPressed: widget.onLogout,
-            icon: const Icon(Icons.logout_rounded),
-            label: const Text('Đăng xuất'),
           ),
         ],
       ],
     );
   }
 
-  /// Chọn renderer theo screen ID và hình dạng data/list response.
   List<Widget> _renderData(
     List<Map<String, Object?>> rows,
     List<Map<String, Object?>> filteredRows,
@@ -607,30 +470,22 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
           : _renderTimelineDetail(detail);
     }
     if (widget.screenId == 'G04') return _renderFeedback(detail);
-    if (widget.screenId == 'C03') return _renderProfile(detail);
     if (hasList) return _renderList(filteredRows);
     if (widget.screenId == 'G03') return _renderContactDetail(detail);
     if (detail.isEmpty) return const [];
     return switch (widget.screenId) {
-      'S01' ||
-      'A08' ||
-      'E01' ||
-      'G01' ||
-      'S04' => _renderDashboard(detail, rows),
-      'G02' || 'E03' || 'E08' => _renderTimelineDetail(detail),
       'G05' || 'E09' => _renderReadOnly(detail),
       'S07' || 'E07' => _renderForm(detail),
       _ => _renderDetail(detail),
     };
   }
 
-  /// Dựng danh sách timeline từ các row do controller chuẩn hóa.
   List<Widget> _renderTimelineList(List<Map<String, Object?>> rows) {
     if (rows.isEmpty) {
       return const [
-        MetaLiftEmptyState(
+        MlEmptyState(
           title: 'Chưa có mốc cập nhật',
-          message: 'Các mốc sẽ xuất hiện khi backend ghi nhận hoạt động.',
+          message: 'Các mốc sẽ xuất hiện khi hệ thống ghi nhận hoạt động.',
           icon: Icons.timeline_outlined,
         ),
       ];
@@ -639,18 +494,17 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
       WorkspaceHeroCard(
         eyebrow: _detailEyebrow,
         title: _timelineTitle,
-        message: 'Các mốc dưới đây được lấy từ hồ sơ API hiện tại.',
+        message: 'Tiến độ chi tiết được đồng bộ trực tiếp từ hệ thống.',
       ),
-      const SizedBox(height: 20),
+      const SizedBox(height: MlSpacing.lg),
       WorkspaceTimeline(items: rows, onTap: widget.onOpenRecord),
     ];
   }
 
-  /// Dựng danh sách record và nối callback mở hành động chính/phụ.
   List<Widget> _renderList(List<Map<String, Object?>> rows) {
     if (rows.isEmpty) {
       return const [
-        MetaLiftEmptyState(
+        MlEmptyState(
           title: 'Không có kết quả phù hợp',
           message: 'Hãy đổi từ khóa hoặc bộ lọc rồi thử lại.',
         ),
@@ -667,8 +521,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
       _ => '${rows.length} kết quả',
     };
     return [
-      MetaLiftSectionTitle(title),
-      const SizedBox(height: 10),
+      MlSectionHeader(title),
       for (final row in rows)
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
@@ -687,7 +540,6 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     ];
   }
 
-  /// Dựng hero, metrics và danh sách phụ từ overview payload thật.
   List<Widget> _renderDashboard(
     Map<String, Object?> detail,
     List<Map<String, Object?>> rows,
@@ -701,7 +553,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     ]);
     final metrics = _numericFields(detail);
     final nested = _nestedFields(detail);
-    final widgets = <Widget>[
+    return [
       WorkspaceHeroCard(
         eyebrow: _dashboardEyebrow,
         title: headline.isNotEmpty ? headline : widget.title,
@@ -711,15 +563,14 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
         status: WorkspaceData.firstValue(detail, const ['status', 'stage']),
       ),
       if (metrics.isNotEmpty) ...[
-        const SizedBox(height: 16),
+        const SizedBox(height: MlSpacing.md),
         WorkspaceMetricGrid(fields: metrics.take(4).toList()),
       ],
       if (rows.isNotEmpty) ...[
-        const SizedBox(height: 22),
-        MetaLiftSectionTitle(_dashboardListTitle),
-        const SizedBox(height: 10),
-        ...rows.map(
-          (row) => Padding(
+        const SizedBox(height: MlSpacing.lg),
+        MlSectionHeader(_dashboardListTitle),
+        for (final row in rows)
+          Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: WorkspaceRecordCard(
               data: row,
@@ -733,13 +584,11 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
               secondaryActionLabel: widget.secondaryRecordLabel,
             ),
           ),
-        ),
       ] else if (nested.isNotEmpty) ...[
-        const SizedBox(height: 22),
-        MetaLiftSectionTitle(_dashboardListTitle),
-        const SizedBox(height: 10),
-        ...nested.map(
-          (row) => Padding(
+        const SizedBox(height: MlSpacing.lg),
+        MlSectionHeader(_dashboardListTitle),
+        for (final row in nested)
+          Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: WorkspaceRecordCard(
               data: row,
@@ -749,17 +598,14 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
                   : () => widget.onOpenRecord!(row),
             ),
           ),
-        ),
       ],
       if (metrics.isEmpty && rows.isEmpty && nested.isEmpty) ...[
-        const SizedBox(height: 16),
+        const SizedBox(height: MlSpacing.md),
         WorkspaceSummaryCard(fields: _scalarFields(detail)),
       ],
     ];
-    return widgets;
   }
 
-  /// Dựng hồ sơ buổi làm việc cùng rating/comment đã lưu.
   List<Widget> _renderFeedback(Map<String, Object?> detail) {
     final fields = _scalarFields(detail);
     final nested = _nestedFields(detail);
@@ -787,22 +633,20 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
         status: WorkspaceData.firstValue(detail, const ['status']),
       ),
       if (fields.isNotEmpty) ...[
-        const SizedBox(height: 16),
-        const MetaLiftSectionTitle('Buổi làm việc'),
-        const SizedBox(height: 8),
+        const SizedBox(height: MlSpacing.md),
+        const MlSectionHeader('Buổi làm việc'),
         WorkspaceSummaryCard(fields: fields),
       ],
       if (feedback.isNotEmpty) ...[
-        const SizedBox(height: 20),
-        const MetaLiftSectionTitle('Đánh giá đã gửi'),
-        const SizedBox(height: 8),
+        const SizedBox(height: MlSpacing.lg),
+        const MlSectionHeader('Đánh giá đã gửi'),
         for (final item in feedback) ...[
           _WorkspaceFeedbackCard(data: item),
           const SizedBox(height: 8),
         ],
       ],
       if (widget.action != null && !widget.stickyAction) ...[
-        const SizedBox(height: 18),
+        const SizedBox(height: MlSpacing.lg),
         WorkspaceFormLaunchCard(
           action: widget.action!,
           onPressed: _runAction,
@@ -812,7 +656,6 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     ];
   }
 
-  /// Dựng chi tiết generic gồm scalar summary và object/list lồng.
   List<Widget> _renderDetail(Map<String, Object?> detail) {
     final fields = _scalarFields(detail);
     final nested = _nestedFields(detail);
@@ -836,21 +679,18 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
         status: WorkspaceData.firstValue(detail, const ['status', 'stage']),
       ),
       if (fields.isNotEmpty) ...[
-        const SizedBox(height: 18),
-        MetaLiftSectionTitle(_detailSectionTitle),
-        const SizedBox(height: 10),
+        const SizedBox(height: MlSpacing.lg),
+        MlSectionHeader(_detailSectionTitle),
         WorkspaceSummaryCard(fields: fields),
       ],
       if (nested.isNotEmpty) ...[
-        const SizedBox(height: 22),
-        MetaLiftSectionTitle(_timelineTitle),
-        const SizedBox(height: 10),
+        const SizedBox(height: MlSpacing.lg),
+        MlSectionHeader(_timelineTitle),
         WorkspaceTimeline(items: nested, onTap: widget.onOpenRecord),
       ],
     ];
   }
 
-  /// Dựng overview tiến độ và timeline từ nested payload của API.
   List<Widget> _renderTimelineDetail(Map<String, Object?> detail) {
     final timeline = _nestedFields(detail);
     final fields = _scalarFields(detail);
@@ -874,16 +714,15 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
         progress: _progressValue(detail),
       ),
       if (fields.isNotEmpty) ...[
-        const SizedBox(height: 16),
+        const SizedBox(height: MlSpacing.md),
         WorkspaceSummaryCard(fields: fields),
       ],
-      const SizedBox(height: 22),
-      MetaLiftSectionTitle(_timelineTitle),
-      const SizedBox(height: 10),
+      const SizedBox(height: MlSpacing.lg),
+      MlSectionHeader(_timelineTitle),
       if (timeline.isEmpty)
-        const MetaLiftEmptyState(
+        const MlEmptyState(
           title: 'Chưa có mốc cập nhật',
-          message: 'Các mốc sẽ xuất hiện khi API có dữ liệu công trình.',
+          message: 'Các mốc sẽ xuất hiện khi công trình có cập nhật mới.',
           icon: Icons.timeline_outlined,
         )
       else
@@ -891,7 +730,6 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     ];
   }
 
-  /// Dựng thông tin liên hệ kỹ thuật và các scalar field có sẵn.
   List<Widget> _renderContactDetail(Map<String, Object?> detail) {
     final fields = _scalarFields(detail);
     final contact = WorkspaceData.firstValue(detail, const [
@@ -912,72 +750,19 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
         status: 'ACTIVE',
       ),
       if (fields.isNotEmpty) ...[
-        const SizedBox(height: 18),
-        const MetaLiftSectionTitle('Thông tin liên hệ'),
-        const SizedBox(height: 8),
+        const SizedBox(height: MlSpacing.lg),
+        const MlSectionHeader('Thông tin liên hệ'),
         WorkspaceSummaryCard(fields: fields),
       ],
     ];
   }
 
-  /// Dựng hồ sơ tài khoản và nêu rõ tùy chọn chưa có endpoint.
-  List<Widget> _renderProfile(Map<String, Object?> detail) {
-    final fields = _scalarFields(detail);
-    final name = WorkspaceData.firstValue(detail, const [
-      'displayName',
-      'fullName',
-      'name',
-    ]);
-    final role = WorkspaceData.firstValue(detail, const ['role', 'roleName']);
-    return [
-      WorkspaceHeroCard(
-        eyebrow: 'Tài khoản Meta Lift',
-        title: name.ifEmpty('Hồ sơ cá nhân'),
-        message: role.isEmpty
-            ? widget.subtitle ?? ''
-            : WorkspaceData.humanizeValue(role),
-      ),
-      const SizedBox(height: 18),
-      const MetaLiftSectionTitle('Thông tin tài khoản'),
-      const SizedBox(height: 10),
-      WorkspaceSummaryCard(fields: fields),
-      const SizedBox(height: 18),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          OutlinedButton.icon(
-            onPressed: null,
-            icon: const Icon(Icons.edit_outlined),
-            label: const Text('Chỉnh sửa hồ sơ'),
-          ),
-          OutlinedButton.icon(
-            onPressed: null,
-            icon: const Icon(Icons.lock_reset_outlined),
-            label: const Text('Đổi mật khẩu'),
-          ),
-          OutlinedButton.icon(
-            onPressed: null,
-            icon: const Icon(Icons.notifications_outlined),
-            label: const Text('Thông báo'),
-          ),
-        ],
-      ),
-      const SizedBox(height: 12),
-      WorkspaceUnavailableCard(
-        message: widget.unavailableMessage ?? 'Chỉnh sửa hồ sơ, đổi mật khẩu và cài đặt thông báo chưa được API hỗ trợ.',
-        title: 'Một số tuỳ chọn đang bị khóa',
-      ),
-    ];
-  }
-
-  /// Dựng màn chỉ đọc; không tạo affordance giả cho thao tác chưa hỗ trợ.
   List<Widget> _renderReadOnly(Map<String, Object?> detail) {
     final fields = _scalarFields(detail);
     final nested = _nestedFields(detail);
     return [
       WorkspaceHeroCard(
-        eyebrow: 'Thông tin được backend xác nhận',
+        eyebrow: 'Thông tin hồ sơ',
         title: WorkspaceData.firstValue(detail, const [
           'projectName',
           'serviceName',
@@ -992,43 +777,35 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
         ]),
         status: WorkspaceData.firstValue(detail, const ['status', 'stage']),
       ),
-      const SizedBox(height: 14),
-      WorkspaceUnavailableCard(
-        message:
-            widget.unavailableMessage ??
-            'Backend hiện chỉ cung cấp dữ liệu đọc cho màn này.',
-      ),
       if (fields.isNotEmpty) ...[
-        const SizedBox(height: 18),
-        const MetaLiftSectionTitle('Thông tin hiện có'),
-        const SizedBox(height: 10),
+        const SizedBox(height: MlSpacing.lg),
+        const MlSectionHeader('Thông tin hiện có'),
         WorkspaceSummaryCard(fields: fields),
       ],
       if (nested.isNotEmpty) ...[
-        const SizedBox(height: 18),
+        const SizedBox(height: MlSpacing.lg),
         WorkspaceTimeline(items: nested, onTap: widget.onOpenRecord),
       ],
     ];
   }
 
-  /// Dựng hero/context và lối vào form được cấu hình cho screen.
   List<Widget> _renderForm(Map<String, Object?> detail) {
     final fields = _scalarFields(detail);
     return [
       WorkspaceHeroCard(
         eyebrow: widget.screenId == 'E07'
             ? 'Khảo sát công trình'
-            : 'Tiếp nhận khách',
+            : 'Tiếp nhận khách hàng',
         title: widget.title,
         message: widget.subtitle ?? '',
         status: WorkspaceData.firstValue(detail, const ['status']),
       ),
       if (fields.isNotEmpty) ...[
-        const SizedBox(height: 16),
+        const SizedBox(height: MlSpacing.md),
         WorkspaceSummaryCard(fields: fields),
       ],
       if (widget.action != null && !widget.stickyAction) ...[
-        const SizedBox(height: 18),
+        const SizedBox(height: MlSpacing.lg),
         WorkspaceFormLaunchCard(
           action: widget.action!,
           onPressed: _runAction,
@@ -1038,13 +815,11 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     ];
   }
 
-  /// Lấy metrics numeric để dashboard chỉ hiển thị số thực từ payload.
   List<MapEntry<String, Object?>> _numericFields(Map<String, Object?> value) =>
       value.entries
           .where((entry) => entry.value is num)
           .toList(growable: false);
 
-  /// Tạo lựa chọn filter status từ các row hiện có và thêm mục tất cả.
   List<String> _statusValues(List<Map<String, Object?>> rows) {
     final values = <String>{'Tất cả'};
     for (final row in rows) {
@@ -1054,7 +829,6 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     return values.toList(growable: false);
   }
 
-  /// Chọn field status phù hợp với loại record của screen hiện hành.
   List<String> get _statusKeys => switch (widget.screenId) {
     'A09' => const ['status'],
     'S02' => const [
@@ -1069,7 +843,6 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     _ => const ['status', 'stage'],
   };
 
-  /// Lấy giá trị khác nhau cho facet như Sale phụ trách hoặc nguồn Lead.
   List<String> _facetValues(
     List<Map<String, Object?>> rows,
     List<String> keys,
@@ -1082,7 +855,6 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     return values.toList(growable: false)..sort();
   }
 
-  /// Chọn percent phù hợp và giới hạn giá trị hiển thị trong 0..100.
   double? _progressValue(Map<String, Object?> detail) {
     final value =
         detail['progressPercent'] ??
@@ -1092,7 +864,6 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     return null;
   }
 
-  /// Gợi ý tìm kiếm theo nhóm dữ liệu đang hiển thị.
   String get _searchHint => switch (widget.screenId) {
     'A09' || 'S02' || 'S08' => 'Tìm khách hàng',
     'S03' || 'S06' => 'Tìm hợp đồng hoặc yêu cầu',
@@ -1101,7 +872,6 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     _ => 'Tìm kiếm',
   };
 
-  /// Eyebrow dashboard theo ID, không suy ra dữ liệu mới.
   String get _dashboardEyebrow => switch (widget.screenId) {
     'S01' => 'Hiệu quả chăm sóc khách hàng',
     'S04' => 'Hiệu suất cá nhân',
@@ -1110,16 +880,14 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     _ => 'Tổng quan vận hành',
   };
 
-  /// Empty/list summary text theo nhóm dashboard.
   String get _dashboardMessage => switch (widget.screenId) {
     'S01' => 'Lịch chăm sóc, khách hàng và hợp đồng trong phạm vi tài khoản.',
     'S04' => 'Các chỉ số được lấy từ dữ liệu Sale hiện có.',
     'E01' => 'Lịch khảo sát, công trình và bảo trì được giao.',
     'G01' => 'Tiến độ và lịch hẹn của dự án đã liên kết.',
-    _ => 'Số liệu tổng hợp từ API hiện có.',
+    _ => 'Số liệu tổng hợp mới nhất.',
   };
 
-  /// Tiêu đề cho collection chính của dashboard.
   String get _dashboardListTitle => switch (widget.screenId) {
     'S01' => 'Lịch chăm sóc hôm nay',
     'S04' => 'Bằng chứng và đánh giá',
@@ -1128,7 +896,6 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     _ => 'Dữ liệu gần đây',
   };
 
-  /// Eyebrow của detail theo screen ID.
   String get _detailEyebrow => switch (widget.screenId) {
     'S08' => 'Hồ sơ khách hàng',
     'S06' => 'Bàn giao dự án',
@@ -1136,7 +903,6 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     _ => 'Thông tin chi tiết',
   };
 
-  /// Tiêu đề section scalar trong trang detail.
   String get _detailSectionTitle => switch (widget.screenId) {
     'S08' => 'Thông tin khách hàng',
     'S06' => 'Thông tin bàn giao',
@@ -1144,7 +910,6 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     _ => 'Chi tiết',
   };
 
-  /// Tiêu đề timeline theo nghiệp vụ của screen.
   String get _timelineTitle => switch (widget.screenId) {
     'G02' => 'Tiến độ thi công',
     'E03' => 'Nhật ký công trình',
@@ -1152,15 +917,11 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     _ => 'Lịch sử cập nhật',
   };
 
-  /// Nhận biết payload là list kể cả khi list hiện không có row nào.
-  bool _isListResponse(Object? data) {
-    return WorkspaceData.hasRecordList(data);
-  }
+  bool _isListResponse(Object? data) => WorkspaceData.hasRecordList(data);
 
-  /// Giữ scalar để summary card, loại ID kỹ thuật và nested collection.
   Map<String, Object?> _scalarFields(Object? value) {
     if (value is! Map) return const {};
-    final hidden = {
+    const hidden = {
       'id',
       'userId',
       'employeeId',
@@ -1195,7 +956,6 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
     };
   }
 
-  /// Gom map và map trong list thành row cho timeline/summary lồng.
   List<Map<String, Object?>> _nestedFields(Map<String, Object?> value) {
     final result = <Map<String, Object?>>[];
     for (final entry in value.entries) {
@@ -1211,7 +971,6 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
   }
 }
 
-/// Hàng filter cuộn ngang, giữ label mô tả nhóm chip.
 class _ChoiceFilterRow extends StatelessWidget {
   const _ChoiceFilterRow({
     required this.label,
@@ -1225,67 +984,43 @@ class _ChoiceFilterRow extends StatelessWidget {
   final String selected;
   final ValueChanged<String> onSelected;
 
-  /// Dựng label và chip filter trong một hàng có thể cuộn.
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        label,
-        style: const TextStyle(
-          color: MetaLiftDesignTokens.secondaryText,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
+  Widget build(BuildContext context) {
+    final theme = context.ml;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: theme.typography.caption1Emphasized.copyWith(
+            color: theme.colors.secondaryLabel,
+          ),
         ),
-      ),
-      const SizedBox(height: 4),
-      SizedBox(
-        height: 38,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          itemCount: values.length,
-          separatorBuilder: (context, index) => const SizedBox(width: 6),
-          itemBuilder: (context, index) {
-            final value = values[index];
-            return ChoiceChip(
-              label: Text(value),
-              selected: selected == value,
-              onSelected: (_) => onSelected(value),
-              selectedColor: MetaLiftDesignTokens.obsidian,
-              labelStyle: TextStyle(
-                color: selected == value
-                    ? Colors.white
-                    : MetaLiftDesignTokens.text,
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
-              ),
-              side: const BorderSide(color: MetaLiftDesignTokens.border),
-            );
-          },
+        const SizedBox(height: 6),
+        MlFilterBar<String>(
+          options: [for (final v in values) MlSegmentOption(value: v, label: v)],
+          selected: selected,
+          onChanged: onSelected,
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
-/// Dialog form dùng controller do chính dialog sở hữu và dispose.
+/// Dialog form chuẩn Apple Liquid Glass dùng controller cục bộ.
 class WorkspaceActionDialog extends StatefulWidget {
-  /// Tạo dialog nhập field ngắn theo [action].
   const WorkspaceActionDialog({required this.action, super.key});
 
   final WorkspaceFormAction action;
 
-  /// Tạo state giữ controller của các field trong dialog.
   @override
   State<WorkspaceActionDialog> createState() => _WorkspaceActionDialogState();
 }
 
-/// Sở hữu và giải phóng input controllers của dialog form.
 class _WorkspaceActionDialogState extends State<WorkspaceActionDialog> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final Map<String, TextEditingController> _controllers = {};
 
-  /// Tạo controller khớp mỗi field trước khi dialog render.
   @override
   void initState() {
     super.initState();
@@ -1296,7 +1031,6 @@ class _WorkspaceActionDialogState extends State<WorkspaceActionDialog> {
     }
   }
 
-  /// Giải phóng controller do state này sở hữu.
   @override
   void dispose() {
     for (final controller in _controllers.values) {
@@ -1305,59 +1039,56 @@ class _WorkspaceActionDialogState extends State<WorkspaceActionDialog> {
     super.dispose();
   }
 
-  /// Hiển thị form trong dialog và trả map values khi hợp lệ.
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.action.label),
+  Widget build(BuildContext context) => MlAlertDialog(
+    title: widget.action.label,
     content: Form(
       key: _formKey,
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final field in widget.action.fields) ...[
-              TextFormField(
-                controller: _controllers[field.keyName],
-                keyboardType: field.keyboardType,
-                maxLines: field.multiline ? 3 : 1,
-                obscureText: field.obscure,
-                autocorrect: field.autocorrect,
-                enableSuggestions: field.enableSuggestions,
-                decoration: InputDecoration(
-                  labelText: field.label,
-                  hintText: field.hint,
-                ),
-                validator: (value) {
-                  final text = value?.trim() ?? '';
-                  if (text.isEmpty) {
-                    return field.required
-                        ? 'Trường này không được để trống.'
-                        : null;
-                  }
-                  if (field.keyName == 'nationalId' &&
-                      !RegExp(r'^(\d{9}|\d{12})$').hasMatch(text)) {
-                    return 'CCCD phải gồm 9 hoặc 12 chữ số.';
-                  }
-                  if (field.keyboardType == TextInputType.number &&
-                      field.keyName != 'nationalId' &&
-                      int.tryParse(text) == null) {
-                    return 'Nhập một số nguyên hợp lệ.';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 10),
-            ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final field in widget.action.fields) ...[
+            MlTextField(
+              controller: _controllers[field.keyName]!,
+              label: field.label,
+              hint: field.hint,
+              keyboardType: field.keyboardType,
+              maxLines: field.multiline ? 3 : 1,
+              obscureText: field.obscure,
+              autocorrect: field.autocorrect,
+              enableSuggestions: field.enableSuggestions,
+              validator: (value) {
+                final text = value?.trim() ?? '';
+                if (text.isEmpty) {
+                  return field.required
+                      ? 'Trường này không được để trống.'
+                      : null;
+                }
+                if (field.keyName == 'nationalId' &&
+                    !RegExp(r'^(\d{9}|\d{12})$').hasMatch(text)) {
+                  return 'CCCD phải gồm 9 hoặc 12 chữ số.';
+                }
+                if (field.keyboardType == TextInputType.number &&
+                    field.keyName != 'nationalId' &&
+                    int.tryParse(text) == null) {
+                  return 'Nhập một số nguyên hợp lệ.';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: MlSpacing.sm),
           ],
-        ),
+        ],
       ),
     ),
     actions: [
-      TextButton(
+      MlButton(
+        label: 'Đóng',
+        variant: MlButtonVariant.ghost,
         onPressed: () => Navigator.pop(context),
-        child: const Text('Đóng'),
       ),
-      FilledButton(
+      MlButton(
+        label: 'Gửi',
         onPressed: () {
           if (!_formKey.currentState!.validate()) return;
           Navigator.pop(context, {
@@ -1369,12 +1100,10 @@ class _WorkspaceActionDialogState extends State<WorkspaceActionDialog> {
                 ),
           });
         },
-        child: const Text('Gửi'),
       ),
     ],
   );
 
-  /// Chuyển field số thành int, giữ CCCD và field khác ở dạng string.
   Object _parseFieldValue(WorkspaceFormField field, String value) =>
       field.keyboardType == TextInputType.number &&
           field.keyName != 'nationalId'
@@ -1382,19 +1111,15 @@ class _WorkspaceActionDialogState extends State<WorkspaceActionDialog> {
       : value;
 }
 
-/// Form toàn màn hình cho thao tác có backend contract.
 class _WorkspaceActionPage extends StatefulWidget {
-  /// Tạo trang form nhận cấu hình action từ màn gọi.
   const _WorkspaceActionPage({required this.action});
 
   final WorkspaceFormAction action;
 
-  /// Tạo state quản lý input, selection, rating và date picker.
   @override
   State<_WorkspaceActionPage> createState() => _WorkspaceActionPageState();
 }
 
-/// Quản lý giá trị form và serialize payload cho action endpoint.
 class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final Map<String, TextEditingController> _controllers = {};
@@ -1403,7 +1128,6 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
   int? _rating;
   String? _ratingError;
 
-  /// Khởi tạo text controller và giá trị option/date mặc định.
   @override
   void initState() {
     super.initState();
@@ -1424,7 +1148,6 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
     }
   }
 
-  /// Giải phóng toàn bộ text controller do trang form tạo.
   @override
   void dispose() {
     for (final controller in _controllers.values) {
@@ -1433,198 +1156,163 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
     super.dispose();
   }
 
-  /// Dựng form responsive cùng footer Hủy/Gửi cố định.
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: MetaLiftDesignTokens.background,
-    appBar: AppBar(
-      title: Text(widget.action.label),
-      backgroundColor: MetaLiftDesignTokens.background,
-      foregroundColor: MetaLiftDesignTokens.text,
-    ),
-    body: SafeArea(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final contentWidth = constraints.maxWidth > 600
-              ? 600.0
-              : constraints.maxWidth;
-          return Align(
-            alignment: Alignment.topCenter,
-            child: SizedBox(
-              width: contentWidth,
-              height: constraints.maxHeight,
-              child: Form(
-                key: _formKey,
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
-                  children: [
-                    WorkspaceHeroCard(
-                      eyebrow: 'Biểu mẫu Meta Lift',
-                      title: widget.action.label,
-                      message:
-                          widget.action.notice ??
-                          'Kiểm tra thông tin trước khi gửi yêu cầu.',
-                    ),
-                    const SizedBox(height: 18),
-                    for (final entry
-                        in widget.action.fields.asMap().entries) ...[
-                      if (entry.value.section != null &&
-                          (entry.key == 0 ||
-                              widget.action.fields[entry.key - 1].section !=
-                                  entry.value.section)) ...[
-                        if (entry.key > 0) const SizedBox(height: 5),
-                        MetaLiftSectionTitle(entry.value.section!),
-                        const SizedBox(height: 9),
+  Widget build(BuildContext context) {
+    final colors = context.ml.colors;
+    return MlPageScaffold(
+      title: widget.action.label,
+      subtitle:
+          widget.action.notice ?? 'Kiểm tra thông tin trước khi gửi yêu cầu.',
+      maxWidth: 620,
+      stickyBottom: MlGlassSurface(
+        variant: MlGlassVariant.text,
+        borderRadius: MlShapes.pillRadius,
+        padding: const EdgeInsets.all(6),
+        child: Row(
+          children: [
+            Expanded(
+              child: MlButton(
+                label: 'Hủy',
+                variant: MlButtonVariant.secondary,
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: MlButton(
+                label: 'Gửi yêu cầu',
+                icon: widget.action.icon,
+                onPressed: _submit,
+              ),
+            ),
+          ],
+        ),
+      ),
+      children: [
+        Form(
+          key: _formKey,
+          child: MlCard(
+            radius: MlShapes.radiusPanel,
+            padding: const EdgeInsets.all(MlSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final entry in widget.action.fields.asMap().entries) ...[
+                  if (entry.value.section != null &&
+                      (entry.key == 0 ||
+                          widget.action.fields[entry.key - 1].section !=
+                              entry.value.section)) ...[
+                    if (entry.key > 0) const SizedBox(height: MlSpacing.sm),
+                    MlSectionHeader(entry.value.section!),
+                  ],
+                  if (entry.value.options != null)
+                    DropdownButtonFormField<String>(
+                      initialValue: _selections[entry.value.keyName],
+                      dropdownColor: colors.surface,
+                      decoration: InputDecoration(
+                        labelText: entry.value.required
+                            ? '${entry.value.label} *'
+                            : entry.value.label,
+                      ),
+                      items: [
+                        for (final option in entry.value.options!)
+                          DropdownMenuItem<String>(
+                            value: option.$1,
+                            child: Text(option.$2),
+                          ),
                       ],
-                      if (entry.value.options != null)
-                        DropdownButtonFormField<String>(
-                          initialValue: _selections[entry.value.keyName],
-                          decoration: InputDecoration(
-                            labelText: entry.value.required
-                                ? '${entry.value.label} *'
-                                : entry.value.label,
-                            filled: true,
-                            fillColor: MetaLiftDesignTokens.surface,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(
-                                MetaLiftDesignTokens.inputRadius,
-                              ),
-                              borderSide: const BorderSide(
-                                color: MetaLiftDesignTokens.border,
-                              ),
-                            ),
-                          ),
-                          items: [
-                            for (final option in entry.value.options!)
-                              DropdownMenuItem<String>(
-                                value: option.$1,
-                                child: Text(option.$2),
-                              ),
-                          ],
-                          onChanged: (value) => setState(
-                            () => _selections[entry.value.keyName] = value,
-                          ),
-                          validator: (value) =>
-                              entry.value.required && value == null
-                              ? 'Vui lòng chọn ${entry.value.label.toLowerCase()}.'
-                              : null,
-                        )
-                      else if (entry.value.keyName == 'rating')
-                        _WorkspaceRatingInput(
-                          label: entry.value.label,
-                          selected: _rating,
-                          error: _ratingError,
-                          onSelected: (value) => setState(() {
+                      onChanged: (value) => setState(
+                        () => _selections[entry.value.keyName] = value,
+                      ),
+                      validator: (value) =>
+                          entry.value.required && value == null
+                          ? 'Vui lòng chọn ${entry.value.label.toLowerCase()}.'
+                          : null,
+                    )
+                  else if (entry.value.keyName == 'rating')
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          entry.value.label,
+                          style: context.ml.typography.subheadEmphasized
+                              .copyWith(color: colors.label),
+                        ),
+                        const SizedBox(height: 8),
+                        MlStarRatingInput(
+                          rating: _rating ?? 0,
+                          onChanged: (value) => setState(() {
                             _rating = value;
                             _ratingError = null;
                           }),
-                        )
-                      else
-                        TextFormField(
-                          controller: _controllers[entry.value.keyName],
-                          readOnly:
-                              entry.value.dateOnly || entry.value.dateTime,
-                          onTap: entry.value.dateOnly
-                              ? () => _chooseDate(entry.value.keyName)
-                              : entry.value.dateTime
-                              ? () => _chooseDateTime(entry.value.keyName)
-                              : null,
-                          keyboardType: entry.value.keyboardType,
-                          maxLines: entry.value.multiline ? 4 : 1,
-                          minLines: entry.value.multiline ? 3 : 1,
-                          obscureText: entry.value.obscure,
-                          autocorrect: entry.value.autocorrect,
-                          enableSuggestions: entry.value.enableSuggestions,
-                          textInputAction: entry.value.multiline
-                              ? TextInputAction.newline
-                              : TextInputAction.next,
-                          decoration: InputDecoration(
-                            labelText: entry.value.required
-                                ? '${entry.value.label} *'
-                                : entry.value.label,
-                            hintText: entry.value.hint,
-                            suffixIcon:
-                                entry.value.dateOnly || entry.value.dateTime
-                                ? const Icon(Icons.calendar_month_outlined)
-                                : null,
-                            filled: true,
-                            fillColor: MetaLiftDesignTokens.surface,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(
-                                MetaLiftDesignTokens.inputRadius,
-                              ),
-                              borderSide: const BorderSide(
-                                color: MetaLiftDesignTokens.border,
-                              ),
+                        ),
+                        if (_ratingError != null) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            _ratingError!,
+                            style: context.ml.typography.caption1.copyWith(
+                              color: colors.error,
                             ),
                           ),
-                          validator: (value) {
-                            final text = value?.trim() ?? '';
-                            if (text.isEmpty && entry.value.required) {
-                              return 'Vui lòng nhập ${entry.value.label.toLowerCase()}.';
-                            }
-                            if (text.isEmpty) return null;
-                            if (entry.value.keyName == 'nationalId' &&
-                                !RegExp(r'^(\d{9}|\d{12})$').hasMatch(text)) {
-                              return 'CCCD phải gồm 9 hoặc 12 chữ số.';
-                            }
-                            if (entry.value.keyboardType ==
-                                    TextInputType.number &&
-                                entry.value.keyName != 'nationalId' &&
-                                int.tryParse(text) == null) {
-                              return 'Nhập một số nguyên hợp lệ.';
-                            }
-                            return null;
-                          },
-                        ),
-                      const SizedBox(height: 14),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    ),
-    bottomNavigationBar: SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
-        child: Center(
-          heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Hủy'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: _submit,
-                    icon: Icon(widget.action.icon),
-                    label: const Text('Gửi yêu cầu'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: MetaLiftDesignTokens.obsidian,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size.fromHeight(48),
+                        ],
+                      ],
+                    )
+                  else
+                    MlTextField(
+                      controller: _controllers[entry.value.keyName]!,
+                      label: entry.value.required
+                          ? '${entry.value.label} *'
+                          : entry.value.label,
+                      hint: entry.value.hint,
+                      readOnly: entry.value.dateOnly || entry.value.dateTime,
+                      onTap: entry.value.dateOnly
+                          ? () => _chooseDate(entry.value.keyName)
+                          : entry.value.dateTime
+                          ? () => _chooseDateTime(entry.value.keyName)
+                          : null,
+                      keyboardType: entry.value.keyboardType,
+                      maxLines: entry.value.multiline ? 4 : 1,
+                      minLines: entry.value.multiline ? 3 : 1,
+                      obscureText: entry.value.obscure,
+                      autocorrect: entry.value.autocorrect,
+                      enableSuggestions: entry.value.enableSuggestions,
+                      textInputAction: entry.value.multiline
+                          ? TextInputAction.newline
+                          : TextInputAction.next,
+                      suffixIcon: entry.value.dateOnly || entry.value.dateTime
+                          ? Icon(
+                              Icons.calendar_month_outlined,
+                              color: colors.secondaryLabel,
+                            )
+                          : null,
+                      validator: (value) {
+                        final text = value?.trim() ?? '';
+                        if (text.isEmpty && entry.value.required) {
+                          return 'Vui lòng nhập ${entry.value.label.toLowerCase()}.';
+                        }
+                        if (text.isEmpty) return null;
+                        if (entry.value.keyName == 'nationalId' &&
+                            !RegExp(r'^(\d{9}|\d{12})$').hasMatch(text)) {
+                          return 'CCCD phải gồm 9 hoặc 12 chữ số.';
+                        }
+                        if (entry.value.keyboardType == TextInputType.number &&
+                            entry.value.keyName != 'nationalId' &&
+                            int.tryParse(text) == null) {
+                          return 'Nhập một số nguyên hợp lệ.';
+                        }
+                        return null;
+                      },
                     ),
-                  ),
-                ),
+                  const SizedBox(height: MlSpacing.md),
+                ],
               ],
             ),
           ),
         ),
-      ),
-    ),
-  );
+      ],
+    );
+  }
 
-  /// Validate required fields rồi trả payload đã parse về màn gọi.
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     if (widget.action.fields.any((field) => field.keyName == 'rating') &&
@@ -1650,14 +1338,12 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
     });
   }
 
-  /// Giữ CCCD dạng chuỗi, parse các field number còn lại thành int.
   Object _parseFieldValue(WorkspaceFormField field, String value) =>
       field.keyboardType == TextInputType.number &&
           field.keyName != 'nationalId'
       ? int.parse(value)
       : value;
 
-  /// Chọn ngày không kèm giờ và cập nhật text hiển thị của field.
   Future<void> _chooseDate(String key) async {
     final controller = _controllers[key];
     if (controller == null) return;
@@ -1674,7 +1360,6 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
     controller.text = _displayDate(_dateValues[key]!);
   }
 
-  /// Ghép ngày và giờ từ hai picker thành local DateTime.
   Future<void> _chooseDateTime(String key) async {
     final controller = _controllers[key];
     if (controller == null) return;
@@ -1705,7 +1390,6 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
     controller.text = _displayDate(value, includeTime: true);
   }
 
-  /// Format ngày cho người dùng; tùy chọn thêm giờ/phút.
   String _displayDate(DateTime value, {bool includeTime = false}) {
     final date =
         '${value.day.toString().padLeft(2, '0')}/'
@@ -1716,13 +1400,11 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
         '${value.minute.toString().padLeft(2, '0')}';
   }
 
-  /// Serialize lịch date-only theo định dạng ISO không có timezone.
   String _dateOnlyValue(DateTime value) =>
       '${value.year.toString().padLeft(4, '0')}-'
       '${value.month.toString().padLeft(2, '0')}-'
       '${value.day.toString().padLeft(2, '0')}';
 
-  /// Serialize local date-time kèm offset hiện hành của thiết bị.
   String _dateTimeValue(DateTime value) {
     final offset = value.timeZoneOffset;
     final sign = offset.isNegative ? '-' : '+';
@@ -1733,75 +1415,8 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
   }
 }
 
-/// Bộ chọn sao cho form đánh giá, đồng thời hiển thị lỗi required.
-class _WorkspaceRatingInput extends StatelessWidget {
-  /// Nhận rating hiện tại và callback khi người dùng chọn sao.
-  const _WorkspaceRatingInput({
-    required this.label,
-    required this.selected,
-    required this.error,
-    required this.onSelected,
-  });
-
-  final String label;
-  final int? selected;
-  final String? error;
-  final ValueChanged<int> onSelected;
-
-  /// Dựng các nút sao có semantics và thông báo lỗi tùy chọn.
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-      const SizedBox(height: 8),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          for (var value = 1; value <= 5; value++)
-            IconButton(
-              tooltip: '$value sao',
-              onPressed: () => onSelected(value),
-              iconSize: 31,
-              visualDensity: VisualDensity.compact,
-              icon: Icon(
-                value <= (selected ?? 0)
-                    ? Icons.star_rounded
-                    : Icons.star_outline_rounded,
-                color: value <= (selected ?? 0)
-                    ? MetaLiftDesignTokens.gold
-                    : MetaLiftDesignTokens.secondaryText,
-              ),
-            ),
-        ],
-      ),
-      if (selected != null)
-        Text(
-          '$selected / 5',
-          style: const TextStyle(
-            color: MetaLiftDesignTokens.secondaryText,
-            fontSize: 12,
-          ),
-        ),
-      if (error != null)
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            error!,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.error,
-              fontSize: 12,
-            ),
-          ),
-        ),
-      const SizedBox(height: 8),
-    ],
-  );
-}
-
-/// Thẻ hero tối dùng cho dự án, công việc và tài khoản.
+/// Thẻ hero bọc sang `MlHeroCard` chuẩn Apple Liquid Glass.
 class WorkspaceHeroCard extends StatelessWidget {
-  /// Tạo phần mở đầu có tiêu đề, trạng thái và progress tùy chọn.
   const WorkspaceHeroCard({
     required this.eyebrow,
     required this.title,
@@ -1817,317 +1432,161 @@ class WorkspaceHeroCard extends StatelessWidget {
   final String? status;
   final double? progress;
 
-  /// Chỉ dựng progress bar khi response có giá trị progress hợp lệ.
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(20),
-    decoration: BoxDecoration(
-      color: MetaLiftDesignTokens.obsidian,
-      borderRadius: BorderRadius.circular(MetaLiftDesignTokens.heroRadius),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                eyebrow,
-                style: const TextStyle(
-                  color: MetaLiftDesignTokens.gold,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
+  Widget build(BuildContext context) {
+    final colors = context.ml.colors;
+    return MlHeroCard(
+      eyebrow: eyebrow,
+      title: title,
+      subtitle: message.isEmpty ? null : message,
+      trailing: status != null && status!.isNotEmpty
+          ? MlStatusBadge(
+              label: WorkspaceData.humanizeValue(status),
+              kind: mlStatusKindFrom(status),
+            )
+          : null,
+      bottom: progress == null
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: MlShapes.pillRadius,
+                  child: LinearProgressIndicator(
+                    value: (progress! / 100).clamp(0, 1),
+                    minHeight: 7,
+                    backgroundColor: colors.onElevatedHero.withValues(
+                      alpha: 0.16,
+                    ),
+                    valueColor: AlwaysStoppedAnimation<Color>(colors.gold),
+                  ),
                 ),
-              ),
+                const SizedBox(height: 6),
+                Text(
+                  '${progress!.round()}% hoàn thành',
+                  style: context.ml.typography.caption1Emphasized.copyWith(
+                    color: colors.gold,
+                  ),
+                ),
+              ],
             ),
-            if (status != null && status!.isNotEmpty)
-              MetaLiftStatusBadge(
-                label: WorkspaceData.humanizeValue(status),
-                kind: _statusKind(status),
-              ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text(
-          title,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 21,
-            height: 1.25,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        if (message.isNotEmpty) ...[
-          const SizedBox(height: 7),
-          Text(
-            message,
-            style: const TextStyle(
-              color: Color(0xFFD5D5D8),
-              fontSize: 13,
-              height: 1.45,
-            ),
-          ),
-        ],
-        if (progress != null) ...[
-          const SizedBox(height: 16),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: LinearProgressIndicator(
-              value: (progress! / 100).clamp(0, 1),
-              minHeight: 7,
-              backgroundColor: const Color(0xFF454549),
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                MetaLiftDesignTokens.gold,
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '${progress!.round()}% hoàn thành',
-            style: const TextStyle(
-              color: MetaLiftDesignTokens.gold,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ],
-    ),
-  );
+    );
+  }
 }
 
-/// Lưới metric chỉ hiển thị số liệu thật có trong response.
+/// Lưới metric dùng `MlMetricGrid`.
 class WorkspaceMetricGrid extends StatelessWidget {
-  /// Tạo lưới responsive từ cặp label/value đã được renderer chọn.
   const WorkspaceMetricGrid({required this.fields, super.key});
 
   final List<MapEntry<String, Object?>> fields;
 
-  /// Chọn số cột theo chiều rộng khả dụng thay vì giả định kích thước thiết bị.
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final columns = constraints.maxWidth >= 460 ? 4 : 2;
-      final width = (constraints.maxWidth - (columns - 1) * 10) / columns;
-      return Wrap(
-        spacing: 10,
-        runSpacing: 10,
-        children: [
-          for (final field in fields)
-            SizedBox(
-              width: width,
-              child: MetaLiftMetricCard(
-                label: WorkspaceData.labelFor(field.key),
-                value: WorkspaceData.humanizeValue(field.value),
-              ),
-            ),
-        ],
-      );
-    },
+  Widget build(BuildContext context) => MlMetricGrid(
+    items: [
+      for (final field in fields)
+        MlMetricData(
+          label: WorkspaceData.labelFor(field.key),
+          value: WorkspaceData.humanizeValue(field.value),
+        ),
+    ],
   );
 }
 
-/// Trạng thái API chưa hỗ trợ được nêu ngay cạnh phần thao tác bị khóa.
+/// Banner thông tin cho giới hạn quyền/trạng thái.
 class WorkspaceUnavailableCard extends StatelessWidget {
-  /// Tạo card giải thích giới hạn backend cho thao tác chưa khả dụng.
   const WorkspaceUnavailableCard({
     required this.message,
-    this.title = 'Tính năng chưa được hỗ trợ',
+    this.title = 'Thông báo hệ thống',
     super.key,
   });
 
   final String title;
   final String message;
 
-  /// Trình bày lý do khóa cùng biểu tượng trạng thái trung tính.
   @override
-  Widget build(BuildContext context) => MetaLiftCard(
-    color: MetaLiftDesignTokens.warningContainer,
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Icon(
-          Icons.lock_outline_rounded,
-          color: MetaLiftDesignTokens.warning,
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 4),
-              Text(message, style: const TextStyle(height: 1.4, fontSize: 13)),
-            ],
-          ),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => MlBanner(
+    title: title,
+    message: message,
+    icon: Icons.info_outline_rounded,
+    kind: MlStatusKind.warning,
   );
 }
 
-/// Dòng timeline theo dữ liệu mốc do backend trả về.
+/// Dòng timeline dùng `MlTimeline`.
 class WorkspaceTimeline extends StatelessWidget {
-  /// Tạo timeline từ các map đã được controller chuẩn hóa.
   const WorkspaceTimeline({required this.items, this.onTap, super.key});
 
   final List<Map<String, Object?>> items;
   final ValueChanged<Map<String, Object?>>? onTap;
 
-  /// Giữ thứ tự API và đánh dấu row cuối để bỏ connector thừa.
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      for (var index = 0; index < items.length; index++)
-        _WorkspaceTimelineRow(
-          item: items[index],
-          isLast: index == items.length - 1,
-          onTap: onTap,
+  Widget build(BuildContext context) => MlTimeline(
+    entries: [
+      for (final item in items)
+        MlTimelineEntry(
+          title: WorkspaceData.humanizeValue(
+            WorkspaceData.firstValue(item, const [
+              'title',
+              'name',
+              'stage',
+              'eventType',
+              'status',
+              'milestoneName',
+            ]),
+          ).ifEmpty('Mốc cập nhật'),
+          timestamp: _nullable(
+            WorkspaceData.humanizeValue(
+              WorkspaceData.firstValue(item, const [
+                'occurredAt',
+                'completedAt',
+                'scheduledAt',
+                'createdAt',
+                'date',
+              ]),
+            ),
+          ),
+          subtitle: _nullable(
+            WorkspaceData.humanizeValue(
+              WorkspaceData.firstValue(item, const [
+                'description',
+                'notes',
+                'result',
+                'address',
+              ]),
+            ),
+          ),
+          actor: _nullable(
+            WorkspaceData.humanizeValue(
+              WorkspaceData.firstValue(item, const [
+                'actorName',
+                'saleDisplayName',
+                'technicianName',
+                'createdByName',
+              ]),
+            ),
+          ),
+          statusLabel: _nullable(
+            WorkspaceData.humanizeValue(
+              WorkspaceData.firstValue(item, const ['status', 'stage']),
+            ),
+          ),
+          statusKind: mlStatusKindFrom(
+            WorkspaceData.firstValue(item, const ['status', 'stage']),
+          ),
+          onTap:
+              onTap == null ||
+                  WorkspaceData.firstValue(item, const ['siteVisitId']).isEmpty
+              ? null
+              : () => onTap!(item),
         ),
     ],
   );
+
+  String? _nullable(String value) => value.trim().isEmpty ? null : value.trim();
 }
 
-/// Một node timeline có title, metadata và connector theo vị trí trong list.
-class _WorkspaceTimelineRow extends StatelessWidget {
-  /// Nhận payload mốc và cờ node cuối để dựng connector đúng.
-  const _WorkspaceTimelineRow({
-    required this.item,
-    required this.isLast,
-    this.onTap,
-  });
-
-  final Map<String, Object?> item;
-  final bool isLast;
-  final ValueChanged<Map<String, Object?>>? onTap;
-
-  /// Ưu tiên label/time có trong payload, fallback bằng field scalar còn lại.
-  @override
-  Widget build(BuildContext context) {
-    final title = WorkspaceData.firstValue(item, const [
-      'title',
-      'name',
-      'stage',
-      'eventType',
-      'status',
-      'milestoneName',
-    ]);
-    final date = WorkspaceData.firstValue(item, const [
-      'occurredAt',
-      'completedAt',
-      'scheduledAt',
-      'createdAt',
-      'date',
-    ]);
-    final description = WorkspaceData.firstValue(item, const [
-      'description',
-      'notes',
-      'result',
-      'address',
-    ]);
-    final actor = WorkspaceData.firstValue(item, const [
-      'actorName',
-      'saleDisplayName',
-      'technicianName',
-      'createdByName',
-    ]);
-    final status = WorkspaceData.firstValue(item, const ['status', 'stage']);
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: 28,
-            child: Column(
-              children: [
-                Container(
-                  width: 12,
-                  height: 12,
-                  decoration: const BoxDecoration(
-                    color: MetaLiftDesignTokens.gold,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                if (!isLast)
-                  Expanded(
-                    child: Container(
-                      width: 2,
-                      margin: const EdgeInsets.symmetric(vertical: 3),
-                      color: MetaLiftDesignTokens.border,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              child: MetaLiftCard(
-                padding: const EdgeInsets.all(14),
-                onTap:
-                    onTap == null ||
-                        WorkspaceData.firstValue(item, const [
-                          'siteVisitId',
-                        ]).isEmpty
-                    ? null
-                    : () => onTap!(item),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      WorkspaceData.humanizeValue(title)
-                          .ifEmpty('Mốc cập nhật'),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    if (status.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      MetaLiftStatusBadge(
-                        label: WorkspaceData.humanizeValue(status),
-                        kind: _statusKind(status),
-                      ),
-                    ],
-                    if (date.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        WorkspaceData.humanizeValue(date),
-                        style: const TextStyle(
-                          color: MetaLiftDesignTokens.secondaryText,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                    if (description.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        WorkspaceData.humanizeValue(description),
-                        style: const TextStyle(height: 1.4),
-                      ),
-                    ],
-                    if (actor.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        'Cập nhật bởi ${WorkspaceData.humanizeValue(actor)}',
-                        style: const TextStyle(
-                          color: MetaLiftDesignTokens.secondaryText,
-                          fontSize: 11,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// CTA mở form riêng toàn màn hình để hỗ trợ bàn phím và nội dung dài.
+/// CTA mở form hành động.
 class WorkspaceFormLaunchCard extends StatelessWidget {
-  /// Tạo CTA mở action page và nhận busy state từ màn gọi.
   const WorkspaceFormLaunchCard({
     required this.action,
     required this.onPressed,
@@ -2139,50 +1598,56 @@ class WorkspaceFormLaunchCard extends StatelessWidget {
   final VoidCallback onPressed;
   final bool isBusy;
 
-  /// Hiển thị label/action notice và khóa CTA trong lúc submit.
   @override
-  Widget build(BuildContext context) => MetaLiftCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(action.label, style: const TextStyle(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 5),
-        Text(
-          action.notice ?? 'Nhập thông tin theo yêu cầu rồi gửi lên hệ thống.',
-          style: const TextStyle(
-            color: MetaLiftDesignTokens.secondaryText,
-            height: 1.4,
+  Widget build(BuildContext context) {
+    final theme = context.ml;
+    return MlCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            action.label,
+            style: theme.typography.headline.copyWith(
+              color: theme.colors.label,
+            ),
           ),
-        ),
-        const SizedBox(height: 14),
-        MetaLiftPrimaryButton(
-          label: action.label,
-          icon: action.icon,
-          isBusy: isBusy,
-          onPressed: onPressed,
-        ),
-      ],
-    ),
-  );
+          const SizedBox(height: 5),
+          Text(
+            action.notice ?? 'Nhập thông tin theo yêu cầu rồi gửi lên hệ thống.',
+            style: theme.typography.footnote.copyWith(
+              color: theme.colors.secondaryLabel,
+            ),
+          ),
+          const SizedBox(height: MlSpacing.md),
+          MlButton(
+            label: action.label,
+            icon: action.icon,
+            isBusy: isBusy,
+            expand: true,
+            onPressed: onPressed,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-/// Card trình bày một đánh giá đã có trong response API.
 class _WorkspaceFeedbackCard extends StatelessWidget {
-  /// Tạo card từ rating/comment của một record feedback.
   const _WorkspaceFeedbackCard({required this.data});
 
   final Map<String, Object?> data;
 
-  /// Hiển thị sao, nhận xét và metadata nếu response có cung cấp.
   @override
   Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
     final rating = data['rating'];
     final comment = WorkspaceData.firstValue(data, const ['comment', 'notes']);
     final date = WorkspaceData.firstValue(data, const [
       'submittedAt',
       'createdAt',
     ]);
-    return MetaLiftCard(
+    return MlCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2191,34 +1656,42 @@ class _WorkspaceFeedbackCard extends StatelessWidget {
               if (rating is num) ...[
                 for (var index = 1; index <= 5; index++)
                   Icon(
-                    index <= rating ? Icons.star_rounded : Icons.star_outline,
-                    color: MetaLiftDesignTokens.gold,
+                    index <= rating
+                        ? Icons.star_rounded
+                        : Icons.star_outline_rounded,
+                    color: colors.gold,
                     size: 19,
                   ),
                 const SizedBox(width: 7),
                 Text(
-                  '${rating.toString()} / 5',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  '$rating / 5',
+                  style: theme.typography.footnoteEmphasized.copyWith(
+                    color: colors.label,
+                  ),
                 ),
               ] else
-                const Text(
+                Text(
                   'Đánh giá dịch vụ',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                  style: theme.typography.headline.copyWith(
+                    color: colors.label,
+                  ),
                 ),
               const Spacer(),
               if (date.isNotEmpty)
                 Text(
                   WorkspaceData.humanizeValue(date),
-                  style: const TextStyle(
-                    color: MetaLiftDesignTokens.secondaryText,
-                    fontSize: 11,
+                  style: theme.typography.caption2.copyWith(
+                    color: colors.secondaryLabel,
                   ),
                 ),
             ],
           ),
           if (comment.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(comment, style: const TextStyle(height: 1.4)),
+            Text(
+              comment,
+              style: theme.typography.footnote.copyWith(color: colors.label),
+            ),
           ],
         ],
       ),
@@ -2226,56 +1699,26 @@ class _WorkspaceFeedbackCard extends StatelessWidget {
   }
 }
 
-/// Thẻ tóm tắt trường scalar trả trực tiếp từ API.
+/// Thẻ tóm tắt trường scalar theo cấu trúc inset-grouped chuẩn Apple.
 class WorkspaceSummaryCard extends StatelessWidget {
-  /// Tạo summary từ map field đã được lọc khỏi ID/nested data.
   const WorkspaceSummaryCard({required this.fields, super.key});
 
   final Map<String, Object?> fields;
 
-  /// Chuyển mỗi entry thành label/value có thể đọc trên màn hẹp.
   @override
-  Widget build(BuildContext context) => MetaLiftCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final entry in fields.entries) ...[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  WorkspaceData.labelFor(entry.key),
-                  style: const TextStyle(
-                    color: MetaLiftDesignTokens.secondaryText,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Text(
-                  WorkspaceData.humanizeValue(entry.value),
-                  textAlign: TextAlign.right,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ),
-            ],
-          ),
-          if (entry.key != fields.keys.last) ...[
-            const SizedBox(height: 10),
-            const Divider(height: 1, color: MetaLiftDesignTokens.border),
-            const SizedBox(height: 10),
-          ],
-        ],
-      ],
-    ),
+  Widget build(BuildContext context) => MlInsetGroup(
+    children: [
+      for (final entry in fields.entries)
+        MlKeyValueRow(
+          label: WorkspaceData.labelFor(entry.key),
+          value: WorkspaceData.humanizeValue(entry.value),
+        ),
+    ],
   );
 }
 
 /// Thẻ danh sách ưu tiên tên, định danh và trạng thái từ payload thật.
 class WorkspaceRecordCard extends StatelessWidget {
-  /// Tạo record card với callback mở chính/phụ tùy chọn.
   const WorkspaceRecordCard({
     required this.data,
     this.screenId = '',
@@ -2291,9 +1734,10 @@ class WorkspaceRecordCard extends StatelessWidget {
   final VoidCallback? onSecondaryTap;
   final String? secondaryActionLabel;
 
-  /// Chọn title/status và action label theo payload cùng screenId.
   @override
   Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
     final title = WorkspaceData.firstValue(data, const [
       'displayName',
       'fullName',
@@ -2330,10 +1774,6 @@ class WorkspaceRecordCard extends StatelessWidget {
         data['progressPercent'] ?? data['progress'] ?? data['completionRate'];
     final potentialScore = data['potentialScore'];
     final careScore = data['latestCareScore'];
-    final nextFollowUpAt = WorkspaceData.firstValue(data, const [
-      'nextFollowUpAt',
-      'nextVisitAt',
-    ]);
     final scalarFields = WorkspaceData.visibleScalarFields(data).entries
         .where(
           (entry) =>
@@ -2355,7 +1795,8 @@ class WorkspaceRecordCard extends StatelessWidget {
         )
         .take(4)
         .toList(growable: false);
-    return MetaLiftCard(
+
+    return MlCard(
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2366,172 +1807,116 @@ class WorkspaceRecordCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   title.isEmpty ? 'Bản ghi Meta Lift' : title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
+                  style: theme.typography.headline.copyWith(
+                    color: colors.label,
                   ),
                 ),
               ),
-              if (status.isNotEmpty)
-                MetaLiftStatusBadge(
+              if (status.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                MlStatusBadge(
                   label: WorkspaceData.humanizeValue(status),
-                  kind: _statusKind(status),
+                  kind: mlStatusKindFrom(status),
                 ),
+              ],
             ],
           ),
           if (subtitle.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
               WorkspaceData.humanizeValue(subtitle),
-              style: const TextStyle(
-                color: MetaLiftDesignTokens.secondaryText,
-                height: 1.35,
+              style: theme.typography.footnote.copyWith(
+                color: colors.secondaryLabel,
               ),
             ),
           ],
           if (potentialScore is num) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             Row(
               children: [
-                const Icon(
-                  Icons.auto_awesome_outlined,
-                  color: MetaLiftDesignTokens.gold,
-                  size: 17,
-                ),
+                Icon(Icons.auto_awesome_outlined, color: colors.gold, size: 16),
                 const SizedBox(width: 5),
                 Text(
                   'Tiềm năng ${potentialScore.round()} / 100',
-                  style: const TextStyle(
-                    color: MetaLiftDesignTokens.text,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12,
+                  style: theme.typography.caption1Emphasized.copyWith(
+                    color: colors.label,
                   ),
                 ),
               ],
             ),
           ],
           if (careScore is num) ...[
-            const SizedBox(height: 7),
+            const SizedBox(height: 5),
             Text(
               'Chăm sóc gần nhất: ${careScore.toStringAsFixed(careScore % 1 == 0 ? 0 : 1)} điểm',
-              style: const TextStyle(
-                color: MetaLiftDesignTokens.secondaryText,
-                fontSize: 12,
-              ),
-            ),
-          ],
-          if (screenId == 'A09') ...[
-            const SizedBox(height: 8),
-            MetaLiftCard(
-              color: const Color(0xFFF6F6F8),
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.support_agent_outlined,
-                    size: 16,
-                    color: MetaLiftDesignTokens.secondaryText,
-                  ),
-                  const SizedBox(width: 7),
-                  Expanded(
-                    child: Text(
-                      WorkspaceData.firstValue(data, const [
-                        'saleDisplayName',
-                      ]).ifEmpty('Chưa phân công Sale'),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-          if (screenId == 'A09' && nextFollowUpAt.isNotEmpty) ...[
-            const SizedBox(height: 7),
-            Text(
-              'Lịch chăm sóc tiếp: ${WorkspaceData.humanizeValue(nextFollowUpAt)}',
-              style: const TextStyle(
-                color: MetaLiftDesignTokens.secondaryText,
-                fontSize: 12,
+              style: theme.typography.caption1.copyWith(
+                color: colors.secondaryLabel,
               ),
             ),
           ],
           if (progress is num) ...[
-            const SizedBox(height: 12),
-            LinearProgressIndicator(
-              value: (progress.toDouble() / 100).clamp(0, 1),
-              minHeight: 6,
-              borderRadius: BorderRadius.circular(99),
-              backgroundColor: MetaLiftDesignTokens.border,
-              color: MetaLiftDesignTokens.gold,
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: MlShapes.pillRadius,
+              child: LinearProgressIndicator(
+                value: (progress.toDouble() / 100).clamp(0, 1),
+                minHeight: 6,
+                backgroundColor: colors.fill,
+                valueColor: AlwaysStoppedAnimation<Color>(colors.accent),
+              ),
             ),
-            const SizedBox(height: 5),
+            const SizedBox(height: 4),
             Text(
               '${progress.round()}% hoàn thành',
-              style: const TextStyle(
-                color: MetaLiftDesignTokens.secondaryText,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+              style: theme.typography.caption1Emphasized.copyWith(
+                color: colors.secondaryLabel,
               ),
             ),
           ],
           if (scalarFields.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             for (final field in scalarFields)
               Padding(
-                padding: const EdgeInsets.only(top: 5),
+                padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   '${WorkspaceData.labelFor(field.key)}: ${WorkspaceData.humanizeValue(field.value)}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: MetaLiftDesignTokens.secondaryText,
-                    fontSize: 12,
+                  style: theme.typography.caption1.copyWith(
+                    color: colors.secondaryLabel,
                   ),
                 ),
               ),
           ],
-          if (screenId == 'A09') ...[
-            const SizedBox(height: 12),
-            const _DisabledScreenAction(
-              label: 'Phân công / chuyển Sale',
-              reason: 'Backend chưa có API phân phối hoặc chuyển Lead. Thông tin hiện tại chỉ đọc.',
-            ),
-          ] else if (screenId == 'G05' || screenId == 'E09') ...[
-            const SizedBox(height: 12),
-            const _DisabledScreenAction(
-              label: 'Cập nhật bảo trì',
-              reason: 'Backend chưa hỗ trợ ghi nhận thao tác bảo trì.',
-            ),
-          ] else if (onTap != null) ...[
+          if (onTap != null) ...[
             const SizedBox(height: 10),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 Text(
                   _openLabel,
-                  style: const TextStyle(
-                    color: MetaLiftDesignTokens.link,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12,
+                  style: theme.typography.caption1Emphasized.copyWith(
+                    color: colors.accent,
                   ),
                 ),
-                const SizedBox(width: 4),
-                const Icon(Icons.chevron_right_rounded, size: 17),
+                const SizedBox(width: 2),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 17,
+                  color: colors.accent,
+                ),
               ],
             ),
           ],
           if (onSecondaryTap != null) ...[
             const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: onSecondaryTap,
-                icon: const Icon(Icons.support_agent_outlined, size: 17),
-                label: Text(secondaryActionLabel ?? 'Hành động tiếp theo'),
-              ),
+            MlButton(
+              label: secondaryActionLabel ?? 'Hành động tiếp theo',
+              icon: Icons.support_agent_outlined,
+              variant: MlButtonVariant.tonal,
+              size: MlButtonSize.compact,
+              expand: true,
+              onPressed: onSecondaryTap,
             ),
           ],
         ],
@@ -2547,79 +1932,19 @@ class WorkspaceRecordCard extends StatelessWidget {
   };
 }
 
-/// CTA bị khóa có giải thích rõ vì sao chưa thể thực hiện thao tác.
-class _DisabledScreenAction extends StatelessWidget {
-  /// Nhận nhãn action và lý do hiển thị cho người dùng.
-  const _DisabledScreenAction({required this.label, required this.reason});
-
-  final String label;
-  final String reason;
-
-  /// Render nút vô hiệu hóa kèm phần giải thích giới hạn API.
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      SizedBox(
-        width: double.infinity,
-        child: OutlinedButton.icon(
-          onPressed: null,
-          icon: const Icon(Icons.lock_outline_rounded),
-          label: Text(label),
-        ),
-      ),
-      const SizedBox(height: 4),
-      Text(
-        reason,
-        style: const TextStyle(
-          color: MetaLiftDesignTokens.secondaryText,
-          fontSize: 12,
-          height: 1.35,
-        ),
-      ),
-    ],
-  );
-}
-
-/// Nhãn Screen ID hỗ trợ trace giữa Stitch và mã Flutter.
+/// Nhãn Screen ID tối giản (chỉ dùng nội bộ khi cần).
 class WorkspaceScreenIdBadge extends StatelessWidget {
-  /// Tạo badge trace cho màn theo ID trong design review.
   const WorkspaceScreenIdBadge({required this.screenId, super.key});
 
   final String screenId;
 
-  /// Hiển thị ID nhỏ gọn, không tham gia vào dữ liệu nghiệp vụ.
   @override
   Widget build(BuildContext context) => Align(
     alignment: Alignment.centerLeft,
-    child: MetaLiftStatusBadge(label: screenId),
+    child: MlStatusBadge(label: screenId, showIcon: false),
   );
 }
 
-/// Tiện ích chuỗi dùng để fallback khi API trả string rỗng.
 extension on String {
-  /// Trả [fallback] nếu chuỗi sau trim rỗng, nếu không giữ giá trị gốc.
   String ifEmpty(String fallback) => trim().isEmpty ? fallback : this;
-}
-
-/// Suy ra màu badge từ trạng thái API mà không tạo trạng thái mới.
-MetaLiftStatusKind _statusKind(Object? value) {
-  final status = value?.toString().toUpperCase() ?? '';
-  if (status.contains('COMPLETE') ||
-      status.contains('APPROVED') ||
-      status.contains('SIGNED') ||
-      status.contains('ACTIVE') ||
-      status == 'SUCCESS') {
-    return MetaLiftStatusKind.success;
-  }
-  if (status.contains('OVERDUE') ||
-      status.contains('PENDING') ||
-      status.contains('WAITING') ||
-      status.contains('NEEDS')) {
-    return MetaLiftStatusKind.warning;
-  }
-  if (status.contains('FAILED') || status.contains('REJECTED')) {
-    return MetaLiftStatusKind.error;
-  }
-  return MetaLiftStatusKind.neutral;
 }

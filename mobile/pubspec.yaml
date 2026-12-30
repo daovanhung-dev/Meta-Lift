@@ -99,24 +99,46 @@ flutter:
     - lib/assets/images/logo_banner.png
     - docs/design_screen/stitch_meta_life/logo_6371b3.jpg/screen.jpeg
 
+  shaders:
+    - shaders/liquid_glass_refraction.frag
+
   fonts:
     - family: Plus Jakarta Sans
       fonts:
         - asset: assets/fonts/PlusJakartaSans-Variable.ttf
-          weight: 100
+          weight: 400
           style: normal
         - asset: assets/fonts/PlusJakartaSans-Variable.ttf
-          weight: 800
+          weight: 600
+          style: normal
+        - asset: assets/fonts/PlusJakartaSans-Variable.ttf
+          weight: 700
           style: normal
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter-Variable.ttf
-          weight: 100
+          weight: 400
+          style: normal
         - asset: assets/fonts/Inter-Variable.ttf
-          weight: 900
+          weight: 500
+          style: normal
+        - asset: assets/fonts/Inter-Variable.ttf
+          weight: 600
+          style: normal
+        - asset: assets/fonts/Inter-Variable.ttf
+          weight: 700
+          style: normal
     - family: JetBrains Mono
       fonts:
         - asset: assets/fonts/JetBrainsMono-Variable.ttf
-          weight: 100
+          weight: 400
+          style: normal
         - asset: assets/fonts/JetBrainsMono-Variable.ttf
-          weight: 800
+          weight: 500
+          style: normal
+        - asset: assets/fonts/JetBrainsMono-Variable.ttf
+          weight: 600
+          style: normal
+        - asset: assets/fonts/JetBrainsMono-Variable.ttf
+          weight: 700
+          style: normal

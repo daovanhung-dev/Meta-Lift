@@ -3,15 +3,14 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:metalift_mobile/core/constants/meta_lift_design_tokens.dart';
-import 'package:metalift_mobile/modules/shared/meta_lift_components.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/shared/notifications/controller.dart';
 import 'package:metalift_mobile/modules/shared/notifications/notification_routing.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 
-/// Hộp thư Sale, Kỹ thuật hoặc Khách hàng dùng API theo role hiện tại.
+/// Hộp thư thông báo dùng chung cho Sale, Kỹ thuật và Khách hàng.
 class RoleNotificationsScreen extends StatefulWidget {
-  /// Tạo hộp thư với controller và role đã xác thực.
+  /// Tạo hộp thư với controller và vai trò phiên đã được xác thực.
   const RoleNotificationsScreen({
     required this.controller,
     required this.role,
@@ -19,13 +18,8 @@ class RoleNotificationsScreen extends StatefulWidget {
     super.key,
   });
 
-  /// Điều phối request của ứng dụng.
   final SharedNotificationsController controller;
-
-  /// Role trong phiên đã được backend xác nhận.
   final String role;
-
-  /// Callback quay lại màn hình trước hoặc trang chủ role.
   final VoidCallback? onBack;
 
   @override
@@ -39,8 +33,8 @@ class _RoleNotificationsScreenState extends State<RoleNotificationsScreen>
   final Set<String> _readingIds = {};
   bool _loading = false;
   bool _markingAll = false;
+  bool _unreadOnly = false;
   String? _error;
-  String? _notice;
   Timer? _webRefreshTimer;
 
   @override
@@ -65,7 +59,6 @@ class _RoleNotificationsScreenState extends State<RoleNotificationsScreen>
     super.dispose();
   }
 
-  /// Làm mới hộp thư ngay khi trình duyệt quay lại tab đang mở.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (kIsWeb && state == AppLifecycleState.resumed) {
@@ -74,12 +67,10 @@ class _RoleNotificationsScreenState extends State<RoleNotificationsScreen>
   }
 
   Future<void> _load({bool quiet = false}) async {
-    if (_loading) return;
-    if (_readingIds.isNotEmpty || _markingAll) return;
+    if (_loading || _readingIds.isNotEmpty || _markingAll) return;
     setState(() {
       _loading = true;
-      _error = null;
-      if (!quiet) _notice = null;
+      if (!quiet) _error = null;
     });
     try {
       final state = await widget.controller.loadNotifications(widget.role);
@@ -109,7 +100,7 @@ class _RoleNotificationsScreenState extends State<RoleNotificationsScreen>
       await widget.controller.markRead(widget.role, id);
       return true;
     } catch (error) {
-      if (mounted) setState(() => _notice = error.toString());
+      if (mounted) showMlToast(context, error.toString(), kind: MlStatusKind.error);
       return false;
     } finally {
       if (mounted) setState(() => _readingIds.remove(id));
@@ -120,9 +111,7 @@ class _RoleNotificationsScreenState extends State<RoleNotificationsScreen>
     final id = _id(notification);
     if (_isUnread(notification) && id.isNotEmpty) {
       final marked = await _markRead(id);
-      if (marked && mounted) {
-        unawaited(_load(quiet: true));
-      }
+      if (marked && mounted) unawaited(_load(quiet: true));
     }
     if (!mounted) return;
     final target = resolveNotificationTargetRoute(
@@ -149,107 +138,109 @@ class _RoleNotificationsScreenState extends State<RoleNotificationsScreen>
         .where((id) => id.isNotEmpty)
         .toList(growable: false);
     if (unreadIds.isEmpty) {
-      setState(() => _notice = 'Không có thông báo chưa đọc.');
+      showMlToast(context, 'Không có thông báo chưa đọc.');
       return;
     }
-    setState(() {
-      _markingAll = true;
-      _notice = null;
-    });
+    setState(() => _markingAll = true);
     var succeeded = 0;
     for (final id in unreadIds) {
       if (await _markRead(id)) succeeded++;
     }
     await _load();
     if (mounted) {
-      setState(() {
-        _notice = succeeded == unreadIds.length
-            ? 'Đã đánh dấu $succeeded thông báo là đã đọc.'
-            : 'Đã lưu $succeeded/${unreadIds.length}; một số mục lỗi và có thể thử lại.';
-        _markingAll = false;
-      });
+      setState(() => _markingAll = false);
+      showMlToast(
+        context,
+        'Đã đánh dấu $succeeded/${unreadIds.length} thông báo là đã đọc.',
+        kind: MlStatusKind.success,
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final unreadCount = _notifications.where(_isUnread).length;
-    return MetaLiftPage(
+    final visible = _unreadOnly
+        ? _notifications.where(_isUnread).toList(growable: false)
+        : _notifications;
+
+    return MlPageScaffold(
       title: 'Thông báo',
-      subtitle: '$unreadCount mục chưa đọc',
+      subtitle: unreadCount > 0
+          ? '$unreadCount thông báo chưa đọc'
+          : 'Bạn đã đọc hết tất cả thông báo.',
       onBack: widget.onBack,
-      trailing: IconButton(
-        onPressed: _loading || _markingAll ? null : _load,
-        tooltip: 'Làm mới',
-        icon: const Icon(Icons.refresh_rounded),
-      ),
-      children: [
-        MetaLiftPrimaryButton(
-          label: 'Đánh dấu tất cả đã đọc',
+      onRefresh: _load,
+      actions: [
+        MlButton(
+          label: 'Đọc hết',
           icon: Icons.done_all_rounded,
+          variant: MlButtonVariant.glass,
+          size: MlButtonSize.compact,
           isBusy: _markingAll,
-          onPressed: _markAllRead,
+          onPressed: unreadCount == 0 ? null : _markAllRead,
         ),
-        if (_notice != null) ...[
-          const SizedBox(height: 10),
-          MetaLiftNotice(title: 'Trạng thái', message: _notice!),
-        ],
-        const SizedBox(height: 14),
+      ],
+      children: [
+        MlSegmentedControl<bool>(
+          options: [
+            MlSegmentOption(
+              value: false,
+              label: 'Tất cả (${_notifications.length})',
+            ),
+            MlSegmentOption(value: true, label: 'Chưa đọc ($unreadCount)'),
+          ],
+          selected: _unreadOnly,
+          onChanged: (value) => setState(() => _unreadOnly = value),
+        ),
+        const SizedBox(height: MlSpacing.lg),
         if (_loading && _notifications.isEmpty)
-          const MetaLiftLoadingState(label: 'Đang tải thông báo…')
+          const MlLoadingState(label: 'Đang tải thông báo…')
         else if (_error != null && _notifications.isEmpty)
-          MetaLiftEmptyState(
-            title: 'Không tải được thông báo',
-            message: _error!,
-            icon: Icons.cloud_off_outlined,
-          )
-        else if (_notifications.isEmpty)
-          const MetaLiftEmptyState(
-            title: 'Hộp thư trống',
-            message: 'Chưa có thông báo nào được gửi cho tài khoản này.',
+          MlErrorState(message: _error!, onRetry: _load)
+        else if (visible.isEmpty)
+          MlEmptyState(
+            title: _unreadOnly ? 'Không còn mục chưa đọc' : 'Hộp thư trống',
+            message: _unreadOnly
+                ? 'Tất cả thông báo của bạn đều đã được xem.'
+                : 'Các nhắc lịch và cập nhật công việc sẽ hiển thị tại đây.',
             icon: Icons.notifications_none_rounded,
           )
         else
-          for (final notification in _notifications) ...[
-            _NotificationCard(
-              notification: notification,
-              isReading: _readingIds.contains(_id(notification)),
-              onTap: () => _openNotification(notification),
-              onMarkRead: _isUnread(notification)
-                  ? () async {
-                      final success = await _markRead(_id(notification));
-                      if (success && mounted) await _load();
-                    }
-                  : null,
-            ),
-            const SizedBox(height: 10),
-          ],
-        if (_error != null && _notifications.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          MetaLiftNotice(title: 'Không thể làm mới', message: _error!),
-        ],
+          MlInsetGroup(
+            dividerIndent: 28,
+            children: [
+              for (final notification in visible)
+                _RoleNotificationTile(
+                  notification: notification,
+                  isUnread: _isUnread(notification),
+                  isReading: _readingIds.contains(_id(notification)),
+                  onTap: () => _openNotification(notification),
+                ),
+            ],
+          ),
       ],
     );
   }
 }
 
-/// Thẻ thông báo hiển thị nội dung API và trạng thái đọc.
-class _NotificationCard extends StatelessWidget {
-  /// Tạo một hàng thông báo.
-  const _NotificationCard({
+class _RoleNotificationTile extends StatelessWidget {
+  const _RoleNotificationTile({
     required this.notification,
+    required this.isUnread,
     required this.isReading,
     required this.onTap,
-    required this.onMarkRead,
   });
 
   final Map<String, Object?> notification;
+  final bool isUnread;
   final bool isReading;
   final VoidCallback onTap;
-  final VoidCallback? onMarkRead;
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
     final kind = WorkspaceData.humanizeValue(
       notification['kind'] ?? 'Thông báo',
     );
@@ -257,72 +248,85 @@ class _NotificationCard extends StatelessWidget {
     final createdAt = notification['createdAt'] == null
         ? ''
         : WorkspaceData.humanizeValue(notification['createdAt']);
-    final isUnread =
-        notification['readAt'] == null || notification['readAt'] == '';
     final hasLink = WorkspaceData.firstValue(notification, const [
       'referenceId',
       'relatedEntityId',
     ]).isNotEmpty;
-    return MetaLiftCard(
+
+    return MlPressable(
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  kind,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+      borderRadius: MlShapes.rowRadius,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: isUnread ? colors.accent : Colors.transparent,
+                  shape: BoxShape.circle,
                 ),
               ),
-              MetaLiftStatusBadge(
-                label: isUnread ? 'Chưa đọc' : 'Đã đọc',
-                kind: isUnread
-                    ? MetaLiftStatusKind.warning
-                    : MetaLiftStatusKind.neutral,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          kind,
+                          style: theme.typography.subheadEmphasized.copyWith(
+                            color: colors.label,
+                          ),
+                        ),
+                      ),
+                      if (createdAt.isNotEmpty)
+                        Text(
+                          createdAt,
+                          style: theme.typography.caption2.tabular.copyWith(
+                            color: colors.tertiaryLabel,
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (message.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      message,
+                      style: theme.typography.footnote.copyWith(
+                        color: isUnread ? colors.label : colors.secondaryLabel,
+                      ),
+                    ),
+                  ],
+                ],
               ),
-              if (hasLink) ...[
-                const SizedBox(width: 4),
-                const Icon(
+            ),
+            if (isReading)
+              const Padding(
+                padding: EdgeInsets.only(left: 8, top: 4),
+                child: SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              )
+            else if (hasLink)
+              Padding(
+                padding: const EdgeInsets.only(left: 6, top: 2),
+                child: Icon(
                   Icons.chevron_right_rounded,
-                  size: 18,
-                  color: MetaLiftDesignTokens.secondaryText,
+                  size: 19,
+                  color: colors.tertiaryLabel,
                 ),
-              ],
-            ],
-          ),
-          if (message.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(message, style: const TextStyle(height: 1.4)),
-          ],
-          if (createdAt.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              createdAt,
-              style: const TextStyle(
-                color: MetaLiftDesignTokens.secondaryText,
-                fontSize: 12,
               ),
-            ),
           ],
-          if (onMarkRead != null) ...[
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: isReading ? null : onMarkRead,
-                icon: isReading
-                    ? const SizedBox.square(
-                        dimension: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.done_rounded, size: 18),
-                label: const Text('Đánh dấu đã đọc'),
-              ),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }

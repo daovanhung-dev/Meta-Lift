@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/admin/reviews/controller.dart';
 import 'package:metalift_mobile/modules/admin/shared/model.dart';
 import 'package:metalift_mobile/modules/admin/shared/widgets.dart';
@@ -29,7 +32,7 @@ class _AdminScheduleChangeRequestsScreenState
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {
@@ -50,16 +53,20 @@ class _AdminScheduleChangeRequestsScreenState
   }
 
   Future<void> _openDetail(String requestId) async {
-    final decided = await showDialog<bool>(
+    final decided = await showMlGlassSheet<bool>(
       context: context,
-      builder: (_) => _ScheduleChangeDetailDialog(
+      title: 'Chi tiết yêu cầu đổi / hủy lịch',
+      subtitle: 'Duyệt đổi lịch sẽ tự động thay lịch cũ và cập nhật nhắc lịch.',
+      builder: (_) => _ScheduleChangeDetailSheet(
         controller: widget.controller,
         requestId: requestId,
       ),
     );
     if (decided == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Đã xử lý yêu cầu đổi/hủy lịch.')),
+      showMlToast(
+        context,
+        'Đã xử lý yêu cầu đổi/hủy lịch.',
+        kind: MlStatusKind.success,
       );
       await _load();
     }
@@ -67,59 +74,41 @@ class _AdminScheduleChangeRequestsScreenState
 
   @override
   Widget build(BuildContext context) {
-    return AdminPageContainer(
-      children: [
-        AdminDetailHeader(onBack: () => context.pop()),
-        const SizedBox(height: 12),
-        const Text(
-          'Yêu cầu đổi / hủy lịch',
-          style: TextStyle(
-            color: AdminDesignColors.text,
-            fontSize: 25,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 6),
-        const Text(
+    return MlPageScaffold(
+      title: 'Yêu cầu đổi / hủy lịch',
+      subtitle:
           'Duyệt đổi lịch sẽ tự động thay lịch cũ và hủy chuỗi nhắc lịch cũ.',
-          style: TextStyle(
-            color: AdminDesignColors.secondaryText,
-            fontSize: 12,
-          ),
+      onBack: () => context.pop(),
+      onRefresh: _load,
+      actions: [
+        MlIconChip(
+          icon: Icons.refresh_rounded,
+          tooltip: 'Làm mới',
+          onPressed: _loading ? null : _load,
         ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          children: [
-            ChoiceChip(
-              label: const Text('Chờ duyệt'),
-              selected: _filter == 'PENDING',
-              onSelected: (_) {
-                setState(() => _filter = 'PENDING');
-                _load();
-              },
-            ),
-            ChoiceChip(
-              label: const Text('Tất cả'),
-              selected: _filter == 'ALL',
-              onSelected: (_) {
-                setState(() => _filter = 'ALL');
-                _load();
-              },
-            ),
+      ],
+      children: [
+        MlSegmentedControl<String>(
+          options: const [
+            MlSegmentOption(value: 'PENDING', label: 'Chờ duyệt'),
+            MlSegmentOption(value: 'ALL', label: 'Tất cả'),
           ],
+          selected: _filter,
+          onChanged: (value) {
+            setState(() => _filter = value);
+            unawaited(_load());
+          },
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: MlSpacing.lg),
         if (_loading && _items.isEmpty)
-          const AdminStateMessage(
-            message: 'Đang tải danh sách yêu cầu đổi lịch…',
-            isLoading: true,
-          )
+          const MlLoadingState(label: 'Đang tải danh sách yêu cầu đổi lịch…')
         else if (_error != null && _items.isEmpty)
-          AdminStateMessage(message: _error!, onRetry: _load)
+          MlErrorState(message: _error!, onRetry: _load)
         else if (_items.isEmpty)
-          const AdminStateMessage(
-            message: 'Không có yêu cầu đổi hoặc hủy lịch nào.',
+          const MlEmptyState(
+            title: 'Không có yêu cầu đổi lịch',
+            message: 'Các yêu cầu đổi hoặc hủy lịch từ kỹ thuật sẽ xuất hiện tại đây.',
+            icon: Icons.event_busy_outlined,
           )
         else
           for (final item in _items) ...[
@@ -127,16 +116,8 @@ class _AdminScheduleChangeRequestsScreenState
               item: item,
               onTap: () => _openDetail((item['requestId'] ?? '').toString()),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: MlSpacing.sm),
           ],
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            onPressed: _load,
-            icon: const Icon(Icons.refresh, size: 18),
-            label: const Text('Làm mới'),
-          ),
-        ),
       ],
     );
   }
@@ -150,6 +131,8 @@ class _ScheduleChangeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
     final requester = item['requester'] is Map
         ? adminJsonMap(item['requester'])
         : const <String, Object?>{};
@@ -158,50 +141,65 @@ class _ScheduleChangeCard extends StatelessWidget {
     final action = (item['requestedAction'] ?? '').toString();
     final status = (item['status'] ?? '').toString();
     final requestedAt = adminOptionalString(item['requestedAt']);
-    return AdminCard(
+
+    return MlCard(
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: action == 'CANCEL' ? colors.errorSoft : colors.warningSoft,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              action == 'CANCEL'
+                  ? Icons.event_busy_outlined
+                  : Icons.event_repeat_outlined,
+              size: 20,
+              color: action == 'CANCEL' ? colors.error : colors.warning,
+            ),
+          ),
+          const SizedBox(width: MlSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
                   '${action == 'CANCEL' ? 'Hủy lịch' : 'Đổi lịch'} • $requesterName',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
+                  style: theme.typography.subheadEmphasized.copyWith(
+                    color: colors.label,
                   ),
                 ),
-              ),
-              AdminStatusBadge(
-                label: _statusLabel(status),
-                kind: status == 'PENDING'
-                    ? AdminStatusKind.warning
-                    : status == 'APPROVED'
-                    ? AdminStatusKind.success
-                    : AdminStatusKind.danger,
-              ),
-            ],
-          ),
-          if (requestedAt != null) ...[
-            const SizedBox(height: 5),
-            Text(
-              'Gửi lúc: ${adminFormatDate(requestedAt)}',
-              style: const TextStyle(
-                color: AdminDesignColors.secondaryText,
-                fontSize: 11,
-              ),
+                if (requestedAt != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    'Gửi lúc: ${adminFormatDate(requestedAt)}',
+                    style: theme.typography.caption1.tabular.copyWith(
+                      color: colors.secondaryLabel,
+                    ),
+                  ),
+                ],
+              ],
             ),
-          ],
+          ),
+          MlStatusBadge(
+            label: _statusLabel(status),
+            kind: status == 'PENDING'
+                ? MlStatusKind.warning
+                : status == 'APPROVED'
+                ? MlStatusKind.success
+                : MlStatusKind.error,
+          ),
         ],
       ),
     );
   }
 }
 
-class _ScheduleChangeDetailDialog extends StatefulWidget {
-  const _ScheduleChangeDetailDialog({
+class _ScheduleChangeDetailSheet extends StatefulWidget {
+  const _ScheduleChangeDetailSheet({
     required this.controller,
     required this.requestId,
   });
@@ -210,12 +208,12 @@ class _ScheduleChangeDetailDialog extends StatefulWidget {
   final String requestId;
 
   @override
-  State<_ScheduleChangeDetailDialog> createState() =>
-      _ScheduleChangeDetailDialogState();
+  State<_ScheduleChangeDetailSheet> createState() =>
+      _ScheduleChangeDetailSheetState();
 }
 
-class _ScheduleChangeDetailDialogState
-    extends State<_ScheduleChangeDetailDialog> {
+class _ScheduleChangeDetailSheetState
+    extends State<_ScheduleChangeDetailSheet> {
   final _reasonController = TextEditingController();
   AdminJson? _detail;
   bool _loading = true;
@@ -225,7 +223,7 @@ class _ScheduleChangeDetailDialogState
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   @override
@@ -295,82 +293,90 @@ class _ScheduleChangeDetailDialogState
     final original = detail?['originalSchedule'] is Map
         ? adminJsonMap(detail!['originalSchedule'])
         : const <String, Object?>{};
-    return AlertDialog(
-      title: const Text('Chi tiết yêu cầu đổi / hủy lịch'),
-      content: SizedBox(
-        width: 440,
-        child: _loading
-            ? const SizedBox(
-                height: 80,
-                child: Center(child: CircularProgressIndicator()),
-              )
-            : SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (detail != null) ...[
-                      Text(
-                        'Loại yêu cầu: ${action == 'CANCEL' ? 'Hủy lịch' : 'Đổi lịch'}',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Lịch cũ: ${adminFormatDate(adminOptionalString(original['scheduledAt']))} (${original['purpose'] ?? '—'})',
-                      ),
-                      if (detail['requestedDateTime'] != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          'Lịch đề nghị mới: ${adminFormatDate(adminOptionalString(detail['requestedDateTime']))}',
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                      const SizedBox(height: 6),
-                      Text('Lý do kỹ thuật: ${detail['reason'] ?? '—'}'),
-                      const SizedBox(height: 6),
-                      Text('Trạng thái: ${_statusLabel(status)}'),
-                      if (isPending) ...[
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: _reasonController,
-                          minLines: 2,
-                          maxLines: 3,
-                          decoration: const InputDecoration(
-                            labelText: 'Ghi chú quyết định (tùy chọn)',
-                            border: OutlineInputBorder(),
-                          ),
-                        ),
-                      ],
-                    ],
-                    if (_error != null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        _error!,
-                        style: const TextStyle(color: AdminDesignColors.danger),
-                      ),
-                    ],
-                  ],
+
+    if (_loading) {
+      return const MlLoadingState(label: 'Đang tải chi tiết yêu cầu…');
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (detail != null) ...[
+          MlInsetGroup(
+            children: [
+              MlKeyValueRow(
+                label: 'Loại yêu cầu',
+                value: action == 'CANCEL' ? 'Hủy lịch' : 'Đổi lịch',
+              ),
+              MlKeyValueRow(
+                label: 'Lịch cũ',
+                value:
+                    '${adminFormatDate(adminOptionalString(original['scheduledAt']))} (${original['purpose'] ?? '—'})',
+              ),
+              if (detail['requestedDateTime'] != null)
+                MlKeyValueRow(
+                  label: 'Lịch đề nghị mới',
+                  value: adminFormatDate(
+                    adminOptionalString(detail['requestedDateTime']),
+                  ),
+                ),
+              MlKeyValueRow(
+                label: 'Trạng thái',
+                value: _statusLabel(status),
+              ),
+            ],
+          ),
+          const SizedBox(height: MlSpacing.md),
+          MlBanner(
+            title: 'Lý do kỹ thuật',
+            message: '${detail['reason'] ?? '—'}',
+            kind: MlStatusKind.info,
+          ),
+          if (isPending) ...[
+            const SizedBox(height: MlSpacing.md),
+            MlTextField(
+              controller: _reasonController,
+              label: 'Ghi chú quyết định (tùy chọn)',
+              minLines: 2,
+              maxLines: 3,
+            ),
+          ],
+        ],
+        if (_error != null) ...[
+          const SizedBox(height: MlSpacing.md),
+          MlBanner(message: _error!, kind: MlStatusKind.error),
+        ],
+        const SizedBox(height: MlSpacing.lg),
+        if (isPending)
+          Row(
+            children: [
+              Expanded(
+                child: MlButton(
+                  label: 'Từ chối',
+                  variant: MlButtonVariant.destructive,
+                  onPressed: _submitting ? null : () => _decide('REJECT'),
                 ),
               ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _submitting ? null : () => Navigator.pop(context, false),
-          child: const Text('Đóng'),
-        ),
-        if (!_loading && isPending) ...[
-          TextButton(
-            onPressed: _submitting ? null : () => _decide('REJECT'),
-            child: const Text(
-              'Từ chối',
-              style: TextStyle(color: AdminDesignColors.danger),
-            ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 2,
+                child: MlButton(
+                  label: 'Duyệt yêu cầu',
+                  icon: Icons.check_rounded,
+                  isBusy: _submitting,
+                  onPressed: () => _decide('APPROVE'),
+                ),
+              ),
+            ],
+          )
+        else
+          MlButton(
+            label: 'Đóng',
+            variant: MlButtonVariant.secondary,
+            expand: true,
+            onPressed: () => Navigator.pop(context, false),
           ),
-          FilledButton(
-            onPressed: _submitting ? null : () => _decide('APPROVE'),
-            child: Text(_submitting ? 'Đang gửi…' : 'Duyệt yêu cầu'),
-          ),
-        ],
       ],
     );
   }

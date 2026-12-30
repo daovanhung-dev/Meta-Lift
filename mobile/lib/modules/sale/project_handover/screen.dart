@@ -1,11 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/sale/project_handover/controller.dart';
 import 'package:metalift_mobile/modules/shared/site_workflow_controller.dart';
 import 'package:metalift_mobile/modules/shared/site_workflow_sites_panel.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
 
-/// Bàn giao dự án dùng danh sách và yêu cầu bàn giao có thật.
+/// Bàn giao dự án từ Sale sang bộ phận Kỹ thuật và Admin.
 class SaleProjectHandoverScreen extends StatelessWidget {
   const SaleProjectHandoverScreen({
     required this.controller,
@@ -15,6 +18,7 @@ class SaleProjectHandoverScreen extends StatelessWidget {
     required this.onOpenWorkflow,
     super.key,
   });
+
   final SaleProjectHandoverController controller;
   final SiteWorkflowController siteWorkflow;
   final ValueChanged<String> onOpenRequest;
@@ -25,7 +29,7 @@ class SaleProjectHandoverScreen extends StatelessWidget {
   Widget build(BuildContext context) => RoleFeatureScreen(
     controller: controller,
     title: 'Bàn giao dự án',
-    subtitle: 'Theo dõi project và yêu cầu đã gửi Admin.',
+    subtitle: 'Theo dõi hồ sơ bàn giao và quy trình công trình QT-KT-01.',
     screenId: 'S06',
     endpointKey: 'sale.project.requests',
     queryParameters: const {'page': 1, 'pageSize': 100},
@@ -85,22 +89,25 @@ class SaleProjectHandoverScreen extends StatelessWidget {
             if (values[key] != null) key: values[key],
         },
       },
-      notice: 'Khách cần xác nhận địa chỉ trước khi bàn giao.',
+      notice: 'Khách hàng cần xác nhận địa chỉ công trình trước khi bàn giao.',
     ),
     footerWidgets: [
+      const SizedBox(height: MlSpacing.lg),
       MySiteWorkflowPanel(controller: siteWorkflow, onOpenSite: onOpenWorkflow),
-      const SizedBox(height: 10),
-      OutlinedButton.icon(
+      const SizedBox(height: MlSpacing.md),
+      MlButton(
+        label: 'Tạo tài khoản và chốt địa chỉ',
+        icon: Icons.link_rounded,
+        variant: MlButtonVariant.secondary,
+        expand: true,
         onPressed: onLinkCustomer,
-        icon: const Icon(Icons.link_rounded),
-        label: const Text('Tạo tài khoản và chốt địa chỉ'),
       ),
     ],
   );
 }
 
+/// Theo dõi chi tiết yêu cầu bàn giao và lịch khảo sát kỹ thuật.
 class SaleProjectRequestDetailScreen extends StatelessWidget {
-  /// Tạo màn đọc ProjectRequest trong phạm vi Sale hiện tại.
   const SaleProjectRequestDetailScreen({
     required this.controller,
     required this.siteWorkflow,
@@ -118,7 +125,7 @@ class SaleProjectRequestDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) => RoleFeatureScreen(
     controller: controller,
     title: 'Theo dõi phân công kỹ thuật',
-    subtitle: 'Yêu cầu bàn giao $requestId',
+    subtitle: 'Trạng thái phân công kỹ thuật và lịch khảo sát công trình.',
     screenId: 'S06',
     endpointKey: 'sale.project.request.detail',
     pathParameters: {'requestId': requestId},
@@ -129,18 +136,13 @@ class SaleProjectRequestDetailScreen extends StatelessWidget {
         requestId: requestId,
         onOpenSite: onOpenWorkflow,
       ),
-      const SizedBox(height: 10),
-      _SaleVisitSchedulesPanel(
-        controller: controller,
-        requestId: requestId,
-      ),
+      const SizedBox(height: MlSpacing.md),
+      _SaleVisitSchedulesPanel(controller: controller, requestId: requestId),
+      const SizedBox(height: MlSpacing.md),
     ],
-    unavailableMessage:
-        'Trạng thái phân công và kết nối kỹ thuật do backend cập nhật.',
   );
 }
 
-/// Hiển thị danh sách lịch khảo sát công trình cho Sale phụ trách dự án (SV-07).
 class _SaleVisitSchedulesPanel extends StatefulWidget {
   const _SaleVisitSchedulesPanel({
     required this.controller,
@@ -163,7 +165,7 @@ class _SaleVisitSchedulesPanelState extends State<_SaleVisitSchedulesPanel> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {
@@ -188,9 +190,7 @@ class _SaleVisitSchedulesPanelState extends State<_SaleVisitSchedulesPanel> {
         pathParameters: {'projectId': projectId},
         queryParameters: const {'page': 1, 'pageSize': 50},
       );
-      if (mounted) {
-        setState(() => _schedules = widget.controller.rows(raw));
-      }
+      if (mounted) setState(() => _schedules = widget.controller.rows(raw));
     } catch (error) {
       if (mounted) setState(() => _error = error.toString());
     } finally {
@@ -200,52 +200,67 @@ class _SaleVisitSchedulesPanelState extends State<_SaleVisitSchedulesPanel> {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Lịch khảo sát công trình',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+    final theme = context.ml;
+    final colors = theme.colors;
+    return MlCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Lịch khảo sát công trình',
+                  style: theme.typography.headline.copyWith(
+                    color: colors.label,
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Làm mới lịch khảo sát',
-                  onPressed: _loading ? null : _load,
-                  icon: const Icon(Icons.refresh, size: 18),
-                ),
+              ),
+              MlIconChip(
+                icon: Icons.refresh_rounded,
+                tooltip: 'Làm mới lịch khảo sát',
+                useGlass: false,
+                onPressed: _loading ? null : _load,
+              ),
+            ],
+          ),
+          const SizedBox(height: MlSpacing.sm),
+          if (_loading)
+            const MlLoadingState(label: 'Đang tải lịch khảo sát…')
+          else if (_error != null)
+            MlBanner(message: _error!, kind: MlStatusKind.error)
+          else if (_schedules.isEmpty)
+            Text(
+              'Kỹ thuật chưa lên lịch khảo sát nào cho dự án này.',
+              style: theme.typography.footnote.copyWith(
+                color: colors.secondaryLabel,
+              ),
+            )
+          else
+            MlInsetGroup(
+              children: [
+                for (final item in _schedules)
+                  MlListRow(
+                    title:
+                        '${WorkspaceData.humanizeValue(item['purpose'])} • ${WorkspaceData.humanizeValue(item['scheduledAt'])}',
+                    subtitle: [
+                      WorkspaceData.humanizeValue(item['status']),
+                      if (WorkspaceData.firstValue(item, const [
+                        'technicianName',
+                      ]).isNotEmpty)
+                        'KT: ${WorkspaceData.firstValue(item, const ['technicianName'])}',
+                    ].join(' • '),
+                    leading: Icon(
+                      Icons.event_note_outlined,
+                      color: colors.accent,
+                      size: 20,
+                    ),
+                    showChevron: false,
+                  ),
               ],
             ),
-            if (_loading)
-              const LinearProgressIndicator()
-            else if (_error != null)
-              Text(_error!)
-            else if (_schedules.isEmpty)
-              const Text('Kỹ thuật chưa lên lịch khảo sát nào cho dự án này.')
-            else
-              for (final item in _schedules)
-                ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.event_note_outlined),
-                  title: Text(
-                    '${WorkspaceData.humanizeValue(item['purpose'])} • ${WorkspaceData.humanizeValue(item['scheduledAt'])}',
-                  ),
-                  subtitle: Text(
-                    'Trạng thái: ${WorkspaceData.humanizeValue(item['status'])}'
-                    '${WorkspaceData.firstValue(item, const ['technicianName']).isNotEmpty ? ' • KT: ${WorkspaceData.firstValue(item, const ['technicianName'])}' : ''}',
-                  ),
-                ),
-          ],
-        ),
+        ],
       ),
     );
   }
 }
-
-/// Form tạo Lead theo đúng body POST /sale/leads.

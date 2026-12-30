@@ -1,12 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/admin/admin_models.dart';
 import 'package:metalift_mobile/modules/admin/dashboard/controller.dart';
 import 'package:metalift_mobile/modules/admin/shared/widgets.dart';
 
-/// Màn Tổng quan Admin dùng dữ liệu thật từ API overview.
+/// Màn Tổng quan điều hành Admin chuẩn Apple Liquid Glass (iOS 26 / macOS 26).
 class AdminOverviewScreen extends StatefulWidget {
-  /// Tạo màn tổng quan với dependency đã được composition root truyền vào.
+  /// Tạo màn tổng quan với dependency được inject từ composition root.
   const AdminOverviewScreen({
     required this.controller,
     required this.session,
@@ -14,13 +17,8 @@ class AdminOverviewScreen extends StatefulWidget {
     super.key,
   });
 
-  /// Controller điều phối API Admin.
   final AdminDashboardController controller;
-
-  /// Phiên Admin đã được xác nhận GLOBAL.
   final AdminSessionModel session;
-
-  /// Thoát phiên Admin hiện tại.
   final VoidCallback? onLogout;
 
   @override
@@ -35,7 +33,7 @@ class _AdminOverviewScreenState extends State<AdminOverviewScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {
@@ -61,400 +59,213 @@ class _AdminOverviewScreenState extends State<AdminOverviewScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
     final overview = _overview;
-    return AdminPageContainer(
+
+    return MlPageScaffold(
+      title: 'Tổng quan',
+      subtitle: overview?.asOf != null
+          ? 'Cập nhật lúc ${adminFormatDate(overview!.asOf)}'
+          : 'Trung tâm điều hành dự án, nhân sự và trợ lý AI.',
+      showBackButton: false,
+      onRefresh: _load,
       children: [
-        AdminTopHeader(
-          session: widget.session,
-          onLogout: widget.onLogout,
-          unreadCount: overview?.unreadNotifications,
-          onNotifications: () => openAdminNotifications(context),
-        ),
-        const SizedBox(height: 22),
-        const Text(
-          'Tổng quan',
-          style: TextStyle(
-            color: AdminDesignColors.text,
-            fontSize: 28,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        if (overview?.asOf != null) ...[
-          const SizedBox(height: 4),
-          Text(
-            'Dữ liệu cập nhật ${adminFormatDate(overview!.asOf)}',
-            style: const TextStyle(
-              color: AdminDesignColors.secondaryText,
-              fontSize: 12,
-            ),
-          ),
-        ],
-        const SizedBox(height: 18),
         if (_loading && overview == null)
-          const AdminStateMessage(
-            message: 'Đang tải số liệu điều hành…',
-            isLoading: true,
-          )
+          const MlLoadingState(label: 'Đang tải số liệu điều hành…')
         else if (_error != null && overview == null)
-          AdminStateMessage(message: _error!, onRetry: _load)
+          MlErrorState(message: _error!, onRetry: _load)
         else if (overview != null) ...[
-          _OverviewAiCard(
-            waitingCount: overview.waitingAiInstructions,
-            onOpen: () => context.go('/admin/ai'),
-          ),
-          const SizedBox(height: 18),
-          const AdminSectionHeader(title: 'Tình hình vận hành'),
-          const SizedBox(height: 10),
-          _OverviewMetricGrid(overview: overview),
-          const SizedBox(height: 20),
-          const AdminSectionHeader(title: 'Cảnh báo và yêu cầu'),
-          const SizedBox(height: 9),
-          _OverviewAttentionCard(
-            title: 'Yêu cầu đổi hoặc hủy lịch',
-            count: overview.pendingScheduleChanges,
-            icon: Icons.event_busy_outlined,
-            onTap: () => context.push('/admin/schedule-changes'),
-          ),
-          const SizedBox(height: 8),
-          _OverviewAttentionCard(
-            title: 'Vị trí GPS chờ xét duyệt',
-            count: overview.pendingLocationReviews,
-            icon: Icons.location_searching_outlined,
-            onTap: () => context.push('/admin/location-reviews'),
-          ),
-          const SizedBox(height: 22),
-          const AdminSectionHeader(title: 'Lối tắt'),
-          const SizedBox(height: 10),
-          _OverviewLinkCard(
-            icon: Icons.checklist_rtl_outlined,
-            title: 'Mẫu checklist lắp đặt',
-            subtitle: 'Khởi tạo và kích hoạt mẫu lắp đặt thang kính / hố gạch',
-            onTap: () => context.push('/admin/installation-templates'),
-          ),
-          const SizedBox(height: 10),
-          _OverviewLinkCard(
-            icon: Icons.apartment_outlined,
-            title: 'Dự án và bàn giao',
-            subtitle:
-                '${overview.activeProjects} dự án đang chạy • '
-                '${overview.pendingProjectRequests} yêu cầu chờ giao kỹ thuật',
-            onTap: () => context.go('/admin/projects'),
-          ),
-          const SizedBox(height: 10),
-          _OverviewLinkCard(
-            icon: Icons.groups_outlined,
-            title: 'Nhân sự',
-            subtitle: 'Xem chỉ số Sale và Kỹ thuật đã ghi nhận',
-            onTap: () => context.go('/admin/employees'),
-          ),
-          const SizedBox(height: 10),
-          _OverviewLinkCard(
-            icon: Icons.people_alt_outlined,
-            title: 'Data khách hàng',
-            subtitle: 'Theo dõi Lead và lịch sử chăm sóc trong phạm vi Admin',
-            onTap: () => context.go('/admin/leads'),
-          ),
-          const SizedBox(height: 10),
-          _OverviewLinkCard(
-            icon: Icons.tune_rounded,
-            title: 'Cấu hình hệ thống',
-            subtitle: 'Xem nhóm cấu hình; thao tác ghi chờ API backend',
-            onTap: () => context.go('/admin/settings'),
-          ),
-          const SizedBox(height: 10),
-          _OverviewLinkCard(
-            icon: Icons.notifications_none,
-            title: 'Thông báo',
-            subtitle: '${overview.unreadNotifications} mục chưa đọc',
-            onTap: () => openAdminNotifications(context),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              'Làm mới thất bại: $_error',
-              style: const TextStyle(color: AdminDesignColors.danger),
+          MlHeroCard(
+            eyebrow: 'Trợ lý AI điều hành',
+            title: overview.waitingAiInstructions > 0
+                ? '${overview.waitingAiInstructions} yêu cầu đang chờ chỉ thị'
+                : 'Hệ thống vận hành ổn định',
+            subtitle: overview.waitingAiInstructions > 0
+                ? 'AI đã tổng hợp bất thường cần Admin xem xét và giao hướng xử lý.'
+                : 'Hiện không có yêu cầu chỉ thị tồn đọng cần phản hồi.',
+            trailing: MlStatusBadge(
+              label: overview.waitingAiInstructions > 0
+                  ? 'Cần duyệt'
+                  : 'Ổn định',
+              kind: overview.waitingAiInstructions > 0
+                  ? MlStatusKind.gold
+                  : MlStatusKind.success,
             ),
-          ],
-        ],
-        const SizedBox(height: 14),
-        if (!_loading && overview != null)
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: _load,
-              icon: const Icon(Icons.refresh, size: 18),
-              label: const Text('Làm mới dữ liệu'),
+            bottom: MlButton(
+              label: 'Mở trợ lý AI',
+              icon: Icons.auto_awesome_rounded,
+              variant: MlButtonVariant.primary,
+              size: MlButtonSize.compact,
+              expand: true,
+              onPressed: () => context.go('/admin/ai'),
             ),
           ),
-      ],
-    );
-  }
-}
-
-/// Thẻ AI dùng các số liệu có thật từ API tổng quan.
-class _OverviewAiCard extends StatelessWidget {
-  const _OverviewAiCard({required this.waitingCount, required this.onOpen});
-
-  final int waitingCount;
-  final VoidCallback onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AdminDesignColors.darkSurface,
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const CircleAvatar(
-                radius: 18,
-                backgroundColor: Color(0xFF353538),
-                child: Icon(
-                  Icons.smart_toy_outlined,
-                  color: AdminDesignColors.gold,
-                ),
+          const SizedBox(height: MlSpacing.xl),
+          const MlSectionHeader('Tình hình vận hành'),
+          MlMetricGrid(
+            items: [
+              MlMetricData(
+                label: 'Dự án đang chạy',
+                value: '${overview.activeProjects}',
+                icon: Icons.apartment_rounded,
+                accentColor: colors.accent,
+                onTap: () => context.go('/admin/projects'),
               ),
-              const SizedBox(width: 11),
-              const Expanded(
-                child: Text(
-                  'Trợ lý AI',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+              MlMetricData(
+                label: 'Hợp đồng chờ duyệt',
+                value: '${overview.pendingContractRequests}',
+                icon: Icons.description_rounded,
+                accentColor: colors.systemIndigo,
+                onTap: () => context.push('/admin/contract-requests'),
               ),
-              AdminStatusBadge(
-                label: '$waitingCount chờ chỉ thị',
-                kind: waitingCount > 0
-                    ? AdminStatusKind.warning
-                    : AdminStatusKind.success,
+              MlMetricData(
+                label: 'Chờ giao kỹ thuật',
+                value: '${overview.pendingProjectRequests}',
+                icon: Icons.assignment_ind_rounded,
+                accentColor: colors.gold,
+                onTap: () => context.go('/admin/projects'),
+              ),
+              MlMetricData(
+                label: 'Lịch quá hạn',
+                value: '${overview.overdueProjects}',
+                icon: Icons.event_busy_rounded,
+                accentColor: overview.overdueProjects > 0
+                    ? colors.error
+                    : colors.success,
+                onTap: () => context.go('/admin/projects'),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Text(
-            waitingCount > 0
-                ? 'Có $waitingCount yêu cầu cần Admin xem xét và phản hồi.'
-                : 'Hiện không có yêu cầu chỉ thị đang chờ.',
-            style: const TextStyle(
-              color: Color(0xFFD5D5D8),
-              fontSize: 13,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: onOpen,
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: AdminDesignColors.text,
-                shape: const StadiumBorder(),
+          const SizedBox(height: MlSpacing.xl),
+          const MlSectionHeader('Cần xem xét ngay'),
+          MlInsetGroup(
+            children: [
+              MlListRow(
+                title: 'Yêu cầu đổi hoặc hủy lịch',
+                subtitle: 'Xét duyệt thay đổi lịch khảo sát từ kỹ thuật',
+                icon: Icons.edit_calendar_rounded,
+                iconColor: colors.warning,
+                iconBackground: colors.warningSoft,
+                trailing: MlStatusBadge(
+                  label: '${overview.pendingScheduleChanges}',
+                  kind: overview.pendingScheduleChanges > 0
+                      ? MlStatusKind.warning
+                      : MlStatusKind.success,
+                  showIcon: false,
+                ),
+                showChevron: true,
+                onTap: () => context.push('/admin/schedule-changes'),
               ),
-              icon: const Icon(Icons.arrow_forward, size: 17),
-              label: const Text('Mở trợ lý AI'),
+              MlListRow(
+                title: 'Vị trí GPS chờ xét duyệt',
+                subtitle: 'Rà soát lượt check-in thiếu hoặc lệch vị trí',
+                icon: Icons.location_searching_rounded,
+                iconColor: colors.error,
+                iconBackground: colors.errorSoft,
+                trailing: MlStatusBadge(
+                  label: '${overview.pendingLocationReviews}',
+                  kind: overview.pendingLocationReviews > 0
+                      ? MlStatusKind.error
+                      : MlStatusKind.success,
+                  showIcon: false,
+                ),
+                showChevron: true,
+                onTap: () => context.push('/admin/location-reviews'),
+              ),
+              MlListRow(
+                title: 'Yêu cầu duyệt hợp đồng',
+                subtitle: 'Kiểm tra hồ sơ khách hàng trước khi lập lịch ký',
+                icon: Icons.fact_check_rounded,
+                iconColor: colors.accent,
+                iconBackground: colors.accentSoft,
+                trailing: MlStatusBadge(
+                  label: '${overview.pendingContractRequests}',
+                  kind: overview.pendingContractRequests > 0
+                      ? MlStatusKind.info
+                      : MlStatusKind.success,
+                  showIcon: false,
+                ),
+                showChevron: true,
+                onTap: () => context.push('/admin/contract-requests'),
+              ),
+            ],
+          ),
+          const SizedBox(height: MlSpacing.xl),
+          const MlSectionHeader('Phân hệ quản trị'),
+          MlInsetGroup(
+            children: [
+              MlListRow(
+                title: 'Báo giá & Hồ sơ thương mại',
+                subtitle: 'Bảng giá, phê duyệt báo giá và pháp nhân (BD-02)',
+                icon: Icons.request_quote_rounded,
+                iconColor: colors.gold,
+                iconBackground: colors.goldSoft,
+                onTap: () => context.push('/admin/commercial'),
+              ),
+              MlListRow(
+                title: 'Data khách hàng tiềm năng',
+                subtitle: 'Nhập danh sách, lọc tiềm năng và phân công Sale',
+                icon: Icons.people_alt_rounded,
+                iconColor: colors.accent,
+                iconBackground: colors.accentSoft,
+                onTap: () => context.push('/admin/leads'),
+              ),
+              MlListRow(
+                title: 'Dự án và bàn giao',
+                subtitle:
+                    '${overview.activeProjects} đang vận hành • ${overview.pendingProjectRequests} chờ giao KT',
+                icon: Icons.apartment_rounded,
+                iconColor: colors.systemIndigo,
+                iconBackground: colors.systemIndigo.withValues(alpha: 0.14),
+                onTap: () => context.go('/admin/projects'),
+              ),
+              MlListRow(
+                title: 'Mẫu checklist lắp đặt',
+                subtitle: 'Quản lý mẫu thang kính và thang hố gạch QT-KT-01',
+                icon: Icons.checklist_rtl_rounded,
+                iconColor: colors.systemTeal,
+                iconBackground: colors.systemTeal.withValues(alpha: 0.14),
+                onTap: () => context.push('/admin/installation-templates'),
+              ),
+              MlListRow(
+                title: 'Nhân sự & Chức trách',
+                subtitle: 'Hiệu suất Sale, Kỹ thuật và phân quyền QT-KT-01',
+                icon: Icons.groups_rounded,
+                iconColor: colors.systemGreen,
+                iconBackground: colors.successSoft,
+                onTap: () => context.go('/admin/employees'),
+              ),
+              MlListRow(
+                title: 'Thông báo hệ thống',
+                subtitle: '${overview.unreadNotifications} thông báo chưa đọc',
+                icon: Icons.notifications_rounded,
+                iconColor: colors.systemOrange,
+                iconBackground: colors.warningSoft,
+                onTap: () => context.push('/admin/notifications'),
+              ),
+              MlListRow(
+                title: 'Cấu hình hệ thống',
+                subtitle: 'Danh mục công trình và quy chuẩn vận hành',
+                icon: Icons.tune_rounded,
+                iconColor: colors.secondaryLabel,
+                iconBackground: colors.fill,
+                onTap: () => context.push('/admin/settings'),
+              ),
+            ],
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: MlSpacing.md),
+            MlBanner(
+              title: 'Làm mới chưa thành công',
+              message: _error!,
+              kind: MlStatusKind.error,
+              actionLabel: 'Thử lại',
+              onAction: _load,
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Các ô số liệu được dựng từ envelope AdminOverview.
-class _OverviewMetricGrid extends StatelessWidget {
-  const _OverviewMetricGrid({required this.overview});
-
-  final AdminOverviewModel overview;
-
-  @override
-  Widget build(BuildContext context) {
-    final metrics = [
-      _MetricData('Dự án đang chạy', overview.activeProjects, Icons.apartment),
-      _MetricData(
-        'Yêu cầu hợp đồng chờ',
-        overview.pendingContractRequests,
-        Icons.description_outlined,
-      ),
-      _MetricData(
-        'Chờ giao kỹ thuật',
-        overview.pendingProjectRequests,
-        Icons.assignment_ind_outlined,
-      ),
-      _MetricData(
-        'Lịch khảo sát quá hạn',
-        overview.overdueProjects,
-        Icons.event_busy_outlined,
-      ),
-    ];
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 480 ? 4 : 2;
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: metrics.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-            childAspectRatio: columns == 2 ? 1.3 : 1.0,
-          ),
-          itemBuilder: (context, index) =>
-              _OverviewMetricCard(data: metrics[index]),
-        );
-      },
-    );
-  }
-}
-
-class _OverviewAttentionCard extends StatelessWidget {
-  const _OverviewAttentionCard({
-    required this.title,
-    required this.count,
-    required this.icon,
-    this.onTap,
-  });
-
-  final String title;
-  final int count;
-  final IconData icon;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => AdminCard(
-    onTap: onTap,
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-    child: Row(
-      children: [
-        Icon(icon, color: AdminDesignColors.gold),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            title,
-            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
-          ),
-        ),
-        AdminStatusBadge(
-          label: '$count',
-          kind: count > 0 ? AdminStatusKind.warning : AdminStatusKind.success,
-        ),
-        if (onTap != null) ...[
-          const SizedBox(width: 4),
-          const Icon(
-            Icons.chevron_right,
-            size: 18,
-            color: AdminDesignColors.secondaryText,
-          ),
+          ],
         ],
       ],
-    ),
-  );
-}
-
-class _MetricData {
-  const _MetricData(this.label, this.value, this.icon);
-
-  final String label;
-  final int value;
-  final IconData icon;
-}
-
-class _OverviewMetricCard extends StatelessWidget {
-  const _OverviewMetricCard({required this.data});
-
-  final _MetricData data;
-
-  @override
-  Widget build(BuildContext context) {
-    return AdminCard(
-      padding: const EdgeInsets.all(13),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Icon(data.icon, size: 20, color: AdminDesignColors.secondaryText),
-          Text(
-            '${data.value}',
-            style: const TextStyle(
-              color: AdminDesignColors.text,
-              fontSize: 23,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          Text(
-            data.label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AdminDesignColors.secondaryText,
-              fontSize: 11,
-              height: 1.2,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _OverviewLinkCard extends StatelessWidget {
-  const _OverviewLinkCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return AdminCard(
-      onTap: onTap,
-      child: Row(
-        children: [
-          Icon(icon, color: AdminDesignColors.text, size: 23),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    color: AdminDesignColors.text,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  subtitle,
-                  style: const TextStyle(
-                    color: AdminDesignColors.secondaryText,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Icon(
-            Icons.chevron_right,
-            color: AdminDesignColors.secondaryText,
-          ),
-        ],
-      ),
     );
   }
 }

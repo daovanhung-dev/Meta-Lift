@@ -3,12 +3,13 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/admin/admin_models.dart';
 import 'package:metalift_mobile/modules/admin/notifications/controller.dart';
 import 'package:metalift_mobile/modules/admin/shared/widgets.dart';
 import 'package:metalift_mobile/modules/shared/notifications/notification_routing.dart';
 
-/// Danh sách thông báo Admin và đánh dấu đã đọc qua API.
+/// Danh sách thông báo Admin chuẩn Apple Notification Center.
 class AdminNotificationsScreen extends StatefulWidget {
   /// Tạo màn Thông báo.
   const AdminNotificationsScreen({
@@ -17,10 +18,7 @@ class AdminNotificationsScreen extends StatefulWidget {
     super.key,
   });
 
-  /// Controller API Admin.
   final AdminNotificationsController controller;
-
-  /// Phiên Admin.
   final AdminSessionModel session;
 
   @override
@@ -59,7 +57,6 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen>
     super.dispose();
   }
 
-  /// Tải lại danh sách sau khi người dùng quay lại tab trình duyệt.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (kIsWeb && state == AppLifecycleState.resumed) {
@@ -75,17 +72,11 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen>
     });
     try {
       final notifications = await widget.controller.loadNotifications();
-      if (mounted) {
-        setState(() => _notifications = notifications);
-      }
+      if (mounted) setState(() => _notifications = notifications);
     } catch (error) {
-      if (mounted) {
-        setState(() => _error = error.toString());
-      }
+      if (mounted) setState(() => _error = error.toString());
     } finally {
-      if (mounted && _loading) {
-        setState(() => _loading = false);
-      }
+      if (mounted && _loading) setState(() => _loading = false);
     }
   }
 
@@ -98,8 +89,10 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen>
         if (mounted) _replaceReadState(notification.notificationId);
       } catch (error) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Không thể đánh dấu đã đọc: $error')),
+          showMlToast(
+            context,
+            'Không thể đánh dấu đã đọc: $error',
+            kind: MlStatusKind.error,
           );
         }
         return;
@@ -114,17 +107,17 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen>
     if (destination != null) {
       await context.push<void>(destination);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Thông báo không liên kết tới hồ sơ.')),
+      showMlToast(
+        context,
+        'Thông báo không liên kết tới hồ sơ.',
+        kind: MlStatusKind.info,
       );
     }
   }
 
   Future<void> _markAllVisible() async {
     final unread = _visibleNotifications.where((item) => !item.isRead).toList();
-    if (unread.isEmpty) {
-      return;
-    }
+    if (unread.isEmpty) return;
     setState(() => _markingAll = true);
     var succeeded = 0;
     String? firstError;
@@ -134,9 +127,7 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen>
           notification.notificationId,
         );
         succeeded++;
-        if (mounted) {
-          _replaceReadState(notification.notificationId);
-        }
+        if (mounted) _replaceReadState(notification.notificationId);
       } catch (error) {
         firstError ??= error.toString();
       }
@@ -146,8 +137,11 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen>
       final message = firstError == null
           ? 'Đã đánh dấu $succeeded thông báo.'
           : 'Đã xử lý $succeeded/${unread.length}; lỗi đầu tiên: $firstError';
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+      showMlToast(
+        context,
+        message,
+        kind: firstError == null ? MlStatusKind.success : MlStatusKind.warning,
+      );
     }
   }
 
@@ -179,147 +173,67 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen>
   Widget build(BuildContext context) {
     final unreadCount = _notifications.where((item) => !item.isRead).length;
     final visible = _visibleNotifications;
-    return AdminPageContainer(
-      children: [
-        AdminDetailHeader(onBack: () => context.pop()),
-        const SizedBox(height: 14),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            const Expanded(
-              child: Text(
-                'Thông báo',
-                style: TextStyle(
-                  color: AdminDesignColors.text,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: _markingAll || unreadCount == 0
-                  ? null
-                  : _markAllVisible,
-              child: _markingAll
-                  ? const SizedBox.square(
-                      dimension: 17,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Text('Đọc hết'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 5),
-        Text(
-          '${widget.session.displayName} • $unreadCount chưa đọc',
-          style: const TextStyle(
-            color: AdminDesignColors.secondaryText,
-            fontSize: 12,
+
+    return MlPageScaffold(
+      title: 'Thông báo',
+      subtitle: '${widget.session.displayName} • $unreadCount chưa đọc',
+      onBack: () => context.pop(),
+      onRefresh: _load,
+      actions: [
+        if (unreadCount > 0)
+          MlButton(
+            label: 'Đọc hết',
+            variant: MlButtonVariant.glass,
+            size: MlButtonSize.compact,
+            isBusy: _markingAll,
+            onPressed: _markAllVisible,
           ),
+        MlIconChip(
+          icon: Icons.refresh_rounded,
+          tooltip: 'Làm mới',
+          onPressed: _loading ? null : _load,
         ),
-        const SizedBox(height: 13),
-        _NotificationFilter(
-          unreadOnly: _unreadOnly,
+      ],
+      children: [
+        MlSegmentedControl<bool>(
+          options: const [
+            MlSegmentOption(value: false, label: 'Tất cả'),
+            MlSegmentOption(value: true, label: 'Chưa đọc'),
+          ],
+          selected: _unreadOnly,
           onChanged: (value) => setState(() => _unreadOnly = value),
         ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 7,
-          runSpacing: 7,
-          children: [
-            const ChoiceChip(
-              label: Text('Admin'),
-              selected: true,
-              onSelected: null,
-              avatar: Icon(Icons.shield_outlined, size: 15),
-            ),
-            for (final role in const ['Sale', 'Kỹ thuật', 'Khách hàng'])
-              ChoiceChip(
-                label: Text(role),
-                selected: false,
-                onSelected: null,
-                avatar: const Icon(Icons.lock_outline_rounded, size: 14),
-              ),
-          ],
-        ),
-        const Padding(
-          padding: EdgeInsets.only(top: 5, left: 3),
-          child: Text(
-            'Mỗi vai trò chỉ xem thông báo của tài khoản đó. Đăng nhập bằng vai trò tương ứng để mở hộp thư.',
-            style: TextStyle(
-              color: AdminDesignColors.secondaryText,
-              fontSize: 11,
-              height: 1.35,
-            ),
-          ),
-        ),
+        const SizedBox(height: MlSpacing.lg),
         if (_loading && _notifications.isEmpty)
-          const AdminStateMessage(
-            message: 'Đang tải thông báo…',
-            isLoading: true,
-          )
+          const MlLoadingState(label: 'Đang tải thông báo…')
         else if (_error != null && _notifications.isEmpty)
-          AdminStateMessage(message: _error!, onRetry: _load)
+          MlErrorState(message: _error!, onRetry: _load)
         else if (visible.isEmpty)
-          const AdminStateMessage(message: 'Không có thông báo trong mục này.')
-        else ...[
-          const SizedBox(height: 12),
+          MlEmptyState(
+            title: _unreadOnly ? 'Đã đọc tất cả' : 'Chưa có thông báo',
+            message: _unreadOnly
+                ? 'Bạn đã xem hết các thông báo quan trọng.'
+                : 'Các thông báo bàn giao, hợp đồng và yêu cầu AI sẽ xuất hiện tại đây.',
+            icon: Icons.notifications_none_rounded,
+          )
+        else
           for (final notification in visible) ...[
             _NotificationCard(
               notification: notification,
               onTap: () => _markRead(notification),
             ),
-            const SizedBox(height: 9),
+            const SizedBox(height: MlSpacing.sm),
           ],
-        ],
         if (_error != null && _notifications.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Text(
-            'Làm mới thất bại: $_error',
-            style: const TextStyle(
-              color: AdminDesignColors.danger,
-              fontSize: 12,
-            ),
+          const SizedBox(height: MlSpacing.md),
+          MlBanner(
+            message: 'Làm mới thất bại: $_error',
+            kind: MlStatusKind.error,
           ),
         ],
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            onPressed: _load,
-            icon: const Icon(Icons.refresh, size: 18),
-            label: const Text('Làm mới'),
-          ),
-        ),
       ],
     );
   }
-}
-
-class _NotificationFilter extends StatelessWidget {
-  const _NotificationFilter({
-    required this.unreadOnly,
-    required this.onChanged,
-  });
-
-  final bool unreadOnly;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 8,
-    children: [
-      ChoiceChip(
-        label: const Text('Tất cả'),
-        selected: !unreadOnly,
-        onSelected: (_) => onChanged(false),
-      ),
-      ChoiceChip(
-        label: const Text('Chưa đọc'),
-        selected: unreadOnly,
-        onSelected: (_) => onChanged(true),
-      ),
-    ],
-  );
 }
 
 class _NotificationCard extends StatelessWidget {
@@ -330,86 +244,86 @@ class _NotificationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
     final kind = notification.kind.toLowerCase();
     final icon = kind.contains('project')
         ? Icons.apartment_outlined
         : kind.contains('ai')
-        ? Icons.smart_toy_outlined
+        ? Icons.auto_awesome_outlined
         : kind.contains('visit') || kind.contains('schedule')
         ? Icons.event_note_outlined
-        : Icons.notifications_none;
-    return AdminCard(
+        : Icons.notifications_none_rounded;
+    final isUnread = !notification.isRead;
+
+    return MlCard(
       onTap: onTap,
       padding: const EdgeInsets.all(14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: 19,
-            backgroundColor: notification.isRead
-                ? const Color(0xFFEFEFF2)
-                : const Color(0xFFFFF3D7),
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: isUnread ? colors.accentSoft : colors.surfaceSecondary,
+              borderRadius: BorderRadius.circular(12),
+            ),
             child: Icon(
               icon,
-              size: 19,
-              color: notification.isRead
-                  ? AdminDesignColors.secondaryText
-                  : const Color(0xFF9A6800),
+              size: 20,
+              color: isUnread ? colors.accent : colors.secondaryLabel,
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: MlSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
+                    if (isUnread) ...[
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(
+                          color: colors.accent,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
                     Expanded(
                       child: Text(
                         _notificationKindLabel(notification.kind),
-                        style: const TextStyle(
-                          color: AdminDesignColors.text,
-                          fontWeight: FontWeight.w700,
+                        style: theme.typography.subheadEmphasized.copyWith(
+                          color: colors.label,
                         ),
                       ),
                     ),
-                    if (!notification.isRead)
-                      const AdminStatusBadge(
-                        label: 'Mới',
-                        kind: AdminStatusKind.warning,
+                    Text(
+                      adminFormatDate(notification.createdAt),
+                      style: theme.typography.caption2.tabular.copyWith(
+                        color: colors.tertiaryLabel,
                       ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 5),
                 Text(
                   notification.message,
-                  style: const TextStyle(
-                    color: AdminDesignColors.secondaryText,
-                    fontSize: 12,
-                    height: 1.4,
+                  style: theme.typography.footnote.copyWith(
+                    color: isUnread ? colors.label : colors.secondaryLabel,
                   ),
                 ),
-                const SizedBox(height: 7),
-                Text(
-                  adminFormatDate(notification.createdAt),
-                  style: const TextStyle(
-                    color: AdminDesignColors.secondaryText,
-                    fontSize: 10,
-                  ),
-                ),
-                if (notification.relatedEntityType != null &&
-                    notification.relatedEntityId != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    '${notification.relatedEntityType} · ${_shortId(notification.relatedEntityId!)}',
-                    style: const TextStyle(
-                      color: AdminDesignColors.secondaryText,
-                      fontSize: 10,
-                    ),
-                  ),
-                ],
               ],
             ),
+          ),
+          const SizedBox(width: 4),
+          Icon(
+            Icons.chevron_right_rounded,
+            size: 18,
+            color: colors.tertiaryLabel,
           ),
         ],
       ),
@@ -424,6 +338,3 @@ String _notificationKindLabel(String kind) => switch (kind.toUpperCase()) {
   'VISIT_OVERDUE' => 'Lịch khảo sát quá hạn',
   _ => kind.isEmpty ? 'Thông báo' : kind,
 };
-
-String _shortId(String value) =>
-    value.length <= 8 ? value : value.substring(0, 8);

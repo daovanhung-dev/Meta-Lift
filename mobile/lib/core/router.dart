@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:metalift_mobile/core/back_navigation.dart';
 import 'package:metalift_mobile/core/config.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/admin/admin_models.dart';
 import 'package:metalift_mobile/modules/admin/ai/screen.dart';
 import 'package:metalift_mobile/modules/admin/assignment/screen.dart';
@@ -17,7 +18,6 @@ import 'package:metalift_mobile/modules/admin/projects/detail_screen.dart';
 import 'package:metalift_mobile/modules/admin/projects/screen.dart';
 import 'package:metalift_mobile/modules/admin/reviews/location_reviews_screen.dart';
 import 'package:metalift_mobile/modules/admin/reviews/schedule_changes_screen.dart';
-import 'package:metalift_mobile/modules/admin/shared/widgets.dart';
 import 'package:metalift_mobile/modules/admin/system_configuration/controller.dart';
 import 'package:metalift_mobile/modules/admin/system_configuration/screen.dart';
 import 'package:metalift_mobile/modules/auth/init.dart';
@@ -32,7 +32,6 @@ import 'package:metalift_mobile/modules/shared/feature_catalog_screen.dart';
 import 'package:metalift_mobile/modules/shared/init.dart';
 import 'package:metalift_mobile/modules/shared/role_feature_screens.dart';
 import 'package:metalift_mobile/modules/shared/role_workspace_controller.dart';
-import 'package:metalift_mobile/modules/shared/role_workspace_shell.dart';
 import 'package:metalift_mobile/modules/shared/site_workflow_screen.dart';
 
 /// Snapshot of mutable auth and bootstrap state used by route builders.
@@ -230,9 +229,48 @@ GoRouter createMetaLiftRouter(
       ),
     ),
     StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) => AdminWorkspaceShell(
+      builder: (context, state, navigationShell) => MlWorkspaceShell(
         navigationShell: navigationShell,
         currentLocation: state.uri.path,
+        branchRootPaths: const [
+          '/admin',
+          '/admin/projects',
+          '/admin/employees',
+          '/admin/ai',
+          '/admin/features',
+        ],
+        roleLabel: 'Admin',
+        displayName: dependencies.readState().adminSession?.displayName,
+        onNotifications: () => context.push('/admin/notifications'),
+        onProfile: () => context.go('/admin/profile'),
+        onLogout: dependencies.onLogout,
+        destinations: const [
+          MlNavDestination(
+            label: 'Tổng quan',
+            icon: Icons.dashboard_outlined,
+            selectedIcon: Icons.dashboard_rounded,
+          ),
+          MlNavDestination(
+            label: 'Dự án',
+            icon: Icons.apartment_outlined,
+            selectedIcon: Icons.apartment_rounded,
+          ),
+          MlNavDestination(
+            label: 'Nhân sự',
+            icon: Icons.groups_outlined,
+            selectedIcon: Icons.groups_rounded,
+          ),
+          MlNavDestination(
+            label: 'Trợ lý AI',
+            icon: Icons.auto_awesome_outlined,
+            selectedIcon: Icons.auto_awesome_rounded,
+          ),
+          MlNavDestination(
+            label: 'Tính năng',
+            icon: Icons.grid_view_outlined,
+            selectedIcon: Icons.grid_view_rounded,
+          ),
+        ],
       ),
       branches: [
         StatefulShellBranch(
@@ -401,7 +439,7 @@ GoRouter createMetaLiftRouter(
       ],
     ),
     StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) => RoleWorkspaceShell(
+      builder: (context, state, navigationShell) => MlWorkspaceShell(
         navigationShell: navigationShell,
         currentLocation: state.uri.path,
         branchRootPaths: const [
@@ -412,36 +450,37 @@ GoRouter createMetaLiftRouter(
           '/sale/features',
         ],
         roleLabel: 'Sale',
+        displayName: dependencies.readState().workspaceSession?.displayName,
         onProfile: () => context.go('/sale/profile'),
         onLogout: dependencies.onLogout,
         onNotifications: () => context.push(
           '/shared/notifications?role=${dependencies.readState().workspaceSession?.role ?? 'SALE'}',
         ),
         destinations: const [
-          RoleWorkspaceDestination(
+          MlNavDestination(
             label: 'Tổng quan',
             icon: Icons.dashboard_outlined,
             selectedIcon: Icons.dashboard_rounded,
           ),
-          RoleWorkspaceDestination(
+          MlNavDestination(
             label: 'Khách hàng',
             icon: Icons.person_search_outlined,
             selectedIcon: Icons.person_search_rounded,
           ),
-          RoleWorkspaceDestination(
+          MlNavDestination(
             label: 'Hợp đồng',
             icon: Icons.description_outlined,
             selectedIcon: Icons.description_rounded,
           ),
-          RoleWorkspaceDestination(
+          MlNavDestination(
             label: 'Hiệu suất',
             icon: Icons.insights_outlined,
             selectedIcon: Icons.insights_rounded,
           ),
-          RoleWorkspaceDestination(
+          MlNavDestination(
             label: 'Tính năng',
-            icon: Icons.apps_outlined,
-            selectedIcon: Icons.apps_rounded,
+            icon: Icons.grid_view_outlined,
+            selectedIcon: Icons.grid_view_rounded,
           ),
         ],
       ),
@@ -700,7 +739,7 @@ GoRouter createMetaLiftRouter(
       ],
     ),
     StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) => RoleWorkspaceShell(
+      builder: (context, state, navigationShell) => MlWorkspaceShell(
         navigationShell: navigationShell,
         currentLocation: state.uri.path,
         branchRootPaths: const [
@@ -711,36 +750,37 @@ GoRouter createMetaLiftRouter(
           '/engineer/features',
         ],
         roleLabel: 'Kỹ thuật',
+        displayName: dependencies.readState().workspaceSession?.displayName,
         onProfile: () => context.go('/engineer/profile'),
         onLogout: dependencies.onLogout,
         onNotifications: () => context.push(
           '/shared/notifications?role=${dependencies.readState().workspaceSession?.role ?? 'TECHNICIAN'}',
         ),
         destinations: const [
-          RoleWorkspaceDestination(
+          MlNavDestination(
             label: 'Lịch trình',
-            icon: Icons.dashboard_outlined,
-            selectedIcon: Icons.dashboard_rounded,
+            icon: Icons.calendar_today_outlined,
+            selectedIcon: Icons.calendar_today_rounded,
           ),
-          RoleWorkspaceDestination(
+          MlNavDestination(
             label: 'Công trình',
             icon: Icons.apartment_outlined,
             selectedIcon: Icons.apartment_rounded,
           ),
-          RoleWorkspaceDestination(
+          MlNavDestination(
             label: 'Lắp đặt',
             icon: Icons.precision_manufacturing_outlined,
             selectedIcon: Icons.precision_manufacturing,
           ),
-          RoleWorkspaceDestination(
+          MlNavDestination(
             label: 'Bảo trì',
             icon: Icons.build_outlined,
             selectedIcon: Icons.build_rounded,
           ),
-          RoleWorkspaceDestination(
+          MlNavDestination(
             label: 'Tính năng',
-            icon: Icons.apps_outlined,
-            selectedIcon: Icons.apps_rounded,
+            icon: Icons.grid_view_outlined,
+            selectedIcon: Icons.grid_view_rounded,
           ),
         ],
       ),
@@ -912,7 +952,7 @@ GoRouter createMetaLiftRouter(
       ],
     ),
     StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) => RoleWorkspaceShell(
+      builder: (context, state, navigationShell) => MlWorkspaceShell(
         navigationShell: navigationShell,
         currentLocation: state.uri.path,
         branchRootPaths: const [
@@ -923,36 +963,37 @@ GoRouter createMetaLiftRouter(
           '/customer/features',
         ],
         roleLabel: 'Khách hàng',
+        displayName: dependencies.readState().workspaceSession?.displayName,
         onProfile: () => context.go('/customer/profile'),
         onLogout: dependencies.onLogout,
         onNotifications: () => context.push(
           '/shared/notifications?role=${dependencies.readState().workspaceSession?.role ?? 'CUSTOMER'}',
         ),
         destinations: const [
-          RoleWorkspaceDestination(
+          MlNavDestination(
             label: 'Dự án',
             icon: Icons.home_outlined,
             selectedIcon: Icons.home_rounded,
           ),
-          RoleWorkspaceDestination(
+          MlNavDestination(
             label: 'Tiến độ',
             icon: Icons.timeline_outlined,
             selectedIcon: Icons.timeline_rounded,
           ),
-          RoleWorkspaceDestination(
+          MlNavDestination(
             label: 'Kỹ thuật',
             icon: Icons.engineering_outlined,
             selectedIcon: Icons.engineering_rounded,
           ),
-          RoleWorkspaceDestination(
+          MlNavDestination(
             label: 'Bảo trì',
             icon: Icons.build_outlined,
             selectedIcon: Icons.build_rounded,
           ),
-          RoleWorkspaceDestination(
+          MlNavDestination(
             label: 'Tính năng',
-            icon: Icons.apps_outlined,
-            selectedIcon: Icons.apps_rounded,
+            icon: Icons.grid_view_outlined,
+            selectedIcon: Icons.grid_view_rounded,
           ),
         ],
       ),
@@ -1125,7 +1166,7 @@ GoRouter createMetaLiftRouter(
   ],
 );
 
-/// Trạng thái khi app xác thực lại phiên Admin đã lưu trên thiết bị.
+/// Trạng thái khi app xác thực lại phiên đăng nhập đã lưu trên thiết bị.
 class SessionBootstrapScreen extends StatelessWidget {
   const SessionBootstrapScreen({
     required this.error,
@@ -1141,58 +1182,72 @@ class SessionBootstrapScreen extends StatelessWidget {
   final VoidCallback onUseAnotherAccount;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AdminDesignColors.background,
-    body: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 380),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.elevator_outlined,
-                size: 42,
-                color: AdminDesignColors.gold,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                error == null
-                    ? 'Đang khôi phục phiên Admin…'
-                    : 'Chưa kết nối được máy chủ',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AdminDesignColors.text,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
+  Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
+    return Scaffold(
+      backgroundColor: colors.ground,
+      body: MlAmbientGround(
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 380),
+              child: Padding(
+                padding: const EdgeInsets.all(MlSpacing.xxl),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const MlBrandMark(size: 56),
+                    const SizedBox(height: MlSpacing.lg),
+                    Text(
+                      error == null
+                          ? 'Đang khôi phục phiên làm việc…'
+                          : 'Chưa kết nối được máy chủ',
+                      textAlign: TextAlign.center,
+                      style: theme.typography.title3Emphasized.copyWith(
+                        color: colors.label,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      error ??
+                          'Ứng dụng đang xác minh phiên đã lưu với máy chủ.',
+                      textAlign: TextAlign.center,
+                      style: theme.typography.footnote.copyWith(
+                        color: colors.secondaryLabel,
+                      ),
+                    ),
+                    if (isChecking) ...[
+                      const SizedBox(height: MlSpacing.xl),
+                      SizedBox.square(
+                        dimension: 24,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.4,
+                          color: colors.accent,
+                        ),
+                      ),
+                    ] else if (error != null) ...[
+                      const SizedBox(height: MlSpacing.xl),
+                      MlButton(
+                        label: 'Thử kết nối lại',
+                        icon: Icons.refresh_rounded,
+                        expand: true,
+                        onPressed: onRetry,
+                      ),
+                      const SizedBox(height: MlSpacing.sm),
+                      MlButton(
+                        label: 'Quay lại đăng nhập',
+                        variant: MlButtonVariant.ghost,
+                        onPressed: onUseAnotherAccount,
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                error ?? 'Ứng dụng đang xác minh phiên đã lưu với máy chủ.',
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AdminDesignColors.secondaryText),
-              ),
-              if (isChecking) ...[
-                const SizedBox(height: 18),
-                const CircularProgressIndicator(strokeWidth: 2),
-              ] else if (error != null) ...[
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: onRetry,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Thử kết nối lại'),
-                ),
-                TextButton(
-                  onPressed: onUseAnotherAccount,
-                  child: const Text('Quay lại đăng nhập'),
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

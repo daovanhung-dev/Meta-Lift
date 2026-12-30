@@ -1,14 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/admin/contract_requests/controller.dart';
 import 'package:metalift_mobile/modules/admin/shared/widgets.dart';
 
-/// Hiển thị hàng chờ hợp đồng và ghi nhận quyết định của Admin.
+/// Hiển thị hàng chờ duyệt hợp đồng và ghi nhận quyết định của Admin.
 class AdminContractRequestsScreen extends StatefulWidget {
   /// Tạo màn hàng chờ hợp đồng.
   const AdminContractRequestsScreen({required this.controller, super.key});
 
-  /// Controller đọc và gửi quyết định qua API Admin.
   final AdminContractRequestsController controller;
 
   @override
@@ -26,7 +28,7 @@ class _AdminContractRequestsScreenState
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {
@@ -44,29 +46,31 @@ class _AdminContractRequestsScreenState
     }
   }
 
-  Future<String?> _askReason(String title) async {
+  Future<String?> _askReason(String title, {bool isDestructive = false}) async {
     final controller = TextEditingController();
     final reason = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: TextField(
+      builder: (context) => MlAlertDialog(
+        title: title,
+        content: MlTextField(
           controller: controller,
-          autofocus: true,
+          label: 'Lý do *',
+          hint: 'Nêu thông tin cần bổ sung hoặc lý do từ chối.',
           maxLines: 4,
-          decoration: const InputDecoration(
-            labelText: 'Lý do *',
-            hintText: 'Nêu thông tin cần bổ sung hoặc lý do từ chối.',
-          ),
+          minLines: 2,
         ),
         actions: [
-          TextButton(
+          MlButton(
+            label: 'Hủy',
+            variant: MlButtonVariant.ghost,
             onPressed: () => Navigator.pop(context),
-            child: const Text('Hủy'),
           ),
-          FilledButton(
+          MlButton(
+            label: 'Tiếp tục',
+            variant: isDestructive
+                ? MlButtonVariant.destructive
+                : MlButtonVariant.primary,
             onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: const Text('Tiếp tục'),
           ),
         ],
       ),
@@ -82,15 +86,15 @@ class _AdminContractRequestsScreenState
     if (decision == 'APPROVE') {
       final confirmed = await showDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Duyệt yêu cầu hợp đồng?'),
-          content: Text(
-            'Yêu cầu của ${request['customerName'] ?? 'khách hàng'} sẽ được chuyển sang bước ký.',
-          ),
+        builder: (context) => MlAlertDialog(
+          title: 'Duyệt yêu cầu hợp đồng?',
+          message:
+              'Yêu cầu của ${request['customerName'] ?? 'khách hàng'} sẽ được chuyển sang bước ký.',
           actions: [
-            TextButton(
+            MlButton(
+              label: 'Xem lại',
+              variant: MlButtonVariant.ghost,
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Xem lại'),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
@@ -103,12 +107,15 @@ class _AdminContractRequestsScreenState
     } else {
       reason = await _askReason(
         decision == 'REJECT' ? 'Từ chối yêu cầu' : 'Yêu cầu bổ sung hồ sơ',
+        isDestructive: decision == 'REJECT',
       );
       if (reason == null) return;
       if (reason.isEmpty) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Nhập lý do trước khi tiếp tục.')),
+          showMlToast(
+            context,
+            'Nhập lý do trước khi tiếp tục.',
+            kind: MlStatusKind.warning,
           );
         }
         return;
@@ -125,8 +132,10 @@ class _AdminContractRequestsScreenState
         reason: reason,
       );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Đã lưu quyết định hợp đồng.')),
+        showMlToast(
+          context,
+          'Đã lưu quyết định hợp đồng.',
+          kind: MlStatusKind.success,
         );
       }
       await _load();
@@ -138,76 +147,54 @@ class _AdminContractRequestsScreenState
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AdminDesignColors.background,
-    body: AdminPageContainer(
-      children: [
-        AdminDetailHeader(
-          onBack: () => context.pop(),
-          trailing: IconButton(
-            tooltip: 'Tải lại',
-            onPressed: _loading ? null : _load,
-            icon: const Icon(Icons.refresh),
-          ),
+  Widget build(BuildContext context) => MlPageScaffold(
+    title: 'Duyệt hợp đồng',
+    subtitle: 'Kiểm tra hồ sơ pháp lý và phê duyệt trước khi Sale lập lịch ký.',
+    onBack: () => context.pop(),
+    onRefresh: _load,
+    actions: [
+      MlIconChip(
+        icon: Icons.refresh_rounded,
+        tooltip: 'Tải lại',
+        onPressed: _loading ? null : _load,
+      ),
+    ],
+    children: [
+      if (_error != null) ...[
+        MlBanner(message: _error!, kind: MlStatusKind.error),
+        const SizedBox(height: MlSpacing.md),
+      ],
+      if (_loading && _requests.isEmpty)
+        const MlLoadingState(label: 'Đang tải yêu cầu hợp đồng…')
+      else if (_requests.isEmpty)
+        MlEmptyState(
+          title: 'Hàng chờ trống',
+          message: _error == null
+              ? 'Không có yêu cầu hợp đồng nào đang chờ duyệt.'
+              : 'Không tải được hàng chờ hợp đồng.',
+          icon: Icons.description_outlined,
+          actionLabel: _error == null ? null : 'Thử lại',
+          onAction: _error == null ? null : _load,
+        )
+      else ...[
+        MlSectionHeader(
+          'Đang chờ quyết định',
+          trailingText: '${_requests.length} hồ sơ',
         ),
-        const SizedBox(height: 18),
-        const Text(
-          'Duyệt hợp đồng',
-          style: TextStyle(
-            color: AdminDesignColors.text,
-            fontSize: 28,
-            fontWeight: FontWeight.w700,
+        for (final request in _requests) ...[
+          _ContractRequestCard(
+            request: request,
+            isBusy: _busyRequestId == request['requestId'],
+            hasBusyRequest: _busyRequestId != null,
+            onDecision: (decision) => _decide(request, decision),
           ),
-        ),
-        const SizedBox(height: 6),
-        const Text(
-          'Kiểm tra hồ sơ và quyết định trước khi Sale lập lịch ký.',
-          style: TextStyle(color: AdminDesignColors.secondaryText, height: 1.4),
-        ),
-        if (_error != null) ...[
-          const SizedBox(height: 14),
-          AdminCard(
-            child: Text(
-              _error!,
-              style: const TextStyle(color: AdminDesignColors.danger),
-            ),
-          ),
-        ],
-        if (_loading && _requests.isEmpty)
-          const AdminStateMessage(
-            message: 'Đang tải yêu cầu hợp đồng…',
-            isLoading: true,
-          )
-        else if (_requests.isEmpty)
-          AdminStateMessage(
-            message: _error == null
-                ? 'Không có yêu cầu hợp đồng đang chờ.'
-                : 'Không tải được hàng chờ hợp đồng.',
-            onRetry: _error == null ? null : _load,
-          )
-        else ...[
-          const SizedBox(height: 20),
-          AdminSectionHeader(
-            title: 'Đang chờ quyết định',
-            trailing: '${_requests.length} hồ sơ',
-          ),
-          const SizedBox(height: 10),
-          for (final request in _requests) ...[
-            _ContractRequestCard(
-              request: request,
-              isBusy: _busyRequestId == request['requestId'],
-              hasBusyRequest: _busyRequestId != null,
-              onDecision: (decision) => _decide(request, decision),
-            ),
-            const SizedBox(height: 10),
-          ],
+          const SizedBox(height: MlSpacing.md),
         ],
       ],
-    ),
+    ],
   );
 }
 
-/// Card hiển thị thông tin đã che CCCD và các quyết định có phân quyền.
 class _ContractRequestCard extends StatelessWidget {
   const _ContractRequestCard({
     required this.request,
@@ -223,12 +210,16 @@ class _ContractRequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
     final sale = request['sale'] is Map
         ? (request['sale']! as Map).map(
             (key, value) => MapEntry(key.toString(), value),
           )
         : const <String, Object?>{};
-    return AdminCard(
+    final submittedAt = request['submittedAt']?.toString();
+
+    return MlCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -237,48 +228,72 @@ class _ContractRequestCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   request['customerName']?.toString() ?? 'Khách hàng',
-                  style: const TextStyle(
-                    color: AdminDesignColors.text,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
+                  style: theme.typography.headline.copyWith(
+                    color: colors.label,
                   ),
                 ),
               ),
-              const AdminStatusBadge(
+              const SizedBox(width: 8),
+              const MlStatusBadge(
                 label: 'Chờ duyệt',
-                kind: AdminStatusKind.warning,
+                kind: MlStatusKind.warning,
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          _RequestDetail(label: 'Dịch vụ', value: request['serviceName']),
-          _RequestDetail(label: 'Sale', value: sale['displayName']),
-          _RequestDetail(label: 'CCCD', value: request['nationalIdMasked']),
-          _RequestDetail(label: 'Gửi lúc', value: request['submittedAt']),
-          const SizedBox(height: 8),
+          const SizedBox(height: MlSpacing.md),
+          MlInsetGroup(
+            children: [
+              MlKeyValueRow(
+                label: 'Dịch vụ',
+                value: _displayOrEmpty(request['serviceName']),
+              ),
+              MlKeyValueRow(
+                label: 'Sale phụ trách',
+                value: _displayOrEmpty(sale['displayName']),
+              ),
+              MlKeyValueRow(
+                label: 'CCCD',
+                value: _displayOrEmpty(request['nationalIdMasked']),
+              ),
+              MlKeyValueRow(
+                label: 'Gửi lúc',
+                value: submittedAt == null || submittedAt.isEmpty
+                    ? 'Chưa có'
+                    : adminFormatDate(submittedAt),
+              ),
+            ],
+          ),
+          const SizedBox(height: MlSpacing.md),
           Wrap(
             spacing: 8,
-            runSpacing: 6,
+            runSpacing: 8,
             children: [
               FilledButton.icon(
                 onPressed: hasBusyRequest ? null : () => onDecision('APPROVE'),
                 icon: isBusy
-                    ? const SizedBox.square(
+                    ? SizedBox.square(
                         dimension: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: colors.onAccent,
+                        ),
                       )
-                    : const Icon(Icons.check_rounded),
+                    : const Icon(Icons.check_rounded, size: 18),
                 label: const Text('Duyệt'),
               ),
-              OutlinedButton(
+              MlButton(
+                label: 'Yêu cầu bổ sung',
+                variant: MlButtonVariant.secondary,
+                size: MlButtonSize.compact,
                 onPressed: hasBusyRequest
                     ? null
                     : () => onDecision('REQUEST_CHANGES'),
-                child: const Text('Yêu cầu bổ sung'),
               ),
-              OutlinedButton(
+              MlButton(
+                label: 'Từ chối',
+                variant: MlButtonVariant.destructive,
+                size: MlButtonSize.compact,
                 onPressed: hasBusyRequest ? null : () => onDecision('REJECT'),
-                child: const Text('Từ chối'),
               ),
             ],
           ),
@@ -286,21 +301,9 @@ class _ContractRequestCard extends StatelessWidget {
       ),
     );
   }
-}
 
-/// Một hàng thông tin hợp đồng với dữ liệu rỗng được diễn đạt rõ.
-class _RequestDetail extends StatelessWidget {
-  const _RequestDetail({required this.label, required this.value});
-
-  final String label;
-  final Object? value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Text(
-      '$label: ${value == null || value.toString().isEmpty ? 'Chưa có' : value}',
-      style: const TextStyle(color: AdminDesignColors.secondaryText),
-    ),
-  );
+  String _displayOrEmpty(Object? value) =>
+      value == null || value.toString().trim().isEmpty
+      ? 'Chưa có'
+      : value.toString();
 }

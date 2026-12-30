@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/shared/site_workflow_controller.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 
@@ -21,7 +24,6 @@ class AdminEmployeeResponsibilityPanel extends StatefulWidget {
       _AdminEmployeeResponsibilityPanelState();
 }
 
-/// Nạp quyền, chờ API ghi xong và chỉ sau đó cập nhật danh sách hiển thị.
 class _AdminEmployeeResponsibilityPanelState
     extends State<AdminEmployeeResponsibilityPanel> {
   static const _labels = <String, String>{
@@ -40,10 +42,9 @@ class _AdminEmployeeResponsibilityPanelState
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
-  /// Tải chức trách hiện hành theo userId của hồ sơ Admin.
   Future<void> _load() async {
     setState(() {
       _loading = true;
@@ -85,7 +86,6 @@ class _AdminEmployeeResponsibilityPanelState
     }
   }
 
-  /// Cấp hoặc khôi phục một chức trách bằng endpoint Admin.
   Future<void> _grant() async {
     await _mutate(
       () => widget.controller.submit(
@@ -96,7 +96,6 @@ class _AdminEmployeeResponsibilityPanelState
     );
   }
 
-  /// Thu hồi chức trách và giữ sự kiện kiểm toán ở backend.
   Future<void> _revoke(String responsibility) async {
     await _mutate(
       () => widget.controller.submit(
@@ -109,7 +108,6 @@ class _AdminEmployeeResponsibilityPanelState
     );
   }
 
-  /// Chạy một lệnh rồi tải lại danh sách từ nguồn dữ liệu chuẩn.
   Future<void> _mutate(Future<Object?> Function() command) async {
     setState(() {
       _saving = true;
@@ -126,45 +124,70 @@ class _AdminEmployeeResponsibilityPanelState
   }
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
+  Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
+    return MlCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'Chức trách nội bộ',
-            style: Theme.of(context).textTheme.titleMedium,
+            style: theme.typography.headline.copyWith(color: colors.label),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: MlSpacing.sm),
           if (!widget.canManage)
-            const Text('Chỉ Admin GLOBAL được thay đổi chức trách.')
-          else if (_loading)
-            const LinearProgressIndicator()
-          else if (_error != null)
             Text(
-              _error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+              'Chỉ Admin cấp toàn hệ thống được thay đổi chức trách.',
+              style: theme.typography.footnote.copyWith(
+                color: colors.secondaryLabel,
+              ),
             )
+          else if (_loading)
+            const MlLoadingState(label: 'Đang tải chức trách…')
+          else if (_error != null)
+            MlBanner(message: _error!, kind: MlStatusKind.error)
           else ...[
             if (_responsibilities.isEmpty)
-              const Text('Chưa được cấp chức trách nghiệp vụ.')
-            else
-              for (final responsibility in _responsibilities)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(_labels[responsibility] ?? responsibility),
-                  trailing: IconButton(
-                    tooltip: 'Thu hồi chức trách',
-                    onPressed: _saving ? null : () => _revoke(responsibility),
-                    icon: const Icon(Icons.remove_circle_outline),
-                  ),
+              Text(
+                'Chưa được cấp chức trách nghiệp vụ.',
+                style: theme.typography.footnote.copyWith(
+                  color: colors.secondaryLabel,
                 ),
+              )
+            else
+              MlInsetGroup(
+                children: [
+                  for (final responsibility in _responsibilities)
+                    MlListRow(
+                      title: _labels[responsibility] ?? responsibility,
+                      leading: Icon(
+                        Icons.verified_user_outlined,
+                        color: colors.accent,
+                        size: 20,
+                      ),
+                      showChevron: false,
+                      trailing: IconButton(
+                        tooltip: 'Thu hồi chức trách',
+                        onPressed: _saving
+                            ? null
+                            : () => _revoke(responsibility),
+                        icon: Icon(
+                          Icons.remove_circle_outline_rounded,
+                          color: colors.error,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            const SizedBox(height: MlSpacing.md),
             Row(
               children: [
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     initialValue: _selected,
+                    dropdownColor: colors.surface,
                     decoration: const InputDecoration(labelText: 'Chức trách'),
                     items: [
                       for (final entry in _labels.entries)
@@ -180,18 +203,18 @@ class _AdminEmployeeResponsibilityPanelState
                   ),
                 ),
                 const SizedBox(width: 8),
-                FilledButton(
-                  onPressed:
-                      _saving || _responsibilities.length == _labels.length
+                MlButton(
+                  label: 'Cấp',
+                  isBusy: _saving,
+                  onPressed: _responsibilities.length == _labels.length
                       ? null
                       : _grant,
-                  child: const Text('Cấp'),
                 ),
               ],
             ),
           ],
         ],
       ),
-    ),
-  );
+    );
+  }
 }

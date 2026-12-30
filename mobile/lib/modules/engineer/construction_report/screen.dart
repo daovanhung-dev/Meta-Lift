@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:metalift_mobile/modules/engineer/construction_report/controller.dart';
 import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
 
-/// Báo cáo OH đi qua endpoint construction-report gắn với SiteVisit.
+/// Báo cáo nghiệm thu hoàn thiện hố thang OH gắn với lượt khảo sát công trình.
 class EngineerOhCompletionReportScreen extends StatelessWidget {
   const EngineerOhCompletionReportScreen({
     required this.controller,
     required this.siteVisitId,
     super.key,
   });
+
   final EngineerConstructionReportController controller;
   final String siteVisitId;
 
@@ -16,7 +17,7 @@ class EngineerOhCompletionReportScreen extends StatelessWidget {
   Widget build(BuildContext context) => RoleFeatureScreen(
     controller: controller,
     title: 'Báo cáo hoàn thiện OH',
-    subtitle: 'SiteVisit $siteVisitId',
+    subtitle: 'Ghi nhận thời điểm hoàn thiện hố thang OH và kết luận kiểm tra.',
     screenId: 'E08',
     stickyAction: true,
     endpointKey: 'engineer.site.visit.detail',
@@ -43,5 +44,3 @@ class EngineerOhCompletionReportScreen extends StatelessWidget {
     ),
   );
 }
-
-/// Chi tiết lịch bảo trì; backend chưa có mutation ghi kết quả bảo trì.

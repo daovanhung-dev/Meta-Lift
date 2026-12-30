@@ -3,13 +3,14 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/admin/admin_models.dart';
 import 'package:metalift_mobile/modules/admin/employees/controller.dart';
 import 'package:metalift_mobile/modules/admin/employees/responsibility_panel.dart';
 import 'package:metalift_mobile/modules/admin/shared/widgets.dart';
 import 'package:metalift_mobile/modules/shared/site_workflow_controller.dart';
 
-/// Hồ sơ nhân viên kèm đánh giá và ghi âm có quyền truy cập từ backend.
+/// Hồ sơ nhân viên kèm phân quyền chức trách, KPI, đánh giá và ghi âm cuộc gọi.
 class AdminEmployeeDetailScreen extends StatefulWidget {
   /// Tạo màn chi tiết nhân viên.
   const AdminEmployeeDetailScreen({
@@ -20,11 +21,8 @@ class AdminEmployeeDetailScreen extends StatefulWidget {
     super.key,
   });
 
-  /// Controller API Admin.
   final AdminEmployeesController controller;
   final SiteWorkflowController siteWorkflow;
-
-  /// ID nhân viên.
   final String employeeId;
   final bool canManageResponsibilities;
 
@@ -51,9 +49,7 @@ class _AdminEmployeeDetailScreenState extends State<AdminEmployeeDetailScreen> {
   void initState() {
     super.initState();
     _playerStateSubscription = _player.onPlayerStateChanged.listen((state) {
-      if (mounted) {
-        setState(() => _isPlaying = state == PlayerState.playing);
-      }
+      if (mounted) setState(() => _isPlaying = state == PlayerState.playing);
     });
     _playerCompleteSubscription = _player.onPlayerComplete.listen((_) {
       if (mounted) {
@@ -63,7 +59,7 @@ class _AdminEmployeeDetailScreenState extends State<AdminEmployeeDetailScreen> {
         });
       }
     });
-    _load();
+    unawaited(_load());
   }
 
   @override
@@ -81,24 +77,20 @@ class _AdminEmployeeDetailScreenState extends State<AdminEmployeeDetailScreen> {
     });
     try {
       final data = await widget.controller.loadEmployee(widget.employeeId);
-      if (mounted) {
-        setState(() => _data = data);
-      }
+      if (mounted) setState(() => _data = data);
     } catch (error) {
-      if (mounted) {
-        setState(() => _error = error.toString());
-      }
+      if (mounted) setState(() => _error = error.toString());
     } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
+      if (mounted) setState(() => _loading = false);
     }
   }
 
   Future<void> _editProfile(AdminEmployeeDetailModel employee) async {
-    final draft = await showDialog<({String displayName, String phone})>(
+    final draft = await showMlGlassSheet<({String displayName, String phone})>(
       context: context,
-      builder: (_) => _EmployeeEditDialog(
+      title: 'Sửa thông tin nhân sự',
+      subtitle: 'Cập nhật họ tên hiển thị và số điện thoại liên hệ.',
+      builder: (_) => _EmployeeEditSheet(
         initialName: employee.displayName,
         initialPhone: employee.phone ?? '',
       ),
@@ -112,16 +104,16 @@ class _AdminEmployeeDetailScreenState extends State<AdminEmployeeDetailScreen> {
         phone: draft.phone,
       );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Đã cập nhật thông tin nhân sự.')),
+        showMlToast(
+          context,
+          'Đã cập nhật thông tin nhân sự.',
+          kind: MlStatusKind.success,
         );
       }
       await _load();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString())),
-        );
+        showMlToast(context, error.toString(), kind: MlStatusKind.error);
       }
     } finally {
       if (mounted) setState(() => _savingProfile = false);
@@ -152,9 +144,7 @@ class _AdminEmployeeDetailScreenState extends State<AdminEmployeeDetailScreen> {
       }
       final mediaUrl = await widget.controller.loadMediaUrl(mediaRef);
       await _player.play(UrlSource(mediaUrl.toString()));
-      if (mounted) {
-        setState(() => _playingCommunicationId = id);
-      }
+      if (mounted) setState(() => _playingCommunicationId = id);
     } catch (error) {
       if (mounted) {
         setState(() {
@@ -177,171 +167,392 @@ class _AdminEmployeeDetailScreenState extends State<AdminEmployeeDetailScreen> {
   Widget build(BuildContext context) {
     final data = _data;
     final employee = data?.employee;
-    return AdminPageContainer(
+
+    return MlPageScaffold(
+      title: employee?.displayName ?? 'Hồ sơ nhân sự',
+      subtitle: employee == null
+          ? null
+          : '${employee.role == 'SALE' ? 'Nhân viên Sale' : 'Kỹ thuật viên'}${employee.phone == null ? '' : ' • ${employee.phone}'}',
+      onBack: () => context.pop(),
+      onRefresh: _load,
+      actions: [
+        if (employee != null)
+          MlIconChip(
+            icon: Icons.edit_outlined,
+            tooltip: 'Sửa thông tin',
+            tinted: true,
+            onPressed: _savingProfile ? null : () => _editProfile(employee),
+          ),
+        MlIconChip(
+          icon: Icons.refresh_rounded,
+          tooltip: 'Làm mới',
+          onPressed: _loading ? null : _load,
+        ),
+      ],
       children: [
-        AdminDetailHeader(onBack: () => context.pop()),
-        const SizedBox(height: 10),
         if (_loading && data == null)
-          const AdminStateMessage(
-            message: 'Đang tải hồ sơ nhân sự…',
-            isLoading: true,
-          )
+          const MlLoadingState(label: 'Đang tải hồ sơ nhân sự…')
         else if (_error != null && data == null)
-          AdminStateMessage(message: _error!, onRetry: _load)
+          MlErrorState(message: _error!, onRetry: _load)
         else if (data != null && employee != null) ...[
-          _EmployeeHero(employee: employee),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: _savingProfile ? null : () => _editProfile(employee),
-              icon: _savingProfile
-                  ? const SizedBox.square(
-                      dimension: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.edit_outlined),
-              label: const Text('Sửa thông tin & số điện thoại'),
+          MlHeroCard(
+            eyebrow: employee.role == 'SALE' ? 'Nhân viên Sale' : 'Kỹ thuật viên',
+            title: employee.displayName,
+            subtitle: employee.phone ?? 'Chưa cập nhật số điện thoại',
+            trailing: MlStatusBadge(
+              label: employee.isActive ? 'Hoạt động' : 'Đã khóa',
+              kind: employee.isActive
+                  ? MlStatusKind.success
+                  : MlStatusKind.neutral,
+            ),
+            bottom: MlButton(
+              label: 'Sửa thông tin & số điện thoại',
+              icon: Icons.edit_outlined,
+              size: MlButtonSize.compact,
+              isBusy: _savingProfile,
+              onPressed: () => _editProfile(employee),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: MlSpacing.lg),
+          _EmployeeSummaryGrid(data: data),
+          const SizedBox(height: MlSpacing.lg),
           AdminEmployeeResponsibilityPanel(
             controller: widget.siteWorkflow,
             employeeId: employee.employeeId,
             canManage: widget.canManageResponsibilities,
           ),
-          const SizedBox(height: 16),
-          _EmployeeSummary(data: data),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: null,
-            icon: const Icon(Icons.lock_outline_rounded),
-            label: const Text('Góp ý AI chưa được hỗ trợ'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AdminDesignColors.text,
-              side: const BorderSide(color: AdminDesignColors.border),
-              minimumSize: const Size.fromHeight(44),
-              shape: const StadiumBorder(),
-            ),
-          ),
-          const Padding(
-            padding: EdgeInsets.only(top: 5),
-            child: Text(
-              'Backend chưa có API lưu góp ý trên hồ sơ nhân sự.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AdminDesignColors.secondaryText,
-                fontSize: 10,
-              ),
-            ),
-          ),
           if (employee.role == 'SALE') ...[
-            const SizedBox(height: 22),
-            AdminSectionHeader(
-              title: 'Đánh giá chăm sóc',
-              trailing: '${data.careEvaluations.length} mẫu gần đây',
+            const SizedBox(height: MlSpacing.xl),
+            MlSectionHeader(
+              'Đánh giá chăm sóc',
+              trailingText: '${data.careEvaluations.length} mẫu gần đây',
             ),
-            const SizedBox(height: 9),
             if (data.careEvaluations.isEmpty)
-              const AdminStateMessage(
-                message: 'Chưa có đánh giá chăm sóc từ backend.',
+              const MlEmptyState(
+                title: 'Chưa có đánh giá chăm sóc',
+                message: 'Điểm chăm sóc khách hàng của Sale sẽ hiển thị tại đây.',
+                icon: Icons.fact_check_outlined,
               )
             else
               for (final evaluation in data.careEvaluations) ...[
                 _CareEvaluationCard(evaluation: evaluation),
-                const SizedBox(height: 8),
+                const SizedBox(height: MlSpacing.sm),
               ],
-            const SizedBox(height: 13),
-            AdminSectionHeader(
-              title: 'Lịch sử cuộc gọi',
-              trailing: '${data.communications.length} cuộc gọi',
+            const SizedBox(height: MlSpacing.xl),
+            MlSectionHeader(
+              'Lịch sử cuộc gọi',
+              trailingText: '${data.communications.length} cuộc gọi',
             ),
-            const SizedBox(height: 9),
             if (data.communications.isEmpty)
-              const AdminStateMessage(
-                message:
-                    'Chưa có cuộc gọi trong các lead được đánh giá gần đây.',
+              const MlEmptyState(
+                title: 'Chưa có lịch sử cuộc gọi',
+                message: 'Các bản ghi âm cuộc gọi tư vấn sẽ hiển thị tại đây.',
+                icon: Icons.call_outlined,
               )
             else
-              AdminCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    for (
-                      var index = 0;
-                      index < data.communications.length;
-                      index++
-                    )
-                      _CommunicationRow(
-                        communication: data.communications[index],
-                        isPlaying:
-                            _playingCommunicationId ==
-                                data.communications[index].communicationId &&
-                            _isPlaying,
-                        isLoading:
-                            _loadingCommunicationId ==
-                            data.communications[index].communicationId,
-                        isLast: index == data.communications.length - 1,
-                        onPlay: data.communications[index].recordingAvailable
-                            ? () => _toggleRecording(data.communications[index])
-                            : null,
-                      ),
-                  ],
-                ),
+              MlInsetGroup(
+                children: [
+                  for (final communication in data.communications)
+                    _CommunicationRow(
+                      communication: communication,
+                      isPlaying:
+                          _playingCommunicationId ==
+                              communication.communicationId &&
+                          _isPlaying,
+                      isLoading:
+                          _loadingCommunicationId ==
+                          communication.communicationId,
+                      onPlay: communication.recordingAvailable
+                          ? () => _toggleRecording(communication)
+                          : null,
+                    ),
+                ],
               ),
             if (_audioError != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                _audioError!,
-                style: const TextStyle(
-                  color: AdminDesignColors.danger,
-                  fontSize: 12,
-                ),
-              ),
+              const SizedBox(height: MlSpacing.md),
+              MlBanner(message: _audioError!, kind: MlStatusKind.error),
             ],
           ] else ...[
-            const SizedBox(height: 22),
-            AdminSectionHeader(
-              title: 'Phản hồi khách hàng',
-              trailing: '${data.visitFeedback.length} lượt',
+            const SizedBox(height: MlSpacing.xl),
+            MlSectionHeader(
+              'Phản hồi khách hàng',
+              trailingText: '${data.visitFeedback.length} lượt',
             ),
-            const SizedBox(height: 9),
             if (data.visitFeedback.isEmpty)
-              const AdminStateMessage(
-                message: 'Chưa có phản hồi khách hàng cho kỹ thuật này.',
+              const MlEmptyState(
+                title: 'Chưa có phản hồi khách hàng',
+                message: 'Đánh giá từ khách hàng sau khảo sát và bảo trì sẽ hiển thị tại đây.',
+                icon: Icons.star_outline_rounded,
               )
             else
               for (final feedback in data.visitFeedback) ...[
                 _VisitFeedbackCard(feedback: feedback),
-                const SizedBox(height: 8),
+                const SizedBox(height: MlSpacing.sm),
               ],
           ],
           if (_error != null) ...[
-            const SizedBox(height: 10),
-            Text(
-              'Làm mới thất bại: $_error',
-              style: const TextStyle(
-                color: AdminDesignColors.danger,
-                fontSize: 12,
-              ),
+            const SizedBox(height: MlSpacing.md),
+            MlBanner(
+              message: 'Làm mới thất bại: $_error',
+              kind: MlStatusKind.error,
             ),
           ],
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: _load,
-              icon: const Icon(Icons.refresh, size: 18),
-              label: const Text('Làm mới hồ sơ'),
-            ),
-          ),
         ],
       ],
     );
   }
 }
 
-class _EmployeeEditDialog extends StatefulWidget {
-  const _EmployeeEditDialog({
+class _EmployeeSummaryGrid extends StatelessWidget {
+  const _EmployeeSummaryGrid({required this.data});
+
+  final AdminEmployeePageData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.ml.colors;
+    final performance = data.employee.performance;
+    final workload = data.employee.workload;
+    final isSale = data.employee.role == 'SALE';
+    final average = adminOptionalDouble(
+      performance[isSale ? 'careEvaluationAverage' : 'feedbackAverage'],
+    );
+    final scoreCount = adminInt(
+      performance[isSale ? 'careEvaluationCount' : 'feedbackCount'],
+    );
+    final overdueCount = adminInt(workload['overdueVisitCount']);
+
+    return MlMetricGrid(
+      items: [
+        MlMetricData(
+          label: isSale ? 'Điểm chăm sóc' : 'Điểm khách hàng',
+          value: average == null
+              ? '—'
+              : isSale
+              ? average.toStringAsFixed(1)
+              : '${average.toStringAsFixed(1)} / 5',
+          caption: '$scoreCount lượt đánh giá',
+          icon: Icons.star_outline_rounded,
+          accentColor: colors.gold,
+        ),
+        MlMetricData(
+          label: isSale ? 'Lead phụ trách' : 'Lịch sắp tới',
+          value:
+              '${adminInt(workload[isSale ? 'leadCount' : 'upcomingVisitCount'])}',
+          icon: isSale ? Icons.people_outline_rounded : Icons.event_outlined,
+          accentColor: colors.accent,
+        ),
+        MlMetricData(
+          label: 'Dự án hoạt động',
+          value: '${adminInt(workload['activeProjectCount'])}',
+          icon: Icons.apartment_outlined,
+          accentColor: colors.systemGreen,
+        ),
+        if (!isSale)
+          MlMetricData(
+            label: 'Lịch quá hạn',
+            value: '$overdueCount',
+            icon: Icons.schedule_rounded,
+            accentColor: overdueCount > 0 ? colors.error : colors.secondaryLabel,
+          ),
+      ],
+    );
+  }
+}
+
+class _CareEvaluationCard extends StatelessWidget {
+  const _CareEvaluationCard({required this.evaluation});
+
+  final AdminCareEvaluationModel evaluation;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
+    return MlCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: colors.goldSoft,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(Icons.fact_check_outlined, color: colors.gold, size: 19),
+          ),
+          const SizedBox(width: MlSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Đánh giá chăm sóc',
+                  style: theme.typography.subheadEmphasized.copyWith(
+                    color: colors.label,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  adminFormatDate(evaluation.evaluatedAt),
+                  style: theme.typography.caption1.tabular.copyWith(
+                    color: colors.secondaryLabel,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '${evaluation.score.toStringAsFixed(1)} / ${evaluation.maxScore.toStringAsFixed(0)}',
+                style: theme.typography.subheadEmphasized.tabular.copyWith(
+                  color: colors.label,
+                ),
+              ),
+              const SizedBox(height: 4),
+              MlStatusBadge(
+                label: evaluation.passed ? 'Đạt' : 'Cần xem lại',
+                kind: evaluation.passed
+                    ? MlStatusKind.success
+                    : MlStatusKind.warning,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CommunicationRow extends StatelessWidget {
+  const _CommunicationRow({
+    required this.communication,
+    required this.isPlaying,
+    required this.isLoading,
+    required this.onPlay,
+  });
+
+  final AdminCommunicationModel communication;
+  final bool isPlaying;
+  final bool isLoading;
+  final VoidCallback? onPlay;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: colors.accentSoft,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(Icons.call_outlined, size: 18, color: colors.accent),
+          ),
+          const SizedBox(width: MlSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  adminFormatDate(communication.occurredAt),
+                  style: theme.typography.footnoteEmphasized.tabular.copyWith(
+                    color: colors.label,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  communication.durationSeconds == null
+                      ? communication.channel
+                      : '${communication.channel} • ${communication.durationSeconds}s',
+                  style: theme.typography.caption1.copyWith(
+                    color: colors.secondaryLabel,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          MlIconChip(
+            icon: isPlaying
+                ? Icons.pause_rounded
+                : Icons.play_arrow_rounded,
+            tooltip: onPlay == null
+                ? 'Không có bản ghi âm'
+                : isPlaying
+                ? 'Tạm dừng ghi âm'
+                : 'Nghe ghi âm',
+            useGlass: false,
+            tinted: isPlaying,
+            onPressed: isLoading ? null : onPlay,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VisitFeedbackCard extends StatelessWidget {
+  const _VisitFeedbackCard({required this.feedback});
+
+  final AdminVisitFeedbackModel feedback;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
+    return MlCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              for (var i = 1; i <= 5; i++)
+                Icon(
+                  i <= feedback.rating
+                      ? Icons.star_rounded
+                      : Icons.star_outline_rounded,
+                  color: colors.gold,
+                  size: 18,
+                ),
+              const SizedBox(width: 6),
+              Text(
+                '${feedback.rating} / 5',
+                style: theme.typography.footnoteEmphasized.tabular.copyWith(
+                  color: colors.label,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                adminFormatDate(feedback.submittedAt),
+                style: theme.typography.caption2.tabular.copyWith(
+                  color: colors.tertiaryLabel,
+                ),
+              ),
+            ],
+          ),
+          if (feedback.comment?.isNotEmpty == true) ...[
+            const SizedBox(height: 8),
+            Text(
+              feedback.comment!,
+              style: theme.typography.footnote.copyWith(color: colors.label),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _EmployeeEditSheet extends StatefulWidget {
+  const _EmployeeEditSheet({
     required this.initialName,
     required this.initialPhone,
   });
@@ -350,10 +561,10 @@ class _EmployeeEditDialog extends StatefulWidget {
   final String initialPhone;
 
   @override
-  State<_EmployeeEditDialog> createState() => _EmployeeEditDialogState();
+  State<_EmployeeEditSheet> createState() => _EmployeeEditSheetState();
 }
 
-class _EmployeeEditDialogState extends State<_EmployeeEditDialog> {
+class _EmployeeEditSheetState extends State<_EmployeeEditSheet> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController = TextEditingController(
     text: widget.initialName,
@@ -370,425 +581,54 @@ class _EmployeeEditDialogState extends State<_EmployeeEditDialog> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Sửa thông tin nhân sự'),
-      content: SizedBox(
-        width: 400,
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: _nameController,
-                decoration: const InputDecoration(labelText: 'Họ và tên *'),
-                validator: (value) => value == null || value.trim().isEmpty
-                    ? 'Nhập họ và tên.'
-                    : null,
-              ),
-              const SizedBox(height: 10),
-              TextFormField(
-                controller: _phoneController,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'Số điện thoại',
-                  hintText: 'VD: 0900000302 hoặc +84900000302',
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Hủy'),
-        ),
-        FilledButton(
-          onPressed: () {
-            if (!_formKey.currentState!.validate()) return;
-            Navigator.pop(context, (
-              displayName: _nameController.text.trim(),
-              phone: _phoneController.text.trim(),
-            ));
-          },
-          child: const Text('Lưu thay đổi'),
-        ),
-      ],
-    );
-  }
-}
-
-class _EmployeeHero extends StatelessWidget {
-  const _EmployeeHero({required this.employee});
-
-  final AdminEmployeeDetailModel employee;
-
-  @override
-  Widget build(BuildContext context) {
-    final isSale = employee.role == 'SALE';
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AdminDesignColors.darkSurface,
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              CircleAvatar(
-                radius: 24,
-                backgroundColor: const Color(0xFF343438),
-                child: Icon(
-                  isSale ? Icons.support_agent : Icons.engineering_outlined,
-                  color: AdminDesignColors.gold,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      employee.displayName,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '${isSale ? 'Sale' : 'Kỹ thuật'}${employee.phone == null ? '' : ' • ${employee.phone}'}',
-                      style: const TextStyle(
-                        color: Color(0xFFD1D1D4),
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              AdminStatusBadge(
-                label: employee.isActive ? 'Hoạt động' : 'Đã khóa',
-                kind: employee.isActive
-                    ? AdminStatusKind.success
-                    : AdminStatusKind.neutral,
-              ),
-            ],
-          ),
-          const SizedBox(height: 13),
-          const Text(
-            'Hồ sơ và chỉ số do backend cung cấp',
-            style: TextStyle(color: Color(0xFFD1D1D4), fontSize: 11),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EmployeeSummary extends StatelessWidget {
-  const _EmployeeSummary({required this.data});
-
-  final AdminEmployeePageData data;
-
-  @override
-  Widget build(BuildContext context) {
-    final performance = data.employee.performance;
-    final workload = data.employee.workload;
-    final isSale = data.employee.role == 'SALE';
-    final average = adminOptionalDouble(
-      performance[isSale ? 'careEvaluationAverage' : 'feedbackAverage'],
-    );
-    final scoreCount = adminInt(
-      performance[isSale ? 'careEvaluationCount' : 'feedbackCount'],
-    );
-    return AdminCard(
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: _SummaryMetric(
-                  label: isSale ? 'Điểm chăm sóc' : 'Điểm khách hàng',
-                  value: average == null
-                      ? 'Chưa có'
-                      : isSale
-                      ? average.toStringAsFixed(1)
-                      : '${average.toStringAsFixed(1)} / 5',
-                ),
-              ),
-              Expanded(
-                child: _SummaryMetric(
-                  label: 'Số đánh giá',
-                  value: '$scoreCount',
-                ),
-              ),
-            ],
-          ),
-          const Divider(height: 23),
-          Row(
-            children: [
-              Expanded(
-                child: _SummaryMetric(
-                  label: isSale ? 'Lead phụ trách' : 'Lịch sắp tới',
-                  value:
-                      '${adminInt(workload[isSale ? 'leadCount' : 'upcomingVisitCount'])}',
-                ),
-              ),
-              Expanded(
-                child: _SummaryMetric(
-                  label: 'Dự án hoạt động',
-                  value: '${adminInt(workload['activeProjectCount'])}',
-                ),
-              ),
-            ],
-          ),
-          if (!isSale) ...[
-            const Divider(height: 23),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: _SummaryMetric(
-                label: 'Lịch khảo sát quá hạn',
-                value: '${adminInt(workload['overdueVisitCount'])}',
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _SummaryMetric extends StatelessWidget {
-  const _SummaryMetric({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        label,
-        style: const TextStyle(
-          color: AdminDesignColors.secondaryText,
-          fontSize: 11,
-        ),
-      ),
-      const SizedBox(height: 4),
-      Text(
-        value,
-        style: const TextStyle(
-          color: AdminDesignColors.text,
-          fontSize: 17,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    ],
-  );
-}
-
-class _CareEvaluationCard extends StatelessWidget {
-  const _CareEvaluationCard({required this.evaluation});
-
-  final AdminCareEvaluationModel evaluation;
-
-  @override
-  Widget build(BuildContext context) => AdminCard(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-    child: Row(
-      children: [
-        const Icon(Icons.fact_check_outlined, color: AdminDesignColors.gold),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Lead ${_shortId(evaluation.leadId)}',
-                style: const TextStyle(
-                  color: AdminDesignColors.text,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                adminFormatDate(evaluation.evaluatedAt),
-                style: const TextStyle(
-                  color: AdminDesignColors.secondaryText,
-                  fontSize: 11,
-                ),
-              ),
-            ],
-          ),
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              '${evaluation.score.toStringAsFixed(1)} / ${evaluation.maxScore.toStringAsFixed(0)}',
-              style: const TextStyle(
-                color: AdminDesignColors.text,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            AdminStatusBadge(
-              label: evaluation.passed ? 'Đạt' : 'Cần xem lại',
-              kind: evaluation.passed
-                  ? AdminStatusKind.success
-                  : AdminStatusKind.warning,
-            ),
-          ],
-        ),
-      ],
-    ),
-  );
-}
-
-class _CommunicationRow extends StatelessWidget {
-  const _CommunicationRow({
-    required this.communication,
-    required this.isPlaying,
-    required this.isLoading,
-    required this.isLast,
-    required this.onPlay,
-  });
-
-  final AdminCommunicationModel communication;
-  final bool isPlaying;
-  final bool isLoading;
-  final bool isLast;
-  final VoidCallback? onPlay;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Row(
-          children: [
-            const CircleAvatar(
-              radius: 17,
-              backgroundColor: Color(0xFFE8F2FF),
-              child: Icon(
-                Icons.call_outlined,
-                size: 17,
-                color: AdminDesignColors.blue,
-              ),
-            ),
-            const SizedBox(width: 9),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    adminFormatDate(communication.occurredAt),
-                    style: const TextStyle(
-                      color: AdminDesignColors.text,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    communication.durationSeconds == null
-                        ? communication.channel
-                        : '${communication.channel} • ${communication.durationSeconds}s',
-                    style: const TextStyle(
-                      color: AdminDesignColors.secondaryText,
-                      fontSize: 10,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            IconButton(
-              tooltip: onPlay == null
-                  ? 'Không có bản ghi âm'
-                  : isPlaying
-                  ? 'Tạm dừng ghi âm'
-                  : 'Nghe ghi âm',
-              onPressed: onPlay,
-              icon: isLoading
-                  ? const SizedBox.square(
-                      dimension: 17,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Icon(
-                      isPlaying
-                          ? Icons.pause_circle_outline
-                          : Icons.play_circle_outline,
-                      color: onPlay == null
-                          ? AdminDesignColors.secondaryText
-                          : AdminDesignColors.text,
-                    ),
-            ),
-          ],
-        ),
-      ),
-      if (!isLast)
-        const Divider(
-          height: 1,
-          indent: 14,
-          endIndent: 14,
-          color: AdminDesignColors.border,
-        ),
-    ],
-  );
-}
-
-class _VisitFeedbackCard extends StatelessWidget {
-  const _VisitFeedbackCard({required this.feedback});
-
-  final AdminVisitFeedbackModel feedback;
-
-  @override
-  Widget build(BuildContext context) => AdminCard(
+  Widget build(BuildContext context) => Form(
+    key: _formKey,
     child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        MlTextField(
+          controller: _nameController,
+          label: 'Họ và tên *',
+          validator: (value) => value == null || value.trim().isEmpty
+              ? 'Nhập họ và tên.'
+              : null,
+        ),
+        const SizedBox(height: MlSpacing.md),
+        MlTextField(
+          controller: _phoneController,
+          label: 'Số điện thoại',
+          hint: 'VD: 0900000302 hoặc +84900000302',
+          keyboardType: TextInputType.phone,
+        ),
+        const SizedBox(height: MlSpacing.lg),
         Row(
           children: [
-            const Icon(Icons.star, color: AdminDesignColors.gold, size: 18),
-            const SizedBox(width: 5),
-            Text(
-              '${feedback.rating} / 5',
-              style: const TextStyle(
-                color: AdminDesignColors.text,
-                fontWeight: FontWeight.w700,
+            Expanded(
+              child: MlButton(
+                label: 'Hủy',
+                variant: MlButtonVariant.secondary,
+                onPressed: () => Navigator.pop(context),
               ),
             ),
-            const Spacer(),
-            Text(
-              adminFormatDate(feedback.submittedAt),
-              style: const TextStyle(
-                color: AdminDesignColors.secondaryText,
-                fontSize: 10,
+            const SizedBox(width: 8),
+            Expanded(
+              flex: 2,
+              child: MlButton(
+                label: 'Lưu thay đổi',
+                icon: Icons.check_rounded,
+                onPressed: () {
+                  if (!_formKey.currentState!.validate()) return;
+                  Navigator.pop(context, (
+                    displayName: _nameController.text.trim(),
+                    phone: _phoneController.text.trim(),
+                  ));
+                },
               ),
             ),
           ],
         ),
-        if (feedback.comment?.isNotEmpty == true) ...[
-          const SizedBox(height: 9),
-          Text(
-            feedback.comment!,
-            style: const TextStyle(
-              color: AdminDesignColors.text,
-              fontSize: 13,
-              height: 1.4,
-            ),
-          ),
-        ],
       ],
     ),
   );
 }
-
-String _shortId(String value) =>
-    value.length <= 8 ? value : value.substring(0, 8);

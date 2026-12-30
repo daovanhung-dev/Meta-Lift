@@ -1,17 +1,19 @@
+import 'dart:async';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/admin/lead_management/controller.dart';
 import 'package:metalift_mobile/modules/admin/lead_management/lead_excel_workbook.dart';
 import 'package:metalift_mobile/modules/admin/lead_management/lead_potential_field.dart';
 import 'package:metalift_mobile/modules/admin/lead_management/model.dart';
 import 'package:metalift_mobile/modules/admin/shared/widgets.dart';
 
-/// Quản lý Lead, nhận hồ sơ hàng loạt và giao Lead cho Sale.
+/// Quản lý Lead, nhập hàng loạt qua Excel hoặc thủ công và phân công nhanh cho Sale.
 class AdminLeadManagementScreen extends StatefulWidget {
   /// Tạo màn Lead từ controller Admin được inject ở composition root.
   const AdminLeadManagementScreen({required this.controller, super.key});
 
-  /// Controller đọc danh sách, nhập Lead và phân công Sale.
   final AdminLeadManagementController controller;
 
   @override
@@ -19,13 +21,17 @@ class AdminLeadManagementScreen extends StatefulWidget {
       _AdminLeadManagementScreenState();
 }
 
+enum _LeadTab { assign, batchImport }
+
 class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
   final List<_LeadDraft> _drafts = [_LeadDraft()];
   List<Map<String, Object?>> _leads = const [];
   List<Map<String, Object?>> _sales = const [];
   final Set<String> _selectedLeadIds = {};
+  _LeadTab _tab = _LeadTab.assign;
   String? _selectedSaleId;
   String? _message;
+  MlStatusKind _messageKind = MlStatusKind.info;
   List<Map<String, Object?>> _rowResults = const [];
   bool _loading = true;
   bool _submitting = false;
@@ -33,7 +39,7 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   @override
@@ -44,7 +50,6 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
     super.dispose();
   }
 
-  /// Tải Lead và Sale, giữ các Lead chưa phân công cho thao tác batch.
   Future<void> _load() async {
     setState(() => _loading = true);
     try {
@@ -65,7 +70,10 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
             (id) => !_leads.any((row) => row['leadId'].toString() == id),
           );
           _loading = false;
-          if (leadState.error != null) _message = leadState.error;
+          if (leadState.error != null) {
+            _message = leadState.error;
+            _messageKind = MlStatusKind.error;
+          }
         });
       }
     } catch (error) {
@@ -73,12 +81,12 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
         setState(() {
           _loading = false;
           _message = error.toString();
+          _messageKind = MlStatusKind.error;
         });
       }
     }
   }
 
-  /// Chọn file XLSX và chuyển các hàng thành dữ liệu chờ preview.
   Future<void> _pickWorkbook() async {
     try {
       final picked = await FilePicker.pickFile(
@@ -98,13 +106,16 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
         if (_drafts.isEmpty) _drafts.add(_LeadDraft());
         _message =
             'Đã đọc ${rows.length} dòng. Kiểm tra dữ liệu rồi chọn “Thêm Lead”.';
+        _messageKind = MlStatusKind.info;
       });
     } catch (error) {
-      setState(() => _message = 'Không đọc được file Excel: $error');
+      setState(() {
+        _message = 'Không đọc được file Excel: $error';
+        _messageKind = MlStatusKind.error;
+      });
     }
   }
 
-  /// Tạo workbook mẫu có header đúng contract Lead.
   Future<void> _downloadTemplate() async {
     final bytes = LeadExcelWorkbook.createTemplate();
     final saved = await FilePicker.saveFile(
@@ -115,15 +126,17 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
       dialogTitle: 'Tải form nhập khách hàng',
     );
     if (mounted) {
-      setState(
-        () => _message = saved == null
+      setState(() {
+        _message = saved == null
             ? 'Đã hủy tải form.'
-            : 'Đã lưu form nhập khách hàng.',
-      );
+            : 'Đã lưu form nhập khách hàng.';
+        _messageKind = saved == null
+            ? MlStatusKind.neutral
+            : MlStatusKind.success;
+      });
     }
   }
 
-  /// Kiểm tra dòng nhập tay rồi gửi các dòng hợp lệ đến API batch.
   Future<void> _submitRows() async {
     final rows = <Map<String, Object?>>[];
     for (final draft in _drafts) {
@@ -140,11 +153,17 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
       rows.add(row);
     }
     if (rows.isEmpty) {
-      setState(() => _message = 'Nhập ít nhất một khách hàng.');
+      setState(() {
+        _message = 'Nhập ít nhất một khách hàng.';
+        _messageKind = MlStatusKind.warning;
+      });
       return;
     }
     if (rows.length > 500) {
-      setState(() => _message = 'Tối đa 500 khách hàng mỗi lần nhập.');
+      setState(() {
+        _message = 'Tối đa 500 khách hàng mỗi lần nhập.';
+        _messageKind = MlStatusKind.warning;
+      });
       return;
     }
     final invalidRows = <Map<String, Object?>>[];
@@ -161,6 +180,7 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
     if (invalidRows.isNotEmpty) {
       setState(() {
         _message = 'Vui lòng sửa dữ liệu chưa hợp lệ trước khi thêm Lead.';
+        _messageKind = MlStatusKind.error;
         _rowResults = invalidRows;
       });
       return;
@@ -187,6 +207,7 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
       setState(() {
         _message =
             'Đã thêm $created Lead chưa phân công; trùng $duplicates; lỗi $rejected.';
+        _messageKind = MlStatusKind.success;
         _rowResults = rowResults;
         _drafts
           ..forEach((draft) => draft.dispose())
@@ -200,12 +221,12 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
         setState(() {
           _submitting = false;
           _message = error.toString();
+          _messageKind = MlStatusKind.error;
         });
       }
     }
   }
 
-  /// Kiểm tra các trường bắt buộc của một dòng trước khi gọi API.
   String? _validateRow(Map<String, Object?> row) {
     final phone = row['phone'].toString().trim();
     if (phone.length < 8 || phone.length > 16) {
@@ -230,7 +251,6 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
     return null;
   }
 
-  /// Giao tất cả Lead đã chọn cho một Sale đang hoạt động.
   Future<void> _assignSelected() async {
     if (_selectedSaleId == null || _selectedLeadIds.isEmpty) return;
     setState(() => _submitting = true);
@@ -242,6 +262,7 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
       setState(() {
         _message =
             'Đã phân công ${result['assignedCount'] ?? _selectedLeadIds.length} Lead cho ${result['saleName'] ?? 'Sale'}.';
+        _messageKind = MlStatusKind.success;
         _selectedLeadIds.clear();
         _selectedSaleId = null;
         _submitting = false;
@@ -252,6 +273,7 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
         setState(() {
           _submitting = false;
           _message = error.toString();
+          _messageKind = MlStatusKind.error;
         });
       }
     }
@@ -259,266 +281,288 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
     final unassigned = _leads.where((row) => row['saleId'] == null).toList();
     final assigned = _leads.where((row) => row['saleId'] != null).toList();
-    return AdminPageContainer(
+
+    return MlPageScaffold(
+      title: 'Quản lý data khách hàng',
+      subtitle: 'Nhập hồ sơ hàng loạt và phân phối data cho nhân viên Sale.',
+      onRefresh: _load,
+      actions: [
+        MlIconChip(
+          icon: Icons.refresh_rounded,
+          tooltip: 'Làm mới',
+          onPressed: _loading ? null : _load,
+        ),
+      ],
       children: [
-        const Text(
-          'Quản lý data khách hàng',
-          style: TextStyle(
-            color: AdminDesignColors.text,
-            fontSize: 25,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 5),
-        const Text(
-          'Nhập hồ sơ trước, sau đó phân công cho Sale.',
-          style: TextStyle(color: AdminDesignColors.secondaryText),
-        ),
-        const SizedBox(height: 16),
-        AdminCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Thêm hàng loạt',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Nhập từng dòng hoặc tải form Excel. Lead mới sẽ vào hàng chờ chưa phân công.',
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Cột: phone, fullName, age, address, objective, initialPotential. Giá trị tiềm năng: ${LeadPotentialField.supportedValues.join(', ')}.',
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: _downloadTemplate,
-                    icon: const Icon(Icons.download_outlined),
-                    label: const Text('Tải form Excel'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: _pickWorkbook,
-                    icon: const Icon(Icons.upload_file_outlined),
-                    label: const Text('Chọn file Excel'),
-                  ),
-                  TextButton.icon(
-                    onPressed: () => setState(() => _drafts.add(_LeadDraft())),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Thêm dòng'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              for (final (index, draft) in _drafts.indexed)
-                _LeadDraftCard(
-                  key: ObjectKey(draft),
-                  index: index + 1,
-                  draft: draft,
-                  canRemove: _drafts.length > 1,
-                  onPotentialChanged: (value) =>
-                      setState(() => draft.potential = value),
-                  onRemove: () => setState(() {
-                    _drafts.removeAt(index).dispose();
-                  }),
-                ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _submitting ? null : _submitRows,
-                  icon: _submitting
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.person_add_alt_1),
-                  label: const Text('Thêm Lead'),
-                ),
-              ),
-            ],
-          ),
+        MlSegmentedControl<_LeadTab>(
+          options: [
+            MlSegmentOption(
+              value: _LeadTab.assign,
+              label: 'Phân công (${unassigned.length})',
+            ),
+            const MlSegmentOption(
+              value: _LeadTab.batchImport,
+              label: 'Nhập hàng loạt',
+            ),
+          ],
+          selected: _tab,
+          onChanged: (value) => setState(() => _tab = value),
         ),
         if (_message != null) ...[
-          const SizedBox(height: 10),
-          AdminCard(child: Text(_message!)),
+          const SizedBox(height: MlSpacing.md),
+          MlBanner(message: _message!, kind: _messageKind),
         ],
-        if (_rowResults.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          AdminCard(
+        const SizedBox(height: MlSpacing.lg),
+        if (_tab == _LeadTab.batchImport) ...[
+          MlCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Kết quả từng dòng',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                Text(
+                  'Thêm Lead hàng loạt',
+                  style: theme.typography.headline.copyWith(
+                    color: colors.label,
+                  ),
                 ),
                 const SizedBox(height: 6),
-                for (final row in _rowResults)
-                  ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(_statusIcon(row['status']?.toString())),
-                    title: Text(
-                      'Dòng ${row['rowNumber']}: ${_statusLabel(row['status']?.toString())}',
-                    ),
-                    subtitle: row['message'] == null
-                        ? null
-                        : Text(row['message'].toString()),
+                Text(
+                  'Nhập từng dòng hoặc tải file Excel mẫu. Lead mới sẽ vào hàng chờ chưa phân công.',
+                  style: theme.typography.footnote.copyWith(
+                    color: colors.secondaryLabel,
                   ),
+                ),
+                const SizedBox(height: MlSpacing.md),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    MlButton(
+                      label: 'Tải form Excel',
+                      icon: Icons.download_outlined,
+                      variant: MlButtonVariant.secondary,
+                      size: MlButtonSize.compact,
+                      onPressed: _downloadTemplate,
+                    ),
+                    MlButton(
+                      label: 'Chọn file Excel',
+                      icon: Icons.upload_file_outlined,
+                      variant: MlButtonVariant.tonal,
+                      size: MlButtonSize.compact,
+                      onPressed: _pickWorkbook,
+                    ),
+                    MlButton(
+                      label: 'Thêm dòng',
+                      icon: Icons.add_rounded,
+                      variant: MlButtonVariant.ghost,
+                      size: MlButtonSize.compact,
+                      onPressed: () =>
+                          setState(() => _drafts.add(_LeadDraft())),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: MlSpacing.md),
+                for (final (index, draft) in _drafts.indexed) ...[
+                  _LeadDraftCard(
+                    key: ObjectKey(draft),
+                    index: index + 1,
+                    draft: draft,
+                    canRemove: _drafts.length > 1,
+                    onPotentialChanged: (value) =>
+                        setState(() => draft.potential = value),
+                    onRemove: () => setState(() {
+                      _drafts.removeAt(index).dispose();
+                    }),
+                  ),
+                  const SizedBox(height: MlSpacing.sm),
+                ],
+                const SizedBox(height: MlSpacing.sm),
+                MlButton(
+                  label: 'Thêm Lead',
+                  icon: Icons.person_add_alt_1_rounded,
+                  isBusy: _submitting,
+                  expand: true,
+                  onPressed: _submitRows,
+                ),
               ],
             ),
           ),
-        ],
-        const SizedBox(height: 20),
-        Row(
-          children: [
-            const Expanded(
-              child: Text(
-                'Chưa phân công',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-              ),
-            ),
-            Text(
-              '${unassigned.length} Lead',
-              style: const TextStyle(color: AdminDesignColors.secondaryText),
-            ),
-            IconButton(
-              onPressed: _load,
-              tooltip: 'Làm mới',
-              icon: const Icon(Icons.refresh),
-            ),
-          ],
-        ),
-        if (_selectedLeadIds.isNotEmpty) ...[
-          AdminCard(
-            child: Column(
+          if (_rowResults.isNotEmpty) ...[
+            const SizedBox(height: MlSpacing.lg),
+            const MlSectionHeader('Kết quả từng dòng'),
+            MlInsetGroup(
               children: [
-                Text('${_selectedLeadIds.length} Lead đã chọn'),
-                DropdownButtonFormField<String>(
-                  initialValue: _selectedSaleId,
-                  decoration: const InputDecoration(labelText: 'Phân cho Sale'),
-                  items: [
-                    for (final sale in _sales)
-                      DropdownMenuItem(
-                        value: sale['saleId'].toString(),
-                        child: Text((sale['displayName'] ?? '').toString()),
-                      ),
-                  ],
-                  onChanged: (value) => setState(() => _selectedSaleId = value),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: _submitting || _selectedSaleId == null
-                        ? null
-                        : _assignSelected,
-                    child: const Text('Phân công Lead đã chọn'),
+                for (final row in _rowResults)
+                  MlListRow(
+                    title:
+                        'Dòng ${row['rowNumber']}: ${_statusLabel(row['status']?.toString())}',
+                    subtitle: row['message']?.toString(),
+                    leading: Icon(
+                      _statusIcon(row['status']?.toString()),
+                      color: row['status'] == 'CREATED'
+                          ? colors.success
+                          : colors.error,
+                      size: 20,
+                    ),
+                    showChevron: false,
                   ),
-                ),
               ],
             ),
-          ),
-        ],
-        if (_loading)
-          const AdminStateMessage(message: 'Đang tải Lead…', isLoading: true)
-        else if (unassigned.isEmpty)
-          const AdminStateMessage(
-            message: 'Chưa có Lead trong hàng chờ phân công.',
-          )
-        else
-          for (final lead in unassigned)
-            CheckboxListTile(
-              value: _selectedLeadIds.contains(lead['leadId'].toString()),
-              onChanged: (selected) => setState(() {
-                final id = lead['leadId'].toString();
-                if (selected == true) {
-                  _selectedLeadIds.add(id);
-                } else {
-                  _selectedLeadIds.remove(id);
-                }
-              }),
-              title: Text((lead['customerName'] ?? 'Lead').toString()),
-              subtitle: Text(
-                '${lead['phoneMasked'] ?? 'Chưa có số điện thoại'} • Chưa phân công',
-              ),
-              controlAffinity: ListTileControlAffinity.leading,
-              contentPadding: EdgeInsets.zero,
-            ),
-        const SizedBox(height: 20),
-        Row(
-          children: [
-            const Expanded(
-              child: Text(
-                'Đã phân công & Theo dõi chăm sóc',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-              ),
-            ),
-            Text(
-              '${assigned.length} Lead',
-              style: const TextStyle(color: AdminDesignColors.secondaryText),
-            ),
           ],
-        ),
-        const SizedBox(height: 8),
-        if (!_loading && assigned.isEmpty)
-          const AdminStateMessage(message: 'Chưa có Lead nào được phân công.')
-        else
-          for (final lead in assigned) ...[
-            AdminCard(
+        ] else ...[
+          if (_selectedLeadIds.isNotEmpty) ...[
+            MlCard(
+              backgroundColor: Color.alphaBlend(
+                colors.accentSoft,
+                colors.surface,
+              ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          (lead['customerName'] ?? 'Lead').toString(),
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                      AdminStatusBadge(
-                        label: _careStatusLabel(
-                          lead['careStatus']?.toString(),
-                        ),
-                        kind: _careStatusKind(lead['careStatus']?.toString()),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
                   Text(
-                    'Sale: ${lead['saleDisplayName'] ?? '—'} • Tiềm năng: ${lead['potential'] ?? 'UNKNOWN'}',
-                    style: const TextStyle(
-                      color: AdminDesignColors.secondaryText,
-                      fontSize: 12,
+                    'Đã chọn ${_selectedLeadIds.length} Lead để phân công',
+                    style: theme.typography.subheadEmphasized.copyWith(
+                      color: colors.label,
                     ),
                   ),
-                  if (lead['nextFollowUpAt'] != null) ...[
-                    const SizedBox(height: 3),
-                    Text(
-                      'Hẹn chăm sóc: ${adminFormatDate(lead['nextFollowUpAt']?.toString())}',
-                      style: const TextStyle(
-                        color: AdminDesignColors.secondaryText,
-                        fontSize: 11,
-                      ),
+                  const SizedBox(height: MlSpacing.sm),
+                  DropdownButtonFormField<String>(
+                    initialValue: _selectedSaleId,
+                    dropdownColor: colors.surface,
+                    decoration: const InputDecoration(
+                      labelText: 'Phân công cho Sale',
                     ),
-                  ],
+                    items: [
+                      for (final sale in _sales)
+                        DropdownMenuItem(
+                          value: sale['saleId'].toString(),
+                          child: Text((sale['displayName'] ?? '').toString()),
+                        ),
+                    ],
+                    onChanged: (value) =>
+                        setState(() => _selectedSaleId = value),
+                  ),
+                  const SizedBox(height: MlSpacing.md),
+                  MlButton(
+                    label: 'Phân công Lead đã chọn',
+                    icon: Icons.assignment_ind_outlined,
+                    isBusy: _submitting,
+                    expand: true,
+                    onPressed: _selectedSaleId == null ? null : _assignSelected,
+                  ),
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: MlSpacing.lg),
           ],
+          MlSectionHeader(
+            'Chưa phân công',
+            trailingText: '${unassigned.length} Lead',
+          ),
+          if (_loading)
+            const MlLoadingState(label: 'Đang tải danh sách Lead…')
+          else if (unassigned.isEmpty)
+            const MlEmptyState(
+              title: 'Không có Lead chờ phân công',
+              message: 'Chuyển sang mục "Nhập hàng loạt" để thêm data khách hàng mới.',
+              icon: Icons.how_to_reg_outlined,
+            )
+          else
+            MlInsetGroup(
+              children: [
+                for (final lead in unassigned)
+                  MlChecklistTile(
+                    title: (lead['customerName'] ?? 'Khách hàng').toString(),
+                    subtitle:
+                        '${lead['phoneMasked'] ?? 'Chưa có SĐT'} • Chưa phân công',
+                    checked: _selectedLeadIds.contains(
+                      lead['leadId'].toString(),
+                    ),
+                    onChanged: (selected) => setState(() {
+                      final id = lead['leadId'].toString();
+                      if (selected) {
+                        _selectedLeadIds.add(id);
+                      } else {
+                        _selectedLeadIds.remove(id);
+                      }
+                    }),
+                  ),
+              ],
+            ),
+          const SizedBox(height: MlSpacing.xl),
+          MlSectionHeader(
+            'Đã phân công & Theo dõi chăm sóc',
+            trailingText: '${assigned.length} Lead',
+          ),
+          if (!_loading && assigned.isEmpty)
+            const MlEmptyState(
+              title: 'Chưa có Lead nào được phân công',
+              message: 'Chọn Lead chưa phân công ở trên để giao cho Sale.',
+              icon: Icons.support_agent_outlined,
+            )
+          else
+            for (final lead in assigned) ...[
+              MlCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            (lead['customerName'] ?? 'Khách hàng').toString(),
+                            style: theme.typography.headline.copyWith(
+                              color: colors.label,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        MlStatusBadge(
+                          label: _careStatusLabel(
+                            lead['careStatus']?.toString(),
+                          ),
+                          kind: _careStatusKind(lead['careStatus']?.toString()),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      'Sale: ${lead['saleDisplayName'] ?? '—'} • Tiềm năng: ${_potentialLabel(lead['potential']?.toString())}',
+                      style: theme.typography.footnote.copyWith(
+                        color: colors.secondaryLabel,
+                      ),
+                    ),
+                    if (lead['nextFollowUpAt'] != null) ...[
+                      const SizedBox(height: 5),
+                      Text(
+                        'Hẹn chăm sóc: ${adminFormatDate(lead['nextFollowUpAt']?.toString())}',
+                        style: theme.typography.caption1.tabular.copyWith(
+                          color: colors.tertiaryLabel,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: MlSpacing.sm),
+            ],
+        ],
       ],
     );
   }
 }
+
+String _potentialLabel(String? value) => switch (value?.toUpperCase()) {
+  'HOT' => 'Rất tiềm năng',
+  'WARM' => 'Tiềm năng cao',
+  'COOL' => 'Đang cân nhắc',
+  'COLD' => 'Tiềm năng thấp',
+  'NOT_INTERESTED' => 'Chưa quan tâm',
+  _ => 'Chưa đánh giá',
+};
 
 String _careStatusLabel(String? status) => switch (status?.toUpperCase()) {
   'NEW' => 'Mới tiếp nhận',
@@ -529,12 +573,11 @@ String _careStatusLabel(String? status) => switch (status?.toUpperCase()) {
   _ => status ?? 'Mới tiếp nhận',
 };
 
-AdminStatusKind _careStatusKind(String? status) =>
-    switch (status?.toUpperCase()) {
-      'AGREED_TO_SIGN' || 'SIGNED' => AdminStatusKind.success,
-      'CARING' => AdminStatusKind.warning,
-      _ => AdminStatusKind.neutral,
-    };
+MlStatusKind _careStatusKind(String? status) => switch (status?.toUpperCase()) {
+  'AGREED_TO_SIGN' || 'SIGNED' => MlStatusKind.success,
+  'CARING' => MlStatusKind.warning,
+  _ => MlStatusKind.neutral,
+};
 
 String _statusLabel(String? status) => switch (status) {
   'CREATED' => 'Đã thêm',
@@ -544,10 +587,10 @@ String _statusLabel(String? status) => switch (status) {
 };
 
 IconData _statusIcon(String? status) => switch (status) {
-  'CREATED' => Icons.check_circle_outline,
+  'CREATED' => Icons.check_circle_outline_rounded,
   'DUPLICATE' => Icons.phone_missed_outlined,
-  'INVALID' => Icons.error_outline,
-  _ => Icons.info_outline,
+  'INVALID' => Icons.error_outline_rounded,
+  _ => Icons.info_outline_rounded,
 };
 
 class _LeadDraft {
@@ -601,13 +644,14 @@ class _LeadDraft {
 
 class _LeadDraftCard extends StatelessWidget {
   const _LeadDraftCard({
-    super.key,
     required this.index,
     required this.draft,
     required this.canRemove,
     required this.onPotentialChanged,
     required this.onRemove,
+    super.key,
   });
+
   final int index;
   final _LeadDraft draft;
   final bool canRemove;
@@ -615,10 +659,13 @@ class _LeadDraftCard extends StatelessWidget {
   final VoidCallback onRemove;
 
   @override
-  Widget build(BuildContext context) => Card(
-    color: AdminDesignColors.background,
-    child: Padding(
-      padding: const EdgeInsets.all(10),
+  Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
+    return MlCard(
+      backgroundColor: colors.surfaceSecondary,
+      elevated: false,
+      padding: const EdgeInsets.all(MlSpacing.md),
       child: Column(
         children: [
           Row(
@@ -626,44 +673,48 @@ class _LeadDraftCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Khách hàng $index',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: theme.typography.subheadEmphasized.copyWith(
+                    color: colors.label,
+                  ),
                 ),
               ),
               if (canRemove)
                 IconButton(
+                  tooltip: 'Xóa dòng',
                   onPressed: onRemove,
-                  icon: const Icon(Icons.delete_outline),
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    color: colors.error,
+                    size: 20,
+                  ),
                 ),
             ],
           ),
-          TextField(
+          const SizedBox(height: MlSpacing.xs),
+          MlTextField(
             controller: draft.phone,
+            label: 'Số điện thoại',
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(labelText: 'Số điện thoại'),
           ),
-          TextField(
-            controller: draft.fullName,
-            decoration: const InputDecoration(labelText: 'Họ tên'),
-          ),
-          TextField(
+          const SizedBox(height: MlSpacing.sm),
+          MlTextField(controller: draft.fullName, label: 'Họ tên'),
+          const SizedBox(height: MlSpacing.sm),
+          MlTextField(
             controller: draft.age,
+            label: 'Tuổi',
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Tuổi'),
           ),
-          TextField(
-            controller: draft.address,
-            decoration: const InputDecoration(labelText: 'Địa chỉ'),
-          ),
-          TextField(
-            controller: draft.objective,
-            decoration: const InputDecoration(labelText: 'Nhu cầu'),
-          ),
+          const SizedBox(height: MlSpacing.sm),
+          MlTextField(controller: draft.address, label: 'Địa chỉ'),
+          const SizedBox(height: MlSpacing.sm),
+          MlTextField(controller: draft.objective, label: 'Nhu cầu'),
+          const SizedBox(height: MlSpacing.sm),
           LeadPotentialField(
             value: draft.potential,
             onChanged: onPotentialChanged,
           ),
         ],
       ),
-    ),
-  );
+    );
+  }
 }

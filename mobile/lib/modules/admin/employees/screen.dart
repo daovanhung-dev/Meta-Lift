@@ -1,10 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/admin/admin_models.dart';
 import 'package:metalift_mobile/modules/admin/employees/controller.dart';
 import 'package:metalift_mobile/modules/admin/shared/widgets.dart';
 
-/// Danh sách Sale và Kỹ thuật cùng điểm số lấy từ các API nghiệp vụ.
+/// Danh sách Sale và Kỹ thuật kèm chỉ số hiệu suất chuẩn Apple Liquid Glass.
 class AdminEmployeesScreen extends StatefulWidget {
   /// Tạo tab Nhân sự.
   const AdminEmployeesScreen({
@@ -14,13 +17,8 @@ class AdminEmployeesScreen extends StatefulWidget {
     super.key,
   });
 
-  /// Controller dữ liệu Admin.
   final AdminEmployeesController controller;
-
-  /// Phiên Admin đã xác minh.
   final AdminSessionModel session;
-
-  /// Thoát phiên Admin hiện tại.
   final VoidCallback? onLogout;
 
   @override
@@ -39,7 +37,7 @@ class _AdminEmployeesScreenState extends State<AdminEmployeesScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   @override
@@ -58,24 +56,20 @@ class _AdminEmployeesScreenState extends State<AdminEmployeesScreen> {
         role: _role,
         query: _searchController.text,
       );
-      if (mounted) {
-        setState(() => _data = data);
-      }
+      if (mounted) setState(() => _data = data);
     } catch (error) {
-      if (mounted) {
-        setState(() => _error = error.toString());
-      }
+      if (mounted) setState(() => _error = error.toString());
     } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
+      if (mounted) setState(() => _loading = false);
     }
   }
 
   Future<void> _createEmployee() async {
-    final draft = await showDialog<_EmployeeCreateDraft>(
+    final draft = await showMlGlassSheet<_EmployeeCreateDraft>(
       context: context,
-      builder: (context) => const _EmployeeCreateDialog(),
+      title: 'Tạo tài khoản nhân sự',
+      subtitle: 'Cấp tài khoản đăng nhập cho nhân viên Sale hoặc Kỹ thuật.',
+      builder: (_) => const _EmployeeCreateSheet(),
     );
     if (draft == null || !mounted) return;
 
@@ -89,18 +83,15 @@ class _AdminEmployeesScreenState extends State<AdminEmployeesScreen> {
         password: draft.password,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Đã tạo tài khoản ${created['displayName'] ?? draft.displayName}.',
-          ),
-        ),
+      showMlToast(
+        context,
+        'Đã tạo tài khoản ${created['displayName'] ?? draft.displayName}.',
+        kind: MlStatusKind.success,
       );
       await _load();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.toString())));
+        showMlToast(context, error.toString(), kind: MlStatusKind.error);
       }
     } finally {
       if (mounted) setState(() => _creating = false);
@@ -109,9 +100,11 @@ class _AdminEmployeesScreenState extends State<AdminEmployeesScreen> {
 
   Future<void> _updateEmployeeStatus(AdminEmployeeModel employee) async {
     final isActive = !employee.isActive;
-    final reason = await showDialog<String>(
+    final reason = await showMlGlassSheet<String>(
       context: context,
-      builder: (context) => _EmployeeStatusDialog(isActive: isActive),
+      title: isActive ? 'Mở khóa tài khoản?' : 'Khóa tài khoản?',
+      subtitle: employee.displayName,
+      builder: (_) => _EmployeeStatusSheet(isActive: isActive),
     );
     if (reason == null || !mounted) return;
 
@@ -126,147 +119,143 @@ class _AdminEmployeesScreenState extends State<AdminEmployeesScreen> {
       final sessionsRevoked = updated['sessionsRevoked'] is num
           ? (updated['sessionsRevoked'] as num).toInt()
           : 0;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isActive
-                ? 'Đã mở khóa tài khoản ${employee.displayName}.'
-                : sessionsRevoked > 0
-                ? 'Đã khóa tài khoản ${employee.displayName} và thu hồi $sessionsRevoked phiên đăng nhập.'
-                : 'Đã khóa tài khoản ${employee.displayName}. Không có phiên đăng nhập cần thu hồi.',
-          ),
-        ),
+      showMlToast(
+        context,
+        isActive
+            ? 'Đã mở khóa tài khoản ${employee.displayName}.'
+            : sessionsRevoked > 0
+            ? 'Đã khóa tài khoản ${employee.displayName} và thu hồi $sessionsRevoked phiên đăng nhập.'
+            : 'Đã khóa tài khoản ${employee.displayName}.',
+        kind: MlStatusKind.success,
       );
       await _load();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.toString())));
+        showMlToast(context, error.toString(), kind: MlStatusKind.error);
       }
     } finally {
-      if (mounted) {
-        setState(() => _updatingStatusFor.remove(employee.employeeId));
-      }
+      if (mounted) setState(() => _updatingStatusFor.remove(employee.employeeId));
     }
+  }
+
+  void _selectRole(String role) {
+    setState(() => _role = role);
+    unawaited(_load());
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.ml.colors;
     final data = _data;
     final employees = data?.employees.items ?? const <AdminEmployeeModel>[];
-    return AdminPageContainer(
-      children: [
-        AdminTopHeader(
-          session: widget.session,
-          onLogout: widget.onLogout,
-          onNotifications: () => openAdminNotifications(context),
+
+    return MlPageScaffold(
+      title: 'Nhân sự',
+      subtitle: 'Hiệu suất, đánh giá và khối lượng công việc đội ngũ.',
+      showBackButton: false,
+      onRefresh: _load,
+      actions: [
+        MlIconChip(
+          icon: Icons.person_add_alt_1_rounded,
+          tooltip: 'Thêm nhân sự',
+          tinted: true,
+          onPressed: _creating ? null : _createEmployee,
         ),
-        const SizedBox(height: 20),
-        const Text(
-          'Nhân sự',
-          style: TextStyle(
-            color: AdminDesignColors.text,
-            fontSize: 28,
-            fontWeight: FontWeight.w700,
-          ),
+        MlIconChip(
+          icon: Icons.notifications_none_rounded,
+          tooltip: 'Thông báo',
+          onPressed: () => openAdminNotifications(context),
         ),
-        const SizedBox(height: 4),
-        const Text(
-          'Hiệu suất và khối lượng công việc từ dữ liệu đã ghi nhận.',
-          style: TextStyle(
-            color: AdminDesignColors.secondaryText,
-            fontSize: 12,
-          ),
-        ),
-        const SizedBox(height: 14),
-        _AverageSummary(data: data),
-        const SizedBox(height: 10),
-        AdminCard(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Row(
-                children: [
-                  Icon(
-                    Icons.person_add_alt_1_outlined,
-                    color: AdminDesignColors.gold,
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Thêm nhân sự',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                ],
+        if (widget.onLogout != null)
+          MlGlassMenuButton<String>(
+            tooltip: 'Tài khoản',
+            items: const [
+              MlMenuItem(
+                value: 'chat',
+                label: 'Tin nhắn',
+                icon: Icons.chat_bubble_outline_rounded,
               ),
-              const SizedBox(height: 8),
-              const Text(
-                'Tạo tài khoản cho nhân viên Sale hoặc Kỹ thuật.',
-                style: TextStyle(
-                  color: AdminDesignColors.secondaryText,
-                  fontSize: 12,
-                ),
+              MlMenuItem(
+                value: 'profile',
+                label: 'Hồ sơ cá nhân',
+                icon: Icons.person_outline_rounded,
               ),
-              const SizedBox(height: 10),
-              Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton.icon(
-                  onPressed: _creating ? null : _createEmployee,
-                  icon: _creating
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.person_add_alt_1),
-                  label: Text(_creating ? 'Đang tạo…' : 'Thêm nhân sự'),
-                ),
+              MlMenuItem(
+                value: 'logout',
+                label: 'Đăng xuất',
+                icon: Icons.logout_rounded,
+                destructive: true,
               ),
             ],
+            onSelected: (value) {
+              if (value == 'chat') context.push('/shared/chat');
+              if (value == 'profile') context.go('/admin/profile');
+              if (value == 'logout') widget.onLogout!();
+            },
           ),
+      ],
+      children: [
+        MlMetricGrid(
+          maxColumns: 2,
+          items: [
+            MlMetricData(
+              label: 'Điểm chăm sóc Sale',
+              value: data?.saleAverage == null
+                  ? '—'
+                  : '${data!.saleAverage!.toStringAsFixed(1)} điểm',
+              icon: Icons.support_agent_outlined,
+              accentColor: colors.gold,
+            ),
+            MlMetricData(
+              label: 'Đánh giá Kỹ thuật',
+              value: data?.technicianAverage == null
+                  ? '—'
+                  : '${data!.technicianAverage!.toStringAsFixed(1)} / 5',
+              icon: Icons.engineering_outlined,
+              accentColor: colors.accent,
+            ),
+          ],
         ),
-        const SizedBox(height: 15),
-        TextField(
+        const SizedBox(height: MlSpacing.md),
+        MlSearchField(
           controller: _searchController,
-          textInputAction: TextInputAction.search,
+          hintText: 'Tìm tên hoặc số điện thoại',
           onSubmitted: (_) => _load(),
-          decoration: InputDecoration(
-            hintText: 'Tìm tên hoặc số điện thoại',
-            prefixIcon: const Icon(Icons.search),
-            suffixIcon: IconButton(
-              tooltip: 'Tìm kiếm',
-              onPressed: _load,
-              icon: const Icon(Icons.arrow_forward),
-            ),
-            filled: true,
-            fillColor: AdminDesignColors.surface,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: AdminDesignColors.border),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: AdminDesignColors.border),
-            ),
-          ),
+          onClear: _load,
         ),
-        const SizedBox(height: 12),
-        _RoleFilter(selected: _role, onChanged: _selectRole),
-        const SizedBox(height: 19),
-        AdminSectionHeader(
-          title: 'Danh sách nhân sự',
-          trailing: data == null ? null : '${data.employees.total} người',
+        const SizedBox(height: MlSpacing.md),
+        MlSegmentedControl<String>(
+          options: const [
+            MlSegmentOption(value: 'ALL', label: 'Tất cả'),
+            MlSegmentOption(value: 'SALE', label: 'Sale'),
+            MlSegmentOption(value: 'TECHNICIAN', label: 'Kỹ thuật'),
+          ],
+          selected: _role,
+          onChanged: _selectRole,
+        ),
+        if (_error != null && data != null) ...[
+          const SizedBox(height: MlSpacing.md),
+          MlBanner(
+            message: 'Làm mới thất bại: $_error',
+            kind: MlStatusKind.error,
+          ),
+        ],
+        const SizedBox(height: MlSpacing.lg),
+        MlSectionHeader(
+          'Danh sách nhân sự',
+          trailingText: data == null ? null : '${data.employees.total} người',
         ),
         if (_loading && data == null)
-          const AdminStateMessage(message: 'Đang tải nhân sự…', isLoading: true)
+          const MlLoadingState(label: 'Đang tải danh sách nhân sự…')
         else if (_error != null && data == null)
-          AdminStateMessage(message: _error!, onRetry: _load)
+          MlErrorState(message: _error!, onRetry: _load)
         else if (employees.isEmpty)
-          const AdminStateMessage(message: 'Không có nhân sự khớp bộ lọc.')
+          const MlEmptyState(
+            title: 'Không có nhân sự khớp bộ lọc',
+            message: 'Hãy đổi từ khóa hoặc chọn lại nhóm vai trò.',
+            icon: Icons.groups_outlined,
+          )
         else ...[
-          const SizedBox(height: 9),
           for (final employee in employees) ...[
             _EmployeeCard(
               employee: employee,
@@ -275,45 +264,166 @@ class _AdminEmployeesScreenState extends State<AdminEmployeesScreen> {
               onTap: () =>
                   context.push('/admin/employees/${employee.employeeId}'),
             ),
-            const SizedBox(height: 9),
+            const SizedBox(height: MlSpacing.sm),
           ],
-        ],
-        if (_error != null && data != null) ...[
-          const SizedBox(height: 8),
-          Text(
-            'Làm mới thất bại: $_error',
-            style: const TextStyle(
-              color: AdminDesignColors.danger,
-              fontSize: 12,
-            ),
-          ),
-        ],
-        if (data != null && data.employees.totalPages > 1)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(
-              'Đang hiển thị trang ${data.employees.page}/${data.employees.totalPages}.',
-              style: const TextStyle(
-                color: AdminDesignColors.secondaryText,
-                fontSize: 11,
+          if (data != null && data.employees.totalPages > 1)
+            Padding(
+              padding: const EdgeInsets.only(top: MlSpacing.sm),
+              child: Text(
+                'Đang hiển thị trang ${data.employees.page}/${data.employees.totalPages}.',
+                textAlign: TextAlign.center,
+                style: context.ml.typography.caption1.copyWith(
+                  color: colors.tertiaryLabel,
+                ),
               ),
             ),
+        ],
+      ],
+    );
+  }
+}
+
+class _EmployeeCard extends StatelessWidget {
+  const _EmployeeCard({
+    required this.employee,
+    required this.onTap,
+    required this.onToggleStatus,
+    required this.statusUpdating,
+  });
+
+  final AdminEmployeeModel employee;
+  final VoidCallback onTap;
+  final VoidCallback onToggleStatus;
+  final bool statusUpdating;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
+    final isSale = employee.role == 'SALE';
+
+    return MlCard(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              MlAvatar(
+                initials: MlAvatar.initialsFrom(employee.displayName),
+                size: 42,
+                backgroundColor: isSale ? colors.goldSoft : colors.accentSoft,
+                foregroundColor: isSale ? colors.gold : colors.accent,
+              ),
+              const SizedBox(width: MlSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            employee.displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.typography.headline.copyWith(
+                              color: colors.label,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        MlStatusBadge(
+                          label: employee.isActive ? 'Hoạt động' : 'Đã khóa',
+                          kind: employee.isActive
+                              ? MlStatusKind.success
+                              : MlStatusKind.neutral,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${isSale ? 'Sale' : 'Kỹ thuật'}${employee.phoneMasked == null ? '' : ' • ${employee.phoneMasked}'}',
+                      style: theme.typography.caption1.copyWith(
+                        color: colors.secondaryLabel,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: colors.tertiaryLabel,
+              ),
+            ],
           ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            onPressed: _load,
-            icon: const Icon(Icons.refresh, size: 18),
-            label: const Text('Làm mới'),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 12,
+            runSpacing: 6,
+            children: [
+              _MiniStat(
+                icon: Icons.star_outline_rounded,
+                label: employee.averageScore == null
+                    ? 'Chưa có đánh giá'
+                    : '${employee.averageScore!.toStringAsFixed(1)} điểm · ${employee.scoreCount} lượt',
+              ),
+              _MiniStat(
+                icon: Icons.apartment_outlined,
+                label: '${employee.activeProjectCount} dự án',
+              ),
+              if (!isSale)
+                _MiniStat(
+                  icon: Icons.event_available_outlined,
+                  label: '${employee.upcomingVisitCount} lịch tới',
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: MlButton(
+              label: employee.isActive ? 'Khóa tài khoản' : 'Mở khóa tài khoản',
+              icon: employee.isActive
+                  ? Icons.lock_outline_rounded
+                  : Icons.lock_open_rounded,
+              variant: employee.isActive
+                  ? MlButtonVariant.destructive
+                  : MlButtonVariant.tonal,
+              size: MlButtonSize.compact,
+              isBusy: statusUpdating,
+              onPressed: onToggleStatus,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MiniStat extends StatelessWidget {
+  const _MiniStat({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.ml.colors;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: colors.secondaryLabel),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: context.ml.typography.caption1.tabular.copyWith(
+            color: colors.secondaryLabel,
           ),
         ),
       ],
     );
-  }
-
-  void _selectRole(String role) {
-    setState(() => _role = role);
-    _load();
   }
 }
 
@@ -333,14 +443,14 @@ class _EmployeeCreateDraft {
   final String? phone;
 }
 
-class _EmployeeCreateDialog extends StatefulWidget {
-  const _EmployeeCreateDialog();
+class _EmployeeCreateSheet extends StatefulWidget {
+  const _EmployeeCreateSheet();
 
   @override
-  State<_EmployeeCreateDialog> createState() => _EmployeeCreateDialogState();
+  State<_EmployeeCreateSheet> createState() => _EmployeeCreateSheetState();
 }
 
-class _EmployeeCreateDialogState extends State<_EmployeeCreateDialog> {
+class _EmployeeCreateSheetState extends State<_EmployeeCreateSheet> {
   final _formKey = GlobalKey<FormState>();
   final _displayNameController = TextEditingController();
   final _usernameController = TextEditingController();
@@ -360,116 +470,6 @@ class _EmployeeCreateDialogState extends State<_EmployeeCreateDialog> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Tạo tài khoản nhân sự'),
-      content: SizedBox(
-        width: 440,
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextFormField(
-                  controller: _displayNameController,
-                  autofocus: true,
-                  textCapitalization: TextCapitalization.words,
-                  maxLength: 255,
-                  decoration: const InputDecoration(labelText: 'Họ và tên *'),
-                  validator: (value) => value == null || value.trim().isEmpty
-                      ? 'Nhập họ và tên.'
-                      : null,
-                ),
-                DropdownButtonFormField<String>(
-                  initialValue: _role,
-                  decoration: const InputDecoration(labelText: 'Vai trò *'),
-                  items: const [
-                    DropdownMenuItem(value: 'SALE', child: Text('Sale')),
-                    DropdownMenuItem(
-                      value: 'TECHNICIAN',
-                      child: Text('Kỹ thuật'),
-                    ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) setState(() => _role = value);
-                  },
-                ),
-                TextFormField(
-                  controller: _usernameController,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Tên đăng nhập',
-                    helperText: 'Nhập tên đăng nhập hoặc số điện thoại.',
-                  ),
-                  validator: (value) {
-                    if ((value == null || value.trim().isEmpty) &&
-                        _phoneController.text.trim().isEmpty) {
-                      return 'Cần có tên đăng nhập hoặc số điện thoại.';
-                    }
-                    return null;
-                  },
-                ),
-                TextFormField(
-                  controller: _phoneController,
-                  keyboardType: TextInputType.phone,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Số điện thoại',
-                    helperText: 'Tùy chọn nếu đã nhập tên đăng nhập.',
-                  ),
-                ),
-                TextFormField(
-                  controller: _passwordController,
-                  obscureText: !_showPassword,
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const [AutofillHints.newPassword],
-                  decoration: InputDecoration(
-                    labelText: 'Mật khẩu khởi tạo *',
-                    helperText: 'Tối thiểu 12 ký tự.',
-                    suffixIcon: IconButton(
-                      tooltip: _showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu',
-                      onPressed: () =>
-                          setState(() => _showPassword = !_showPassword),
-                      icon: Icon(
-                        _showPassword
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
-                      ),
-                    ),
-                  ),
-                  validator: (value) => value == null || value.length < 12
-                      ? 'Mật khẩu cần ít nhất 12 ký tự.'
-                      : null,
-                ),
-                TextFormField(
-                  controller: _confirmPasswordController,
-                  obscureText: !_showPassword,
-                  textInputAction: TextInputAction.done,
-                  decoration: const InputDecoration(
-                    labelText: 'Nhập lại mật khẩu *',
-                  ),
-                  validator: (value) => value != _passwordController.text
-                      ? 'Mật khẩu nhập lại chưa khớp.'
-                      : null,
-                  onFieldSubmitted: (_) => _submit(),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Hủy'),
-        ),
-        FilledButton(onPressed: _submit, child: const Text('Tạo tài khoản')),
-      ],
-    );
-  }
-
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     Navigator.pop(
@@ -483,18 +483,127 @@ class _EmployeeCreateDialogState extends State<_EmployeeCreateDialog> {
       ),
     );
   }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.ml.colors;
+    return Form(
+      key: _formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MlSegmentedControl<String>(
+            options: const [
+              MlSegmentOption(value: 'SALE', label: 'Nhân viên Sale'),
+              MlSegmentOption(value: 'TECHNICIAN', label: 'Kỹ thuật viên'),
+            ],
+            selected: _role,
+            onChanged: (value) => setState(() => _role = value),
+          ),
+          const SizedBox(height: MlSpacing.md),
+          MlTextField(
+            controller: _displayNameController,
+            label: 'Họ và tên *',
+            textInputAction: TextInputAction.next,
+            validator: (value) => value == null || value.trim().isEmpty
+                ? 'Nhập họ và tên.'
+                : null,
+          ),
+          const SizedBox(height: MlSpacing.sm),
+          MlTextField(
+            controller: _usernameController,
+            label: 'Tên đăng nhập',
+            hint: 'Nhập tên đăng nhập hoặc số điện thoại',
+            textInputAction: TextInputAction.next,
+            autocorrect: false,
+            enableSuggestions: false,
+            validator: (value) {
+              if ((value == null || value.trim().isEmpty) &&
+                  _phoneController.text.trim().isEmpty) {
+                return 'Cần có tên đăng nhập hoặc số điện thoại.';
+              }
+              return null;
+            },
+          ),
+          const SizedBox(height: MlSpacing.sm),
+          MlTextField(
+            controller: _phoneController,
+            label: 'Số điện thoại',
+            hint: 'Tùy chọn nếu đã nhập tên đăng nhập',
+            keyboardType: TextInputType.phone,
+            textInputAction: TextInputAction.next,
+          ),
+          const SizedBox(height: MlSpacing.sm),
+          MlTextField(
+            controller: _passwordController,
+            label: 'Mật khẩu khởi tạo *',
+            hint: 'Tối thiểu 12 ký tự',
+            obscureText: !_showPassword,
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.newPassword],
+            suffixIcon: IconButton(
+              tooltip: _showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu',
+              onPressed: () => setState(() => _showPassword = !_showPassword),
+              icon: Icon(
+                _showPassword
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+                color: colors.secondaryLabel,
+              ),
+            ),
+            validator: (value) => value == null || value.length < 12
+                ? 'Mật khẩu cần ít nhất 12 ký tự.'
+                : null,
+          ),
+          const SizedBox(height: MlSpacing.sm),
+          MlTextField(
+            controller: _confirmPasswordController,
+            label: 'Nhập lại mật khẩu *',
+            obscureText: !_showPassword,
+            textInputAction: TextInputAction.done,
+            validator: (value) => value != _passwordController.text
+                ? 'Mật khẩu nhập lại chưa khớp.'
+                : null,
+            onFieldSubmitted: (_) => _submit(),
+          ),
+          const SizedBox(height: MlSpacing.lg),
+          Row(
+            children: [
+              Expanded(
+                child: MlButton(
+                  label: 'Hủy',
+                  variant: MlButtonVariant.secondary,
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 2,
+                child: MlButton(
+                  label: 'Tạo tài khoản',
+                  icon: Icons.check_rounded,
+                  onPressed: _submit,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _EmployeeStatusDialog extends StatefulWidget {
-  const _EmployeeStatusDialog({required this.isActive});
+class _EmployeeStatusSheet extends StatefulWidget {
+  const _EmployeeStatusSheet({required this.isActive});
 
   final bool isActive;
 
   @override
-  State<_EmployeeStatusDialog> createState() => _EmployeeStatusDialogState();
+  State<_EmployeeStatusSheet> createState() => _EmployeeStatusSheetState();
 }
 
-class _EmployeeStatusDialogState extends State<_EmployeeStatusDialog> {
+class _EmployeeStatusSheetState extends State<_EmployeeStatusSheet> {
   final _formKey = GlobalKey<FormState>();
   final _reasonController = TextEditingController();
 
@@ -504,353 +613,63 @@ class _EmployeeStatusDialogState extends State<_EmployeeStatusDialog> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final action = widget.isActive ? 'Mở khóa' : 'Khóa';
-    return AlertDialog(
-      title: Text('$action tài khoản?'),
-      content: SizedBox(
-        width: 420,
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                widget.isActive
-                    ? 'Tài khoản sẽ đăng nhập lại được sau khi mở khóa.'
-                    : 'Hệ thống sẽ thu hồi các phiên đăng nhập hiện tại. Nếu nhân viên còn công việc đang mở, máy chủ sẽ từ chối thao tác.',
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _reasonController,
-                autofocus: true,
-                maxLength: 1000,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Lý do *',
-                  hintText: 'Nhập lý do thay đổi trạng thái tài khoản.',
-                ),
-                validator: (value) => value == null || value.trim().isEmpty
-                    ? 'Nhập lý do trước khi tiếp tục.'
-                    : null,
-              ),
-            ],
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Hủy'),
-        ),
-        FilledButton(
-          onPressed: _submit,
-          child: Text(widget.isActive ? 'Mở khóa tài khoản' : 'Khóa tài khoản'),
-        ),
-      ],
-    );
-  }
-
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     Navigator.pop(context, _reasonController.text.trim());
   }
-}
-
-class _AverageSummary extends StatelessWidget {
-  const _AverageSummary({required this.data});
-
-  final AdminEmployeesPageData? data;
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final cardWidth = ((width > 632 ? 600 : width) - 48) / 2;
-    return Wrap(
-      spacing: 9,
-      runSpacing: 9,
-      children: [
-        _AverageCard(
-          width: cardWidth,
-          label: 'Điểm chăm sóc Sale',
-          value: _formatCareAverage(data?.saleAverage),
-          icon: Icons.support_agent_outlined,
-        ),
-        _AverageCard(
-          width: cardWidth,
-          label: 'Đánh giá Kỹ thuật',
-          value: _formatTechnicianAverage(data?.technicianAverage),
-          icon: Icons.engineering_outlined,
-        ),
-      ],
-    );
-  }
-
-  String _formatCareAverage(double? value) =>
-      value == null ? 'Chưa có điểm' : '${value.toStringAsFixed(1)} điểm';
-
-  String _formatTechnicianAverage(double? value) =>
-      value == null ? 'Chưa có điểm' : '${value.toStringAsFixed(1)} / 5';
-}
-
-class _AverageCard extends StatelessWidget {
-  const _AverageCard({
-    required this.width,
-    required this.label,
-    required this.value,
-    required this.icon,
-  });
-
-  final double width;
-  final String label;
-  final String value;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: width,
-    child: AdminCard(
-      padding: const EdgeInsets.all(13),
-      child: Row(
+    return Form(
+      key: _formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(icon, color: AdminDesignColors.gold, size: 21),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AdminDesignColors.secondaryText,
-                    fontSize: 10,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  value,
-                  style: const TextStyle(
-                    color: AdminDesignColors.text,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
+          MlBanner(
+            message: widget.isActive
+                ? 'Tài khoản sẽ đăng nhập lại được sau khi mở khóa.'
+                : 'Hệ thống sẽ thu hồi các phiên đăng nhập hiện tại. Nếu nhân viên còn công việc đang mở, máy chủ sẽ từ chối thao tác.',
+            kind: widget.isActive ? MlStatusKind.info : MlStatusKind.warning,
           ),
-        ],
-      ),
-    ),
-  );
-}
-
-class _RoleFilter extends StatelessWidget {
-  const _RoleFilter({required this.selected, required this.onChanged});
-
-  final String selected;
-  final ValueChanged<String> onChanged;
-
-  static const _options = [
-    ('ALL', 'Tất cả'),
-    ('SALE', 'Sale'),
-    ('TECHNICIAN', 'Kỹ thuật'),
-  ];
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(
-      color: const Color(0xFFE4E4E9),
-      borderRadius: BorderRadius.circular(999),
-    ),
-    child: Row(
-      children: [
-        for (final option in _options)
-          Expanded(
-            child: GestureDetector(
-              onTap: () => onChanged(option.$1),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
-                padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
-                decoration: BoxDecoration(
-                  color: selected == option.$1
-                      ? AdminDesignColors.surface
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  option.$2,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AdminDesignColors.text,
-                    fontSize: 12,
-                    fontWeight: selected == option.$1
-                        ? FontWeight.w700
-                        : FontWeight.w500,
-                  ),
+          const SizedBox(height: MlSpacing.md),
+          MlTextField(
+            controller: _reasonController,
+            label: 'Lý do *',
+            hint: 'Nhập lý do thay đổi trạng thái tài khoản.',
+            maxLines: 3,
+            minLines: 2,
+            validator: (value) => value == null || value.trim().isEmpty
+                ? 'Nhập lý do trước khi tiếp tục.'
+                : null,
+          ),
+          const SizedBox(height: MlSpacing.lg),
+          Row(
+            children: [
+              Expanded(
+                child: MlButton(
+                  label: 'Hủy',
+                  variant: MlButtonVariant.secondary,
+                  onPressed: () => Navigator.pop(context),
                 ),
               ),
-            ),
-          ),
-      ],
-    ),
-  );
-}
-
-class _EmployeeCard extends StatelessWidget {
-  const _EmployeeCard({
-    required this.employee,
-    required this.onTap,
-    required this.onToggleStatus,
-    required this.statusUpdating,
-  });
-
-  final AdminEmployeeModel employee;
-  final VoidCallback onTap;
-  final VoidCallback onToggleStatus;
-  final bool statusUpdating;
-
-  @override
-  Widget build(BuildContext context) {
-    final isSale = employee.role == 'SALE';
-    return AdminCard(
-      onTap: onTap,
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 22,
-            backgroundColor: isSale
-                ? const Color(0xFFFFF3D7)
-                : const Color(0xFFE8F2FF),
-            child: Icon(
-              isSale ? Icons.support_agent : Icons.engineering_outlined,
-              color: isSale ? const Color(0xFF9A6800) : AdminDesignColors.blue,
-              size: 21,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        employee.displayName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AdminDesignColors.text,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    AdminStatusBadge(
-                      label: employee.isActive ? 'Đang hoạt động' : 'Đã khóa',
-                      kind: employee.isActive
-                          ? AdminStatusKind.success
-                          : AdminStatusKind.neutral,
-                    ),
-                  ],
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 2,
+                child: MlButton(
+                  label: widget.isActive
+                      ? 'Mở khóa tài khoản'
+                      : 'Khóa tài khoản',
+                  variant: widget.isActive
+                      ? MlButtonVariant.primary
+                      : MlButtonVariant.destructive,
+                  onPressed: _submit,
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  '${isSale ? 'Sale' : 'Kỹ thuật'}${employee.phoneMasked == null ? '' : ' • ${employee.phoneMasked}'}',
-                  style: const TextStyle(
-                    color: AdminDesignColors.secondaryText,
-                    fontSize: 11,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 4,
-                  children: [
-                    _EmployeeMetric(
-                      icon: Icons.star_outline,
-                      label: employee.averageScore == null
-                          ? 'Chưa có đánh giá'
-                          : '${employee.averageScore!.toStringAsFixed(1)} điểm · ${employee.scoreCount} đánh giá',
-                    ),
-                    _EmployeeMetric(
-                      icon: Icons.apartment_outlined,
-                      label: '${employee.activeProjectCount} dự án',
-                    ),
-                    if (!isSale)
-                      _EmployeeMetric(
-                        icon: Icons.event_available_outlined,
-                        label: '${employee.upcomingVisitCount} lịch tới',
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: statusUpdating ? null : onToggleStatus,
-                    icon: statusUpdating
-                        ? const SizedBox(
-                            width: 15,
-                            height: 15,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Icon(
-                            employee.isActive
-                                ? Icons.lock_outline_rounded
-                                : Icons.lock_open_outlined,
-                            size: 15,
-                          ),
-                    label: Text(
-                      statusUpdating
-                          ? 'Đang cập nhật…'
-                          : employee.isActive
-                          ? 'Khóa tài khoản'
-                          : 'Mở khóa tài khoản',
-                    ),
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 4),
-          const Icon(
-            Icons.chevron_right,
-            color: AdminDesignColors.secondaryText,
+              ),
+            ],
           ),
         ],
       ),
     );
   }
-}
-
-class _EmployeeMetric extends StatelessWidget {
-  const _EmployeeMetric({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Icon(icon, size: 13, color: AdminDesignColors.secondaryText),
-      const SizedBox(width: 4),
-      Text(
-        label,
-        style: const TextStyle(
-          color: AdminDesignColors.secondaryText,
-          fontSize: 10,
-        ),
-      ),
-    ],
-  );
 }

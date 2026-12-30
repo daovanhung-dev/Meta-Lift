@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:metalift_mobile/modules/sale/lead_intake/controller.dart';
 import 'package:metalift_mobile/modules/shared/workspace_feature_screen.dart';
 
-/// Form tạo Lead theo đúng body POST /sale/leads.
+/// Form tiếp nhận khách hàng tiềm năng mới theo chuẩn Apple Liquid Glass.
 class SaleCreateLeadScreen extends StatelessWidget {
+  /// Tạo màn hình tiếp nhận khách hàng mới.
   const SaleCreateLeadScreen({
     required this.controller,
     required this.onCreated,
     super.key,
   });
+
   final SaleLeadIntakeController controller;
   final VoidCallback onCreated;
 
@@ -16,7 +18,7 @@ class SaleCreateLeadScreen extends StatelessWidget {
   Widget build(BuildContext context) => RoleFeatureScreen(
     controller: controller,
     title: 'Tiếp nhận khách mới',
-    subtitle: 'Hồ sơ sẽ được gắn với tài khoản Sale đang đăng nhập.',
+    subtitle: 'Hồ sơ sẽ được gắn trực tiếp cho tài khoản Sale đang đăng nhập.',
     screenId: 'S07',
     stickyAction: true,
     onActionCompleted: onCreated,
@@ -24,7 +26,7 @@ class SaleCreateLeadScreen extends StatelessWidget {
       label: 'Lưu khách hàng',
       endpointKey: 'sale.lead.create',
       icon: Icons.person_add_alt_1_rounded,
-      notice: 'Backend kiểm tra trùng số điện thoại khi lưu. Nguồn Lead và lịch chăm sóc tự động chưa được tích hợp.',
+      notice: 'Hệ thống tự động kiểm tra trùng số điện thoại khi lưu hồ sơ.',
       fields: [
         WorkspaceFormField(
           keyName: 'fullName',
@@ -78,5 +80,3 @@ class SaleCreateLeadScreen extends StatelessWidget {
     ),
   );
 }
-
-/// CRM detail theo leadId và có các lối vào Shared call/chat/analysis.
