@@ -179,6 +179,41 @@ class MetaLiftApi {
   final String saleNotificationRead =
       '/api/v1/sale/notifications/{notificationId}/read';
 
+  /// Hồ sơ thương mại: bảng giá, phương án, báo giá và tài liệu hợp đồng.
+  final String commercialActivePriceBook = '/api/v1/sale/price-books/active';
+  final String commercialAdminPriceBooks = '/api/v1/admin/price-books';
+  final String commercialAdminPriceBookDetail =
+      '/api/v1/admin/price-books/{priceBookId}';
+  final String commercialAdminPriceBookPublish =
+      '/api/v1/admin/price-books/{priceBookId}/publish';
+  final String commercialAdminProfile = '/api/v1/admin/commercial-profile';
+  final String commercialSaleProposals =
+      '/api/v1/sale/leads/{leadId}/proposals';
+  final String commercialSaleProposalList = '/api/v1/sale/proposals';
+  final String commercialSaleProposal = '/api/v1/sale/proposals/{proposalId}';
+  final String commercialSaleProposalDrawings =
+      '/api/v1/sale/proposals/{proposalId}/drawings';
+  final String commercialSaleProposalQuotations =
+      '/api/v1/sale/proposals/{proposalId}/quotations';
+  final String commercialQuotations = '/api/v1/quotations';
+  final String commercialQuotation = '/api/v1/quotations/{quotationId}';
+  final String commercialQuotationDocuments =
+      '/api/v1/quotations/{quotationId}/documents';
+  final String commercialSaleQuotationSubmit =
+      '/api/v1/sale/quotations/{quotationId}/submit';
+  final String commercialSaleQuotationAccept =
+      '/api/v1/sale/quotations/{quotationId}/acceptance';
+  final String commercialAdminQuotationDecision =
+      '/api/v1/admin/quotations/{quotationId}/decision';
+  final String commercialContractPaymentRequests =
+      '/api/v1/contracts/{contractId}/payment-requests';
+  final String commercialContracts = '/api/v1/contracts/commercial';
+  final String commercialPaymentRequestIssue =
+      '/api/v1/payment-requests/{paymentRequestId}/issue';
+  final String commercialDocument = '/api/v1/documents/{documentId}';
+  final String commercialDocumentDelivery =
+      '/api/v1/documents/{documentId}/delivery';
+
   /// Engineer: công trình, lịch, khảo sát, lắp đặt và bảo trì.
   final String engineerSession = '/api/v1/engineer/session';
   final String engineerOverview = '/api/v1/engineer/overview';

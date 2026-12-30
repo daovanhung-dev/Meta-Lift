@@ -1,6 +1,7 @@
 import 'package:metalift_mobile/core/config.dart';
 import 'package:metalift_mobile/core/service_api.dart';
 import 'package:metalift_mobile/modules/shared/chat/controller.dart';
+import 'package:metalift_mobile/modules/shared/commercial/controller.dart';
 import 'package:metalift_mobile/modules/shared/conversation_analysis/controller.dart';
 import 'package:metalift_mobile/modules/shared/notifications/controller.dart';
 import 'package:metalift_mobile/modules/shared/role_workspace_controller.dart';
@@ -19,6 +20,7 @@ class SharedModule {
 
   SharedModule._(this.roleApi)
     : roleWorkspace = RoleWorkspaceController(api: roleApi),
+      commercial = CommercialController(api: roleApi),
       chat = SharedChatController(api: roleApi),
       conversationAnalysis = SharedConversationAnalysisController(api: roleApi),
       notifications = SharedNotificationsController(api: roleApi),
@@ -26,6 +28,7 @@ class SharedModule {
 
   final RoleWorkflowApi roleApi;
   final RoleWorkspaceController roleWorkspace;
+  final CommercialController commercial;
   final SharedChatController chat;
   final SharedConversationAnalysisController conversationAnalysis;
   final SharedNotificationsController notifications;

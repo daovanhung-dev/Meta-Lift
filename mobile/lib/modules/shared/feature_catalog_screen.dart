@@ -72,6 +72,12 @@ class RoleFeatureCatalog {
       ],
       'Hợp đồng và chăm sóc khách hàng': [
         RoleFeatureCatalogItem(
+          title: 'Báo giá và hồ sơ thương mại',
+          description: 'Duyệt báo giá, quản lý bảng giá và hồ sơ pháp nhân.',
+          status: 'Có thể sử dụng',
+          location: '/admin/commercial',
+        ),
+        RoleFeatureCatalogItem(
           title: 'Duyệt yêu cầu hợp đồng',
           description: 'Kiểm tra hồ sơ, yêu cầu bổ sung hoặc quyết định duyệt.',
           status: 'Có thể sử dụng',
@@ -142,6 +148,12 @@ class RoleFeatureCatalog {
         ),
       ],
       'Hợp đồng và bàn giao': [
+        RoleFeatureCatalogItem(
+          title: 'Lập phương án và báo giá',
+          description: 'Cấu hình nhiều thang, tạo bản vẽ sơ bộ và trình duyệt báo giá.',
+          status: 'Có thể sử dụng',
+          location: '/sale/contracts/commercial',
+        ),
         RoleFeatureCatalogItem(
           title: 'Hợp đồng và lịch ký',
           description: 'Theo dõi yêu cầu hợp đồng và lịch xác nhận.',

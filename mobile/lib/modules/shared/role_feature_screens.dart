@@ -54,6 +54,7 @@ export '../sale/project_handover/screen.dart'
     show SaleProjectHandoverScreen, SaleProjectRequestDetailScreen;
 // Shared: liên lạc, thông báo và component dùng bởi nhiều role.
 export '../shared/chat/screen.dart' show SharedChatScreen;
+export '../shared/commercial/screen.dart' show CommercialWorkspaceScreen;
 export '../shared/conversation_analysis/screen.dart'
     show SharedAiConversationAnalysisScreen;
 export '../shared/voice_call/screen.dart' show SharedVoiceCallScreen;

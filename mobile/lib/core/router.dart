@@ -234,6 +234,13 @@ GoRouter createMetaLiftRouter(
                   ),
                 ),
                 GoRoute(
+                  path: 'commercial',
+                  builder: (context, state) => CommercialWorkspaceScreen(
+                    controller: dependencies.shared.commercial,
+                    role: 'ADMIN',
+                  ),
+                ),
+                GoRoute(
                   path: 'leads',
                   builder: (context, state) => AdminLeadManagementScreen(
                     controller: dependencies.admin.leadManagement,
@@ -564,6 +571,15 @@ GoRouter createMetaLiftRouter(
                     context.push('/sale/contracts/records'),
               ),
               routes: [
+                GoRoute(
+                  path: 'commercial',
+                  builder: (context, state) => CommercialWorkspaceScreen(
+                    controller: dependencies.shared.commercial,
+                    role: 'SALE',
+                    contractId: state.uri.queryParameters['contractId'],
+                    onOpenContracts: () => context.go('/sale/contracts'),
+                  ),
+                ),
                 GoRoute(
                   path: 'records',
                   builder: (context, state) => SaleSigningRecordsScreen(

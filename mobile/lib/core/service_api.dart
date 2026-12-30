@@ -130,6 +130,7 @@ class ServiceApi {
     Object? data,
     Map<String, Object?>? queryParameters,
     Map<String, Object?>? headers,
+    ResponseType? responseType,
   }) async {
     final client = _clients[server];
     if (client == null) {
@@ -161,6 +162,7 @@ class ServiceApi {
         options: Options(
           method: method,
           headers: requestHeaders,
+          responseType: responseType,
           extra: {if (kIsWeb && _isWebAuthPath(path)) 'withCredentials': true},
         ),
       );
@@ -184,6 +186,7 @@ class ServiceApi {
         options: Options(
           method: method,
           headers: requestHeaders,
+          responseType: responseType,
           extra: {if (kIsWeb && _isWebAuthPath(path)) 'withCredentials': true},
         ),
       );

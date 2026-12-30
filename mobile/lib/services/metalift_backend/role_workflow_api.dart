@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:metalift_mobile/core/config.dart';
 import 'package:metalift_mobile/core/service_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_contract_requests_api.dart';
@@ -7,6 +8,19 @@ import 'package:metalift_mobile/services/metalift_backend/get_admin_session_api.
 import 'package:metalift_mobile/services/metalift_backend/get_chat_guest_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_chat_history_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_chat_threads_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_commercial_active_price_book_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_commercial_admin_price_book_detail_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_commercial_admin_price_books_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_commercial_admin_profile_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_commercial_contract_payment_requests_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_commercial_contracts_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_commercial_document_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_commercial_proposal_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_commercial_proposal_drawings_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_commercial_proposals_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_commercial_quotation_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_commercial_quotation_documents_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_commercial_quotations_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_engineer_installation_plan_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_engineer_notifications_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_engineer_overview_api.dart';
@@ -57,6 +71,15 @@ import 'package:metalift_mobile/services/metalift_backend/post_admin_site_mainte
 import 'package:metalift_mobile/services/metalift_backend/post_chat_guest_send_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_chat_invite_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_chat_send_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_commercial_admin_price_book_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_commercial_admin_price_book_publish_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_commercial_document_delivery_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_commercial_payment_request_issue_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_commercial_proposal_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_commercial_quotation_acceptance_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_commercial_quotation_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_commercial_quotation_decision_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_commercial_quotation_submit_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_checklist_completion_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_construction_report_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_installation_progress_api.dart';
@@ -85,6 +108,7 @@ import 'package:metalift_mobile/services/metalift_backend/post_sale_signing_conf
 import 'package:metalift_mobile/services/metalift_backend/post_sale_signing_photo_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_sale_signing_record_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_workflow_evidence_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/put_commercial_admin_profile_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/put_engineer_installation_agreement_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/put_engineer_site_condition_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/workflow_operation_api.dart';
@@ -93,7 +117,8 @@ import 'package:metalift_mobile/services/metalift_backend/workflow_operation_api
 class RoleWorkflowApi {
   /// Tạo các endpoint client từ đúng Setting và transport app-scoped.
   RoleWorkflowApi({required ServiceApi serviceApi, required Setting setting})
-    : _endpoints = {
+    : _serviceApi = serviceApi,
+      _endpoints = {
         'sale.session': GetSaleSessionApi(
           serviceApi: serviceApi,
           setting: setting,
@@ -591,9 +616,129 @@ class RoleWorkflowApi {
           serviceApi: serviceApi,
           setting: setting,
         ),
+        'commercial.active_price_book': GetCommercialActivePriceBookApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'commercial.admin.price_books': GetCommercialAdminPriceBooksApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'commercial.admin.price_book.detail':
+            GetCommercialAdminPriceBookDetailApi(
+              serviceApi: serviceApi,
+              setting: setting,
+            ),
+        'commercial.admin.price_book.create': PostCommercialAdminPriceBookApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'commercial.admin.price_book.publish':
+            PostCommercialAdminPriceBookPublishApi(
+              serviceApi: serviceApi,
+              setting: setting,
+            ),
+        'commercial.admin.profile': GetCommercialAdminProfileApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'commercial.admin.profile.update': PutCommercialAdminProfileApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'commercial.proposal.create': PostCommercialProposalApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'commercial.proposals': GetCommercialProposalsApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'commercial.proposal.detail': GetCommercialProposalApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'commercial.proposal.drawings': GetCommercialProposalDrawingsApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'commercial.quotation.create': PostCommercialQuotationApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'commercial.quotations': GetCommercialQuotationsApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'commercial.quotation': GetCommercialQuotationApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'commercial.quotation.documents': GetCommercialQuotationDocumentsApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'commercial.quotation.submit': PostCommercialQuotationSubmitApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'commercial.quotation.accept': PostCommercialQuotationAcceptanceApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'commercial.quotation.decision': PostCommercialQuotationDecisionApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'commercial.contract.payment_requests':
+            GetCommercialContractPaymentRequestsApi(
+              serviceApi: serviceApi,
+              setting: setting,
+            ),
+        'commercial.contracts': GetCommercialContractsApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'commercial.payment_request.issue':
+            PostCommercialPaymentRequestIssueApi(
+              serviceApi: serviceApi,
+              setting: setting,
+            ),
+        'commercial.document': GetCommercialDocumentApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'commercial.document.delivery': PostCommercialDocumentDeliveryApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
       };
 
+  final ServiceApi _serviceApi;
   final Map<String, MetaliftBackendEndpoint> _endpoints;
+
+  /// Tải bytes của tài liệu bằng transport có gắn access token hiện hành.
+  Future<List<int>> downloadCommercialDocument(
+    String documentId,
+    String format,
+  ) async {
+    if (format != 'pdf' && format != 'docx') {
+      throw ArgumentError.value(
+        format,
+        'format',
+        'Định dạng không được hỗ trợ.',
+      );
+    }
+    final data = await _serviceApi.request(
+      server: 'metalift',
+      path:
+          '/api/v1/documents/${Uri.encodeComponent(documentId)}/files/$format',
+      method: 'GET',
+      responseType: ResponseType.bytes,
+    );
+    if (data is List<int>) return data;
+    throw const FormatException('Máy chủ không trả về tệp tài liệu hợp lệ.');
+  }
 
   /// Gửi request qua endpoint cụ thể; response được trả nguyên dạng cho controller.
   Future<Object?> call(
