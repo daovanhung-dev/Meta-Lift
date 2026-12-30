@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -166,9 +165,9 @@ class _EngineerMaintenanceExecutionScreenState
         'reason': _reason.text.trim(),
       };
       if (_checkinPhoto case final photo?) {
-        form['photo'] = await MultipartFile.fromFile(
-          photo.path,
-          filename: 'maintenance-checkin${_extension(photo.path)}',
+        form['photo'] = MultipartFile.fromBytes(
+          await photo.readAsBytes(),
+          filename: 'maintenance-checkin${_extension(photo.name)}',
         );
       }
       final response = await widget.controller.submit(
@@ -272,7 +271,7 @@ class _EngineerMaintenanceExecutionScreenState
           : await _uploadEvidence(
               bytes: await _homeownerSignaturePhoto!.readAsBytes(),
               filename:
-                  'chu-ky-chu-nha${_extension(_homeownerSignaturePhoto!.path)}',
+                  'chu-ky-chu-nha${_extension(_homeownerSignaturePhoto!.name)}',
               evidenceType: 'SIGNATURE',
             );
       final technicianRef = technicianSignature != null
@@ -284,7 +283,7 @@ class _EngineerMaintenanceExecutionScreenState
           : await _uploadEvidence(
               bytes: await _technicianSignaturePhoto!.readAsBytes(),
               filename:
-                  'chu-ky-ky-thuat${_extension(_technicianSignaturePhoto!.path)}',
+                  'chu-ky-ky-thuat${_extension(_technicianSignaturePhoto!.name)}',
               evidenceType: 'SIGNATURE',
             );
       for (final key in _photoNames.keys) {
@@ -292,7 +291,7 @@ class _EngineerMaintenanceExecutionScreenState
         final photo = _photos[key]!;
         _uploadedPhotos[key] = await _uploadEvidence(
           bytes: await photo.readAsBytes(),
-          filename: '$key${_extension(photo.path)}',
+          filename: '$key${_extension(photo.name)}',
           evidenceType: 'PHOTO',
         );
       }
@@ -473,10 +472,9 @@ class _EngineerMaintenanceExecutionScreenState
                   if (_checkinPhoto != null)
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: Image.file(
-                        File(_checkinPhoto!.path),
+                      child: XFilePhotoPreview(
+                        file: _checkinPhoto!,
                         height: 180,
-                        fit: BoxFit.cover,
                       ),
                     ),
                   const SizedBox(height: 8),
@@ -667,11 +665,7 @@ class _MaintenancePhotoField extends StatelessWidget {
           if (photo != null)
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: Image.file(
-                File(photo!.path),
-                height: 150,
-                fit: BoxFit.cover,
-              ),
+              child: XFilePhotoPreview(file: photo!, height: 150),
             ),
           Align(
             alignment: Alignment.centerRight,
@@ -684,6 +678,30 @@ class _MaintenancePhotoField extends StatelessWidget {
         ],
       ),
     ),
+  );
+}
+
+/// Đọc ảnh đã chọn bằng bytes để preview hoạt động trên Web và mobile.
+class XFilePhotoPreview extends StatelessWidget {
+  /// Tạo preview ảnh từ file do image_picker trả về.
+  XFilePhotoPreview({required XFile file, required this.height, super.key})
+    : _bytes = file.readAsBytes();
+
+  final Future<Uint8List> _bytes;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Uint8List>(
+    future: _bytes,
+    builder: (context, snapshot) {
+      if (!snapshot.hasData) {
+        return SizedBox(
+          height: height,
+          child: const Center(child: CircularProgressIndicator()),
+        );
+      }
+      return Image.memory(snapshot.data!, height: height, fit: BoxFit.cover);
+    },
   );
 }
 

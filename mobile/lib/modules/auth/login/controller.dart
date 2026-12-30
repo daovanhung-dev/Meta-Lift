@@ -1,10 +1,14 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:metalift_mobile/core/query_database/auth.dart';
 import 'package:metalift_mobile/core/service_api.dart';
 import 'package:metalift_mobile/modules/auth/login/model.dart';
+import 'package:metalift_mobile/modules/auth/login/web_auth_lock_stub.dart'
+    if (dart.library.js_interop) 'package:metalift_mobile/modules/auth/login/web_auth_lock_web.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_auth_first_password_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_auth_login_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_auth_refresh_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_auth_web_logout_api.dart';
 
 /// Lỗi nghiệp vụ đăng nhập có nội dung an toàn để hiển thị.
 class AuthException implements Exception {
@@ -19,17 +23,19 @@ class AuthException implements Exception {
 
 /// Điều phối API auth, xử lý response RAW và quản lý phiên đăng nhập.
 class LoginController implements AuthTokenSession {
-  /// Tạo controller từ API service và query SQLite đã được inject.
+  /// Tạo controller từ API service, query token mobile và logout Web.
   LoginController({
     required this.loginApi,
     required this.refreshApi,
     required this.firstPasswordApi,
     required this.authTokensQuery,
+    this.webLogoutApi,
   });
 
   final PostAuthLoginApi loginApi;
   final PostAuthRefreshApi refreshApi;
   final PostAuthFirstPasswordApi firstPasswordApi;
+  final PostAuthWebLogoutApi? webLogoutApi;
   String? _ticket;
 
   Future<LoginResult> changePassword(LoginModel data) async {
@@ -56,6 +62,7 @@ class LoginController implements AuthTokenSession {
   final AuthTokensQuery authTokensQuery;
 
   TokenPair? _tokens;
+  String? _webAccessToken;
   bool _rememberSession = false;
   Future<void>? _loadFuture;
   Future<String?>? _refreshFuture;
@@ -80,14 +87,22 @@ class LoginController implements AuthTokenSession {
     }
 
     try {
-      final rawData = await loginApi.call(data: data.toJson());
+      final rawData = await loginApi.call(
+        data: {
+          ...data.toJson(),
+          if (kIsWeb) 'rememberLogin': data.rememberLogin,
+        },
+      );
       final responseData = _readResponseData(rawData);
       if (responseData['mustChangePassword'] == true) {
         await clearSession();
         _ticket = _requiredString(responseData, 'changeTicket');
         throw const FirstLoginRequired();
       }
-      final tokens = _readTokens(responseData);
+      final tokens = kIsWeb ? null : _readTokens(responseData);
+      final accessToken = kIsWeb
+          ? _requiredString(responseData, 'accessToken')
+          : tokens!.accessToken;
       final userData = _asMap(responseData['user']);
       final user = AuthUser(
         id: _requiredString(userData, 'id'),
@@ -96,17 +111,18 @@ class LoginController implements AuthTokenSession {
       );
 
       _tokens = tokens;
+      _webAccessToken = kIsWeb ? accessToken : null;
       _rememberSession = data.rememberLogin;
       var persistenceWarning = false;
-      if (data.rememberLogin) {
+      if (!kIsWeb && data.rememberLogin) {
         try {
-          await authTokensQuery.saveTokens(tokens);
+          await authTokensQuery.saveTokens(tokens!);
         } catch (_) {
           _rememberSession = false;
           persistenceWarning = true;
           await _clearPersistedTokens();
         }
-      } else {
+      } else if (!kIsWeb) {
         persistenceWarning = !await _clearPersistedTokens();
       }
 
@@ -129,13 +145,24 @@ class LoginController implements AuthTokenSession {
   @override
   Future<String?> currentAccessToken() async {
     await _ensureLoaded();
-    return _tokens?.accessToken;
+    return kIsWeb ? _webAccessToken : _tokens?.accessToken;
   }
 
   /// Làm mới token một lần dùng chung cho các request nhận 401 đồng thời.
   @override
   Future<String?> refreshAccessToken() async {
     await _ensureLoaded();
+    if (kIsWeb) {
+      final activeRefresh = _refreshFuture;
+      if (activeRefresh != null) return activeRefresh;
+      final refreshOperation = withWebAuthLock(_performWebRefresh);
+      _refreshFuture = refreshOperation;
+      try {
+        return await refreshOperation;
+      } finally {
+        if (identical(_refreshFuture, refreshOperation)) _refreshFuture = null;
+      }
+    }
     final activeRefresh = _refreshFuture;
     if (activeRefresh != null) {
       return activeRefresh;
@@ -159,8 +186,20 @@ class LoginController implements AuthTokenSession {
   /// Xóa phiên trong bộ nhớ và SQLite khi đăng xuất.
   Future<void> clearSession() async {
     _tokens = null;
+    _webAccessToken = null;
     _rememberSession = false;
     _loadFuture = Future<void>.value();
+    if (kIsWeb) {
+      final logoutApi = webLogoutApi;
+      if (logoutApi != null) {
+        try {
+          await logoutApi.call(data: const {});
+        } on DioException {
+          // Access token đã bị xóa; cookie hết hạn ở server hoặc lần sau sẽ bị từ chối.
+        }
+      }
+      return;
+    }
     await authTokensQuery.clearTokens();
   }
 
@@ -197,13 +236,48 @@ class LoginController implements AuthTokenSession {
     }
   }
 
+  /// Làm mới cookie Web rồi giữ access token mới chỉ trong RAM của tab.
+  Future<String?> _performWebRefresh() async {
+    try {
+      final rawData = await refreshApi.call(data: const {});
+      final data = _readResponseData(rawData);
+      final token = _requiredString(data, 'accessToken');
+      _webAccessToken = token;
+      return token;
+    } catch (error) {
+      final rejected =
+          error is DioException && error.response?.statusCode == 401;
+      if (rejected || error is AuthException) {
+        _webAccessToken = null;
+        return null;
+      }
+      rethrow;
+    }
+  }
+
   /// Nạp token đã ghi nhớ đúng một lần cho mỗi controller.
   Future<void> _ensureLoaded() {
-    return _loadFuture ??= _loadStoredTokens();
+    final activeLoad = _loadFuture;
+    if (activeLoad != null) return activeLoad;
+    final loadOperation = _loadStoredTokens();
+    _loadFuture = loadOperation;
+    return loadOperation.catchError((Object error, StackTrace stackTrace) {
+      if (identical(_loadFuture, loadOperation)) _loadFuture = null;
+      Error.throwWithStackTrace(error, stackTrace);
+    });
   }
 
   /// Khôi phục phiên hiện tại từ bảng SQLite local.
   Future<void> _loadStoredTokens() async {
+    if (kIsWeb) {
+      try {
+        await withWebAuthLock(_performWebRefresh);
+      } on DioException catch (error) {
+        if (error.response?.statusCode != 401) rethrow;
+        _webAccessToken = null;
+      }
+      return;
+    }
     _tokens = await authTokensQuery.loadTokens();
     _rememberSession = _tokens != null;
   }

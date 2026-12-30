@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:metalift_mobile/modules/admin/admin_models.dart';
@@ -24,23 +27,50 @@ class AdminNotificationsScreen extends StatefulWidget {
       _AdminNotificationsScreenState();
 }
 
-class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
+class _AdminNotificationsScreenState extends State<AdminNotificationsScreen>
+    with WidgetsBindingObserver {
   List<AdminNotificationModel> _notifications = const [];
   String? _error;
-  bool _loading = true;
+  bool _loading = false;
   bool _markingAll = false;
   bool _unreadOnly = false;
+  Timer? _webRefreshTimer;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(_load());
+    if (kIsWeb) {
+      _webRefreshTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+        if (WidgetsBinding.instance.lifecycleState ==
+            AppLifecycleState.resumed) {
+          unawaited(_load(quiet: true));
+        }
+      });
+    }
   }
 
-  Future<void> _load() async {
+  @override
+  void dispose() {
+    _webRefreshTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Tải lại danh sách sau khi người dùng quay lại tab trình duyệt.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (kIsWeb && state == AppLifecycleState.resumed) {
+      unawaited(_load(quiet: true));
+    }
+  }
+
+  Future<void> _load({bool quiet = false}) async {
+    if (_loading || _markingAll) return;
     setState(() {
       _loading = true;
-      _error = null;
+      if (!quiet) _error = null;
     });
     try {
       final notifications = await widget.controller.loadNotifications();
@@ -52,7 +82,7 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
         setState(() => _error = error.toString());
       }
     } finally {
-      if (mounted) {
+      if (mounted && _loading) {
         setState(() => _loading = false);
       }
     }

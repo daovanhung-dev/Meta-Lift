@@ -6,6 +6,7 @@ import 'package:metalift_mobile/modules/auth/login/controller.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_auth_first_password_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_auth_login_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_auth_refresh_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_auth_web_logout_api.dart';
 
 /// Controller đăng nhập dùng API và database đã khởi tạo ở composition root.
 class AuthModule {
@@ -27,6 +28,10 @@ class AuthModule {
            setting: setting,
          ),
          authTokensQuery: AuthTokensQuery(database),
+         webLogoutApi: PostAuthWebLogoutApi(
+           serviceApi: authServiceApi,
+           setting: setting,
+         ),
        );
 
   final LoginController login;

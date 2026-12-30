@@ -18,12 +18,13 @@ class AuthUser {
 class LoginResult {
   /// Tạo kết quả đăng nhập cho screen.
   const LoginResult({
-    required this.tokens,
+    this.tokens,
     required this.user,
     this.persistenceWarning = false,
   });
 
-  final TokenPair tokens;
+  /// Null on Web because refresh credentials stay in an HttpOnly cookie.
+  final TokenPair? tokens;
   final AuthUser user;
   final bool persistenceWarning;
 }

@@ -9,14 +9,11 @@ class AppDatabase {
   AppDatabase._({this._database});
 
   final Database? _database;
-  Map<String, Object?>? _webAuthToken;
 
   /// Mở database trong thư mục riêng của ứng dụng và tạo schema ban đầu.
   static Future<AppDatabase> open({required Setting setting}) async {
     if (kIsWeb) {
-      if (setting.appEnv != 'test') {
-        throw UnsupportedError('Web chỉ hỗ trợ phiên QA không lưu bền token.');
-      }
+      // Web dùng PostgreSQL qua API; không mở SQLite hay giữ token phía client.
       return AppDatabase._();
     }
     final databasePath = path.join(
@@ -49,15 +46,7 @@ class AppDatabase {
         conflictAlgorithm: conflictAlgorithm,
       );
     }
-    _requireWebAuthTokenTable(table);
-    if (_webAuthToken != null) {
-      if (conflictAlgorithm == ConflictAlgorithm.ignore) return Future.value(0);
-      if (conflictAlgorithm != ConflictAlgorithm.replace) {
-        throw StateError('Bản Web QA chỉ lưu một hàng auth_tokens.');
-      }
-    }
-    _webAuthToken = Map<String, Object?>.of(values);
-    return Future.value(1);
+    throw UnsupportedError('Web lưu dữ liệu nghiệp vụ qua API/PostgreSQL.');
   }
 
   /// Đọc hàng token trong database hoặc bộ nhớ tạm của Web QA.
@@ -86,24 +75,7 @@ class AppDatabase {
         offset: offset,
       );
     }
-    _requireWebAuthTokenTable(table);
-    final row = _webAuthToken;
-    if (row == null ||
-        (whereArgs != null &&
-            whereArgs.isNotEmpty &&
-            row['id'] != whereArgs.first) ||
-        limit == 0 ||
-        (offset ?? 0) > 0) {
-      return const [];
-    }
-    if (columns == null) return [Map<String, Object?>.of(row)];
-    return [
-      Map<String, Object?>.fromEntries(
-        columns
-            .where(row.containsKey)
-            .map((column) => MapEntry(column, row[column])),
-      ),
-    ];
+    throw UnsupportedError('Web tải dữ liệu nghiệp vụ qua API/PostgreSQL.');
   }
 
   /// Cập nhật hàng token trong database hoặc bộ nhớ tạm của Web QA.
@@ -124,13 +96,9 @@ class AppDatabase {
         conflictAlgorithm: conflictAlgorithm,
       );
     }
-    _requireWebAuthTokenTable(table);
-    final row = _webAuthToken;
-    if (row == null || (whereArgs.isNotEmpty && row['id'] != whereArgs.first)) {
-      return 0;
-    }
-    _webAuthToken = {...row, ...values};
-    return 1;
+    throw UnsupportedError(
+      'Web cập nhật dữ liệu nghiệp vụ qua API/PostgreSQL.',
+    );
   }
 
   /// Xóa token ghi nhớ khỏi database hoặc bộ nhớ tạm của Web QA.
@@ -143,20 +111,7 @@ class AppDatabase {
     if (database != null) {
       return database.delete(table, where: where, whereArgs: whereArgs);
     }
-    _requireWebAuthTokenTable(table);
-    final row = _webAuthToken;
-    if (row == null || (whereArgs.isNotEmpty && row['id'] != whereArgs.first)) {
-      return 0;
-    }
-    _webAuthToken = null;
-    return 1;
-  }
-
-  /// Từ chối dùng bộ nhớ Web QA cho bảng nghiệp vụ ngoài auth_tokens.
-  void _requireWebAuthTokenTable(String table) {
-    if (table != authTokensTableName) {
-      throw UnsupportedError('Bộ nhớ Web QA chỉ hỗ trợ bảng auth_tokens.');
-    }
+    throw UnsupportedError('Web xóa dữ liệu nghiệp vụ qua API/PostgreSQL.');
   }
 
   /// Đóng SQLite trên mobile hoặc kết thúc ngay với bộ nhớ Web QA.

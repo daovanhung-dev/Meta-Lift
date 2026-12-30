@@ -16,6 +16,13 @@ WHERE token.token_hash = :token_hash
 FOR UPDATE OF token, account
 """
 
+FIND_REFRESH_TOKEN_FOR_LOGOUT = """
+SELECT session_id
+FROM metalift.auth_refresh_tokens
+WHERE token_hash = :token_hash AND revoked_at IS NULL
+FOR UPDATE
+"""
+
 CONSUME_REFRESH_TOKEN = """
 UPDATE metalift.auth_refresh_tokens
 SET consumed_at = clock_timestamp()

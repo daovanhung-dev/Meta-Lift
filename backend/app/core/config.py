@@ -38,6 +38,9 @@ class SettingsConstants:
     login_window_seconds: int = 900
     login_roles: tuple[str, ...] = ("ADMIN", "SALE", "TECHNICIAN", "CUSTOMER")
     permission_denied: str = "ML-AUTH-004"
+    web_refresh_cookie_name: str = "__Secure-metalift_web_refresh"
+    web_remember_cookie_name: str = "__Secure-metalift_web_remember"
+    web_auth_cookie_path: str = "/api/v1/auth/web"
     admin_scope_denied: str = "ML-AUTH-005"
     resource_conflict: str = "ML-RESOURCE-002"
     resource_state_conflict: str = "ML-RESOURCE-003"

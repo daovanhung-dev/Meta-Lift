@@ -26,6 +26,11 @@ class MetaLiftApi {
 
   /// Endpoint xoay refresh token và cấp cặp token mới.
   final String authRefresh = '/api/v1/auth/refresh';
+
+  /// Endpoint đăng nhập Web, refresh cookie và đăng xuất trình duyệt.
+  final String authWebLogin = '/api/v1/auth/web/login';
+  final String authWebRefresh = '/api/v1/auth/web/refresh';
+  final String authWebLogout = '/api/v1/auth/web/logout';
   final String authPushDevices = '/api/v1/auth/push-devices';
 
   /// Các endpoint Admin dùng chung cho shell và màn tổng quan.

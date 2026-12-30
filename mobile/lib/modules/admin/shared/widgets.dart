@@ -55,6 +55,36 @@ class AdminWorkspaceShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final compact = width < 800;
+    final extended = width >= 1200;
+    const destinations = [
+      NavigationRailDestination(
+        icon: Icon(Icons.dashboard_outlined),
+        selectedIcon: Icon(Icons.dashboard),
+        label: Text('Tổng quan'),
+      ),
+      NavigationRailDestination(
+        icon: Icon(Icons.apartment_outlined),
+        selectedIcon: Icon(Icons.apartment),
+        label: Text('Dự án'),
+      ),
+      NavigationRailDestination(
+        icon: Icon(Icons.groups_outlined),
+        selectedIcon: Icon(Icons.groups),
+        label: Text('Nhân sự'),
+      ),
+      NavigationRailDestination(
+        icon: Icon(Icons.smart_toy_outlined),
+        selectedIcon: Icon(Icons.smart_toy),
+        label: Text('Trợ lý AI'),
+      ),
+      NavigationRailDestination(
+        icon: Icon(Icons.apps_outlined),
+        selectedIcon: Icon(Icons.apps_rounded),
+        label: Text('Tính năng'),
+      ),
+    ];
     return WorkspaceBackNavigation(
       currentIndex: navigationShell.currentIndex,
       onGoBranch: (index, {required initialLocation}) =>
@@ -69,50 +99,99 @@ class AdminWorkspaceShell extends StatelessWidget {
       ],
       builder: (context, onSelectBranch) => Scaffold(
         backgroundColor: AdminDesignColors.background,
-        body: navigationShell,
-        bottomNavigationBar: DecoratedBox(
-          decoration: const BoxDecoration(
-            color: AdminDesignColors.surface,
-            border: Border(top: BorderSide(color: AdminDesignColors.border)),
-          ),
-          child: SafeArea(
-            top: false,
-            child: NavigationBar(
-              selectedIndex: navigationShell.currentIndex,
-              backgroundColor: AdminDesignColors.surface,
-              indicatorColor: const Color(0xFFE8E8EB),
-              height: 68,
-              onDestinationSelected: onSelectBranch,
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.dashboard_outlined),
-                  selectedIcon: Icon(Icons.dashboard),
-                  label: 'Tổng quan',
+        body: Row(
+          children: [
+            if (!compact)
+              DecoratedBox(
+                decoration: const BoxDecoration(
+                  border: Border(
+                    right: BorderSide(color: AdminDesignColors.border),
+                  ),
                 ),
-                NavigationDestination(
-                  icon: Icon(Icons.apartment_outlined),
-                  selectedIcon: Icon(Icons.apartment),
-                  label: 'Dự án',
+                child: NavigationRail(
+                  selectedIndex: navigationShell.currentIndex,
+                  onDestinationSelected: onSelectBranch,
+                  extended: extended,
+                  labelType: extended ? null : NavigationRailLabelType.selected,
+                  minExtendedWidth: 224,
+                  backgroundColor: AdminDesignColors.surface,
+                  indicatorColor: const Color(0xFFE8E8EB),
+                  groupAlignment: -0.8,
+                  leading: extended
+                      ? const Padding(
+                          padding: EdgeInsets.fromLTRB(18, 22, 18, 28),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.elevator_rounded,
+                                color: AdminDesignColors.gold,
+                              ),
+                              SizedBox(width: 10),
+                              Text('META LIFT'),
+                            ],
+                          ),
+                        )
+                      : null,
+                  destinations: destinations,
                 ),
-                NavigationDestination(
-                  icon: Icon(Icons.groups_outlined),
-                  selectedIcon: Icon(Icons.groups),
-                  label: 'Nhân sự',
+              ),
+            Expanded(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1600),
+                  child: navigationShell,
                 ),
-                NavigationDestination(
-                  icon: Icon(Icons.smart_toy_outlined),
-                  selectedIcon: Icon(Icons.smart_toy),
-                  label: 'Trợ lý AI',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.apps_outlined),
-                  selectedIcon: Icon(Icons.apps_rounded),
-                  label: 'Tính năng',
-                ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
+        bottomNavigationBar: compact
+            ? DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: AdminDesignColors.surface,
+                  border: Border(
+                    top: BorderSide(color: AdminDesignColors.border),
+                  ),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: NavigationBar(
+                    selectedIndex: navigationShell.currentIndex,
+                    backgroundColor: AdminDesignColors.surface,
+                    indicatorColor: const Color(0xFFE8E8EB),
+                    height: 68,
+                    onDestinationSelected: onSelectBranch,
+                    destinations: const [
+                      NavigationDestination(
+                        icon: Icon(Icons.dashboard_outlined),
+                        selectedIcon: Icon(Icons.dashboard),
+                        label: 'Tổng quan',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.apartment_outlined),
+                        selectedIcon: Icon(Icons.apartment),
+                        label: 'Dự án',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.groups_outlined),
+                        selectedIcon: Icon(Icons.groups),
+                        label: 'Nhân sự',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.smart_toy_outlined),
+                        selectedIcon: Icon(Icons.smart_toy),
+                        label: 'Trợ lý AI',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.apps_outlined),
+                        selectedIcon: Icon(Icons.apps_rounded),
+                        label: 'Tính năng',
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : null,
       ),
     );
   }
@@ -132,9 +211,14 @@ class AdminPageContainer extends StatelessWidget {
       bottom: false,
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 600),
+          constraints: const BoxConstraints(maxWidth: 1440),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 26),
+            padding: EdgeInsets.fromLTRB(
+              MediaQuery.sizeOf(context).width >= 1200 ? 32 : 16,
+              14,
+              MediaQuery.sizeOf(context).width >= 1200 ? 32 : 16,
+              26,
+            ),
             children: children,
           ),
         ),

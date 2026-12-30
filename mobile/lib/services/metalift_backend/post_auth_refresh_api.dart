@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:metalift_mobile/core/config.dart';
 import 'package:metalift_mobile/services/metalift_backend/metalift_backend_endpoint.dart';
 
@@ -5,5 +6,10 @@ import 'package:metalift_mobile/services/metalift_backend/metalift_backend_endpo
 class PostAuthRefreshApi extends MetaliftBackendEndpoint {
   /// Tạo client cho endpoint /api/v1/auth/refresh.
   PostAuthRefreshApi({required super.serviceApi, required Setting setting})
-    : super(path: setting.metaLiftApi.authRefresh, method: 'POST');
+    : super(
+        path: kIsWeb
+            ? setting.metaLiftApi.authWebRefresh
+            : setting.metaLiftApi.authRefresh,
+        method: 'POST',
+      );
 }

@@ -49,6 +49,7 @@ dependencies:
 
   # Security & Secure Storage
   flutter_secure_storage: ^11.2.0
+  web: ^1.1.2
 
   # Local Storage & Database
   shared_preferences: ^2.5.6

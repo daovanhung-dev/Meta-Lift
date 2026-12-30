@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'package:metalift_mobile/core/config.dart';
 
@@ -157,7 +158,11 @@ class ServiceApi {
         path,
         data: data,
         queryParameters: queryParameters,
-        options: Options(method: method, headers: requestHeaders),
+        options: Options(
+          method: method,
+          headers: requestHeaders,
+          extra: {if (kIsWeb && _isWebAuthPath(path)) 'withCredentials': true},
+        ),
       );
       return response.data;
     } on DioException catch (error, stackTrace) {
@@ -176,7 +181,11 @@ class ServiceApi {
         path,
         data: data,
         queryParameters: queryParameters,
-        options: Options(method: method, headers: requestHeaders),
+        options: Options(
+          method: method,
+          headers: requestHeaders,
+          extra: {if (kIsWeb && _isWebAuthPath(path)) 'withCredentials': true},
+        ),
       );
       return response.data;
     }
@@ -184,7 +193,16 @@ class ServiceApi {
 
   /// Bỏ qua refresh khi request đang gọi endpoint đăng nhập hoặc refresh.
   static bool _isAuthPath(String path) {
-    return path.endsWith('/auth/login') || path.endsWith('/auth/refresh');
+    return path.endsWith('/auth/login') ||
+        path.endsWith('/auth/refresh') ||
+        _isWebAuthPath(path);
+  }
+
+  /// Bật credential cookie riêng cho endpoint phiên trình duyệt cùng origin.
+  static bool _isWebAuthPath(String path) {
+    return path.endsWith('/auth/web/login') ||
+        path.endsWith('/auth/web/refresh') ||
+        path.endsWith('/auth/web/logout');
   }
 
   /// Tạo một Dio client riêng cho từng alias server trong Setting.

@@ -1,12 +1,13 @@
 {
-    "name": "metalift_mobile",
-    "short_name": "metalift_mobile",
-    "start_url": ".",
+    "name": "Meta Lift",
+    "short_name": "Meta Lift",
+    "start_url": "/",
+    "scope": "/",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#f5f5f2",
+    "theme_color": "#17191c",
+    "description": "Quản lý dự án, kinh doanh và dịch vụ thang máy Meta Lift.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

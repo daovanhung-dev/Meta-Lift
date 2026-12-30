@@ -387,7 +387,7 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
         'evidenceType': type,
         'file': MultipartFile.fromBytes(
           await file.readAsBytes(),
-          filename: 'site-evidence${_extension(file.path)}',
+          filename: 'site-evidence${_extension(file.name)}',
         ),
       }),
     );

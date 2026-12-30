@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:metalift_mobile/core/constants/meta_lift_design_tokens.dart';
 import 'package:metalift_mobile/modules/shared/meta_lift_components.dart';
@@ -26,25 +27,53 @@ class RoleNotificationsScreen extends StatefulWidget {
       _RoleNotificationsScreenState();
 }
 
-class _RoleNotificationsScreenState extends State<RoleNotificationsScreen> {
+class _RoleNotificationsScreenState extends State<RoleNotificationsScreen>
+    with WidgetsBindingObserver {
   List<Map<String, Object?>> _notifications = const [];
   final Set<String> _readingIds = {};
-  bool _loading = true;
+  bool _loading = false;
   bool _markingAll = false;
   String? _error;
   String? _notice;
+  Timer? _webRefreshTimer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     unawaited(_load());
+    if (kIsWeb) {
+      _webRefreshTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+        if (WidgetsBinding.instance.lifecycleState ==
+            AppLifecycleState.resumed) {
+          unawaited(_load(quiet: true));
+        }
+      });
+    }
   }
 
-  Future<void> _load() async {
+  @override
+  void dispose() {
+    _webRefreshTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Làm mới hộp thư ngay khi trình duyệt quay lại tab đang mở.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (kIsWeb && state == AppLifecycleState.resumed) {
+      unawaited(_load(quiet: true));
+    }
+  }
+
+  Future<void> _load({bool quiet = false}) async {
+    if (_loading) return;
+    if (_readingIds.isNotEmpty || _markingAll) return;
     setState(() {
       _loading = true;
       _error = null;
-      _notice = null;
+      if (!quiet) _notice = null;
     });
     try {
       final state = await widget.controller.loadNotifications(widget.role);
@@ -57,7 +86,7 @@ class _RoleNotificationsScreenState extends State<RoleNotificationsScreen> {
     } catch (error) {
       if (mounted) setState(() => _error = error.toString());
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && _loading) setState(() => _loading = false);
     }
   }
 
