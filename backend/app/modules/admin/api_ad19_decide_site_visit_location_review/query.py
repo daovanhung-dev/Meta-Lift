@@ -21,8 +21,8 @@ SQL_002 = """
                 status = CASE WHEN :recognized AND EXISTS (
                     SELECT 1 FROM metalift.site_conditions sc WHERE sc.site_visit_id = :id
                 ) THEN 'COMPLETED'
-                    WHEN NOT :recognized THEN 'REJECTED'
-                    ELSE 'PENDING_LOCATION_REVIEW' END
+                    WHEN :recognized THEN 'IN_PROGRESS'
+                    ELSE 'REJECTED' END
             WHERE id = :id
             RETURNING id AS "siteVisitId", review_status AS "reviewStatus",
                 visit_recognized AS "visitRecognized", decided_by AS "decidedBy",

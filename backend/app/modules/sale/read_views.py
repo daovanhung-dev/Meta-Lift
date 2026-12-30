@@ -143,6 +143,7 @@ def list_sale_leads(
     rows_sql = (
         """SELECT l.id AS \"leadId\", l.phone, l.full_name AS \"fullName\", l.age,
       l.address, l.objective, l.initial_potential AS \"initialPotential\",
+      l.care_status AS \"careStatus\",
       insight.potential AS \"latestPotential\", coalesce(activity.last_at, l.created_at)
         AS \"lastActivityAt\" """
         + source
@@ -172,6 +173,7 @@ def get_sale_lead(
         db,
         """SELECT l.id AS \"leadId\", l.sale_id AS \"saleId\", l.phone, l.full_name AS \"fullName\",
           l.age, l.address, l.objective, l.initial_potential AS \"initialPotential\",
+          l.care_status AS \"careStatus\",
           ci.potential AS \"latestPotential\", l.created_at AS \"createdAt\",
           l.updated_at AS \"updatedAt\", activity.last_at AS \"lastConversationAt\",
           activity.last_at AS \"lastActivityAt\",
@@ -864,7 +866,15 @@ def list_sale_notifications(
     principal: Annotated[AuthenticatedPrincipal, Depends(get_active_sale)],
     db: Annotated[Session, Depends(get_db)],
     kind: (
-        Literal["CARE_INSIGHT", "CONTRACT_REQUEST_DECISION", "INITIAL_SURVEY_SCHEDULED"] | None
+        Literal[
+            "CARE_INSIGHT",
+            "CONTRACT_REQUEST_DECISION",
+            "INITIAL_SURVEY_SCHEDULED",
+            "LEAD_ASSIGNED",
+            "FOLLOW_UP",
+            "ADDRESS_CHANGE",
+        ]
+        | None
     ) = None,
     is_read: Annotated[bool | None, Query(alias="isRead")] = None,
     from_at: Annotated[datetime | None, Query(alias="from")] = None,
@@ -928,6 +938,43 @@ def mark_sale_notification_read(
     return success_response(
         business_code=settings.constants.notification_read, data=row, settings=settings
     )
+
+
+# Liệt kê toàn bộ lịch khảo sát công trình thuộc dự án trong phạm vi Sale.
+def list_sale_project_visit_schedules(
+    project_id: Annotated[UUID, Path(alias="projectId")],
+    request: Request,
+    principal: Annotated[AuthenticatedPrincipal, Depends(get_active_sale)],
+    db: Annotated[Session, Depends(get_db)],
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(alias="pageSize", ge=1, le=100)] = 50,
+) -> ApiResponse | JSONResponse:
+    settings = request.app.state.settings
+    project = query_one(
+        db,
+        "SELECT id FROM metalift.projects WHERE id = :project_id AND sale_id = :sale_id",
+        {"project_id": project_id, "sale_id": principal.user_id},
+    )
+    if project is None:
+        return _not_found(settings)
+    source = """FROM metalift.visit_schedules vs
+      JOIN metalift.sites s ON s.id = vs.site_id
+      LEFT JOIN metalift.user_accounts tech ON tech.id = vs.technician_id
+      WHERE vs.project_id = :project_id"""
+    rows, meta = _list_response(
+        db,
+        rows_sql="""SELECT vs.id AS "scheduleId", vs.site_id AS "siteId",
+          s.address AS "siteAddress", vs.technician_id AS "technicianId",
+          tech.display_name AS "technicianName", vs.scheduled_at AS "scheduledAt",
+          vs.purpose, vs.status, vs.created_at AS "createdAt" """
+        + source
+        + " ORDER BY vs.scheduled_at ASC, vs.id ASC LIMIT :limit OFFSET :offset",
+        count_sql="SELECT count(*) AS total " + source,
+        params={"project_id": project_id},
+        page=page,
+        page_size=page_size,
+    )
+    return success_response(data=rows, meta=meta, settings=settings)
 
 
 # Kiểm tra khoảng thời gian có offset và kết thúc không đứng trước thời điểm bắt đầu.

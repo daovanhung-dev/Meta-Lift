@@ -185,6 +185,13 @@ def confirm_contract_signing(
         )
         execute_query(
             db,
+            """UPDATE metalift.leads
+               SET care_status = 'SIGNED', updated_at = clock_timestamp()
+               WHERE id = :lead_id""",
+            {"lead_id": signing["lead_id"]},
+        )
+        execute_query(
+            db,
             """INSERT INTO metalift.contract_status_history
                (contract_id, previous_status, new_status, actor_id, reason)
                VALUES (:contract_id, 'PENDING_SIGNATURE', 'SIGNED', :actor_id,

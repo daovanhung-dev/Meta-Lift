@@ -8,7 +8,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, Header, Path, Request
+from fastapi import APIRouter, Body, Depends, Header, Path, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.exc import IntegrityError
@@ -107,7 +107,8 @@ class TechnicalContactCreate(BaseModel):
     def validate_contact(self) -> "TechnicalContactCreate":
         if self.occurred_at.tzinfo is None or self.occurred_at.utcoffset() is None:
             raise ValueError("occurredAt phải có UTC offset.")
-        if self.occurred_at > datetime.now(UTC):
+        tolerance = timedelta(seconds=Settings.constants.client_clock_skew_tolerance_seconds)
+        if self.occurred_at > datetime.now(UTC) + tolerance:
             raise ValueError("occurredAt không được ở tương lai.")
         return self
 
@@ -200,7 +201,8 @@ class ConstructionReportCreate(BaseModel):
     def validate_report(self) -> "ConstructionReportCreate":
         if self.oh_completed_at.tzinfo is None or self.oh_completed_at.utcoffset() is None:
             raise ValueError("ohCompletedAt phải có UTC offset.")
-        if self.oh_completed_at > datetime.now(UTC):
+        tolerance = timedelta(seconds=Settings.constants.client_clock_skew_tolerance_seconds)
+        if self.oh_completed_at > datetime.now(UTC) + tolerance:
             raise ValueError("ohCompletedAt không được ở tương lai.")
         self.report_content = self.report_content.strip()
         if not self.report_content:
@@ -236,6 +238,22 @@ class InstallationProgressCreate(BaseModel):
         self.details = self.details.strip()
         if not self.details:
             raise ValueError("details không được rỗng.")
+        return self
+
+
+# Nhận danh sách bằng chứng ảnh tùy chọn khi hoàn tất một checklist item lắp đặt.
+class ChecklistItemCompletionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    evidence_refs: list[str] = Field(default_factory=list, alias="evidenceRefs", max_length=20)
+
+    # Chuẩn hóa và loại bỏ mã bằng chứng trùng lặp hoặc rỗng.
+    @model_validator(mode="after")
+    def normalize_evidence(self) -> "ChecklistItemCompletionRequest":
+        cleaned = [ref.strip() for ref in self.evidence_refs if ref.strip()]
+        if len(cleaned) != len(set(cleaned)):
+            raise ValueError("evidenceRefs không được trùng lặp.")
+        self.evidence_refs = cleaned
         return self
 
 
@@ -622,6 +640,17 @@ def create_schedule_change_request(
             "siteVisitId": site_visit["id"] if site_visit is not None else None,
             "createdAt": schedule["created_at"],
         }
+        execute_query(
+            db,
+            """INSERT INTO metalift.admin_notifications
+               (recipient_admin_id, kind, message, related_entity_type, related_entity_id)
+               SELECT a.id, 'SCHEDULE_CHANGE_REQUEST',
+                      'Kỹ thuật gửi yêu cầu đổi hoặc hủy lịch khảo sát.',
+                      'SCHEDULE_CHANGE_REQUEST', :request_id
+               FROM metalift.user_accounts a
+               WHERE a.role = 'ADMIN' AND a.admin_scope = 'GLOBAL' AND a.is_active""",
+            {"request_id": request_row["requestId"]},
+        )
         _audit_engineer(
             db,
             principal.user_id,
@@ -952,6 +981,18 @@ def create_location_check(
             "reviewedAt": check["reviewedAt"],
             "reviewReason": None,
         }
+        if review_status == "PENDING":
+            execute_query(
+                db,
+                """INSERT INTO metalift.admin_notifications
+                   (recipient_admin_id, kind, message, related_entity_type, related_entity_id)
+                   SELECT a.id, 'LOCATION_REVIEW',
+                          'Kỹ thuật check-in ngoại lệ vị trí GPS, cần Admin xét duyệt.',
+                          'SITE_VISIT', :site_visit_id
+                   FROM metalift.user_accounts a
+                   WHERE a.role = 'ADMIN' AND a.admin_scope = 'GLOBAL' AND a.is_active""",
+                {"site_visit_id": site_visit_id},
+            )
         _audit_engineer(
             db,
             principal.user_id,
@@ -1453,12 +1494,29 @@ def create_installation_agreement(
                 settings=settings,
             )
         if project["stage"] != "INSTALLATION":
-            db.rollback()
-            return error_response(
-                status_code=409,
-                business_code=settings.constants.resource_state_conflict,
-                settings=settings,
+            workflow_step = query_one(
+                db,
+                """SELECT max(current_step) AS max_step
+                   FROM metalift.site_workflows WHERE project_id = :project_id""",
+                {"project_id": project_id},
             )
+            if (
+                project["stage"] in {"INITIAL_SURVEY", "CONSTRUCTION_TO_OH"}
+                and workflow_step is not None
+                and int(workflow_step["max_step"] or 0) >= 7
+            ):
+                execute_query(
+                    db,
+                    "UPDATE metalift.projects SET stage = 'INSTALLATION' WHERE id = :project_id",
+                    {"project_id": project_id},
+                )
+            else:
+                db.rollback()
+                return error_response(
+                    status_code=409,
+                    business_code=settings.constants.resource_state_conflict,
+                    settings=settings,
+                )
         existing_plan = query_one(
             db,
             """SELECT id AS "installationPlanId", project_id AS "projectId",
@@ -1530,6 +1588,48 @@ def create_installation_agreement(
                WHERE a.project_id = :project_id AND t.status = 'ACTIVE' FOR SHARE OF t""",
             {"project_id": project_id},
         )
+        if template is None:
+            site_wf = query_one(
+                db,
+                """SELECT elevator_type FROM metalift.site_workflows
+                   WHERE project_id = :project_id AND elevator_type IS NOT NULL
+                   ORDER BY created_at ASC LIMIT 1""",
+                {"project_id": project_id},
+            )
+            preferred_shaft = site_wf["elevator_type"] if site_wf is not None else None
+            if preferred_shaft is not None:
+                template = query_one(
+                    db,
+                    """SELECT id AS template_id, version, shaft_type
+                       FROM metalift.installation_checklist_templates
+                       WHERE status = 'ACTIVE' AND shaft_type = :shaft_type
+                       ORDER BY activated_at DESC NULLS LAST, created_at DESC LIMIT 1 FOR SHARE""",
+                    {"shaft_type": preferred_shaft},
+                )
+            if template is None:
+                active_templates = query_many(
+                    db,
+                    """SELECT id AS template_id, version, shaft_type
+                       FROM metalift.installation_checklist_templates
+                       WHERE status = 'ACTIVE'
+                       ORDER BY activated_at DESC NULLS LAST, created_at DESC LIMIT 2 FOR SHARE""",
+                    {},
+                )
+                if len(active_templates) == 1:
+                    template = active_templates[0]
+            if template is not None:
+                execute_query(
+                    db,
+                    """INSERT INTO metalift.project_installation_template_assignments
+                       (project_id, template_id, assigned_by)
+                       VALUES (:project_id, :template_id, :actor_id)
+                       ON CONFLICT (project_id) DO NOTHING""",
+                    {
+                        "project_id": project_id,
+                        "template_id": template["template_id"],
+                        "actor_id": principal.user_id,
+                    },
+                )
         if template is None:
             db.rollback()
             return error_response(
@@ -1759,7 +1859,7 @@ def create_installation_progress_update(
     )
 
 
-# Đánh dấu một checklist item đã hoàn tất trong plan được giao.
+# Đánh dấu một checklist item đã hoàn tất trong plan được giao, có thể đính kèm ảnh.
 @router.post(
     "/installation-milestones/{milestoneId}/checklist-items/{itemId}/completion",
     response_model=ApiResponse,
@@ -1770,16 +1870,22 @@ def complete_installation_checklist_item(
     request: Request,
     principal: Annotated[AuthenticatedPrincipal, Depends(get_active_technician)],
     db: Annotated[Session, Depends(get_db)],
+    payload: Annotated[ChecklistItemCompletionRequest | None, Body()] = None,
     idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ) -> ApiResponse | JSONResponse:
     settings = request.app.state.settings
+    evidence_refs = payload.evidence_refs if payload is not None else []
     key, replay = _begin_command(
         db,
         settings,
         principal.user_id,
         "engineer.complete_installation_item",
         idempotency_key,
-        {"milestoneId": str(milestone_id), "itemId": str(item_id)},
+        {
+            "milestoneId": str(milestone_id),
+            "itemId": str(item_id),
+            "evidenceRefs": evidence_refs,
+        },
     )
     if replay is not None:
         return replay
@@ -1819,15 +1925,41 @@ def complete_installation_checklist_item(
                 message="Checklist item không áp dụng cho Project này.",
                 settings=settings,
             )
+        if evidence_refs:
+            found_evidence = query_many(
+                db,
+                """SELECT swe.media_ref
+                   FROM metalift.site_workflow_evidence swe
+                   JOIN metalift.sites s ON s.id = swe.site_id
+                   WHERE s.project_id = :project_id
+                     AND swe.media_ref = ANY(CAST(:refs AS text[]))""",
+                {"project_id": item["project_id"], "refs": evidence_refs},
+            )
+            if len({str(row["media_ref"]) for row in found_evidence}) != len(evidence_refs):
+                db.rollback()
+                return error_response(
+                    status_code=422,
+                    business_code=settings.constants.invalid_field,
+                    message="Ảnh minh chứng không hợp lệ hoặc không thuộc dự án này.",
+                    settings=settings,
+                )
         completed = query_one(
             db,
             """UPDATE metalift.installation_checklist_items
                SET completed_at = coalesce(completed_at, clock_timestamp()),
-                   completed_by = coalesce(completed_by, :actor_id)
+                   completed_by = coalesce(completed_by, :actor_id),
+                   evidence_refs = CASE WHEN :has_evidence
+                       THEN CAST(:evidence_refs AS jsonb) ELSE evidence_refs END
                WHERE id = :item_id
                RETURNING id AS "itemId", code, description, required,
-                         completed_at AS "completedAt" """,
-            {"item_id": item_id, "actor_id": principal.user_id},
+                         completed_at AS "completedAt",
+                         evidence_refs AS "evidenceRefs" """,
+            {
+                "item_id": item_id,
+                "actor_id": principal.user_id,
+                "has_evidence": bool(evidence_refs),
+                "evidence_refs": json.dumps(evidence_refs, ensure_ascii=False),
+            },
         )
         if completed is None or key is None:
             raise RuntimeError("Không hoàn thành được checklist item.")

@@ -34,6 +34,12 @@ from app.modules.sale.api_sl29_create_project_request.view import create_project
 from app.modules.sale.api_sl30_get_sale_project_request.view import get_sale_project_request
 from app.modules.sale.api_sl31_list_sale_notifications.view import list_sale_notifications
 from app.modules.sale.api_sl32_mark_sale_notification_read.view import mark_sale_notification_read
+from app.modules.sale.follow_ups import (
+    create_sale_lead_follow_up,
+    list_sale_lead_follow_ups,
+    update_sale_follow_up,
+)
+from app.modules.sale.read_views import list_sale_project_visit_schedules
 
 router = APIRouter(prefix="/sale", tags=["sale"])
 
@@ -263,5 +269,37 @@ router.add_api_route(
     methods=["POST"],
     response_model=ApiResponse,
     status_code=201,
+    tags=["sale"],
+)
+router.add_api_route(
+    "/leads/{leadId}/follow-ups",
+    list_sale_lead_follow_ups,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["sale"],
+)
+router.add_api_route(
+    "/leads/{leadId}/follow-ups",
+    create_sale_lead_follow_up,
+    methods=["POST"],
+    response_model=ApiResponse,
+    status_code=201,
+    tags=["sale"],
+)
+router.add_api_route(
+    "/follow-ups/{followUpId}",
+    update_sale_follow_up,
+    methods=["PATCH"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["sale"],
+)
+router.add_api_route(
+    "/projects/{projectId}/visit-schedules",
+    list_sale_project_visit_schedules,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
     tags=["sale"],
 )

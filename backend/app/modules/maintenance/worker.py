@@ -75,6 +75,12 @@ def publish(db: Session, now: datetime) -> None:
         'VISIT_SCHEDULE',id,:now FROM sent""",
         params,
     )
+    db.commit()
+
+
+# Phát thông báo lịch hẹn chăm sóc lại của Sale ngay khi tới giờ, không phụ thuộc mốc 09:00.
+def publish_follow_ups(db: Session, now: datetime) -> None:
+    execute_query(db, "SELECT pg_advisory_xact_lock(hashtext('metalift.followups'))", {})
     execute_query(
         db,
         """WITH sent AS (
@@ -83,7 +89,7 @@ def publish(db: Session, now: datetime) -> None:
         INSERT INTO metalift.sale_notifications
         (recipient_sale_id,kind,message,reference_type,reference_id,sent_at)
         SELECT sale_id,'FOLLOW_UP','Đến giờ chăm sóc khách hàng.','LEAD',lead_id,:now FROM sent""",
-        params,
+        {"now": now},
     )
     db.commit()
 
@@ -428,6 +434,7 @@ def main() -> None:
                 now = datetime.now(ZoneInfo(settings.constants.business_timezone))
                 if now.hour >= 9:
                     publish(db, now)
+                publish_follow_ups(db, now)
                 instructions(db)
                 process(db, settings)
                 process_push_outbox(db, settings)

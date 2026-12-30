@@ -19,7 +19,8 @@ SELECT im.id AS "milestoneId", im.site_id AS "siteId", im.scope_label AS "scopeL
        im.name, im.required, im.completed_at AS "completedAt",
        coalesce((SELECT jsonb_agg(jsonb_build_object(
            'itemId', ci.id, 'code', ci.code, 'description', ci.description,
-           'required', ci.required, 'completedAt', ci.completed_at)
+           'required', ci.required, 'completedAt', ci.completed_at,
+           'evidenceRefs', ci.evidence_refs)
            ORDER BY ci.sequence, ci.id)
            FROM metalift.installation_checklist_items ci WHERE ci.milestone_id = im.id),
            '[]'::jsonb) AS "checklistItems"

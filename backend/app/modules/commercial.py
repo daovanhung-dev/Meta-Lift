@@ -1,7 +1,7 @@
 """Quy trình bảng giá, phương án, báo giá và hồ sơ thương mại."""
 
 import json
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.orm import Session
 
+from app.core.config import Settings
 from app.core.database import execute_query, get_db, query_many, query_one
 from app.core.responses import ApiResponse, success_response
 from app.core.security.authorization import (
@@ -171,7 +172,8 @@ class DocumentDeliveryInput(BaseModel):
     def validate_delivery(self) -> "DocumentDeliveryInput":
         if self.deliveredAt.tzinfo is None or self.deliveredAt.utcoffset() is None:
             raise ValueError("deliveredAt cần có múi giờ.")
-        if self.deliveredAt > datetime.now(UTC):
+        tolerance = timedelta(seconds=Settings.constants.client_clock_skew_tolerance_seconds)
+        if self.deliveredAt > datetime.now(UTC) + tolerance:
             raise ValueError("deliveredAt không được nằm trong tương lai.")
         if not (self.externalReference or "").strip() and not self.evidenceRefs:
             raise ValueError("Cần mã tham chiếu hoặc bằng chứng đã gửi.")
@@ -244,10 +246,15 @@ def create_price_book(payload: PriceBookInput, principal: Admin, db: DB) -> ApiR
         raise HTTPException(
             status_code=403, detail="Chỉ Admin toàn hệ thống được quản lý bảng giá."
         )
+    execute_query(
+        db,
+        "SELECT pg_advisory_xact_lock(hashtext('commercial_price_book:' || CAST(:name AS text)))",
+        {"name": payload.name},
+    )
     row = query_one(
         db,
         """SELECT COALESCE(max(version),0)+1 AS version
-           FROM metalift.commercial_price_books WHERE name=:name FOR UPDATE""",
+           FROM metalift.commercial_price_books WHERE name=:name""",
         {"name": payload.name},
     )
     if row is None:
@@ -373,7 +380,7 @@ def update_commercial_profile(
            RETURNING company_name AS "companyName",company_address AS "companyAddress",
              tax_code AS "taxCode",representative,bank_name AS "bankName",
              bank_account_name AS "bankAccountName",bank_account_number AS "bankAccountNumber",
-             updated_at AS "updatedAt""",
+             updated_at AS "updatedAt" """,
         {
             "name": payload.companyName,
             "address": payload.companyAddress,
@@ -456,10 +463,76 @@ def _require_lead_owner(db: Session, lead_id: UUID, sale_id: UUID) -> dict[str, 
     return lead
 
 
+# Kiểm tra 5 kích thước bắt buộc của từng thang trước khi dựng bản vẽ sơ bộ.
+def _missing_dimension_fields(lifts: list[LiftInput]) -> list[dict[str, Any]]:
+    labels = (
+        ("pitWidthMm", "Rộng PIT (mm)"),
+        ("pitDepthMm", "Sâu PIT (mm)"),
+        ("shaftWidthMm", "Rộng giếng thang (mm)"),
+        ("shaftDepthMm", "Sâu giếng thang (mm)"),
+        ("ohHeightMm", "Chiều cao OH (mm)"),
+    )
+    missing: list[dict[str, Any]] = []
+    for lift in lifts:
+        missing_keys: list[str] = []
+        missing_labels: list[str] = []
+        for field_name, field_label in labels:
+            if getattr(lift, field_name) is None:
+                missing_keys.append(field_name)
+                missing_labels.append(field_label)
+        if missing_keys:
+            missing.append(
+                {
+                    "liftCode": lift.code,
+                    "liftName": lift.name,
+                    "missingFields": missing_keys,
+                    "missingLabels": missing_labels,
+                }
+            )
+    return missing
+
+
+# Tính toán lại các trường kích thước còn thiếu từ payload JSON đã lưu.
+def _missing_dimensions_from_payload(payload_data: Any) -> list[dict[str, Any]]:
+    if not isinstance(payload_data, dict):
+        return []
+    raw_lifts = payload_data.get("lifts")
+    if not isinstance(raw_lifts, list):
+        return []
+    labels = (
+        ("pitWidthMm", "Rộng PIT (mm)"),
+        ("pitDepthMm", "Sâu PIT (mm)"),
+        ("shaftWidthMm", "Rộng giếng thang (mm)"),
+        ("shaftDepthMm", "Sâu giếng thang (mm)"),
+        ("ohHeightMm", "Chiều cao OH (mm)"),
+    )
+    missing: list[dict[str, Any]] = []
+    for index, raw_lift in enumerate(raw_lifts):
+        if not isinstance(raw_lift, dict):
+            continue
+        missing_keys: list[str] = []
+        missing_labels: list[str] = []
+        for field_name, field_label in labels:
+            if raw_lift.get(field_name) is None:
+                missing_keys.append(field_name)
+                missing_labels.append(field_label)
+        if missing_keys:
+            missing.append(
+                {
+                    "liftCode": str(raw_lift.get("code") or f"TH-{index + 1}"),
+                    "liftName": str(raw_lift.get("name") or f"Thang {index + 1}"),
+                    "missingFields": missing_keys,
+                    "missingLabels": missing_labels,
+                }
+            )
+    return missing
+
+
 # Tạo phương án thang máy có nhiều cấu hình độc lập cho một Lead.
 @router.post("/sale/leads/{lead_id}/proposals", response_model=ApiResponse, status_code=201)
 def create_proposal(lead_id: UUID, payload: ProposalInput, principal: Sale, db: DB) -> ApiResponse:
     lead = _require_lead_owner(db, lead_id, principal.user_id)
+    missing_dimensions = _missing_dimension_fields(payload.lifts)
     version = query_one(
         db,
         """SELECT COALESCE(max(version),0)+1 AS version
@@ -472,7 +545,7 @@ def create_proposal(lead_id: UUID, payload: ProposalInput, principal: Sale, db: 
         db,
         """INSERT INTO metalift.lift_proposals(lead_id,sale_id,version,payload)
            VALUES (:lead,:sale,:version,CAST(:payload AS jsonb))
-           RETURNING id,version,status,created_at AS "createdAt""",
+           RETURNING id,version,status,created_at AS "createdAt" """,
         {
             "lead": lead_id,
             "sale": principal.user_id,
@@ -482,26 +555,120 @@ def create_proposal(lead_id: UUID, payload: ProposalInput, principal: Sale, db: 
     )
     if proposal is None:
         raise HTTPException(status_code=500, detail="Không tạo được phương án.")
-    drawing = _queue_document(
-        db,
-        document_type="DRAWING",
-        parent_type="PROPOSAL",
-        parent_id=proposal["id"],
-        actor_id=principal.user_id,
-        snapshot={
-            "documentNumber": f"PA-{str(proposal['id'])[:8].upper()}-V{proposal['version']}",
-            "customerName": lead["fullName"],
-            "customerPhone": lead["phone"],
-            "customerAddress": lead["address"],
-            "siteAddress": payload.siteAddress,
-            "houseType": payload.houseType,
-            "lifts": [lift.model_dump(mode="json") for lift in payload.lifts],
-            "draftNotice": "BẢN VẼ SƠ BỘ — KHÔNG DÙNG ĐỂ THI CÔNG",
+    drawing = None
+    if not missing_dimensions:
+        drawing = _queue_document(
+            db,
+            document_type="DRAWING",
+            parent_type="PROPOSAL",
+            parent_id=proposal["id"],
+            actor_id=principal.user_id,
+            snapshot={
+                "documentNumber": f"PA-{str(proposal['id'])[:8].upper()}-V{proposal['version']}",
+                "customerName": lead["fullName"],
+                "customerPhone": lead["phone"],
+                "customerAddress": lead["address"],
+                "siteAddress": payload.siteAddress,
+                "houseType": payload.houseType,
+                "lifts": [lift.model_dump(mode="json") for lift in payload.lifts],
+                "draftNotice": "BẢN VẼ SƠ BỘ — KHÔNG DÙNG ĐỂ THI CÔNG",
+            },
+        )
+    db.commit()
+    notice = (
+        "Đã lưu nháp phương án; cần bổ sung đủ kích thước PIT, giếng thang và OH để dựng bản vẽ."
+        if missing_dimensions
+        else "Đã lưu phương án và xếp hàng dựng bản vẽ sơ bộ."
+    )
+    return success_response(
+        message=notice,
+        data={
+            **proposal,
+            "customer": lead,
+            "proposal": payload.model_dump(),
+            "drawing": drawing,
+            "isDraftOnly": bool(missing_dimensions),
+            "missingDimensions": missing_dimensions,
         },
     )
+
+
+# Cập nhật phương án nháp để bổ sung kích thước còn thiếu và dựng bản vẽ sơ bộ.
+@router.put("/sale/proposals/{proposal_id}", response_model=ApiResponse)
+def update_proposal(
+    proposal_id: UUID,
+    payload: ProposalInput,
+    principal: Sale,
+    db: DB,
+) -> ApiResponse:
+    proposal = query_one(
+        db,
+        """SELECT p.id, p.lead_id AS "leadId", p.version, p.status
+           FROM metalift.lift_proposals p
+           WHERE p.id=:id AND p.sale_id=:sale FOR UPDATE""",
+        {"id": proposal_id, "sale": principal.user_id},
+    )
+    if proposal is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy phương án.")
+    locked_quote = query_one(
+        db,
+        """SELECT id FROM metalift.commercial_quotations
+           WHERE proposal_id=:id AND status IN ('PENDING_APPROVAL','APPROVED','SENT','ACCEPTED')
+           LIMIT 1""",
+        {"id": proposal_id},
+    )
+    if locked_quote is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="Phương án đã gắn báo giá trình duyệt hoặc đã duyệt, không thể sửa.",
+        )
+    lead = _require_lead_owner(db, UUID(str(proposal["leadId"])), principal.user_id)
+    missing_dimensions = _missing_dimension_fields(payload.lifts)
+    updated = query_one(
+        db,
+        """UPDATE metalift.lift_proposals
+           SET payload=CAST(:payload AS jsonb), updated_at=clock_timestamp()
+           WHERE id=:id
+           RETURNING id,version,status,created_at AS "createdAt",updated_at AS "updatedAt" """,
+        {"id": proposal_id, "payload": payload.model_dump_json()},
+    )
+    if updated is None:
+        raise HTTPException(status_code=500, detail="Không cập nhật được phương án.")
+    drawing = None
+    if not missing_dimensions:
+        drawing = _queue_document(
+            db,
+            document_type="DRAWING",
+            parent_type="PROPOSAL",
+            parent_id=proposal_id,
+            actor_id=principal.user_id,
+            snapshot={
+                "documentNumber": f"PA-{str(proposal_id)[:8].upper()}-V{updated['version']}",
+                "customerName": lead["fullName"],
+                "customerPhone": lead["phone"],
+                "customerAddress": lead["address"],
+                "siteAddress": payload.siteAddress,
+                "houseType": payload.houseType,
+                "lifts": [lift.model_dump(mode="json") for lift in payload.lifts],
+                "draftNotice": "BẢN VẼ SƠ BỘ — KHÔNG DÙNG ĐỂ THI CÔNG",
+            },
+        )
     db.commit()
+    notice = (
+        "Đã cập nhật nháp phương án; vẫn còn thiếu kích thước để dựng bản vẽ."
+        if missing_dimensions
+        else "Đã bổ sung đủ kích thước và xếp hàng dựng bản vẽ sơ bộ."
+    )
     return success_response(
-        data={**proposal, "customer": lead, "proposal": payload.model_dump(), "drawing": drawing}
+        message=notice,
+        data={
+            **updated,
+            "customer": lead,
+            "proposal": payload.model_dump(),
+            "drawing": drawing,
+            "isDraftOnly": bool(missing_dimensions),
+            "missingDimensions": missing_dimensions,
+        },
     )
 
 
@@ -527,7 +694,17 @@ def list_proposals(principal: Sale, db: DB) -> ApiResponse:
            ORDER BY p.created_at DESC,p.id DESC""",
         {"sale": principal.user_id},
     )
-    return success_response(data=rows)
+    enriched = []
+    for row in rows:
+        missing = _missing_dimensions_from_payload(row.get("payload"))
+        enriched.append(
+            {
+                **row,
+                "isDraftOnly": bool(missing),
+                "missingDimensions": missing,
+            }
+        )
+    return success_response(data=enriched)
 
 
 # Xem phương án cùng các báo giá liên quan.
@@ -705,7 +882,7 @@ def create_quotation(
            RETURNING id,version,status,subtotal,discount_amount AS "discountAmount",
                      vat_rate_basis_points AS "vatRateBasisPoints",vat_amount AS "vatAmount",
                      total_amount AS "totalAmount",valid_until AS "validUntil",
-                     created_at AS "createdAt""",
+                     created_at AS "createdAt" """,
         {
             "lead": proposal["lead_id"],
             "sale": principal.user_id,
@@ -740,7 +917,7 @@ def submit_quotation(quotation_id: UUID, principal: Sale, db: DB, request: Reque
            WHERE id=:id AND sale_id=:sale AND status IN ('DRAFT','NEEDS_CHANGES')
              AND valid_until>=:today
            RETURNING id,status,version,total_amount AS "totalAmount",
-                     submitted_at AS "submittedAt""",
+                     submitted_at AS "submittedAt" """,
         {"id": quotation_id, "sale": principal.user_id, "today": datetime.now(UTC).date()},
     )
     if row is None:
@@ -767,7 +944,7 @@ def list_quotations(
                       q.vat_amount AS "vatAmount",q.total_amount AS "totalAmount",
                       q.valid_until AS "validUntil",q.submitted_at AS "submittedAt"
                FROM metalift.commercial_quotations q JOIN metalift.leads l ON l.id=q.lead_id
-               WHERE (:status IS NULL OR q.status=CAST(:status AS text))
+               WHERE (CAST(:status AS text) IS NULL OR q.status=CAST(:status AS text))
                ORDER BY q.submitted_at DESC NULLS LAST,q.created_at DESC""",
             {"status": status},
         )
@@ -779,7 +956,8 @@ def list_quotations(
                       q.total_amount AS "totalAmount",q.valid_until AS "validUntil",
                       q.submitted_at AS "submittedAt"
                FROM metalift.commercial_quotations q JOIN metalift.leads l ON l.id=q.lead_id
-               WHERE q.sale_id=:sale AND (:status IS NULL OR q.status=CAST(:status AS text))
+               WHERE q.sale_id=:sale
+                 AND (CAST(:status AS text) IS NULL OR q.status=CAST(:status AS text))
                ORDER BY q.created_at DESC""",
             {"sale": principal.user_id, "status": status},
         )
@@ -837,7 +1015,7 @@ def decide_quotation(
            WHERE id=:id AND status='PENDING_APPROVAL'
            RETURNING id,lead_id AS "leadId",sale_id AS "saleId",status,
                      total_amount AS "totalAmount",
-                     decided_at AS "decidedAt""",
+                     decided_at AS "decidedAt" """,
         {
             "id": quotation_id,
             "status": status,
@@ -868,7 +1046,7 @@ def accept_quotation(quotation_id: UUID, principal: Sale, db: DB, request: Reque
         """UPDATE metalift.commercial_quotations SET status='ACCEPTED',
                   accepted_at=clock_timestamp(),accepted_by=:sale
            WHERE id=:id AND sale_id=:sale AND status IN ('APPROVED','SENT') AND valid_until>=:today
-           RETURNING id,status,total_amount AS "totalAmount",accepted_at AS "acceptedAt""",
+           RETURNING id,status,total_amount AS "totalAmount",accepted_at AS "acceptedAt" """,
         {"id": quotation_id, "sale": principal.user_id, "today": datetime.now(UTC).date()},
     )
     if row is None:
@@ -912,7 +1090,7 @@ def _queue_document(
            (document_type,parent_type,parent_id,version,snapshot,created_by)
            VALUES (:document_type,:parent_type,:parent_id,:version,CAST(:snapshot AS jsonb),:actor)
            RETURNING id,document_type AS "documentType",parent_type AS "parentType",
-                     parent_id AS "parentId",version,status,created_at AS "createdAt""",
+                     parent_id AS "parentId",version,status,created_at AS "createdAt" """,
         {
             "document_type": document_type,
             "parent_type": parent_type,
@@ -1021,23 +1199,23 @@ def ensure_payment_request(
     )
     already_requested = query_one(
         db,
-        """SELECT COALESCE(sum(amount),0) AS amount
+        """SELECT COALESCE(max(cumulative_due),0) AS amount
            FROM metalift.commercial_payment_requests
            WHERE contract_id=:contract AND status IN ('DRAFT','ISSUED','SENT')
+             AND target_percent<=:target_percent
              AND (:only_installment IS FALSE OR installment=:installment)""",
         {
             "contract": contract_id,
+            "target_percent": target_percent,
             "only_installment": installment == "DEPOSIT",
             "installment": installment,
         },
     )
-    amount = max(
-        cumulative_due
-        - int(confirmed["amount"] if confirmed else 0)
-        - int(pending["amount"] if pending else 0)
-        - int(already_requested["amount"] if already_requested else 0),
-        0,
+    covered = max(
+        int(confirmed["amount"] if confirmed else 0) + int(pending["amount"] if pending else 0),
+        int(already_requested["amount"] if already_requested else 0),
     )
+    amount = max(cumulative_due - covered, 0)
     if amount == 0:
         return None
     sequence = query_one(
@@ -1057,7 +1235,8 @@ def ensure_payment_request(
            VALUES (:contract,:site,:installment,:percent,:due,:amount,:sequence,:actor)
            RETURNING id,contract_id AS "contractId",site_id AS "siteId",installment,
                      target_percent AS "targetPercent",cumulative_due AS "cumulativeDue",
-                     amount,status,sequence_number AS "sequenceNumber",created_at AS "createdAt""",
+                     amount,status,sequence_number AS "sequenceNumber",
+                     created_at AS "createdAt" """,
         {
             "contract": contract_id,
             "site": site_id,
@@ -1102,7 +1281,7 @@ def issue_payment_request(db: Session, payment_request_id: UUID, actor_id: UUID)
                   issued_by=:actor,issued_at=clock_timestamp()
            WHERE id=:id AND status='DRAFT'
            RETURNING id,contract_id AS "contractId",installment,amount,status,
-                     sequence_number AS "sequenceNumber""",
+                     sequence_number AS "sequenceNumber" """,
         {"id": payment_request_id, "actor": actor_id},
     )
     if row is None:
@@ -1273,7 +1452,11 @@ def download_commercial_document(
     storage_key = row["docx_storage_key" if file_format == "docx" else "pdf_storage_key"]
     if not isinstance(storage_key, str) or not storage_key.isalnum():
         raise HTTPException(status_code=404, detail="Không tìm thấy tệp tài liệu.")
-    path = Path(request.app.state.settings.media_storage_root) / "commercial" / storage_key
+    path = (
+        Path(request.app.state.settings.media_storage_root)
+        / "commercial"
+        / f"{storage_key}.{file_format}"
+    )
     if not path.is_file():
         raise HTTPException(status_code=404, detail="Tệp tài liệu chưa có trên máy chủ.")
     media_type = (
@@ -1337,7 +1520,7 @@ def retry_commercial_document(
         db,
         """UPDATE metalift.commercial_documents SET status='QUEUED',error_code=NULL,
                   completed_at=NULL,processing_started_at=NULL WHERE id=:id AND status='FAILED'
-           RETURNING id,status,document_type AS "documentType""",
+           RETURNING id,status,document_type AS "documentType" """,
         {"id": document_id},
     )
     if row is None:
@@ -1377,7 +1560,17 @@ def _require_contract_finance_access(
 # Liệt kê hợp đồng đã ký để Sale và Kế toán mở các đề nghị thu.
 @router.get("/contracts/commercial", response_model=ApiResponse)
 def list_commercial_contracts(principal: Principal, db: DB) -> ApiResponse:
-    if principal.role == "ADMIN" and principal.admin_scope == "GLOBAL":
+    is_global_admin = principal.role == "ADMIN" and principal.admin_scope == "GLOBAL"
+    is_accounting = (
+        query_one(
+            db,
+            """SELECT user_id FROM metalift.staff_responsibilities
+           WHERE user_id=:user AND responsibility='ACCOUNTING' AND revoked_at IS NULL""",
+            {"user": principal.user_id},
+        )
+        is not None
+    )
+    if is_global_admin or is_accounting:
         rows = query_many(
             db,
             """SELECT c.id,c.sale_id AS "saleId",c.project_id AS "projectId",
@@ -1517,7 +1710,7 @@ def record_document_delivery(
            VALUES (:document,:sale,:channel,:reference,CAST(:evidence AS jsonb),:delivered)
            RETURNING id,document_id AS "documentId",channel,
                      external_reference AS "externalReference",evidence_refs AS "evidenceRefs",
-                     delivered_at AS "deliveredAt""",
+                     delivered_at AS "deliveredAt" """,
         {
             "document": document_id,
             "sale": principal.user_id,

@@ -30,6 +30,8 @@ services:
       - ./infra/migrations/20270106_push_app_permissions.sql:/docker-entrypoint-initdb.d/015_push_app_permissions.sql:ro
       - ./infra/migrations/20270107_commercial_automation.sql:/docker-entrypoint-initdb.d/016_commercial_automation.sql:ro
       - ./infra/migrations/20270108_commercial_worker_recovery.sql:/docker-entrypoint-initdb.d/017_commercial_worker_recovery.sql:ro
+      - ./infra/migrations/20270109_service_feedback.sql:/docker-entrypoint-initdb.d/018_service_feedback.sql:ro
+      - ./infra/migrations/20270110_production_readiness.sql:/docker-entrypoint-initdb.d/019_production_readiness.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U metalift_owner -d metalift"]
       interval: 5s
@@ -71,6 +73,8 @@ services:
       <<: *backend_env
       OLLAMA_URL: ${OLLAMA_URL:-http://172.18.0.1:11434}
       FCM_SERVICE_ACCOUNT_JSON: ${FCM_SERVICE_ACCOUNT_JSON:-}
+    volumes:
+      - media_data:/var/lib/metalift/media
     depends_on:
       postgres:
         condition: service_healthy

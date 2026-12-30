@@ -19,7 +19,13 @@ SELECT ss.id AS "serviceScheduleId", ss.project_id AS "projectId",
            'sentLocalDates', coalesce(jsonb_agg(r.scheduled_date ORDER BY r.scheduled_date)
                 FILTER (WHERE r.status = 'SENT'), '[]'::jsonb)) END
         FROM metalift.service_reminder_outbox r WHERE r.schedule_id = ss.id)
-         AS "reminderSeries"
+         AS "reminderSeries",
+       (SELECT jsonb_build_object(
+            'feedbackId', sf.id, 'rating', sf.rating, 'comment', sf.comment,
+            'customerDisplayName', sf.customer_display_name, 'submittedAt', sf.submitted_at)
+        FROM metalift.service_feedback sf
+        WHERE sf.service_schedule_id = ss.id
+        ORDER BY sf.submitted_at DESC, sf.id DESC LIMIT 1) AS "customerFeedback"
 FROM metalift.service_schedules ss
 JOIN metalift.projects p ON p.id = ss.project_id
 JOIN metalift.sites s ON s.id = ss.site_id AND s.project_id = ss.project_id

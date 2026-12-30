@@ -1,7 +1,7 @@
 """API cho quy trình kỹ thuật theo từng công trình."""
 
 import json
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -1090,7 +1090,10 @@ def mark_workflow_task_sent(
             detail="Bằng chứng gửi phải nằm trong kho của công trình này.",
         )
     sent_at = payload.sentAt.astimezone(UTC)
-    if sent_at > datetime.now(UTC):
+    tolerance = timedelta(
+        seconds=request.app.state.settings.constants.client_clock_skew_tolerance_seconds
+    )
+    if sent_at > datetime.now(UTC) + tolerance:
         raise HTTPException(status_code=422, detail="Thời điểm gửi không được ở tương lai.")
     updated = query_one(
         db,
@@ -1118,7 +1121,7 @@ def mark_workflow_task_sent(
             """UPDATE metalift.commercial_payment_requests
                SET status='SENT',sent_by=:actor,sent_at=:sent,evidence_refs=CAST(:evidence AS jsonb)
                WHERE id=:id AND status='ISSUED'
-               RETURNING id,status,sent_at AS "sentAt""",
+               RETURNING id,status,sent_at AS "sentAt" """,
             {
                 "id": task["payment_request_id"],
                 "actor": principal.user_id,
@@ -2567,6 +2570,13 @@ def complete_site_workflow_step(
                 "address": verified_address,
             },
         )
+    if step_number == 6:
+        execute_query(
+            db,
+            """UPDATE metalift.projects SET stage='INSTALLATION'
+               WHERE id=:project AND stage IN ('INITIAL_SURVEY', 'CONSTRUCTION_TO_OH')""",
+            {"project": workflow["projectId"]},
+        )
     if step_number == 14:
         execute_query(
             db,
@@ -2999,7 +3009,10 @@ def record_manual_notice(
         and not _has_responsibility(db, principal.user_id, "TECHNICAL_MANAGER")
     ):
         raise HTTPException(status_code=403, detail="Không thuộc nhóm phụ trách công trình.")
-    if payload.sentAt > datetime.now(UTC) or not payload.message.strip():
+    tolerance = timedelta(
+        seconds=request.app.state.settings.constants.client_clock_skew_tolerance_seconds
+    )
+    if payload.sentAt > datetime.now(UTC) + tolerance or not payload.message.strip():
         raise HTTPException(422, "Cần nội dung và thời điểm gửi hợp lệ.")
     _require_site_evidence(db, site_id, payload.evidenceRefs, "ZALO")
     result = query_one(
@@ -3054,7 +3067,10 @@ def record_site_delivery(
         raise HTTPException(status_code=403, detail="Chỉ KT phụ trách hoặc TP KT ghi hàng về.")
     if workflow["currentStep"] < 7:
         raise HTTPException(status_code=409, detail="Chưa đến bước rà soát trước khi hàng về.")
-    if payload.arrivedAt > datetime.now(UTC):
+    tolerance = timedelta(
+        seconds=request.app.state.settings.constants.client_clock_skew_tolerance_seconds
+    )
+    if payload.arrivedAt > datetime.now(UTC) + tolerance:
         raise HTTPException(status_code=422, detail="Thời điểm hàng về không thể ở tương lai.")
     if payload.deliveryType == "FRAME":
         if workflow["elevatorType"] != "GLASS":
@@ -3235,9 +3251,10 @@ def update_workflow_issue(
         raise HTTPException(status_code=403, detail="Chỉ KT phụ trách hoặc TP KT cập nhật BM-10.")
     issue = query_one(
         db,
-        """UPDATE metalift.site_workflow_issues SET status=:status,
+        """UPDATE metalift.site_workflow_issues SET status=CAST(:status AS text),
            resolution_owner=:owner,due_date=:due,actual_cost=:cost,
-           completed_at=CASE WHEN :status='DONE' THEN COALESCE(completed_at,clock_timestamp())
+           completed_at=CASE WHEN CAST(:status AS text)='DONE'
+                             THEN COALESCE(completed_at,clock_timestamp())
                              ELSE NULL END,
            updated_at=clock_timestamp()
            WHERE id=:issue AND site_id=:site

@@ -58,10 +58,15 @@ def test_sale_contract_routes_are_registered(app: FastAPI) -> None:
         ("/api/v1/sale/leads/{lead_id}/proposals", "post"),
         ("/api/v1/sale/proposals", "get"),
         ("/api/v1/sale/proposals/{proposal_id}", "get"),
+        ("/api/v1/sale/proposals/{proposal_id}", "put"),
         ("/api/v1/sale/proposals/{proposal_id}/drawings", "get"),
         ("/api/v1/sale/proposals/{proposal_id}/quotations", "post"),
         ("/api/v1/sale/quotations/{quotation_id}/submit", "post"),
         ("/api/v1/sale/quotations/{quotation_id}/acceptance", "post"),
+        ("/api/v1/sale/leads/{leadId}/follow-ups", "get"),
+        ("/api/v1/sale/leads/{leadId}/follow-ups", "post"),
+        ("/api/v1/sale/follow-ups/{followUpId}", "patch"),
+        ("/api/v1/sale/projects/{projectId}/visit-schedules", "get"),
     }
     assert all(method in paths[path] for path, method in expected_methods)
     sale_methods = sum(
@@ -71,7 +76,7 @@ def test_sale_contract_routes_are_registered(app: FastAPI) -> None:
         for path, definition in paths.items()
         if path.startswith("/api/v1/sale")
     )
-    assert sale_methods == 40
+    assert sale_methods == 45
 
 
 # Nhận dạng định dạng ảnh bằng magic bytes và từ chối MIME giả.

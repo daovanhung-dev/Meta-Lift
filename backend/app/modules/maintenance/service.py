@@ -1,6 +1,6 @@
 import calendar
 import json
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from io import BytesIO
 from typing import Annotated, Any
 from uuid import UUID
@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, UploadFile
 from PIL import Image
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
@@ -53,7 +53,7 @@ class Result(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     notes: str = Field(min_length=1, max_length=4000)
     templateId: UUID
-    performedAt: datetime
+    performedAt: datetime | None = None
     checklist: list[MaintenanceChecklistItem] = Field(min_length=1, max_length=10)
     homeownerName: str = Field(min_length=1, max_length=255)
     homeownerSignatureRef: str = Field(min_length=1, max_length=512)
@@ -62,10 +62,12 @@ class Result(BaseModel):
     nextScheduledAt: date | None = None
     nextScheduleReason: str | None = Field(default=None, max_length=4000)
 
-    # Kiểm tra ngày có múi giờ, checklist không trùng và ảnh đủ năm vị trí.
+    # Kiểm tra ngày có múi giờ (nếu truyền), checklist không trùng và ảnh đủ năm vị trí.
     @model_validator(mode="after")
     def validate_result(self) -> "Result":
-        if self.performedAt.tzinfo is None or self.performedAt.utcoffset() is None:
+        if self.performedAt is not None and (
+            self.performedAt.tzinfo is None or self.performedAt.utcoffset() is None
+        ):
             raise ValueError("performedAt phải có múi giờ.")
         if len({item.item.casefold() for item in self.checklist}) != len(self.checklist):
             raise ValueError("BM-11 không được có hạng mục trùng.")
@@ -77,6 +79,25 @@ class Result(BaseModel):
         if self.nextScheduleReason is not None and not self.nextScheduleReason.strip():
             raise ValueError("Lý do đổi lịch lần sau không được để trống.")
         return self
+
+
+# Kiểm tra mức hài lòng và chuẩn hóa nhận xét khi khách đánh giá bảo trì.
+class ServiceFeedbackRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    rating: int = Field(ge=1, le=5)
+    comment: str | None = Field(default=None, max_length=2000)
+
+    # Cắt khoảng trắng dư và chuyển nhận xét rỗng thành null.
+    @field_validator("comment")
+    @classmethod
+    def normalize_comment(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if len(cleaned) > 2000:
+            raise ValueError("comment không được vượt quá 2.000 ký tự.")
+        return cleaned or None
 
 
 # Cập nhật lịch hẹn kèm lý do và giữ lịch sử thay đổi.
@@ -477,9 +498,14 @@ def complete(identifier: UUID, body: Result, request: Request, db: DB, tech: Tec
     )
     if checkin_row is None or checkin_row["status"] != "APPROVED":
         raise HTTPException(409, "Cần check-in được chấp nhận trước khi hoàn tất BM-11.")
-    if body.performedAt > datetime.now(UTC):
-        raise HTTPException(422, "Ngày thực hiện không thể ở tương lai.")
-    performed_at = body.performedAt.astimezone(UTC)
+    tolerance = timedelta(seconds=settings.constants.client_clock_skew_tolerance_seconds)
+    server_now = datetime.now(UTC)
+    if body.performedAt is not None:
+        if body.performedAt > server_now + tolerance:
+            raise HTTPException(422, "Ngày thực hiện không thể ở tương lai.")
+        performed_at = min(body.performedAt.astimezone(UTC), server_now)
+    else:
+        performed_at = server_now
     business_date = performed_at.astimezone(ZoneInfo(settings.constants.business_timezone)).date()
     if business_date < scheduled["scheduled_at"]:
         raise HTTPException(422, "Ngày thực hiện không được trước ngày hẹn đã xác nhận.")
@@ -669,8 +695,15 @@ def complete(identifier: UUID, body: Result, request: Request, db: DB, tech: Tec
 def history(project: UUID, request: Request, db: DB, guest: Guest) -> ApiResponse:
     rows = query_many(
         db,
-        """SELECT ss.scheduled_at AS "serviceDate",ss.status,a.display_name AS "technicianName",
-        ss.completed_at AS "completedAt",s.address,r.notes
+        """SELECT ss.id AS "serviceScheduleId",ss.project_id AS "projectId",
+        ss.scheduled_at AS "serviceDate",ss.status,a.display_name AS "technicianName",
+        ss.completed_at AS "completedAt",s.address,r.notes,
+        (SELECT jsonb_build_object(
+            'feedbackId',sf.id,'serviceScheduleId',sf.service_schedule_id,
+            'rating',sf.rating,'comment',sf.comment,'submittedAt',sf.submitted_at)
+         FROM metalift.service_feedback sf
+         WHERE sf.service_schedule_id=ss.id AND sf.customer_id=:actor
+         ORDER BY sf.submitted_at DESC,sf.id DESC LIMIT 1) AS "myFeedback"
         FROM metalift.service_schedules ss JOIN metalift.sites s ON s.id=ss.site_id
         JOIN metalift.project_customer_links l ON l.project_id=ss.project_id
         LEFT JOIN metalift.user_accounts a ON a.id=ss.technician_id
@@ -680,3 +713,98 @@ def history(project: UUID, request: Request, db: DB, guest: Guest) -> ApiRespons
         {"project": project, "actor": guest.user_id},
     )
     return success_response(data=rows, settings=request.app.state.settings)
+
+
+# Cho khách xem chi tiết một lượt bảo trì và đánh giá đã gửi nếu có.
+@router.get("/guest/projects/{project}/maintenance/{schedule_id}")
+def maintenance_detail(
+    project: UUID, schedule_id: UUID, request: Request, db: DB, guest: Guest
+) -> ApiResponse:
+    row = query_one(
+        db,
+        """SELECT ss.id AS "serviceScheduleId",ss.project_id AS "projectId",
+        ss.scheduled_at AS "serviceDate",ss.status,a.display_name AS "technicianName",
+        ss.completed_at AS "completedAt",s.address,r.notes,
+        (SELECT jsonb_build_object(
+            'feedbackId',sf.id,'serviceScheduleId',sf.service_schedule_id,
+            'rating',sf.rating,'comment',sf.comment,'submittedAt',sf.submitted_at)
+         FROM metalift.service_feedback sf
+         WHERE sf.service_schedule_id=ss.id AND sf.customer_id=:actor
+         ORDER BY sf.submitted_at DESC,sf.id DESC LIMIT 1) AS "myFeedback"
+        FROM metalift.service_schedules ss JOIN metalift.sites s ON s.id=ss.site_id
+        JOIN metalift.project_customer_links l ON l.project_id=ss.project_id
+        LEFT JOIN metalift.user_accounts a ON a.id=ss.technician_id
+        LEFT JOIN metalift.service_records r ON r.schedule_id=ss.id
+        WHERE ss.project_id=:project AND ss.id=:schedule_id
+          AND l.customer_account_id=:actor""",
+        {"project": project, "schedule_id": schedule_id, "actor": guest.user_id},
+    )
+    if row is None:
+        raise HTTPException(404, "Không tìm thấy lượt bảo trì.")
+    return success_response(data=row, settings=request.app.state.settings)
+
+
+# Ghi một đánh giá bất biến của khách hàng cho lượt bảo trì đã hoàn tất.
+@router.post("/guest/projects/{project}/maintenance/{schedule_id}/feedback", status_code=201)
+def submit_maintenance_feedback(
+    project: UUID,
+    schedule_id: UUID,
+    body: ServiceFeedbackRequest,
+    request: Request,
+    db: DB,
+    guest: Guest,
+) -> ApiResponse:
+    settings = request.app.state.settings
+    row = query_one(
+        db,
+        """SELECT ss.id,ss.status,ss.technician_id,cu.display_name AS "customerDisplayName"
+        FROM metalift.service_schedules ss
+        JOIN metalift.project_customer_links l ON l.project_id=ss.project_id
+        JOIN metalift.user_accounts cu ON cu.id=l.customer_account_id
+        WHERE ss.project_id=:project AND ss.id=:schedule_id
+          AND l.customer_account_id=:actor
+        FOR UPDATE OF ss""",
+        {"project": project, "schedule_id": schedule_id, "actor": guest.user_id},
+    )
+    if row is None:
+        raise HTTPException(404, "Không tìm thấy lượt bảo trì.")
+    if row["status"] != "COMPLETED" or row["technician_id"] is None:
+        raise HTTPException(409, "Chỉ có thể đánh giá sau khi lượt bảo trì hoàn tất.")
+    feedback = query_one(
+        db,
+        """INSERT INTO metalift.service_feedback
+           (service_schedule_id,project_id,technician_id,customer_id,
+            customer_display_name,rating,comment)
+           VALUES (:schedule_id,:project,:technician_id,:actor,
+                   :customer_display_name,:rating,:comment)
+           ON CONFLICT (service_schedule_id,customer_id) DO NOTHING
+           RETURNING id AS "feedbackId",service_schedule_id AS "serviceScheduleId",
+                     project_id AS "projectId",technician_id AS "technicianId",
+                     rating,comment,submitted_at AS "submittedAt" """,
+        {
+            "schedule_id": schedule_id,
+            "project": project,
+            "technician_id": row["technician_id"],
+            "actor": guest.user_id,
+            "customer_display_name": row["customerDisplayName"],
+            "rating": body.rating,
+            "comment": body.comment,
+        },
+    )
+    if feedback is None:
+        db.rollback()
+        raise HTTPException(409, "Khách hàng đã đánh giá lượt bảo trì này.")
+    audit_guest_action(
+        db,
+        actor_id=guest.user_id,
+        actor_role=guest.role,
+        action="GUEST_SERVICE_FEEDBACK_SUBMITTED",
+        entity_type="SERVICE_FEEDBACK",
+        entity_id=feedback["feedbackId"],
+    )
+    db.commit()
+    return success_response(
+        business_code=settings.constants.visit_feedback_created,
+        data=feedback,
+        settings=settings,
+    )

@@ -26,6 +26,7 @@ SELECT l.id AS "leadId", l.full_name AS "customerName",
             ELSE NULL END AS "phoneMasked",
        l.sale_id AS "saleId", sale.display_name AS "saleDisplayName",
        coalesce(insight.potential, l.initial_potential, 'UNKNOWN') AS potential,
+       l.care_status AS "careStatus",
        l.created_at AS "createdAt", l.updated_at AS "updatedAt",
        (SELECT max(c.occurred_at) FROM metalift.lead_communications c WHERE c.lead_id = l.id)
          AS "lastContactAt",

@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.database import execute_query, get_db, query_many, query_one
+from app.core.database import execute_query, get_db, query_one
 from app.core.responses import ApiResponse, error_response, success_response
 from app.core.security.authorization import (
     AuthenticatedPrincipal,
@@ -15,7 +15,7 @@ from app.core.security.authorization import (
     get_active_sale,
 )
 from app.core.security.password import hash_password
-from app.modules.admin.shared import _command_complete, get_global_admin
+from app.modules.admin.shared import _command_complete
 from app.modules.sale.shared import _audit_sale, _begin_command
 
 router = APIRouter(tags=["onboarding"])
@@ -239,19 +239,3 @@ def decide_address(
     _command_complete(db, guest.user_id, op, key, None, settings.constants.success, data, 200)
     db.commit()
     return success_response(data=data, settings=settings)
-
-
-# Liệt kê mẫu đang hoạt động để Admin chọn khi phân công.
-@router.get("/admin/installation-templates", response_model=ApiResponse)
-def templates(
-    request: Request,
-    db: Database,
-    admin: Annotated[AuthenticatedPrincipal, Depends(get_global_admin)],
-) -> ApiResponse:
-    rows = query_many(
-        db,
-        """SELECT id AS "templateId", shaft_type AS "shaftType", version
-        FROM metalift.installation_checklist_templates WHERE status='ACTIVE' ORDER BY shaft_type""",
-        {},
-    )
-    return success_response(data=rows, settings=request.app.state.settings)

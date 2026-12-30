@@ -164,13 +164,13 @@ def web_refresh(
         result.headers["Cache-Control"] = "no-store"
         _clear_session_cookies(result, settings=settings)
         return result
-    result = refresh_tokens(RefreshRequest(refreshToken=refresh_token), db, settings)
-    if isinstance(result, JSONResponse):
-        result.headers["Cache-Control"] = "no-store"
-        if result.status_code == 401:
-            _clear_session_cookies(result, settings=settings)
-        return result
-    data = dict(result["data"])
+    refreshed = refresh_tokens(RefreshRequest(refreshToken=refresh_token), db, settings)
+    if isinstance(refreshed, JSONResponse):
+        refreshed.headers["Cache-Control"] = "no-store"
+        if refreshed.status_code == 401:
+            _clear_session_cookies(refreshed, settings=settings)
+        return refreshed
+    data = dict(refreshed["data"])
     rotated_refresh_token = data.pop("refreshToken")
     remember_login = request.cookies.get(settings.constants.web_remember_cookie_name) == "1"
     _set_session_cookies(

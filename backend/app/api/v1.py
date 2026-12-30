@@ -69,6 +69,9 @@ from app.modules.admin.api_ad53_get_ai_instruction_execution.view import (
 )
 from app.modules.admin.api_ad54_bulk_create_leads.view import bulk_create_leads
 from app.modules.admin.api_ad55_assign_leads.view import assign_leads
+from app.modules.admin.installation_templates import (
+    router as installation_templates_router,
+)
 from app.modules.admin.shared import get_global_admin
 from app.modules.auth.api_au01_login.models import LoginRequest
 from app.modules.auth.api_au01_login.view import login
@@ -124,6 +127,7 @@ router.include_router(chat_router)
 router.include_router(service_router)
 router.include_router(qt_kt_workflow_router)
 router.include_router(commercial_router)
+router.include_router(installation_templates_router)
 
 
 # Tiếp nhận yêu cầu đăng nhập công khai và chuyển cho View xác thực.
@@ -524,7 +528,7 @@ router.add_api_route(
 )
 router.add_api_route(
     "/admin/site-visits/{siteVisitId}",
-    get_engineer_site_visit,
+    get_site_visit,
     methods=["GET"],
     response_model=ApiResponse,
     status_code=200,
@@ -725,7 +729,7 @@ router.add_api_route(
 )
 router.add_api_route(
     "/engineer/site-visits/{siteVisitId}",
-    get_site_visit,
+    get_engineer_site_visit,
     methods=["GET"],
     response_model=ApiResponse,
     status_code=200,

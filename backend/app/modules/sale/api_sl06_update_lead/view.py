@@ -40,12 +40,21 @@ def update_lead(
     try:
         lead = query_one(
             db,
-            "SELECT id FROM metalift.leads WHERE id = :lead_id AND sale_id = :sale_id FOR UPDATE",
+            """SELECT id, care_status FROM metalift.leads
+               WHERE id = :lead_id AND sale_id = :sale_id FOR UPDATE""",
             {"lead_id": lead_id, "sale_id": principal.user_id},
         )
         if lead is None:
             db.rollback()
             return error_response(status_code=404, settings=settings)
+        if payload.care_status is not None and lead["care_status"] == "SIGNED":
+            db.rollback()
+            return error_response(
+                status_code=409,
+                business_code=settings.constants.resource_state_conflict,
+                message="Khách hàng đã ký hợp đồng, không thể đổi trạng thái chăm sóc.",
+                settings=settings,
+            )
         if payload.phone is not None:
             duplicate = query_one(
                 db,
@@ -73,6 +82,7 @@ def update_lead(
             "address": values.get("address"),
             "objective": values.get("objective"),
             "initial_potential": values.get("initial_potential"),
+            "care_status": values.get("care_status"),
         }
         updated = query_one(
             db,
@@ -81,10 +91,12 @@ def update_lead(
                  age = coalesce(:age, age), address = coalesce(:address, address),
                  objective = coalesce(:objective, objective),
                  initial_potential = coalesce(:initial_potential, initial_potential),
+                 care_status = coalesce(:care_status, care_status),
                  updated_at = clock_timestamp()
                WHERE id = :lead_id AND sale_id = :sale_id
                RETURNING id AS "leadId", sale_id AS "saleId", phone, full_name AS "fullName",
                          age, address, objective, initial_potential AS "initialPotential",
+                         care_status AS "careStatus",
                          created_at AS "createdAt", updated_at AS "updatedAt\"""",
             {**fields, "lead_id": lead_id, "sale_id": principal.user_id},
         )

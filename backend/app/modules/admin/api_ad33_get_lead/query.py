@@ -6,7 +6,8 @@ SELECT l.id AS "leadId", l.sale_id AS "saleId",
          'address', l.address, 'objective', l.objective) AS customer,
        jsonb_build_object('saleId', l.sale_id, 'displayName', sale.display_name)
          AS "assignedSale",
-       l.initial_potential AS "selfAssessment", l.created_at AS "createdAt",
+       l.initial_potential AS "selfAssessment", l.care_status AS "careStatus",
+       l.created_at AS "createdAt",
        l.updated_at AS "updatedAt",
        CASE WHEN ci.id IS NULL THEN NULL ELSE jsonb_build_object(
          'potential', ci.potential, 'sentiment', ci.sentiment,

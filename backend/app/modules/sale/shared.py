@@ -84,6 +84,9 @@ class UpdateLeadRequest(BaseModel):
     initial_potential: (
         Literal["HOT", "WARM", "COOL", "COLD", "UNKNOWN", "NOT_INTERESTED"] | None
     ) = Field(default=None, alias="initialPotential")
+    care_status: Literal["NEW", "CARING", "AGREED_TO_SIGN", "NOT_INTERESTED"] | None = Field(
+        default=None, alias="careStatus"
+    )
 
     # Từ chối payload rỗng và chuẩn hóa định danh nếu được gửi lên.
     @model_validator(mode="after")

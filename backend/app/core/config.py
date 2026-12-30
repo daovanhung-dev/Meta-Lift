@@ -148,6 +148,7 @@ class SettingsConstants:
         (405, "ML-REQ-010", "HTTP method không được hỗ trợ."),
         (406, "ML-REQ-011", "Định dạng response không được hỗ trợ."),
         (409, "ML-REQ-009", "Yêu cầu xung đột với trạng thái hiện tại."),
+        (422, "ML-REQ-003", "Dữ liệu yêu cầu không hợp lệ."),
         (503, "ML-SYS-002", "Hệ thống tạm thời chưa sẵn sàng."),
     )
 

@@ -10,6 +10,8 @@ def test_guest_router_contains_all_contract_endpoints(app: FastAPI) -> None:
         ("/api/v1/guest/projects/{project_id}/address", "GET"),
         ("/api/v1/guest/projects/{project_id}/address", "POST"),
         ("/api/v1/guest/projects/{project}/maintenance", "GET"),
+        ("/api/v1/guest/projects/{project}/maintenance/{schedule_id}", "GET"),
+        ("/api/v1/guest/projects/{project}/maintenance/{schedule_id}/feedback", "POST"),
         ("/api/v1/guest/session", "GET"),
         ("/api/v1/guest/projects", "GET"),
         ("/api/v1/guest/projects/{projectId}", "GET"),
