@@ -5,9 +5,11 @@ import 'package:metalift_mobile/modules/admin/assignment/controller.dart';
 import 'package:metalift_mobile/modules/admin/contract_requests/controller.dart';
 import 'package:metalift_mobile/modules/admin/dashboard/controller.dart';
 import 'package:metalift_mobile/modules/admin/employees/controller.dart';
+import 'package:metalift_mobile/modules/admin/installation_templates/controller.dart';
 import 'package:metalift_mobile/modules/admin/lead_management/controller.dart';
 import 'package:metalift_mobile/modules/admin/notifications/controller.dart';
 import 'package:metalift_mobile/modules/admin/projects/controller.dart';
+import 'package:metalift_mobile/modules/admin/reviews/controller.dart';
 import 'package:metalift_mobile/modules/admin/system_configuration/controller.dart';
 import 'package:metalift_mobile/modules/shared/site_workflow_controller.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_ai_findings_api.dart';
@@ -16,15 +18,20 @@ import 'package:metalift_mobile/services/metalift_backend/get_admin_communicatio
 import 'package:metalift_mobile/services/metalift_backend/get_admin_employee_detail_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_employees_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_lead_communications_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_location_review_detail_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_location_reviews_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_notifications_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_overview_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_project_detail_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_project_maintenance_history_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_project_request_detail_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_project_requests_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_project_timeline_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_projects_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_sale_care_evaluations_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_sales_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_schedule_change_request_detail_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_schedule_change_requests_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_session_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_technicians_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_templates_api.dart';
@@ -35,7 +42,14 @@ import 'package:metalift_mobile/services/metalift_backend/patch_admin_employee_a
 import 'package:metalift_mobile/services/metalift_backend/post_admin_ai_instruction_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_assignment_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_create_employee_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_admin_installation_template_activate_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_admin_installation_template_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_admin_installation_templates_seed_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_admin_location_review_decision_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_admin_maintenance_checkin_review_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_notification_read_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_admin_project_installation_template_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_admin_schedule_change_decision_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_site_maintenance_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/role_workflow_api.dart';
 
@@ -77,6 +91,66 @@ class AdminModule {
            setting: setting,
          ),
          maintenanceApi: PostAdminSiteMaintenanceApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         maintenanceHistoryApi: GetAdminProjectMaintenanceHistoryApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         mediaAccessApi: GetMediaAccessApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+       ),
+       reviews = AdminReviewsController(
+         locationReviewsApi: GetAdminLocationReviewsApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         locationReviewDetailApi: GetAdminLocationReviewDetailApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         locationReviewDecisionApi: PostAdminLocationReviewDecisionApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         scheduleChangeRequestsApi: GetAdminScheduleChangeRequestsApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         scheduleChangeRequestDetailApi: GetAdminScheduleChangeRequestDetailApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         scheduleChangeDecisionApi: PostAdminScheduleChangeDecisionApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         maintenanceCheckinReviewApi: PostAdminMaintenanceCheckinReviewApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+       ),
+       installationTemplates = AdminInstallationTemplatesController(
+         listApi: GetAdminTemplatesApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         createApi: PostAdminInstallationTemplateApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         seedDefaultsApi: PostAdminInstallationTemplatesSeedApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         activateApi: PostAdminInstallationTemplateActivateApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         assignProjectTemplateApi: PostAdminProjectInstallationTemplateApi(
            serviceApi: serviceApi,
            setting: setting,
          ),
@@ -181,4 +255,6 @@ class AdminModule {
   final AdminLeadManagementController leadManagement;
   final AdminSystemConfigurationController systemConfiguration;
   final SiteWorkflowController siteWorkflow;
+  final AdminReviewsController reviews;
+  final AdminInstallationTemplatesController installationTemplates;
 }

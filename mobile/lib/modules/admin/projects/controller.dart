@@ -1,13 +1,15 @@
 import 'package:metalift_mobile/modules/admin/admin_models.dart';
 import 'package:metalift_mobile/modules/admin/shared/controller_support.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_project_detail_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_project_maintenance_history_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_project_requests_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_project_timeline_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_projects_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_maintenance_technicians_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_media_access_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_site_maintenance_api.dart';
 
-/// Đọc danh sách, bàn giao và timeline dự án Admin.
+/// Đọc danh sách, bàn giao, timeline và lịch sử bảo trì dự án Admin.
 class AdminProjectsController extends AdminControllerSupport {
   /// Gắn các endpoint dự án thuộc Admin.
   AdminProjectsController({
@@ -17,6 +19,8 @@ class AdminProjectsController extends AdminControllerSupport {
     required this.projectRequestsApi,
     required this.maintenanceTechniciansApi,
     required this.maintenanceApi,
+    required this.maintenanceHistoryApi,
+    required this.mediaAccessApi,
   });
 
   final GetAdminProjectsApi projectsApi;
@@ -25,6 +29,8 @@ class AdminProjectsController extends AdminControllerSupport {
   final GetAdminProjectRequestsApi projectRequestsApi;
   final GetMaintenanceTechniciansApi maintenanceTechniciansApi;
   final PostAdminSiteMaintenanceApi maintenanceApi;
+  final GetAdminProjectMaintenanceHistoryApi maintenanceHistoryApi;
+  final GetMediaAccessApi mediaAccessApi;
 
   /// Trả về kỹ thuật đang hoạt động để lập lịch bảo trì.
   Future<List<AdminTechnicianModel>> loadTechnicians() async =>
@@ -84,7 +90,7 @@ class AdminProjectsController extends AdminControllerSupport {
     );
   }
 
-  /// Đọc chi tiết dự án và timeline song song.
+  /// Đọc chi tiết dự án, timeline và lịch sử bảo trì song song.
   Future<AdminProjectPageData> loadProject(String projectId) async {
     final responses = await readTogether([
       () => projectDetailApi.call(pathParameters: {'projectId': projectId}),
@@ -92,12 +98,29 @@ class AdminProjectsController extends AdminControllerSupport {
         pathParameters: {'projectId': projectId},
         queryParameters: const {'page': 1, 'pageSize': 30},
       ),
+      () => maintenanceHistoryApi.call(
+        pathParameters: {'projectId': projectId},
+        queryParameters: const {'page': 1, 'pageSize': 20},
+      ),
     ]);
     return AdminProjectPageData(
       detail: AdminProjectDetailModel.fromJson(adminResponseData(responses[0])),
       timeline: adminResponseList(responses[1])
           .map(AdminProjectTimelineEventModel.fromJson)
           .toList(),
+      maintenanceHistory: adminResponseList(responses[2]),
     );
+  }
+
+  /// Xin URL tải ảnh/chữ ký ngắn hạn để Admin xem bằng chứng BM-11.
+  Future<String> loadMediaUrl(String mediaRef) async {
+    final data = await readData(
+      mediaAccessApi.call(pathParameters: {'mediaRef': mediaRef}),
+    );
+    final rawUrl = data['downloadUrl'];
+    if (rawUrl is! String || rawUrl.isEmpty) {
+      throw const AdminApiException('Máy chủ chưa cấp URL tệp minh chứng.');
+    }
+    return rawUrl;
   }
 }

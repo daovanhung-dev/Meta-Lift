@@ -12,6 +12,7 @@ class SaleProjectHandoverController extends RoleFeatureController {
     'sale.project.detail',
     'sale.project.requests',
     'sale.project.request.detail',
+    'sale.project.visit_schedules',
   };
 
   @override

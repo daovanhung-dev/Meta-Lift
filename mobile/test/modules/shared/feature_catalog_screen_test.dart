@@ -12,9 +12,23 @@ void main() {
       RoleFeatureCatalog.groups['Admin']!.values.expand((items) => items),
       contains(
         predicate<RoleFeatureCatalogItem>(
-          (item) => item.title == 'Trợ lý AI' && item.location == '/admin/ai',
+          (item) => item.location == '/admin/ai',
         ),
       ),
+    );
+    expect(
+      RoleFeatureCatalog.groups['Admin']!.values.expand((items) => items),
+      containsAll([
+        predicate<RoleFeatureCatalogItem>(
+          (item) => item.location == '/admin/location-reviews',
+        ),
+        predicate<RoleFeatureCatalogItem>(
+          (item) => item.location == '/admin/schedule-changes',
+        ),
+        predicate<RoleFeatureCatalogItem>(
+          (item) => item.location == '/admin/installation-templates',
+        ),
+      ]),
     );
     expect(
       RoleFeatureCatalog.groups['Sale']!.values.expand((items) => items),
@@ -28,7 +42,7 @@ void main() {
     );
   });
 
-  testWidgets('renders role-specific available and unavailable features', (
+  testWidgets('renders role-specific available features for Kỹ thuật', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -41,15 +55,15 @@ void main() {
       (items) => items,
     );
     expect(
-      engineerItems.where((item) => item.status == 'Chưa hỗ trợ').length,
-      2,
+      engineerItems.where((item) => item.status == 'Chưa hỗ trợ'),
+      isEmpty,
     );
     expect(
       engineerItems
-          .where((item) => item.title == 'Nhắc lịch ba ngày liên tiếp')
+          .where((item) => item.title == 'Thực hiện bảo trì BM-11 & Checklist')
           .single
           .location,
-      isNull,
+      '/engineer/maintenance',
     );
   });
 }

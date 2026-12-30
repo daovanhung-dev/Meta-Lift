@@ -7,7 +7,10 @@ class EngineerInstallationController extends RoleFeatureController {
   EngineerInstallationController({required super.api});
 
   @override
-  Set<String> get readEndpointKeys => const {'engineer.installation.plan'};
+  Set<String> get readEndpointKeys => const {
+    'engineer.installation.plan',
+    'engineer.project.detail',
+  };
 
   @override
   Set<String> get writeEndpointKeys => const {
@@ -16,6 +19,7 @@ class EngineerInstallationController extends RoleFeatureController {
     'engineer.installation.checklist.complete',
     'engineer.installation.milestone.complete',
     'engineer.installation.plan.complete',
+    'workflow.evidence.upload',
   };
 
   /// Tải data đã unwrap và tạo state của module.

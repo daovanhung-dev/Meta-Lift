@@ -113,15 +113,24 @@ class _AdminOverviewScreenState extends State<AdminOverviewScreen> {
             title: 'Yêu cầu đổi hoặc hủy lịch',
             count: overview.pendingScheduleChanges,
             icon: Icons.event_busy_outlined,
+            onTap: () => context.push('/admin/schedule-changes'),
           ),
           const SizedBox(height: 8),
           _OverviewAttentionCard(
             title: 'Vị trí GPS chờ xét duyệt',
             count: overview.pendingLocationReviews,
             icon: Icons.location_searching_outlined,
+            onTap: () => context.push('/admin/location-reviews'),
           ),
           const SizedBox(height: 22),
           const AdminSectionHeader(title: 'Lối tắt'),
+          const SizedBox(height: 10),
+          _OverviewLinkCard(
+            icon: Icons.checklist_rtl_outlined,
+            title: 'Mẫu checklist lắp đặt',
+            subtitle: 'Khởi tạo và kích hoạt mẫu lắp đặt thang kính / hố gạch',
+            onTap: () => context.push('/admin/installation-templates'),
+          ),
           const SizedBox(height: 10),
           _OverviewLinkCard(
             icon: Icons.apartment_outlined,
@@ -312,14 +321,17 @@ class _OverviewAttentionCard extends StatelessWidget {
     required this.title,
     required this.count,
     required this.icon,
+    this.onTap,
   });
 
   final String title;
   final int count;
   final IconData icon;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => AdminCard(
+    onTap: onTap,
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     child: Row(
       children: [
@@ -335,6 +347,14 @@ class _OverviewAttentionCard extends StatelessWidget {
           label: '$count',
           kind: count > 0 ? AdminStatusKind.warning : AdminStatusKind.success,
         ),
+        if (onTap != null) ...[
+          const SizedBox(width: 4),
+          const Icon(
+            Icons.chevron_right,
+            size: 18,
+            color: AdminDesignColors.secondaryText,
+          ),
+        ],
       ],
     ),
   );

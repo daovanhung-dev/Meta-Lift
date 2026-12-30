@@ -12,12 +12,16 @@ class SaleCrmDetailController extends RoleFeatureController {
     'sale.lead.conversations',
     'sale.conversation.detail',
     'sale.lead.care',
+    'sale.lead.follow_ups',
   };
 
   @override
   Set<String> get writeEndpointKeys => const {
     'sale.conversation.create',
     'sale.contract.request.create',
+    'sale.lead.update',
+    'sale.lead.follow_up.create',
+    'sale.follow_up.update',
   };
 
   /// Tải data đã unwrap và tạo state của module.

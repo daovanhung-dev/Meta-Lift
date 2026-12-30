@@ -11,7 +11,10 @@ class AppDatabase {
   final Database? _database;
 
   /// Mở database trong thư mục riêng của ứng dụng và tạo schema ban đầu.
-  static Future<AppDatabase> open({required Setting setting}) async {
+  static Future<AppDatabase> open({
+    required Setting setting,
+    bool singleInstance = true,
+  }) async {
     if (kIsWeb) {
       // Web dùng PostgreSQL qua API; không mở SQLite hay giữ token phía client.
       return AppDatabase._();
@@ -23,6 +26,7 @@ class AppDatabase {
     final database = await openDatabase(
       databasePath,
       version: setting.databaseVersion,
+      singleInstance: singleInstance,
       onCreate: (db, version) async {
         for (final statement in initialDatabaseSchema) {
           await db.execute(statement);

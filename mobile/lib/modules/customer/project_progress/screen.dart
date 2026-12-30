@@ -32,6 +32,11 @@ class CustomerProjectProgressScreen extends StatelessWidget {
       if (projectId != null)
         AddressPanel(controller: controller, id: projectId!),
       if (projectId != null)
+        _CustomerVisitSchedulesPanel(
+          controller: controller,
+          projectId: projectId!,
+        ),
+      if (projectId != null)
         SiteWorkflowSitesPanel(
           controller: siteWorkflow,
           projectId: projectId!,
@@ -63,6 +68,105 @@ class CustomerProjectProgressScreen extends StatelessWidget {
             }
           },
   );
+}
+
+/// Hiển thị danh sách lịch khảo sát công trình cho khách hàng (SV-07).
+class _CustomerVisitSchedulesPanel extends StatefulWidget {
+  const _CustomerVisitSchedulesPanel({
+    required this.controller,
+    required this.projectId,
+  });
+
+  final CustomerProjectProgressController controller;
+  final String projectId;
+
+  @override
+  State<_CustomerVisitSchedulesPanel> createState() =>
+      _CustomerVisitSchedulesPanelState();
+}
+
+class _CustomerVisitSchedulesPanelState
+    extends State<_CustomerVisitSchedulesPanel> {
+  List<Map<String, Object?>> _schedules = const [];
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final result = await widget.controller.loadFeature(
+        'guest.visit.schedules',
+        pathParameters: {'projectId': widget.projectId},
+        queryParameters: const {'page': 1, 'pageSize': 50},
+      );
+      if (mounted) {
+        setState(() {
+          _schedules = result.records;
+          _error = result.error;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Lịch khảo sát công trình',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Làm mới lịch khảo sát',
+                  onPressed: _loading ? null : _load,
+                  icon: const Icon(Icons.refresh, size: 18),
+                ),
+              ],
+            ),
+            if (_loading)
+              const LinearProgressIndicator()
+            else if (_error != null)
+              Text(_error!)
+            else if (_schedules.isEmpty)
+              const Text('Chưa có lịch khảo sát nào cho công trình này.')
+            else
+              for (final item in _schedules)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.event_note_outlined),
+                  title: Text(
+                    '${WorkspaceData.humanizeValue(item['purpose'])} • ${WorkspaceData.humanizeValue(item['scheduledAt'])}',
+                  ),
+                  subtitle: Text(
+                    'Trạng thái: ${WorkspaceData.humanizeValue(item['status'])}'
+                    '${WorkspaceData.firstValue(item, const ['siteAddress']).isNotEmpty ? ' • ${WorkspaceData.firstValue(item, const ['siteAddress'])}' : ''}',
+                  ),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Thông tin kỹ thuật hiện hành lấy từ assignment ACTIVE.

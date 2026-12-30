@@ -262,7 +262,11 @@ Future<bool> _pollNotificationsInBackground() async {
   final userId = preferences.getString(_backgroundUserKey);
   if (role.isEmpty || userId == null || userId.isEmpty) return true;
 
-  final database = await AppDatabase.open(setting: setting);
+  // Isolate nền dùng kết nối riêng để finally.close() không đóng DB của UI chính.
+  final database = await AppDatabase.open(
+    setting: setting,
+    singleInstance: false,
+  );
   final authServiceApi = ServiceApi(setting: setting);
   final auth = AuthModule(
     authServiceApi: authServiceApi,

@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:metalift_mobile/core/constants/meta_lift_design_tokens.dart';
 import 'package:metalift_mobile/modules/shared/meta_lift_components.dart';
 import 'package:metalift_mobile/modules/shared/notifications/controller.dart';
+import 'package:metalift_mobile/modules/shared/notifications/notification_routing.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 
 /// Hộp thư Sale, Kỹ thuật hoặc Khách hàng dùng API theo role hiện tại.
@@ -13,6 +15,7 @@ class RoleNotificationsScreen extends StatefulWidget {
   const RoleNotificationsScreen({
     required this.controller,
     required this.role,
+    this.onBack,
     super.key,
   });
 
@@ -21,6 +24,9 @@ class RoleNotificationsScreen extends StatefulWidget {
 
   /// Role trong phiên đã được backend xác nhận.
   final String role;
+
+  /// Callback quay lại màn hình trước hoặc trang chủ role.
+  final VoidCallback? onBack;
 
   @override
   State<RoleNotificationsScreen> createState() =>
@@ -110,6 +116,31 @@ class _RoleNotificationsScreenState extends State<RoleNotificationsScreen>
     }
   }
 
+  Future<void> _openNotification(Map<String, Object?> notification) async {
+    final id = _id(notification);
+    if (_isUnread(notification) && id.isNotEmpty) {
+      final marked = await _markRead(id);
+      if (marked && mounted) {
+        unawaited(_load(quiet: true));
+      }
+    }
+    if (!mounted) return;
+    final target = resolveNotificationTargetRoute(
+      role: widget.role,
+      referenceType: WorkspaceData.firstValue(notification, const [
+        'referenceType',
+        'relatedEntityType',
+      ]),
+      referenceId: WorkspaceData.firstValue(notification, const [
+        'referenceId',
+        'relatedEntityId',
+      ]),
+    );
+    if (target != null) {
+      await context.push<void>(target);
+    }
+  }
+
   Future<void> _markAllRead() async {
     if (_markingAll) return;
     final unreadIds = _notifications
@@ -146,6 +177,7 @@ class _RoleNotificationsScreenState extends State<RoleNotificationsScreen>
     return MetaLiftPage(
       title: 'Thông báo',
       subtitle: '$unreadCount mục chưa đọc',
+      onBack: widget.onBack,
       trailing: IconButton(
         onPressed: _loading || _markingAll ? null : _load,
         tooltip: 'Làm mới',
@@ -182,6 +214,7 @@ class _RoleNotificationsScreenState extends State<RoleNotificationsScreen>
             _NotificationCard(
               notification: notification,
               isReading: _readingIds.contains(_id(notification)),
+              onTap: () => _openNotification(notification),
               onMarkRead: _isUnread(notification)
                   ? () async {
                       final success = await _markRead(_id(notification));
@@ -206,11 +239,13 @@ class _NotificationCard extends StatelessWidget {
   const _NotificationCard({
     required this.notification,
     required this.isReading,
+    required this.onTap,
     required this.onMarkRead,
   });
 
   final Map<String, Object?> notification;
   final bool isReading;
+  final VoidCallback onTap;
   final VoidCallback? onMarkRead;
 
   @override
@@ -224,7 +259,12 @@ class _NotificationCard extends StatelessWidget {
         : WorkspaceData.humanizeValue(notification['createdAt']);
     final isUnread =
         notification['readAt'] == null || notification['readAt'] == '';
+    final hasLink = WorkspaceData.firstValue(notification, const [
+      'referenceId',
+      'relatedEntityId',
+    ]).isNotEmpty;
     return MetaLiftCard(
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -242,6 +282,14 @@ class _NotificationCard extends StatelessWidget {
                     ? MetaLiftStatusKind.warning
                     : MetaLiftStatusKind.neutral,
               ),
+              if (hasLink) ...[
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: MetaLiftDesignTokens.secondaryText,
+                ),
+              ],
             ],
           ),
           if (message.isNotEmpty) ...[

@@ -7,7 +7,8 @@ export '../common/profile/screen.dart' show CommonProfileScreen;
 export '../customer/dashboard/screen.dart' show CustomerDashboardScreen;
 export '../customer/engineer_contact/screen.dart'
     show CustomerEngineerContactScreen;
-export '../customer/maintenance/screen.dart' show CustomerMaintenanceScreen;
+export '../customer/maintenance/screen.dart'
+    show CustomerMaintenanceScreen, CustomerMaintenanceDetailScreen;
 export '../customer/project_progress/screen.dart'
     show CustomerProjectProgressScreen;
 export '../customer/service_feedback/screen.dart'

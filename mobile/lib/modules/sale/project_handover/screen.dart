@@ -129,10 +129,123 @@ class SaleProjectRequestDetailScreen extends StatelessWidget {
         requestId: requestId,
         onOpenSite: onOpenWorkflow,
       ),
+      const SizedBox(height: 10),
+      _SaleVisitSchedulesPanel(
+        controller: controller,
+        requestId: requestId,
+      ),
     ],
     unavailableMessage:
         'Trạng thái phân công và kết nối kỹ thuật do backend cập nhật.',
   );
+}
+
+/// Hiển thị danh sách lịch khảo sát công trình cho Sale phụ trách dự án (SV-07).
+class _SaleVisitSchedulesPanel extends StatefulWidget {
+  const _SaleVisitSchedulesPanel({
+    required this.controller,
+    required this.requestId,
+  });
+
+  final SaleProjectHandoverController controller;
+  final String requestId;
+
+  @override
+  State<_SaleVisitSchedulesPanel> createState() =>
+      _SaleVisitSchedulesPanelState();
+}
+
+class _SaleVisitSchedulesPanelState extends State<_SaleVisitSchedulesPanel> {
+  List<Map<String, Object?>> _schedules = const [];
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final detail = WorkspaceData.asMap(
+        await widget.controller.read(
+          'sale.project.request.detail',
+          pathParameters: {'requestId': widget.requestId},
+        ),
+      );
+      final projectId = WorkspaceData.firstValue(detail, const ['projectId']);
+      if (projectId.isEmpty) {
+        if (mounted) setState(() => _loading = false);
+        return;
+      }
+      final raw = await widget.controller.read(
+        'sale.project.visit_schedules',
+        pathParameters: {'projectId': projectId},
+        queryParameters: const {'page': 1, 'pageSize': 50},
+      );
+      if (mounted) {
+        setState(() => _schedules = widget.controller.rows(raw));
+      }
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Lịch khảo sát công trình',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Làm mới lịch khảo sát',
+                  onPressed: _loading ? null : _load,
+                  icon: const Icon(Icons.refresh, size: 18),
+                ),
+              ],
+            ),
+            if (_loading)
+              const LinearProgressIndicator()
+            else if (_error != null)
+              Text(_error!)
+            else if (_schedules.isEmpty)
+              const Text('Kỹ thuật chưa lên lịch khảo sát nào cho dự án này.')
+            else
+              for (final item in _schedules)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.event_note_outlined),
+                  title: Text(
+                    '${WorkspaceData.humanizeValue(item['purpose'])} • ${WorkspaceData.humanizeValue(item['scheduledAt'])}',
+                  ),
+                  subtitle: Text(
+                    'Trạng thái: ${WorkspaceData.humanizeValue(item['status'])}'
+                    '${WorkspaceData.firstValue(item, const ['technicianName']).isNotEmpty ? ' • KT: ${WorkspaceData.firstValue(item, const ['technicianName'])}' : ''}',
+                  ),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Form tạo Lead theo đúng body POST /sale/leads.

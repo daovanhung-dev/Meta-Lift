@@ -65,6 +65,40 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
     }
   }
 
+  Future<void> _openEvidenceImage(String title, String mediaRef) async {
+    try {
+      final url = await widget.controller.loadMediaUrl(mediaRef);
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(title),
+          content: SizedBox(
+            width: 360,
+            child: Image.network(
+              url,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) =>
+                  const Text('Không tải được ảnh minh chứng.'),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Đóng'),
+            ),
+          ],
+        ),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Không mở được ảnh: $error')),
+        );
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -218,6 +252,21 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
                     ],
                   ],
                 ),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ],
+          if (data.maintenanceHistory.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            AdminSectionHeader(
+              title: 'Lịch sử bảo trì & đánh giá khách hàng',
+              trailing: '${data.maintenanceHistory.length} lượt',
+            ),
+            const SizedBox(height: 9),
+            for (final record in data.maintenanceHistory) ...[
+              _MaintenanceHistoryCard(
+                record: record,
+                onViewMedia: _openEvidenceImage,
               ),
               const SizedBox(height: 8),
             ],
@@ -611,6 +660,160 @@ class _ProjectPersonRow extends StatelessWidget {
                     fontSize: 11,
                   ),
                 ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MaintenanceHistoryCard extends StatelessWidget {
+  const _MaintenanceHistoryCard({
+    required this.record,
+    required this.onViewMedia,
+  });
+
+  final AdminJson record;
+  final void Function(String title, String mediaRef) onViewMedia;
+
+  @override
+  Widget build(BuildContext context) {
+    final checklist = record['checklist'] is List
+        ? adminJsonList(record['checklist'])
+        : const <AdminJson>[];
+    final doneCount = checklist.where((item) => item['completed'] == true).length;
+    final photos = record['photos'] is List
+        ? (record['photos'] as List).whereType<String>().toList()
+        : const <String>[];
+    final homeownerSig = adminOptionalString(record['homeownerSignatureRef']);
+    final techSig = adminOptionalString(record['technicianSignatureRef']);
+    final feedback = record['feedback'] is Map
+        ? adminJsonMap(record['feedback'])
+        : null;
+    final performedAt = adminOptionalString(record['performedAt']);
+    final scheduledAt = adminOptionalString(record['scheduledAt']);
+    final techName = adminOptionalString(record['technicianName']);
+    final homeownerName = adminOptionalString(record['homeownerName']);
+    final notes = adminOptionalString(record['resultSummary']);
+    return AdminCard(
+      child: ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: const EdgeInsets.only(top: 6),
+        title: Text(
+          'Bảo trì ${scheduledAt ?? ''} • ${record['status'] ?? ''}',
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+        ),
+        subtitle: Text(
+          '${techName ?? 'KTV bảo trì'} • Checklist: $doneCount/${checklist.length}'
+          '${feedback != null ? ' • KH đánh giá ${feedback['rating']}★' : ''}',
+          style: const TextStyle(
+            color: AdminDesignColors.secondaryText,
+            fontSize: 12,
+          ),
+        ),
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (performedAt != null)
+                  Text('Thực hiện lúc: ${adminFormatDate(performedAt)}'),
+                if (homeownerName != null)
+                  Text('Người ký đại diện: $homeownerName'),
+                if (notes != null && notes.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text('Ghi chú BM-11: $notes'),
+                ],
+                if (checklist.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Hạng mục BM-11:',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                  ),
+                  for (final item in checklist)
+                    Text(
+                      '${item['completed'] == true ? '✓' : '☐'} ${item['item'] ?? ''}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                ],
+                if (photos.isNotEmpty ||
+                    homeownerSig != null ||
+                    techSig != null) ...[
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Ảnh hiện trạng & Chữ ký:',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                  ),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (var i = 0; i < photos.length; i++)
+                        OutlinedButton.icon(
+                          onPressed: () =>
+                              onViewMedia('Ảnh bảo trì #${i + 1}', photos[i]),
+                          icon: const Icon(Icons.photo_outlined, size: 16),
+                          label: Text('Ảnh ${i + 1}'),
+                        ),
+                      if (homeownerSig != null)
+                        OutlinedButton.icon(
+                          onPressed: () =>
+                              onViewMedia('Chữ ký chủ nhà', homeownerSig),
+                          icon: const Icon(Icons.draw_outlined, size: 16),
+                          label: const Text('Chữ ký KH'),
+                        ),
+                      if (techSig != null)
+                        OutlinedButton.icon(
+                          onPressed: () =>
+                              onViewMedia('Chữ ký KTV bảo trì', techSig),
+                          icon: const Icon(Icons.draw_outlined, size: 16),
+                          label: const Text('Chữ ký KTV'),
+                        ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 8),
+                if (feedback != null)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF8E5),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Đánh giá khách hàng: ${feedback['rating'] ?? 0}/5 sao',
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        if (adminOptionalString(feedback['comment']) != null)
+                          Text('${feedback['comment']}'),
+                        if (adminOptionalString(feedback['submittedAt']) !=
+                            null)
+                          Text(
+                            'Gửi lúc: ${adminFormatDate(adminOptionalString(feedback['submittedAt']))}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AdminDesignColors.secondaryText,
+                            ),
+                          ),
+                      ],
+                    ),
+                  )
+                else
+                  const Text(
+                    'Khách hàng chưa gửi đánh giá cho lượt bảo trì này.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AdminDesignColors.secondaryText,
+                    ),
+                  ),
               ],
             ),
           ),

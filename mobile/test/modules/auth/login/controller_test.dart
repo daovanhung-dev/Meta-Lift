@@ -46,6 +46,54 @@ void main() {
       );
     },
   );
+
+  test(
+    'clears stored tokens and requests password change on first login',
+    () async {
+      final tokensQuery = _TrackingAuthTokensQuery();
+      final client = Dio(BaseOptions(baseUrl: 'http://localhost:8000'));
+      client.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) => handler.resolve(
+            Response<Object?>(
+              requestOptions: options,
+              statusCode: 200,
+              data: {
+                'success': true,
+                'data': {
+                  'mustChangePassword': true,
+                  'changeTicket': 'synthetic-ticket',
+                },
+              },
+            ),
+          ),
+        ),
+      );
+      final serviceApi = ServiceApi(
+        setting: _setting,
+        clients: {'metalift': client},
+      );
+      addTearDown(serviceApi.close);
+      final controller = LoginController(
+        loginApi: PostAuthLoginApi(serviceApi: serviceApi, setting: _setting),
+        refreshApi: PostAuthRefreshApi(
+          serviceApi: serviceApi,
+          setting: _setting,
+        ),
+        firstPasswordApi: PostAuthFirstPasswordApi(
+          serviceApi: serviceApi,
+          setting: _setting,
+        ),
+        authTokensQuery: tokensQuery,
+      );
+
+      await expectLater(
+        controller.login(_loginData),
+        throwsA(isA<FirstLoginRequired>()),
+      );
+      expect(tokensQuery.cleared, isTrue);
+    },
+  );
 }
 
 const _loginData = LoginModel(
@@ -105,6 +153,22 @@ LoginController _controllerFor(
 class _EmptyAuthTokensQuery implements AuthTokensQuery {
   @override
   Future<TokenPair?> loadTokens() async => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _TrackingAuthTokensQuery implements AuthTokensQuery {
+  bool cleared = false;
+
+  @override
+  Future<TokenPair?> loadTokens() async => null;
+
+  @override
+  Future<int> clearTokens() async {
+    cleared = true;
+    return 1;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

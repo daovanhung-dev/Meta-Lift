@@ -237,14 +237,21 @@ class AdminProjectsPageData {
   final List<AdminProjectRequestModel> requests;
 }
 
-/// Dữ liệu chi tiết dự án và timeline.
+/// Dữ liệu chi tiết dự án, timeline và lịch sử bảo trì.
 class AdminProjectPageData {
   /// Tạo dữ liệu cho màn Chi tiết dự án.
-  const AdminProjectPageData({required this.detail, required this.timeline});
+  const AdminProjectPageData({
+    required this.detail,
+    required this.timeline,
+    this.maintenanceHistory = const [],
+  });
 
   /// Hồ sơ dự án.
   final AdminProjectDetailModel detail;
 
   /// Dòng sự kiện đã ghi nhận.
   final List<AdminProjectTimelineEventModel> timeline;
+
+  /// Lịch sử bảo trì BM-11 kèm ảnh, chữ ký và đánh giá khách hàng.
+  final List<AdminJson> maintenanceHistory;
 }

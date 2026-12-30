@@ -11,10 +11,11 @@ class CustomerMaintenanceController extends RoleFeatureController {
     'guest.project.detail',
     'guest.projects',
     'guest.maintenance',
+    'guest.maintenance.detail',
   };
 
   @override
-  Set<String> get writeEndpointKeys => const {};
+  Set<String> get writeEndpointKeys => const {'guest.maintenance.feedback'};
 
   /// Tải data đã unwrap và tạo state của module.
   @override

@@ -303,7 +303,6 @@ class _EngineerMaintenanceExecutionScreenState
               ? 'Hoàn tất checklist BM-11.'
               : _notes.text.trim(),
           'templateId': templateId,
-          'performedAt': DateTime.now().toUtc().toIso8601String(),
           'checklist': [
             for (final item in items)
               {'item': item, 'completed': true, 'notes': ''},

@@ -260,6 +260,7 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
   @override
   Widget build(BuildContext context) {
     final unassigned = _leads.where((row) => row['saleId'] == null).toList();
+    final assigned = _leads.where((row) => row['saleId'] != null).toList();
     return AdminPageContainer(
       children: [
         const Text(
@@ -451,10 +452,89 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
             ),
+        const SizedBox(height: 20),
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Đã phân công & Theo dõi chăm sóc',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              ),
+            ),
+            Text(
+              '${assigned.length} Lead',
+              style: const TextStyle(color: AdminDesignColors.secondaryText),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        if (!_loading && assigned.isEmpty)
+          const AdminStateMessage(message: 'Chưa có Lead nào được phân công.')
+        else
+          for (final lead in assigned) ...[
+            AdminCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          (lead['customerName'] ?? 'Lead').toString(),
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      AdminStatusBadge(
+                        label: _careStatusLabel(
+                          lead['careStatus']?.toString(),
+                        ),
+                        kind: _careStatusKind(lead['careStatus']?.toString()),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Sale: ${lead['saleDisplayName'] ?? '—'} • Tiềm năng: ${lead['potential'] ?? 'UNKNOWN'}',
+                    style: const TextStyle(
+                      color: AdminDesignColors.secondaryText,
+                      fontSize: 12,
+                    ),
+                  ),
+                  if (lead['nextFollowUpAt'] != null) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      'Hẹn chăm sóc: ${adminFormatDate(lead['nextFollowUpAt']?.toString())}',
+                      style: const TextStyle(
+                        color: AdminDesignColors.secondaryText,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
       ],
     );
   }
 }
+
+String _careStatusLabel(String? status) => switch (status?.toUpperCase()) {
+  'NEW' => 'Mới tiếp nhận',
+  'CARING' => 'Đang chăm sóc',
+  'AGREED_TO_SIGN' => 'Đồng ý ký',
+  'SIGNED' => 'Đã ký HĐ',
+  'NOT_INTERESTED' => 'Không có nhu cầu',
+  _ => status ?? 'Mới tiếp nhận',
+};
+
+AdminStatusKind _careStatusKind(String? status) =>
+    switch (status?.toUpperCase()) {
+      'AGREED_TO_SIGN' || 'SIGNED' => AdminStatusKind.success,
+      'CARING' => AdminStatusKind.warning,
+      _ => AdminStatusKind.neutral,
+    };
 
 String _statusLabel(String? status) => switch (status) {
   'CREATED' => 'Đã thêm',

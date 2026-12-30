@@ -10,6 +10,28 @@ class MetaLiftApi {
   final String guestAddressDecision =
       '/api/v1/guest/projects/{projectId}/address';
   final String adminTemplates = '/api/v1/admin/installation-templates';
+  final String adminTemplatesSeed =
+      '/api/v1/admin/installation-templates/seed-defaults';
+  final String adminTemplateActivate =
+      '/api/v1/admin/installation-templates/{templateId}/activate';
+  final String adminProjectTemplateAssign =
+      '/api/v1/admin/projects/{projectId}/installation-template';
+  final String adminLocationReviews =
+      '/api/v1/admin/site-visit-location-reviews';
+  final String adminLocationReviewDetail =
+      '/api/v1/admin/site-visit-location-reviews/{siteVisitId}';
+  final String adminLocationReviewDecision =
+      '/api/v1/admin/site-visit-location-reviews/{siteVisitId}/decision';
+  final String adminScheduleChangeRequests =
+      '/api/v1/admin/visit-schedule-change-requests';
+  final String adminScheduleChangeRequestDetail =
+      '/api/v1/admin/visit-schedule-change-requests/{requestId}';
+  final String adminScheduleChangeDecision =
+      '/api/v1/admin/visit-schedule-change-requests/{requestId}/decision';
+  final String adminProjectMaintenanceHistory =
+      '/api/v1/admin/projects/{projectId}/maintenance-history';
+  final String adminMaintenanceCheckinReview =
+      '/api/v1/admin/maintenance-schedules/{scheduleId}/review';
   final String chatThreads = '/api/v1/chat/threads';
   final String chatHistory = '/api/v1/chat/leads/{leadId}/messages';
   final String chatSend = '/api/v1/chat/leads/{leadId}/messages';
@@ -147,6 +169,10 @@ class MetaLiftApi {
   final String saleOverview = '/api/v1/sale/overview';
   final String saleLeads = '/api/v1/sale/leads';
   final String saleLeadDetail = '/api/v1/sale/leads/{leadId}';
+  final String saleLeadFollowUps = '/api/v1/sale/leads/{leadId}/follow-ups';
+  final String saleFollowUpDetail = '/api/v1/sale/follow-ups/{followUpId}';
+  final String saleProjectVisitSchedules =
+      '/api/v1/sale/projects/{projectId}/visit-schedules';
   final String saleLeadConversations =
       '/api/v1/sale/leads/{leadId}/conversations';
   final String saleConversationDetail =
@@ -262,6 +288,10 @@ class MetaLiftApi {
       '/api/v1/admin/sites/{siteId}/maintenance';
   final String guestProjectMaintenance =
       '/api/v1/guest/projects/{projectId}/maintenance';
+  final String guestProjectMaintenanceDetail =
+      '/api/v1/guest/projects/{projectId}/maintenance/{serviceScheduleId}';
+  final String guestProjectMaintenanceFeedback =
+      '/api/v1/guest/projects/{projectId}/maintenance/{serviceScheduleId}/feedback';
   final String engineerNotifications = '/api/v1/engineer/notifications';
   final String engineerNotificationRead =
       '/api/v1/engineer/notifications/{notificationId}/read';

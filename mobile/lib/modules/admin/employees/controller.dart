@@ -92,6 +92,33 @@ class AdminEmployeesController extends AdminControllerSupport {
     return updated;
   }
 
+  /// Cập nhật tên hiển thị, tên đăng nhập hoặc số điện thoại nhân sự.
+  Future<AdminJson> updateEmployeeProfile({
+    required String employeeId,
+    String? displayName,
+    String? username,
+    String? phone,
+  }) async {
+    final payload = <String, Object?>{
+      if (displayName != null && displayName.trim().isNotEmpty)
+        'displayName': displayName.trim(),
+      if (username != null && username.trim().isNotEmpty)
+        'username': username.trim(),
+      if (phone != null) 'phone': phone.trim().isEmpty ? null : phone.trim(),
+    };
+    final operation = 'employee-profile:$employeeId';
+    final key = idempotencyKey(operation, payload);
+    final updated = await readData(
+      updateEmployeeApi.call(
+        pathParameters: {'employeeId': employeeId},
+        data: payload,
+        headers: {'Idempotency-Key': key},
+      ),
+    );
+    forgetIdempotencyKey(operation, payload);
+    return updated;
+  }
+
   /// Ghép danh sách nhân sự với các chỉ số Sale/Kỹ thuật có nguồn thật.
   Future<AdminEmployeesPageData> loadEmployees({
     String role = 'ALL',

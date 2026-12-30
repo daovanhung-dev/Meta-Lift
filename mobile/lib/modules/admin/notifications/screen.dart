@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:metalift_mobile/modules/admin/admin_models.dart';
 import 'package:metalift_mobile/modules/admin/notifications/controller.dart';
 import 'package:metalift_mobile/modules/admin/shared/widgets.dart';
+import 'package:metalift_mobile/modules/shared/notifications/notification_routing.dart';
 
 /// Danh sách thông báo Admin và đánh dấu đã đọc qua API.
 class AdminNotificationsScreen extends StatefulWidget {
@@ -105,15 +106,11 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen>
       }
     }
     if (!mounted) return;
-    final id = notification.relatedEntityId;
-    final type = notification.relatedEntityType?.toUpperCase();
-    final destination = switch (type) {
-      'PROJECT' => id == null ? null : '/admin/projects/$id',
-      'LEAD' => id == null ? null : '/admin/leads',
-      'AI_INSTRUCTION_REQUEST' =>
-        id == null ? null : '/admin/ai?requestId=${Uri.encodeComponent(id)}',
-      _ => null,
-    };
+    final destination = resolveNotificationTargetRoute(
+      role: 'ADMIN',
+      referenceType: notification.relatedEntityType,
+      referenceId: notification.relatedEntityId,
+    );
     if (destination != null) {
       await context.push<void>(destination);
     } else {

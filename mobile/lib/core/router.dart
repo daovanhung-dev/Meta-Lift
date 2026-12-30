@@ -10,10 +10,13 @@ import 'package:metalift_mobile/modules/admin/dashboard/screen.dart';
 import 'package:metalift_mobile/modules/admin/employees/detail_screen.dart';
 import 'package:metalift_mobile/modules/admin/employees/screen.dart';
 import 'package:metalift_mobile/modules/admin/init.dart';
+import 'package:metalift_mobile/modules/admin/installation_templates/screen.dart';
 import 'package:metalift_mobile/modules/admin/lead_management/screen.dart';
 import 'package:metalift_mobile/modules/admin/notifications/screen.dart';
 import 'package:metalift_mobile/modules/admin/projects/detail_screen.dart';
 import 'package:metalift_mobile/modules/admin/projects/screen.dart';
+import 'package:metalift_mobile/modules/admin/reviews/location_reviews_screen.dart';
+import 'package:metalift_mobile/modules/admin/reviews/schedule_changes_screen.dart';
 import 'package:metalift_mobile/modules/admin/shared/widgets.dart';
 import 'package:metalift_mobile/modules/admin/system_configuration/controller.dart';
 import 'package:metalift_mobile/modules/admin/system_configuration/screen.dart';
@@ -183,16 +186,38 @@ GoRouter createMetaLiftRouter(
     ),
     GoRoute(
       path: '/shared/notifications',
-      builder: (context, state) => guardRootRouteBack(
-        context,
-        RoleNotificationsScreen(
-          controller: dependencies.shared.notifications,
-          role:
-              state.uri.queryParameters['role'] ??
-              dependencies.readState().workspaceSession?.role ??
-              'SALE',
-        ),
-      ),
+      builder: (context, state) {
+        final routerState = dependencies.readState();
+        final homePath = routerState.homePath;
+        void handleBack() {
+          if (Navigator.of(context).canPop()) {
+            context.pop();
+          } else if (routerState.authorized && homePath.isNotEmpty) {
+            context.go(homePath);
+          } else {
+            context.go('/login');
+          }
+        }
+
+        return BackNavigationScope(
+          canPop: Navigator.of(context).canPop(),
+          onBlockedBack: (backContext) {
+            if (routerState.authorized && homePath.isNotEmpty) {
+              backContext.go(homePath);
+            } else {
+              confirmApplicationExit(backContext);
+            }
+          },
+          child: RoleNotificationsScreen(
+            controller: dependencies.shared.notifications,
+            role:
+                state.uri.queryParameters['role'] ??
+                routerState.workspaceSession?.role ??
+                'SALE',
+            onBack: handleBack,
+          ),
+        );
+      },
     ),
     GoRoute(
       path: '/shared/analysis/:leadId',
@@ -245,6 +270,26 @@ GoRouter createMetaLiftRouter(
                   builder: (context, state) => AdminLeadManagementScreen(
                     controller: dependencies.admin.leadManagement,
                   ),
+                ),
+                GoRoute(
+                  path: 'location-reviews',
+                  builder: (context, state) => AdminLocationReviewsScreen(
+                    controller: dependencies.admin.reviews,
+                  ),
+                ),
+                GoRoute(
+                  path: 'schedule-changes',
+                  builder: (context, state) =>
+                      AdminScheduleChangeRequestsScreen(
+                        controller: dependencies.admin.reviews,
+                      ),
+                ),
+                GoRoute(
+                  path: 'installation-templates',
+                  builder: (context, state) =>
+                      AdminInstallationTemplatesScreen(
+                        controller: dependencies.admin.installationTemplates,
+                      ),
                 ),
                 GoRoute(
                   path: 'settings',
@@ -466,6 +511,13 @@ GoRouter createMetaLiftRouter(
                     controller: dependencies.common.profile,
                     endpointKey: 'sale.session',
                     onLogout: dependencies.onLogout,
+                  ),
+                ),
+                GoRoute(
+                  path: 'conversation/:conversationId',
+                  builder: (context, state) => SaleConversationDetailScreen(
+                    controller: dependencies.sale.crmDetail,
+                    conversationId: state.pathParameters['conversationId']!,
                   ),
                 ),
               ],
@@ -1031,11 +1083,29 @@ GoRouter createMetaLiftRouter(
               routes: [
                 GoRoute(
                   path: ':projectId',
-                  builder: (context, state) => CustomerMaintenanceScreen(
-                    controller: dependencies.customer.maintenance,
-                    projectId: state.pathParameters['projectId'],
-                    onOpenProject: (_) {},
-                  ),
+                  builder: (context, state) {
+                    final projectId = state.pathParameters['projectId']!;
+                    return CustomerMaintenanceScreen(
+                      controller: dependencies.customer.maintenance,
+                      projectId: projectId,
+                      onOpenProject: (_) {},
+                      onOpenSchedule: (scheduleId) => context.push(
+                        '/customer/maintenance/$projectId/$scheduleId',
+                      ),
+                    );
+                  },
+                  routes: [
+                    GoRoute(
+                      path: ':scheduleId',
+                      builder: (context, state) =>
+                          CustomerMaintenanceDetailScreen(
+                            controller: dependencies.customer.maintenance,
+                            projectId: state.pathParameters['projectId']!,
+                            serviceScheduleId:
+                                state.pathParameters['scheduleId']!,
+                          ),
+                    ),
+                  ],
                 ),
               ],
             ),

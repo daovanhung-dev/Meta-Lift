@@ -35,6 +35,7 @@ import 'package:metalift_mobile/services/metalift_backend/get_engineer_visit_sch
 import 'package:metalift_mobile/services/metalift_backend/get_engineer_visit_schedules_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_guest_address_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_guest_maintenance_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_guest_maintenance_detail_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_guest_notifications_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_guest_project_detail_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_guest_project_progress_api.dart';
@@ -51,6 +52,7 @@ import 'package:metalift_mobile/services/metalift_backend/get_sale_conversation_
 import 'package:metalift_mobile/services/metalift_backend/get_sale_lead_care_evaluations_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_sale_lead_conversations_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_sale_lead_detail_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_sale_lead_follow_ups_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_sale_lead_insights_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_sale_leads_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_sale_notifications_api.dart';
@@ -58,12 +60,15 @@ import 'package:metalift_mobile/services/metalift_backend/get_sale_overview_api.
 import 'package:metalift_mobile/services/metalift_backend/get_sale_project_detail_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_sale_project_request_detail_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_sale_project_requests_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_sale_project_visit_schedules_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_sale_projects_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_sale_session_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_sale_signing_record_detail_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_sale_signing_records_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/metalift_backend_endpoint.dart';
 import 'package:metalift_mobile/services/metalift_backend/patch_engineer_site_location_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/patch_sale_follow_up_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/patch_sale_lead_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_bulk_leads_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_contract_request_decision_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_lead_assignments_api.dart';
@@ -94,6 +99,7 @@ import 'package:metalift_mobile/services/metalift_backend/post_engineer_site_vis
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_visit_schedule_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_engineer_visit_schedule_change_request_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_guest_address_decision_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_guest_maintenance_feedback_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_guest_notification_read_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_guest_visit_feedback_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_sale_contract_request_api.dart';
@@ -101,6 +107,7 @@ import 'package:metalift_mobile/services/metalift_backend/post_sale_contract_req
 import 'package:metalift_mobile/services/metalift_backend/post_sale_conversation_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_sale_customer_link_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_sale_lead_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_sale_lead_follow_up_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_sale_notification_read_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_sale_owner_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_sale_project_request_api.dart';
@@ -109,6 +116,7 @@ import 'package:metalift_mobile/services/metalift_backend/post_sale_signing_phot
 import 'package:metalift_mobile/services/metalift_backend/post_sale_signing_record_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_workflow_evidence_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/put_commercial_admin_profile_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/put_commercial_proposal_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/put_engineer_installation_agreement_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/put_engineer_site_condition_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/workflow_operation_api.dart';
@@ -133,6 +141,26 @@ class RoleWorkflowApi {
           setting: setting,
         ),
         'sale.lead.detail': GetSaleLeadDetailApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'sale.lead.update': PatchSaleLeadApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'sale.lead.follow_ups': GetSaleLeadFollowUpsApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'sale.lead.follow_up.create': PostSaleLeadFollowUpApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'sale.follow_up.update': PatchSaleFollowUpApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'sale.project.visit_schedules': GetSaleProjectVisitSchedulesApi(
           serviceApi: serviceApi,
           setting: setting,
         ),
@@ -502,6 +530,14 @@ class RoleWorkflowApi {
           serviceApi: serviceApi,
           setting: setting,
         ),
+        'guest.maintenance.detail': GetGuestMaintenanceDetailApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'guest.maintenance.feedback': PostGuestMaintenanceFeedbackApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
         'engineer.notifications': GetEngineerNotificationsApi(
           serviceApi: serviceApi,
           setting: setting,
@@ -647,6 +683,10 @@ class RoleWorkflowApi {
           setting: setting,
         ),
         'commercial.proposal.create': PostCommercialProposalApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'commercial.proposal.update': PutCommercialProposalApi(
           serviceApi: serviceApi,
           setting: setting,
         ),

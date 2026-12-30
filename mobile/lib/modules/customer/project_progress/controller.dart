@@ -11,6 +11,7 @@ class CustomerProjectProgressController extends RoleFeatureController {
     'guest.project.progress',
     'guest.projects',
     'guest.address',
+    'guest.visit.schedules',
   };
 
   @override

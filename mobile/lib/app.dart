@@ -16,6 +16,7 @@ import 'package:metalift_mobile/modules/customer/init.dart';
 import 'package:metalift_mobile/modules/engineer/init.dart';
 import 'package:metalift_mobile/modules/sale/init.dart';
 import 'package:metalift_mobile/modules/shared/init.dart';
+import 'package:metalift_mobile/modules/shared/notifications/notification_routing.dart';
 import 'package:metalift_mobile/modules/shared/role_workspace_controller.dart';
 import 'package:metalift_mobile/services/push/android_push_notifications.dart';
 
@@ -130,6 +131,9 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
   /// Đang gọi API để khôi phục session; ngăn gửi yêu cầu trùng lặp.
   bool _checkingSession = false;
 
+  /// Cờ chống xử lý trùng lặp khi nhiều request cùng gặp 401 hết phiên.
+  bool _handlingSessionExpiry = false;
+
   /// Route trang chính dựa trên loại session đã xác minh.
   String get _homePath =>
       _session != null ? '/admin' : _workspaceSession?.homePath ?? '/login';
@@ -138,6 +142,7 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
   @override
   void initState() {
     super.initState();
+    widget.auth.login.setSessionExpiredHandler(_handleSessionExpired);
     widget.pushNotifications.setOpenHandler(_onPushOpened);
     unawaited(widget.pushNotifications.deliverPendingOpen());
     unawaited(_restoreRememberedSession());
@@ -146,6 +151,7 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
   /// Đóng router, HTTP clients và database khi app bị loại khỏi cây widget.
   @override
   void dispose() {
+    widget.auth.login.setSessionExpiredHandler(null);
     _router.dispose();
     widget.authServiceApi.close();
     widget.serviceApi.close();
@@ -370,6 +376,25 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
     }
   }
 
+  /// Đưa người dùng về màn đăng nhập rõ ràng khi token hết hạn không thể gia hạn.
+  void _handleSessionExpired() {
+    if (!_authorized || _handlingSessionExpiry || !mounted) {
+      return;
+    }
+    _handlingSessionExpiry = true;
+    unawaited(widget.pushNotifications.unregisterCurrentSession());
+    unawaited(_clearSessionSafely());
+    setState(() {
+      _session = null;
+      _workspaceSession = null;
+      _authorized = false;
+      _bootstrapComplete = true;
+      _loginNotice = 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+    });
+    _router.go('/login');
+    _handlingSessionExpiry = false;
+  }
+
   /// Hủy trạng thái phiên trong bộ nhớ để dùng tài khoản khác.
   void _showLogin() {
     unawaited(widget.pushNotifications.unregisterCurrentSession());
@@ -414,38 +439,11 @@ class _MetaLiftAppState extends State<MetaLiftApp> {
       _routeToNotificationInbox();
       return;
     }
-    final type = (data['referenceType'] ?? '').toUpperCase();
-    final id = data['referenceId'];
-    if (id == null || id.isEmpty) {
-      _routeToNotificationInbox();
-      return;
-    }
-    String? target;
-    if (sessionRole == 'ADMIN') {
-      target = switch (type) {
-        'PROJECT' => '/admin/projects/$id',
-        'PROJECT_REQUEST' => '/admin/projects/assignment/$id',
-        'CONTRACT_REQUEST' => '/admin/contract-requests',
-        'AI_INSTRUCTION_REQUEST' =>
-          '/admin/ai?requestId=${Uri.encodeComponent(id)}',
-        _ => null,
-      };
-    } else if (sessionRole == 'SALE') {
-      target = switch (type) {
-        'LEAD' => '/sale/customers/$id',
-        'CONTRACT_REQUEST' => '/sale/contracts/request/$id',
-        _ => null,
-      };
-    } else if (sessionRole == 'TECHNICIAN') {
-      target = switch (type) {
-        'PROJECT' => '/engineer/projects/$id',
-        'VISIT_SCHEDULE' => '/engineer/schedule-detail/$id',
-        'SITE_VISIT' => '/engineer/oh/$id',
-        _ => null,
-      };
-    } else if (sessionRole == 'CUSTOMER' && type == 'PROJECT') {
-      target = '/customer/progress/$id';
-    }
+    final target = resolveNotificationTargetRoute(
+      role: sessionRole,
+      referenceType: data['referenceType'],
+      referenceId: data['referenceId'],
+    );
     _router.go(target ?? _notificationInboxPath());
   }
 

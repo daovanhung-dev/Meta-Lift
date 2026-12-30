@@ -148,7 +148,7 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
   }
 
   /// Gửi command qua allowlist của controller rồi cập nhật lại trạng thái.
-  Future<void> _command(
+  Future<String?> _command(
     String key, {
     Map<String, String> pathParameters = const {},
     Map<String, Object?>? queryParameters,
@@ -176,52 +176,23 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
           context,
         ).showSnackBar(SnackBar(content: Text('$successMessage$warningText')));
       }
+      return null;
     } catch (error) {
-      if (mounted) setState(() => _error = error.toString());
+      final message = error.toString();
+      if (mounted) setState(() => _error = message);
+      return message;
     } finally {
       if (mounted) setState(() => _saving = false);
     }
   }
 
-  /// Mở biểu mẫu của bước hiện hành và lưu một phiên bản mới.
-  Future<void> _editForm(String code, {int sequence = 1}) async {
-    final saleHandover =
-        code == 'BM-09' &&
-        widget.viewerRole == 'SALE' &&
-        _integer(_workflow['currentStep']) == 14;
-    final priorForms =
-        _list(_data['forms'])
-            .where(
-              (form) =>
-                  form['formCode'] == code &&
-                  _integer(form['sequenceNumber']) == sequence,
-            )
-            .toList()
-          ..sort(
-            (left, right) =>
-                _integer(right['version']).compareTo(_integer(left['version'])),
-          );
-    final priorPayload = priorForms.isEmpty
-        ? <String, Object?>{}
-        : WorkspaceData.asMap(priorForms.first['payload']);
-    if (code == 'BM-05' &&
-        priorPayload['measurementSummary'] == null &&
-        priorPayload['measurementsSummary'] != null) {
-      priorPayload['measurementSummary'] = priorPayload['measurementsSummary'];
-    }
-    priorPayload['houseType'] ??= _workflow['houseType'];
-    priorPayload['elevatorType'] ??= _workflow['elevatorType'];
-    final result = await showDialog<_FormResult>(
-      context: context,
-      builder: (_) => _WorkflowFormDialog(
-        formCode: code,
-        sequenceNumber: sequence,
-        floorCount: _integer(_workflow['floorCount']),
-        initialPayload: priorPayload,
-        saleHandover: saleHandover,
-      ),
-    );
-    if (result == null) return;
+  /// Tải bằng chứng và lưu biểu mẫu QT-KT-01; trả về lỗi nếu chưa thành công.
+  Future<String?> _submitFormResult(
+    String code,
+    bool saleHandover,
+    Map<String, Object?> priorPayload,
+    _FormResult result,
+  ) async {
     final forms = _list(_data['forms']);
     final versions = forms
         .where(
@@ -291,12 +262,27 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
               .toList();
         }
       } catch (error) {
-        if (mounted) setState(() => _error = error.toString());
-        return;
+        final message = error.toString();
+        if (mounted) setState(() => _error = message);
+        return message;
       }
     }
     if (saleHandover) {
       try {
+        final handoverComplete = payload['customerHandoverComplete'] == true;
+        final mergedChecks = <String, Object?>{
+          ...WorkspaceData.asMap(priorPayload['checks']),
+          'customerHandoverComplete': handoverComplete,
+        };
+        final handoverNotes = payload['handoverNotes'];
+        payload
+          ..clear()
+          ..addAll(priorPayload)
+          ..['checks'] = mergedChecks
+          ..['customerHandoverComplete'] = handoverComplete;
+        if (handoverNotes is String && handoverNotes.trim().isNotEmpty) {
+          payload['handoverNotes'] = handoverNotes.trim();
+        }
         payload['evidenceRefs'] = priorPayload['evidenceRefs'];
         final oldHandoverRefs = priorPayload['handoverEvidenceRefs'] is List
             ? (priorPayload['handoverEvidenceRefs'] as List).whereType<String>()
@@ -310,8 +296,9 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
             ),
         }.toList();
       } catch (error) {
-        if (mounted) setState(() => _error = error.toString());
-        return;
+        final message = error.toString();
+        if (mounted) setState(() => _error = message);
+        return message;
       }
     }
     if (!saleHandover &&
@@ -331,8 +318,9 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
             ),
         }.toList();
       } catch (error) {
-        if (mounted) setState(() => _error = error.toString());
-        return;
+        final message = error.toString();
+        if (mounted) setState(() => _error = message);
+        return message;
       }
     } else if (!saleHandover &&
         code != 'BM-01' &&
@@ -341,7 +329,20 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
     } else if (code == 'BM-01' && priorPayload['evidenceRefs'] is List) {
       payload['evidenceRefs'] = priorPayload['evidenceRefs'];
     }
-    await _command(
+    if (!saleHandover && code == 'BM-09') {
+      // Giữ bằng chứng và ghi chú bàn giao của KD khi KT/TP cập nhật lại BM-09.
+      if (payload['handoverEvidenceRefs'] == null &&
+          priorPayload['handoverEvidenceRefs'] is List) {
+        payload['handoverEvidenceRefs'] = priorPayload['handoverEvidenceRefs'];
+      }
+      if ((payload['handoverNotes'] == null ||
+              (payload['handoverNotes'] is String &&
+                  (payload['handoverNotes'] as String).trim().isEmpty)) &&
+          priorPayload['handoverNotes'] is String) {
+        payload['handoverNotes'] = priorPayload['handoverNotes'];
+      }
+    }
+    return _command(
       'workflow.form.save',
       pathParameters: {'siteId': widget.siteId, 'formCode': code},
       data: {
@@ -353,6 +354,51 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
       successMessage: result.submit
           ? 'Đã gửi $code để TP Kỹ thuật duyệt.'
           : 'Đã lưu nháp $code.',
+    );
+  }
+
+  /// Mở biểu mẫu của bước hiện hành và giữ nguyên dữ liệu khi gửi lỗi.
+  Future<void> _editForm(String code, {int sequence = 1}) async {
+    final saleHandover =
+        code == 'BM-09' &&
+        widget.viewerRole == 'SALE' &&
+        _integer(_workflow['currentStep']) == 14;
+    final priorForms =
+        _list(_data['forms'])
+            .where(
+              (form) =>
+                  form['formCode'] == code &&
+                  _integer(form['sequenceNumber']) == sequence,
+            )
+            .toList()
+          ..sort(
+            (left, right) =>
+                _integer(right['version']).compareTo(_integer(left['version'])),
+          );
+    final priorPayload = priorForms.isEmpty
+        ? <String, Object?>{}
+        : WorkspaceData.asMap(priorForms.first['payload']);
+    if (code == 'BM-05' &&
+        priorPayload['measurementSummary'] == null &&
+        priorPayload['measurementsSummary'] != null) {
+      priorPayload['measurementSummary'] = priorPayload['measurementsSummary'];
+    }
+    if (!saleHandover) {
+      priorPayload['houseType'] ??= _workflow['houseType'];
+      priorPayload['elevatorType'] ??= _workflow['elevatorType'];
+    }
+    await showDialog<_FormResult>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _WorkflowFormDialog(
+        formCode: code,
+        sequenceNumber: sequence,
+        floorCount: _integer(_workflow['floorCount']),
+        initialPayload: priorPayload,
+        saleHandover: saleHandover,
+        onSubmit: (result) =>
+            _submitFormResult(code, saleHandover, priorPayload, result),
+      ),
     );
   }
 
@@ -1973,6 +2019,7 @@ class _WorkflowFormDialog extends StatefulWidget {
     required this.floorCount,
     this.saleHandover = false,
     this.initialPayload = const {},
+    this.onSubmit,
   });
 
   final String formCode;
@@ -1980,6 +2027,7 @@ class _WorkflowFormDialog extends StatefulWidget {
   final int floorCount;
   final bool saleHandover;
   final Map<String, Object?> initialPayload;
+  final Future<String?> Function(_FormResult result)? onSubmit;
 
   @override
   State<_WorkflowFormDialog> createState() => _WorkflowFormDialogState();
@@ -1998,6 +2046,7 @@ class _WorkflowFormDialogState extends State<_WorkflowFormDialog> {
   String? _elevatorType;
   String? _masonrySurfaceType;
   String? _error;
+  bool _submitting = false;
   bool _submit = true;
   PlatformFile? _structuralDrawing;
   PlatformFile? _architecturalDrawing;
@@ -2278,7 +2327,7 @@ class _WorkflowFormDialogState extends State<_WorkflowFormDialog> {
   }
 
   /// Đóng dialog và trả payload chỉ sau validation cục bộ cơ bản.
-  void _save() {
+  Future<void> _save() async {
     final sequence = int.tryParse(_sequence.text.trim());
     if (sequence == null || sequence < 1 || sequence > 100) {
       setState(() => _error = 'Số lượt phải nằm trong khoảng 1 đến 100.');
@@ -2549,17 +2598,33 @@ class _WorkflowFormDialogState extends State<_WorkflowFormDialog> {
       setState(() => _error = 'Biểu mẫu cần có dữ liệu.');
       return;
     }
-    Navigator.pop(
-      context,
-      _FormResult(
-        sequenceNumber: sequence,
-        payload: payload,
-        submit: _submit,
-        structuralDrawing: _structuralDrawing,
-        architecturalDrawing: _architecturalDrawing,
-        evidenceFiles: _evidenceFiles,
-      ),
+    final formResult = _FormResult(
+      sequenceNumber: sequence,
+      payload: payload,
+      submit: _submit,
+      structuralDrawing: _structuralDrawing,
+      architecturalDrawing: _architecturalDrawing,
+      evidenceFiles: _evidenceFiles,
     );
+    if (widget.onSubmit == null) {
+      Navigator.pop(context, formResult);
+      return;
+    }
+    if (_submitting) return;
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    final error = await widget.onSubmit!(formResult);
+    if (!mounted) return;
+    if (error == null) {
+      Navigator.pop(context, formResult);
+      return;
+    }
+    setState(() {
+      _submitting = false;
+      _error = error;
+    });
   }
 
   /// Chọn một bản vẽ để gửi lên kho chứng cứ công trình.
@@ -2854,17 +2919,22 @@ class _WorkflowFormDialogState extends State<_WorkflowFormDialog> {
     ),
     actions: [
       TextButton(
-        onPressed: () => Navigator.pop(context),
+        onPressed: _submitting ? null : () => Navigator.pop(context),
         child: const Text('Hủy'),
       ),
       TextButton(
-        onPressed: () {
-          _submit = false;
-          _save();
-        },
+        onPressed: _submitting
+            ? null
+            : () {
+                _submit = false;
+                _save();
+              },
         child: const Text('Lưu nháp'),
       ),
-      FilledButton(onPressed: _save, child: const Text('Gửi biểu mẫu')),
+      FilledButton(
+        onPressed: _submitting ? null : _save,
+        child: Text(_submitting ? 'Đang gửi…' : 'Gửi biểu mẫu'),
+      ),
     ],
   );
 }
@@ -3954,6 +4024,7 @@ class _GapDecisionDialogState extends State<_GapDecisionDialog> {
               controller: _reason,
               minLines: 2,
               maxLines: 4,
+              onChanged: (_) => setState(() {}),
               decoration: const InputDecoration(
                 labelText: 'Căn cứ kết luận',
                 helperText: 'Tối thiểu 10 ký tự',

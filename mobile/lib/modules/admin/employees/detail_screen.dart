@@ -43,6 +43,7 @@ class _AdminEmployeeDetailScreenState extends State<AdminEmployeeDetailScreen> {
   String? _playingCommunicationId;
   String? _loadingCommunicationId;
   bool _loading = true;
+  bool _savingProfile = false;
   bool _audioLoading = false;
   bool _isPlaying = false;
 
@@ -91,6 +92,39 @@ class _AdminEmployeeDetailScreenState extends State<AdminEmployeeDetailScreen> {
       if (mounted) {
         setState(() => _loading = false);
       }
+    }
+  }
+
+  Future<void> _editProfile(AdminEmployeeDetailModel employee) async {
+    final draft = await showDialog<({String displayName, String phone})>(
+      context: context,
+      builder: (_) => _EmployeeEditDialog(
+        initialName: employee.displayName,
+        initialPhone: employee.phone ?? '',
+      ),
+    );
+    if (draft == null || !mounted) return;
+    setState(() => _savingProfile = true);
+    try {
+      await widget.controller.updateEmployeeProfile(
+        employeeId: employee.employeeId,
+        displayName: draft.displayName,
+        phone: draft.phone,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Đã cập nhật thông tin nhân sự.')),
+        );
+      }
+      await _load();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingProfile = false);
     }
   }
 
@@ -156,6 +190,20 @@ class _AdminEmployeeDetailScreenState extends State<AdminEmployeeDetailScreen> {
           AdminStateMessage(message: _error!, onRetry: _load)
         else if (data != null && employee != null) ...[
           _EmployeeHero(employee: employee),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: _savingProfile ? null : () => _editProfile(employee),
+              icon: _savingProfile
+                  ? const SizedBox.square(
+                      dimension: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.edit_outlined),
+              label: const Text('Sửa thông tin & số điện thoại'),
+            ),
+          ),
           const SizedBox(height: 12),
           AdminEmployeeResponsibilityPanel(
             controller: widget.siteWorkflow,
@@ -287,6 +335,86 @@ class _AdminEmployeeDetailScreenState extends State<AdminEmployeeDetailScreen> {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+class _EmployeeEditDialog extends StatefulWidget {
+  const _EmployeeEditDialog({
+    required this.initialName,
+    required this.initialPhone,
+  });
+
+  final String initialName;
+  final String initialPhone;
+
+  @override
+  State<_EmployeeEditDialog> createState() => _EmployeeEditDialogState();
+}
+
+class _EmployeeEditDialogState extends State<_EmployeeEditDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _nameController = TextEditingController(
+    text: widget.initialName,
+  );
+  late final TextEditingController _phoneController = TextEditingController(
+    text: widget.initialPhone,
+  );
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Sửa thông tin nhân sự'),
+      content: SizedBox(
+        width: 400,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: _nameController,
+                decoration: const InputDecoration(labelText: 'Họ và tên *'),
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Nhập họ và tên.'
+                    : null,
+              ),
+              const SizedBox(height: 10),
+              TextFormField(
+                controller: _phoneController,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(
+                  labelText: 'Số điện thoại',
+                  hintText: 'VD: 0900000302 hoặc +84900000302',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Hủy'),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (!_formKey.currentState!.validate()) return;
+            Navigator.pop(context, (
+              displayName: _nameController.text.trim(),
+              phone: _phoneController.text.trim(),
+            ));
+          },
+          child: const Text('Lưu thay đổi'),
+        ),
       ],
     );
   }

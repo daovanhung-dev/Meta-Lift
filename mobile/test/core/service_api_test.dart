@@ -113,6 +113,30 @@ void main() {
         expect(adapter.requests[0].headers['Authorization'], 'Bearer expired');
         expect(adapter.requests[1].headers['Authorization'], 'Bearer renewed');
         expect(session.refreshCalls, 1);
+        expect(session.expiredNotifications, 0);
+        api.close();
+      },
+    );
+
+    test(
+      'notifies session expiry when 401 refresh returns null (X-06)',
+      () async {
+        final adapter = _RefreshAdapter();
+        final client = Dio(BaseOptions(baseUrl: 'https://metalift.s2w.click'))
+          ..httpClientAdapter = adapter;
+        final session = _FakeAuthTokenSession(refreshResult: null);
+        final api = ServiceApi(
+          setting: Setting(environment: _validEnvironment()),
+          authSession: session,
+          clients: {'metalift': client},
+        );
+
+        await expectLater(
+          api.get(server: 'metalift', path: '/api/v1/admin/session'),
+          throwsA(isA<DioException>()),
+        );
+        expect(session.refreshCalls, 1);
+        expect(session.expiredNotifications, 1);
         api.close();
       },
     );
@@ -174,16 +198,25 @@ class _RefreshAdapter implements HttpClientAdapter {
 }
 
 class _FakeAuthTokenSession implements AuthTokenSession {
+  _FakeAuthTokenSession({this.refreshResult = 'renewed'});
+
+  final String? refreshResult;
   int refreshCalls = 0;
+  int expiredNotifications = 0;
 
   @override
   Future<String?> currentAccessToken() async =>
-      refreshCalls == 0 ? 'expired' : 'renewed';
+      refreshCalls == 0 ? 'expired' : refreshResult;
 
   @override
   Future<String?> refreshAccessToken() async {
     refreshCalls++;
-    return 'renewed';
+    return refreshResult;
+  }
+
+  @override
+  void notifySessionExpired() {
+    expiredNotifications++;
   }
 }
 

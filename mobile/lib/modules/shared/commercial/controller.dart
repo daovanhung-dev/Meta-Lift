@@ -25,6 +25,7 @@ class CommercialController extends RoleFeatureController {
     'commercial.contract.payment_requests',
     'commercial.contracts',
     'commercial.document',
+    'workflow.my.responsibilities',
   };
 
   @override
@@ -33,6 +34,7 @@ class CommercialController extends RoleFeatureController {
     'commercial.admin.price_book.publish',
     'commercial.admin.profile.update',
     'commercial.proposal.create',
+    'commercial.proposal.update',
     'commercial.quotation.create',
     'commercial.quotation.submit',
     'commercial.quotation.accept',

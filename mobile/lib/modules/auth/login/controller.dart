@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show VoidCallback, kIsWeb;
 import 'package:metalift_mobile/core/query_database/auth.dart';
 import 'package:metalift_mobile/core/service_api.dart';
 import 'package:metalift_mobile/modules/auth/login/model.dart';
@@ -66,6 +66,18 @@ class LoginController implements AuthTokenSession {
   bool _rememberSession = false;
   Future<void>? _loadFuture;
   Future<String?>? _refreshFuture;
+  VoidCallback? _onSessionExpired;
+
+  /// Gắn callback xử lý khi phiên hết hạn không thể làm mới.
+  void setSessionExpiredHandler(VoidCallback? callback) {
+    _onSessionExpired = callback;
+  }
+
+  /// Thông báo cho app chuyển về màn hình đăng nhập khi phiên hết hạn.
+  @override
+  void notifySessionExpired() {
+    _onSessionExpired?.call();
+  }
 
   /// Kiểm tra dữ liệu form trước khi gửi request đăng nhập.
   String? checkLogin(LoginModel data) {

@@ -10,6 +10,9 @@ abstract interface class AuthTokenSession {
 
   /// Làm mới access token và trả null nếu phiên không còn hợp lệ.
   Future<String?> refreshAccessToken();
+
+  /// Báo cho ứng dụng biết phiên đã hết hạn không thể gia hạn để chuyển về đăng nhập.
+  void notifySessionExpired();
 }
 
 /// Gửi request HTTP tới server được chọn và trả lại response data.
@@ -176,6 +179,7 @@ class ServiceApi {
 
       final refreshedToken = await authSession.refreshAccessToken();
       if (refreshedToken == null) {
+        authSession.notifySessionExpired();
         Error.throwWithStackTrace(error, stackTrace);
       }
       requestHeaders['Authorization'] = 'Bearer $refreshedToken';

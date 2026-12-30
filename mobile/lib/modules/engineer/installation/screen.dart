@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:metalift_mobile/modules/engineer/installation/controller.dart';
 import 'package:metalift_mobile/modules/shared/meta_lift_components.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
@@ -27,7 +29,9 @@ class _EngineerInstallationScreenState
     extends State<EngineerInstallationScreen> {
   final _agreedStart = TextEditingController();
   final _agreedDays = TextEditingController();
+  final _picker = ImagePicker();
   Object? _plan;
+  String? _primarySiteId;
   bool _loading = true;
   String? _busyKey;
   String? _error;
@@ -52,6 +56,22 @@ class _EngineerInstallationScreenState
       _error = null;
     });
     try {
+      try {
+        final projectDetail = WorkspaceData.asMap(
+          await widget.controller.read(
+            'engineer.project.detail',
+            pathParameters: {'projectId': widget.projectId},
+          ),
+        );
+        final sites = projectDetail['sites'];
+        if (sites is List && sites.isNotEmpty) {
+          final firstSite = WorkspaceData.asMap(sites.first);
+          final id = WorkspaceData.firstValue(firstSite, const ['siteId', 'id']);
+          if (id.isNotEmpty) _primarySiteId = id;
+        }
+      } catch (_) {
+        // Giữ màn hình lắp đặt hoạt động dù chưa đọc được siteId phụ trợ.
+      }
       final data = await widget.controller.read(
         'engineer.installation.plan',
         pathParameters: {'projectId': widget.projectId},
@@ -146,14 +166,80 @@ class _EngineerInstallationScreenState
     ]);
     final itemId = WorkspaceData.firstValue(item, const ['itemId']);
     if (milestoneId.isEmpty || itemId.isEmpty) return;
-    final approved = await _confirm(
-      'Hoàn thành ${WorkspaceData.firstValue(item, const ['description', 'code'])}?',
+    final label = WorkspaceData.firstValue(item, const ['description', 'code']);
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hoàn thành hạng mục'),
+        content: Text('Xác nhận hoàn thành: $label'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Quay lại'),
+          ),
+          if (_primarySiteId != null && _primarySiteId!.isNotEmpty)
+            OutlinedButton.icon(
+              onPressed: () => Navigator.pop(dialogContext, 'photo'),
+              icon: const Icon(Icons.photo_camera_outlined, size: 18),
+              label: const Text('Chụp ảnh & hoàn thành'),
+            ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, 'confirm'),
+            child: const Text('Xác nhận'),
+          ),
+        ],
+      ),
     );
-    if (!approved) return;
+    if (choice == null || !mounted) return;
+    var evidenceRefs = const <String>[];
+    if (choice == 'photo' && _primarySiteId != null) {
+      final image = await _picker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 78,
+        maxWidth: 1600,
+      );
+      if (image == null || !mounted) return;
+      setState(() {
+        _busyKey = 'item:$itemId';
+        _error = null;
+        _notice = null;
+      });
+      try {
+        final uploadResp = WorkspaceData.asMap(
+          await widget.controller.submit(
+            'workflow.evidence.upload',
+            pathParameters: {'siteId': _primarySiteId!},
+            idempotent: false,
+            data: FormData.fromMap({
+              'evidenceType': 'PHOTO',
+              'file': MultipartFile.fromBytes(
+                await image.readAsBytes(),
+                filename: 'install-item-$itemId.jpg',
+              ),
+            }),
+          ),
+        );
+        final mediaRef = WorkspaceData.firstValue(uploadResp, const [
+          'mediaRef',
+        ]);
+        if (mediaRef.isNotEmpty) {
+          evidenceRefs = [mediaRef];
+        }
+      } catch (error) {
+        if (mounted) {
+          setState(() {
+            _busyKey = null;
+            _error = 'Tải ảnh minh chứng thất bại: $error';
+          });
+        }
+        return;
+      }
+    }
     await _submit('item:$itemId', () async {
       await widget.controller.submit(
         'engineer.installation.checklist.complete',
         pathParameters: {'milestoneId': milestoneId, 'itemId': itemId},
+        data: evidenceRefs.isEmpty ? null : {'evidenceRefs': evidenceRefs},
       );
     }, success: 'Checklist item đã được máy chủ hoàn thành.');
   }
@@ -429,7 +515,8 @@ class _EngineerInstallationScreenState
                         ),
                         subtitle: Text(
                           '${WorkspaceData.firstValue(item, const ['code'])}'
-                          '${item['required'] == true ? ' • Bắt buộc' : ''}',
+                          '${item['required'] == true ? ' • Bắt buộc' : ''}'
+                          '${item['evidenceRefs'] is List && (item['evidenceRefs'] as List).isNotEmpty ? ' • ${(item['evidenceRefs'] as List).length} ảnh' : ''}',
                         ),
                         controlAffinity: ListTileControlAffinity.leading,
                       ),
@@ -468,12 +555,6 @@ class _EngineerInstallationScreenState
           ],
         ],
         const SizedBox(height: 12),
-        const SizedBox(height: 10),
-        const WorkspaceUnavailableCard(
-          title: 'Ảnh và tài liệu',
-          message:
-              'Engineer API chưa có endpoint upload bằng chứng cho checklist.',
-        ),
         if (_notice != null) ...[
           const SizedBox(height: 10),
           MetaLiftNotice(title: 'Trạng thái', message: _notice!),

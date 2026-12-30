@@ -642,7 +642,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
         message: 'Các mốc dưới đây được lấy từ hồ sơ API hiện tại.',
       ),
       const SizedBox(height: 20),
-      WorkspaceTimeline(items: rows),
+      WorkspaceTimeline(items: rows, onTap: widget.onOpenRecord),
     ];
   }
 
@@ -741,7 +741,13 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
         ...nested.map(
           (row) => Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: WorkspaceRecordCard(data: row, screenId: widget.screenId),
+            child: WorkspaceRecordCard(
+              data: row,
+              screenId: widget.screenId,
+              onTap: widget.onOpenRecord == null
+                  ? null
+                  : () => widget.onOpenRecord!(row),
+            ),
           ),
         ),
       ],
@@ -839,7 +845,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
         const SizedBox(height: 22),
         MetaLiftSectionTitle(_timelineTitle),
         const SizedBox(height: 10),
-        WorkspaceTimeline(items: nested),
+        WorkspaceTimeline(items: nested, onTap: widget.onOpenRecord),
       ],
     ];
   }
@@ -881,7 +887,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
           icon: Icons.timeline_outlined,
         )
       else
-        WorkspaceTimeline(items: timeline),
+        WorkspaceTimeline(items: timeline, onTap: widget.onOpenRecord),
     ];
   }
 
@@ -1000,7 +1006,7 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
       ],
       if (nested.isNotEmpty) ...[
         const SizedBox(height: 18),
-        WorkspaceTimeline(items: nested),
+        WorkspaceTimeline(items: nested, onTap: widget.onOpenRecord),
       ],
     ];
   }
@@ -1964,9 +1970,10 @@ class WorkspaceUnavailableCard extends StatelessWidget {
 /// Dòng timeline theo dữ liệu mốc do backend trả về.
 class WorkspaceTimeline extends StatelessWidget {
   /// Tạo timeline từ các map đã được controller chuẩn hóa.
-  const WorkspaceTimeline({required this.items, super.key});
+  const WorkspaceTimeline({required this.items, this.onTap, super.key});
 
   final List<Map<String, Object?>> items;
+  final ValueChanged<Map<String, Object?>>? onTap;
 
   /// Giữ thứ tự API và đánh dấu row cuối để bỏ connector thừa.
   @override
@@ -1976,6 +1983,7 @@ class WorkspaceTimeline extends StatelessWidget {
         _WorkspaceTimelineRow(
           item: items[index],
           isLast: index == items.length - 1,
+          onTap: onTap,
         ),
     ],
   );
@@ -1984,10 +1992,15 @@ class WorkspaceTimeline extends StatelessWidget {
 /// Một node timeline có title, metadata và connector theo vị trí trong list.
 class _WorkspaceTimelineRow extends StatelessWidget {
   /// Nhận payload mốc và cờ node cuối để dựng connector đúng.
-  const _WorkspaceTimelineRow({required this.item, required this.isLast});
+  const _WorkspaceTimelineRow({
+    required this.item,
+    required this.isLast,
+    this.onTap,
+  });
 
   final Map<String, Object?> item;
   final bool isLast;
+  final ValueChanged<Map<String, Object?>>? onTap;
 
   /// Ưu tiên label/time có trong payload, fallback bằng field scalar còn lại.
   @override
@@ -2052,6 +2065,13 @@ class _WorkspaceTimelineRow extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 14),
               child: MetaLiftCard(
                 padding: const EdgeInsets.all(14),
+                onTap:
+                    onTap == null ||
+                        WorkspaceData.firstValue(item, const [
+                          'siteVisitId',
+                        ]).isEmpty
+                    ? null
+                    : () => onTap!(item),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

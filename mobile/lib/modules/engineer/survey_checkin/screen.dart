@@ -171,6 +171,20 @@ class _EngineerSurveyCheckinScreenState
           'Máy chủ chưa trả SiteVisit ID; chưa thể gửi vị trí.',
         );
       }
+      final schedule = WorkspaceData.asMap(_scheduleData);
+      final purpose = WorkspaceData.firstValue(schedule, const [
+        'purpose',
+      ]).toUpperCase();
+      if (purpose == 'INITIAL_SURVEY') {
+        if (mounted) {
+          setState(() {
+            _siteVisitId = visitId;
+            _notice =
+                'Đã ghi nhận lượt khảo sát ban đầu. Cập nhật tọa độ công trình từ GPS để có thể lên lịch hố PIT.';
+          });
+        }
+        return;
+      }
 
       Position? position;
       String? unavailableReason;
@@ -250,6 +264,83 @@ class _EngineerSurveyCheckinScreenState
           _notice = unavailableReason == null
               ? 'Đã gửi vị trí để máy chủ xác minh khoảng cách.'
               : 'Đã gửi vị trí thiếu hoặc kém chính xác; chờ Admin xem xét.';
+        });
+      }
+    } catch (error) {
+      if (mounted) setState(() => _notice = error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Lấy vị trí GPS thực tế và lưu tọa độ đích cho công trình.
+  Future<void> _updateSiteLocationFromGps() async {
+    final schedule = WorkspaceData.asMap(_scheduleData);
+    final site = WorkspaceData.asMap(schedule['site']);
+    final location = WorkspaceData.asMap(_siteLocation);
+    final projectId = WorkspaceData.firstValue(schedule, const ['projectId']);
+    final siteId = WorkspaceData.firstValue(site, const ['siteId', 'id']).isNotEmpty
+        ? WorkspaceData.firstValue(site, const ['siteId', 'id'])
+        : WorkspaceData.firstValue(schedule, const ['siteId']);
+    if (projectId.isEmpty || siteId.isEmpty) {
+      setState(() => _notice = 'Chưa có thông tin dự án hoặc công trình.');
+      return;
+    }
+    final initialAddress =
+        WorkspaceData.firstValue(location, const ['address']).isNotEmpty
+        ? WorkspaceData.firstValue(location, const ['address'])
+        : (WorkspaceData.firstValue(site, const ['address']).isNotEmpty
+              ? WorkspaceData.firstValue(site, const ['address'])
+              : WorkspaceData.firstValue(schedule, const ['siteAddress']));
+    setState(() {
+      _busy = true;
+      _notice = null;
+    });
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        if (mounted) {
+          setState(() => _notice = 'Dịch vụ vị trí đang tắt trên thiết bị.');
+        }
+        return;
+      }
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        if (mounted) {
+          setState(() => _notice = 'Người dùng chưa cấp quyền vị trí.');
+        }
+        return;
+      }
+      final position = await Geolocator.getCurrentPosition();
+      if (!mounted) return;
+      final input = await showDialog<({String address, String reason})>(
+        context: context,
+        builder: (context) => _SiteLocationUpdateDialog(
+          initialAddress: initialAddress,
+          latitude: position.latitude,
+          longitude: position.longitude,
+          accuracyMeters: position.accuracy,
+        ),
+      );
+      if (input == null) return;
+      final updated = await widget.controller.submit(
+        'engineer.site.location.update',
+        pathParameters: {'projectId': projectId, 'siteId': siteId},
+        data: {
+          'address': input.address,
+          'latitude': position.latitude,
+          'longitude': position.longitude,
+          'reason': input.reason,
+        },
+      );
+      if (mounted) {
+        setState(() {
+          _position = position;
+          _siteLocation = updated;
+          _notice = 'Đã cập nhật tọa độ công trình từ GPS thiết bị.';
         });
       }
     } catch (error) {
@@ -382,6 +473,19 @@ class _EngineerSurveyCheckinScreenState
                   Text(
                     'Lịch: ${WorkspaceData.humanizeValue(WorkspaceData.firstValue(schedule, const ['scheduledAt']))}',
                   ),
+                Builder(
+                  builder: (context) {
+                    final siteLoc = WorkspaceData.asMap(_siteLocation);
+                    final lat = siteLoc['latitude'];
+                    final lng = siteLoc['longitude'];
+                    final hasCoords = lat is num && lng is num;
+                    return Text(
+                      hasCoords
+                          ? 'Tọa độ đích: ${lat.toStringAsFixed(6)}, ${lng.toStringAsFixed(6)}'
+                          : 'Tọa độ đích: Chưa cập nhật',
+                    );
+                  },
+                ),
                 if (siteTitle.isNotEmpty) ...[
                   const SizedBox(height: 10),
                   OutlinedButton.icon(
@@ -414,6 +518,14 @@ class _EngineerSurveyCheckinScreenState
                 icon: Icons.my_location_rounded,
                 isBusy: _busy || _loadingSchedule,
                 onPressed: _checkIn,
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: _busy || _loadingSchedule
+                    ? null
+                    : _updateSiteLocationFromGps,
+                icon: const Icon(Icons.edit_location_alt_outlined),
+                label: const Text('Cập nhật tọa độ công trình'),
               ),
               if (reviewStatus.isNotEmpty) ...[
                 const SizedBox(height: 10),
@@ -478,7 +590,9 @@ class _EngineerSurveyCheckinScreenState
             message: _notice!,
             kind:
                 _notice!.contains('máy chủ lưu') ||
-                    _notice!.contains('gửi vị trí')
+                    _notice!.contains('gửi vị trí') ||
+                    _notice!.contains('Đã cập nhật tọa độ') ||
+                    _notice!.contains('Đã ghi nhận lượt khảo sát')
                 ? MetaLiftStatusKind.success
                 : MetaLiftStatusKind.warning,
           ),
@@ -494,6 +608,99 @@ class _EngineerSurveyCheckinScreenState
       ],
     );
   }
+}
+
+/// Hộp thoại xác nhận địa chỉ và lý do khi cập nhật tọa độ công trình.
+class _SiteLocationUpdateDialog extends StatefulWidget {
+  const _SiteLocationUpdateDialog({
+    required this.initialAddress,
+    required this.latitude,
+    required this.longitude,
+    required this.accuracyMeters,
+  });
+
+  final String initialAddress;
+  final double latitude;
+  final double longitude;
+  final double accuracyMeters;
+
+  @override
+  State<_SiteLocationUpdateDialog> createState() =>
+      _SiteLocationUpdateDialogState();
+}
+
+class _SiteLocationUpdateDialogState extends State<_SiteLocationUpdateDialog> {
+  late final TextEditingController _addressController;
+  late final TextEditingController _reasonController;
+  String? _validationError;
+
+  @override
+  void initState() {
+    super.initState();
+    _addressController = TextEditingController(text: widget.initialAddress);
+    _reasonController = TextEditingController(
+      text: 'Xác minh tọa độ công trình tại thực địa',
+    );
+  }
+
+  @override
+  void dispose() {
+    _addressController.dispose();
+    _reasonController.dispose();
+    super.dispose();
+  }
+
+  void _confirm() {
+    final address = _addressController.text.trim();
+    final reason = _reasonController.text.trim();
+    if (address.isEmpty || reason.isEmpty) {
+      setState(() {
+        _validationError = 'Vui lòng nhập đầy đủ địa chỉ và lý do cập nhật.';
+      });
+      return;
+    }
+    Navigator.pop(context, (address: address, reason: reason));
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Lưu tọa độ công trình'),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Vĩ độ: ${widget.latitude.toStringAsFixed(6)}\n'
+            'Kinh độ: ${widget.longitude.toStringAsFixed(6)}\n'
+            'Độ chính xác: ${widget.accuracyMeters.toStringAsFixed(1)} m',
+          ),
+          const SizedBox(height: 12),
+          MetaLiftTextField(controller: _addressController, label: 'Địa chỉ'),
+          const SizedBox(height: 8),
+          MetaLiftTextField(
+            controller: _reasonController,
+            label: 'Lý do cập nhật',
+            maxLines: 2,
+          ),
+          if (_validationError != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              _validationError!,
+              style: const TextStyle(color: Color(0xFFB3261E), fontSize: 12),
+            ),
+          ],
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Hủy'),
+      ),
+      FilledButton(onPressed: _confirm, child: const Text('Lưu tọa độ')),
+    ],
+  );
 }
 
 class _MeasurementDraft {

@@ -43,8 +43,11 @@ class _CommercialWorkspaceScreenState extends State<CommercialWorkspaceScreen> {
   String? _error;
   bool _loading = true;
   String? _selectedContractId;
+  Set<String> _responsibilities = const {};
 
   bool get _isAdmin => widget.role == 'ADMIN';
+  bool get _canIssuePayments =>
+      _isAdmin || _responsibilities.contains('ACCOUNTING');
 
   @override
   void initState() {
@@ -68,6 +71,7 @@ class _CommercialWorkspaceScreenState extends State<CommercialWorkspaceScreen> {
       var nextActiveBook = _activePriceBook;
       var nextPaymentRequests = _paymentRequests;
       var nextContracts = _contracts;
+      var nextResponsibilities = _responsibilities;
       if (_isAdmin) {
         final results = await Future.wait<Object?>([
           widget.controller.read('commercial.admin.price_books'),
@@ -88,6 +92,22 @@ class _CommercialWorkspaceScreenState extends State<CommercialWorkspaceScreen> {
         nextActiveBook = WorkspaceData.asMap(results[1]);
         nextContracts = widget.controller.rows(results[2]);
         nextProposals = widget.controller.rows(results[3]);
+        try {
+          final respData = WorkspaceData.asMap(
+            await widget.controller.read('workflow.my.responsibilities'),
+          );
+          final rawRows = respData['responsibilities'];
+          if (rawRows is List) {
+            nextResponsibilities = {
+              for (final item in rawRows.whereType<Map<Object?, Object?>>())
+                if (item['responsibility'] is String)
+                  item['responsibility']! as String,
+            };
+          }
+        } catch (_) {
+          // Không chặn tải báo giá/hợp đồng nếu tài khoản không có chức trách.
+          nextResponsibilities = const {};
+        }
       }
       final contractId = widget.contractId ?? _selectedContractId;
       if (contractId != null && contractId.isNotEmpty) {
@@ -108,6 +128,7 @@ class _CommercialWorkspaceScreenState extends State<CommercialWorkspaceScreen> {
         _activePriceBook = nextActiveBook;
         _paymentRequests = nextPaymentRequests;
         _contracts = nextContracts;
+        _responsibilities = nextResponsibilities;
         _loading = false;
       });
     } catch (error) {
@@ -180,7 +201,19 @@ class _CommercialWorkspaceScreenState extends State<CommercialWorkspaceScreen> {
         ),
       );
       final proposalId = WorkspaceData.firstValue(proposal, ['id']);
-      if (quoteRequest is Map<Object?, Object?>) {
+      final isDraftOnly = proposal['isDraftOnly'] == true;
+      final missingSummary = _formatMissingDimensions(
+        proposal['missingDimensions'],
+      );
+      if (isDraftOnly) {
+        if (mounted) {
+          _showMessage(
+            missingSummary.isEmpty
+                ? 'Đã lưu nháp phương án; cần bổ sung đủ kích thước để dựng bản vẽ.'
+                : 'Đã lưu nháp phương án. Thiếu kích thước: $missingSummary',
+          );
+        }
+      } else if (quoteRequest is Map<Object?, Object?>) {
         final createdQuotation = await widget.controller.submit(
           'commercial.quotation.create',
           pathParameters: {'proposalId': proposalId},
@@ -197,6 +230,47 @@ class _CommercialWorkspaceScreenState extends State<CommercialWorkspaceScreen> {
         if (mounted) _showMessage('Đã tạo phương án và trình duyệt báo giá.');
       } else if (mounted) {
         _showMessage('Đã lưu phương án và đưa bản vẽ sơ bộ vào hàng đợi.');
+      }
+      await _load();
+    } catch (error) {
+      if (mounted) _showMessage(error.toString());
+    }
+  }
+
+  /// Mở phương án nháp để Sale bổ sung kích thước còn thiếu và dựng bản vẽ.
+  Future<void> _editDraftProposal(Map<String, Object?> proposal) async {
+    final proposalId = WorkspaceData.firstValue(proposal, ['id']);
+    final payload = WorkspaceData.asMap(proposal['payload']);
+    final result = await showDialog<Map<String, Object?>>(
+      context: context,
+      builder: (context) => _ProposalDialog(
+        leads: _leads,
+        priceItems: const [],
+        initialLeadId: WorkspaceData.firstValue(proposal, ['leadId']),
+        initialPayload: payload,
+        isEditingDraft: true,
+      ),
+    );
+    if (result == null) return;
+    try {
+      result.remove('leadId');
+      result.remove('quotation');
+      final updated = WorkspaceData.asMap(
+        await widget.controller.submit(
+          'commercial.proposal.update',
+          pathParameters: {'proposalId': proposalId},
+          data: result,
+        ),
+      );
+      final missingSummary = _formatMissingDimensions(
+        updated['missingDimensions'],
+      );
+      if (mounted) {
+        _showMessage(
+          updated['isDraftOnly'] == true
+              ? 'Đã cập nhật nháp. Vẫn còn thiếu: $missingSummary'
+              : 'Đã bổ sung đủ kích thước và đưa bản vẽ sơ bộ vào hàng đợi.',
+        );
       }
       await _load();
     } catch (error) {
@@ -420,31 +494,10 @@ class _CommercialWorkspaceScreenState extends State<CommercialWorkspaceScreen> {
 
   /// Ghi nhận Sale đã chia sẻ tài liệu sau khi gửi khách thực tế.
   Future<void> _recordDelivery(String documentId) async {
-    final reference = TextEditingController();
     final submitted = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Ghi nhận đã gửi khách'),
-        content: TextField(
-          controller: reference,
-          autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Mã tin nhắn, email hoặc ghi chú gửi',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Hủy'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(reference.text.trim()),
-            child: const Text('Lưu'),
-          ),
-        ],
-      ),
+      builder: (context) => const _DeliveryReferenceDialog(),
     );
-    reference.dispose();
     if (submitted == null || submitted.isEmpty) return;
     await _runAction(
       'commercial.document.delivery',
@@ -785,7 +838,7 @@ class _CommercialWorkspaceScreenState extends State<CommercialWorkspaceScreen> {
           '${WorkspaceData.humanizeValue(payment['installment'])} · ${_money.format(amount)} đ',
         ),
         subtitle: Text('Trạng thái: ${WorkspaceData.humanizeValue(status)}'),
-        trailing: _isAdmin && status == 'DRAFT'
+        trailing: _canIssuePayments && status == 'DRAFT'
             ? FilledButton.tonal(
                 onPressed: () => _runAction(
                   'commercial.payment_request.issue',
@@ -803,20 +856,49 @@ class _CommercialWorkspaceScreenState extends State<CommercialWorkspaceScreen> {
   Widget _proposalCard(Map<String, Object?> proposal) {
     final proposalId = WorkspaceData.firstValue(proposal, ['id']);
     final drawingStatus = WorkspaceData.firstValue(proposal, ['drawingStatus']);
+    final isDraftOnly = proposal['isDraftOnly'] == true;
+    final missingSummary = _formatMissingDimensions(
+      proposal['missingDimensions'],
+    );
     return MetaLiftCard(
-      child: ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: const Icon(Icons.architecture_outlined),
-        title: Text(WorkspaceData.firstValue(proposal, ['customerName'])),
-        subtitle: Text(
-          'Phương án v${proposal['version'] ?? '—'} · '
-          'Bản vẽ ${drawingStatus.isEmpty ? 'chưa tạo' : WorkspaceData.humanizeValue(drawingStatus)}',
-        ),
-        trailing: IconButton(
-          tooltip: 'Xem bản vẽ',
-          onPressed: () => _openProposalDrawings(proposalId),
-          icon: const Icon(Icons.open_in_new_rounded),
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.architecture_outlined),
+            title: Text(WorkspaceData.firstValue(proposal, ['customerName'])),
+            subtitle: Text(
+              isDraftOnly
+                  ? 'Phương án v${proposal['version'] ?? '—'} · Nháp (thiếu kích thước)'
+                  : 'Phương án v${proposal['version'] ?? '—'} · '
+                        'Bản vẽ ${drawingStatus.isEmpty ? 'chưa tạo' : WorkspaceData.humanizeValue(drawingStatus)}',
+            ),
+            trailing: IconButton(
+              tooltip: 'Xem bản vẽ',
+              onPressed: () => _openProposalDrawings(proposalId),
+              icon: const Icon(Icons.open_in_new_rounded),
+            ),
+          ),
+          if (isDraftOnly) ...[
+            if (missingSummary.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'Thiếu trường: $missingSummary',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.error,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            OutlinedButton.icon(
+              onPressed: () => _editDraftProposal(proposal),
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              label: const Text('Bổ sung kích thước'),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -849,38 +931,111 @@ class _CommercialWorkspaceScreenState extends State<CommercialWorkspaceScreen> {
 
   /// Mở hộp nhập lý do ngắn và trả về null khi người dùng hủy.
   Future<String?> _textDialog({required String title, required String label}) {
-    final controller = TextEditingController();
     return showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          maxLines: 3,
-          decoration: InputDecoration(labelText: label),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Hủy'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-            child: const Text('Lưu'),
-          ),
-        ],
-      ),
-    ).whenComplete(controller.dispose);
+      builder: (context) => _ReasonTextDialog(title: title, label: label),
+    );
   }
+}
+
+/// Hộp thoại nhập mã tham chiếu gửi tài liệu và tự hủy controller đúng vòng đời.
+class _DeliveryReferenceDialog extends StatefulWidget {
+  const _DeliveryReferenceDialog();
+
+  @override
+  State<_DeliveryReferenceDialog> createState() =>
+      _DeliveryReferenceDialogState();
+}
+
+class _DeliveryReferenceDialogState extends State<_DeliveryReferenceDialog> {
+  final _reference = TextEditingController();
+
+  @override
+  void dispose() {
+    _reference.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Ghi nhận đã gửi khách'),
+    content: TextField(
+      controller: _reference,
+      autofocus: true,
+      decoration: const InputDecoration(
+        labelText: 'Mã tin nhắn, email hoặc ghi chú gửi',
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('Hủy'),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.of(context).pop(_reference.text.trim()),
+        child: const Text('Lưu'),
+      ),
+    ],
+  );
+}
+
+/// Hộp thoại nhập văn bản ngắn và chỉ hủy controller khi dialog unmount.
+class _ReasonTextDialog extends StatefulWidget {
+  const _ReasonTextDialog({required this.title, required this.label});
+
+  final String title;
+  final String label;
+
+  @override
+  State<_ReasonTextDialog> createState() => _ReasonTextDialogState();
+}
+
+class _ReasonTextDialogState extends State<_ReasonTextDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.title),
+    content: TextField(
+      controller: _controller,
+      autofocus: true,
+      maxLines: 3,
+      decoration: InputDecoration(labelText: widget.label),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('Hủy'),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+        child: const Text('Lưu'),
+      ),
+    ],
+  );
 }
 
 /// Form tạo phương án nhiều thang với cấu hình và dòng giá riêng từng thang.
 class _ProposalDialog extends StatefulWidget {
-  const _ProposalDialog({required this.leads, required this.priceItems});
+  const _ProposalDialog({
+    required this.leads,
+    required this.priceItems,
+    this.initialLeadId,
+    this.initialPayload,
+    this.isEditingDraft = false,
+  });
 
   final List<Map<String, Object?>> leads;
   final List<Map<String, Object?>> priceItems;
+  final String? initialLeadId;
+  final Map<String, Object?>? initialPayload;
+  final bool isEditingDraft;
 
   @override
   State<_ProposalDialog> createState() => _ProposalDialogState();
@@ -890,14 +1045,35 @@ class _ProposalDialogState extends State<_ProposalDialog> {
   final _address = TextEditingController();
   final _discount = TextEditingController(text: '0');
   final _discountReason = TextEditingController();
-  final _lifts = <_LiftDraft>[_LiftDraft()];
+  final _lifts = <_LiftDraft>[];
   String? _leadId;
   String _houseType = 'NEW';
+  String? _validationError;
 
   @override
   void initState() {
     super.initState();
-    _selectRequiredItems(_lifts.first);
+    _leadId = widget.initialLeadId;
+    final payload = widget.initialPayload;
+    if (payload != null && payload.isNotEmpty) {
+      _address.text = WorkspaceData.firstValue(payload, const ['siteAddress']);
+      final houseType = WorkspaceData.firstValue(payload, const ['houseType']);
+      if (houseType == 'NEW' || houseType == 'RENOVATION') {
+        _houseType = houseType;
+      }
+      final rawLifts = payload['lifts'];
+      if (rawLifts is List && rawLifts.isNotEmpty) {
+        for (final raw in rawLifts.whereType<Map<Object?, Object?>>()) {
+          _lifts.add(_LiftDraft.fromJson(WorkspaceData.asMap(raw)));
+        }
+      }
+    }
+    if (_lifts.isEmpty) {
+      _lifts.add(_LiftDraft());
+    }
+    for (final lift in _lifts) {
+      _selectRequiredItems(lift);
+    }
   }
 
   /// Tự chọn các hạng mục bắt buộc trong bảng giá cho thang mới.
@@ -944,14 +1120,33 @@ class _ProposalDialogState extends State<_ProposalDialog> {
 
   /// Kiểm tra từng cấu hình thang trước khi gửi lên server.
   void _submit() {
-    if (_leadId == null || _address.text.trim().isEmpty || _lifts.isEmpty) {
+    if (_leadId == null || _leadId!.isEmpty) {
+      setState(() => _validationError = 'Vui lòng chọn khách hàng / Lead.');
+      return;
+    }
+    if (_address.text.trim().isEmpty) {
+      setState(() => _validationError = 'Vui lòng nhập địa chỉ công trình.');
+      return;
+    }
+    if (_lifts.isEmpty) {
+      setState(() => _validationError = 'Cần ít nhất một cấu hình thang.');
       return;
     }
     final lifts = <Map<String, Object?>>[];
+    var hasMissingDimensions = false;
     for (var index = 0; index < _lifts.length; index++) {
       final lift = _lifts[index];
       final values = lift.values();
-      if (values == null) return;
+      if (values == null) {
+        setState(
+          () => _validationError =
+              'Vui lòng kiểm tra thông số tải trọng, tốc độ, số tầng, điểm dừng và giá trị kích thước dương ở Thang ${index + 1}.',
+        );
+        return;
+      }
+      if (values.sublist(4).any((v) => v == null)) {
+        hasMissingDimensions = true;
+      }
       lifts.add({
         'code': lift.code.text.trim().isEmpty
             ? 'TH-${index + 1}'
@@ -973,19 +1168,29 @@ class _ProposalDialogState extends State<_ProposalDialog> {
         'selectedPriceItemIds': lift.selectedPriceItemIds.toList(),
       });
     }
-    final discount = int.tryParse(_discount.text) ?? -1;
-    if (widget.priceItems.isNotEmpty &&
-        (discount < 0 ||
-            (discount > 0 && _discountReason.text.trim().isEmpty))) {
-      return;
+    final discount = int.tryParse(_discount.text.trim()) ?? -1;
+    if (widget.priceItems.isNotEmpty && !hasMissingDimensions) {
+      if (discount < 0) {
+        setState(
+          () => _validationError = 'Chiết khấu phải là số nguyên không âm.',
+        );
+        return;
+      }
+      if (discount > 0 && _discountReason.text.trim().isEmpty) {
+        setState(
+          () => _validationError = 'Vui lòng nhập lý do khi có chiết khấu.',
+        );
+        return;
+      }
     }
+    setState(() => _validationError = null);
     final result = <String, Object?>{
       'leadId': _leadId,
       'siteAddress': _address.text.trim(),
       'houseType': _houseType,
       'lifts': lifts,
     };
-    if (widget.priceItems.isNotEmpty) {
+    if (widget.priceItems.isNotEmpty && !hasMissingDimensions) {
       result['quotation'] = {
         'discountAmount': discount,
         'discountReason': _discountReason.text.trim().isEmpty
@@ -1075,6 +1280,19 @@ class _ProposalDialogState extends State<_ProposalDialog> {
                 controller: _discountReason,
                 decoration: const InputDecoration(
                   labelText: 'Lý do chiết khấu',
+                ),
+              ),
+            ],
+            if (_validationError != null) ...[
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  _validationError!,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.error,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
@@ -1227,6 +1445,36 @@ class _ProposalDialogState extends State<_ProposalDialog> {
 
 /// Giữ dữ liệu nhập của một thang trong phương án.
 class _LiftDraft {
+  _LiftDraft();
+
+  factory _LiftDraft.fromJson(Map<String, Object?> json) {
+    final draft = _LiftDraft();
+    draft.code.text = WorkspaceData.firstValue(json, const ['code']);
+    draft.name.text = WorkspaceData.firstValue(json, const ['name']);
+    final type = WorkspaceData.firstValue(json, const ['elevatorType']);
+    if (type == 'GLASS' || type == 'MASONRY') draft.type = type;
+    const keys = [
+      'capacityKg',
+      'speedMetersPerSecond',
+      'floorCount',
+      'stops',
+      'pitWidthMm',
+      'pitDepthMm',
+      'shaftWidthMm',
+      'shaftDepthMm',
+      'ohHeightMm',
+    ];
+    for (var i = 0; i < keys.length; i++) {
+      final raw = json[keys[i]];
+      draft.numericFields[i].controller.text = raw == null ? '' : '$raw';
+    }
+    final items = json['selectedPriceItemIds'];
+    if (items is List) {
+      draft.selectedPriceItemIds.addAll(items.whereType<String>());
+    }
+    return draft;
+  }
+
   final code = TextEditingController();
   final name = TextEditingController();
   String type = 'GLASS';
@@ -1243,16 +1491,23 @@ class _LiftDraft {
     _NumericField('OH mm', '4200'),
   ];
 
-  /// Đọc số đo và thông số kỹ thuật thang từ các ô nhập.
+  /// Đọc số đo và thông số kỹ thuật thang; 5 ô kích thước cuối cho phép trống để lưu nháp.
   List<Object?>? values() {
-    final parsed = numericFields.map((field) {
-      if (field.label == 'Tốc độ m/s') {
-        return double.tryParse(field.controller.text);
+    final parsed = <Object?>[];
+    for (var i = 0; i < numericFields.length; i++) {
+      final field = numericFields[i];
+      final raw = field.controller.text.trim();
+      final isDimension = i >= 4;
+      if (raw.isEmpty) {
+        if (!isDimension) return null;
+        parsed.add(null);
+        continue;
       }
-      return int.tryParse(field.controller.text);
-    }).toList();
-    if (parsed.any((value) => value == null || value <= 0)) {
-      return null;
+      final num? value = field.label == 'Tốc độ m/s'
+          ? double.tryParse(raw)
+          : int.tryParse(raw);
+      if (value == null || value <= 0) return null;
+      parsed.add(value);
     }
     return parsed;
   }
@@ -1264,6 +1519,24 @@ class _LiftDraft {
       field.controller.dispose();
     }
   }
+}
+
+String _formatMissingDimensions(Object? raw) {
+  if (raw is! List) return '';
+  final parts = <String>[];
+  for (final item in raw.whereType<Map<Object?, Object?>>()) {
+    final map = WorkspaceData.asMap(item);
+    final code = WorkspaceData.firstValue(map, const ['liftCode', 'liftName']);
+    final labels = map['missingLabels'] is List
+        ? (map['missingLabels'] as List).whereType<String>().toList()
+        : (map['missingFields'] is List
+              ? (map['missingFields'] as List).whereType<String>().toList()
+              : const <String>[]);
+    if (labels.isNotEmpty) {
+      parts.add('${code.isEmpty ? 'Thang' : code}: ${labels.join(', ')}');
+    }
+  }
+  return parts.join('; ');
 }
 
 /// Nhãn và ô nhập số của một thông số thang.
