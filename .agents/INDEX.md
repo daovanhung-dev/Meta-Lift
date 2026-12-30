@@ -33,3 +33,4 @@ Các quy tắc và ràng buộc bắt buộc trong quá trình làm việc.
 Các kỹ năng chuyên biệt được sử dụng theo yêu cầu của tác vụ.
 
 - [metalift-production-readiness](./skills/metalift-production-readiness/SKILL.md) hướng dẫn kiểm thử các luồng nghiệp vụ trên điện thoại thật và đánh giá mức độ sẵn sàng phát hành Meta Lift.
+- [apple-liquid-glass](./skills/apple-liquid-glass/SKILL.md) hướng dẫn nguyên tắc Apple Liquid Glass và cách áp dụng theo nền tảng, gồm Flutter.
