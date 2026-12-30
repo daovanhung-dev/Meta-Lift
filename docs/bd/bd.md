@@ -43,3 +43,5 @@ Sẽ nhắc kỹ thuật tới bảo hành thang máy cho khách trước 3 ngà
 G. Chức năng quản lý và trợ lý AI:
 Admin sẽ nhận thông báo và AI sẽ rà soát và quét tình hình liên tục và sẽ hỏi và chờ admin đưa ra chỉ thị.
 Tài liệu bổ sung(Đọc khi cần làm việc các task liên quan tới role kỹ thuật): [Quy trình kỹ thuật](/home/daovanhung/Desktop/Develop/Meta_Lift/docs/bd/QT-KT-01_Quy-trinh-ky-thuat_V261226.md)
+
+Yêu cầu tự động hóa hồ sơ kinh doanh và kỹ thuật: [BD-02 — Tự động hóa hồ sơ kinh doanh và kỹ thuật](BD-02_Tu-dong-hoa-ho-so-kinh-doanh.md). Tài liệu bổ sung phương án, bảng giá, báo giá, bản vẽ và tài liệu hợp đồng/thanh toán. Mẫu thương mại khách hàng chưa cung cấp được đánh dấu dự thảo, không thay đổi quy trình QT-KT-01. Kế hoạch chia pha cho Luna nằm tại [PLAN_LUNA_BD02_Ho_so_thuong_mai.md](../plans/PLAN_LUNA_BD02_Ho_so_thuong_mai.md).
