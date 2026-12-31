@@ -11,7 +11,6 @@ from pydantic import ValidationError
 
 from app.core.config import Settings
 from app.core.database import get_db
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_admin
 from app.modules.admin import shared
 from app.modules.admin.api_ad30_get_employee import view as employee_detail_view
 from app.modules.admin.api_ad31_update_employee import view as employee_update_view
@@ -19,6 +18,7 @@ from app.modules.admin.api_ad31_update_employee.models import UpdateEmployeeRequ
 from app.modules.admin.api_ad53_get_ai_instruction_execution import (
     view as instruction_execution_view,
 )
+from app.utils.authorization import AuthenticatedPrincipal, get_active_admin
 
 
 # Cung cấp TestClient với session giả và principal Admin toàn cục.

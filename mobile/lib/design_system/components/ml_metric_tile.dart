@@ -114,13 +114,17 @@ class MlMetricGrid extends StatelessWidget {
             ? maxColumns.clamp(2, 4)
             : 2;
         const gap = MlSpacing.md;
-        final tileWidth = (constraints.maxWidth - (columns - 1) * gap) / columns;
+        final tileWidth =
+            (constraints.maxWidth - (columns - 1) * gap) / columns;
         return Wrap(
           spacing: gap,
           runSpacing: gap,
           children: [
             for (final item in items)
-              SizedBox(width: tileWidth, child: MlMetricTile(data: item)),
+              SizedBox(
+                width: tileWidth,
+                child: MlMetricTile(data: item),
+              ),
           ],
         );
       },

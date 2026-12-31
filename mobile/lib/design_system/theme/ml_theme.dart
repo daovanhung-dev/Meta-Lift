@@ -30,7 +30,7 @@ abstract final class MlThemeFactory {
       primaryContainer: colors.accentSoft,
       onPrimaryContainer: colors.accent,
       secondary: colors.gold,
-      onSecondary: isDark ? const Color(0xFF1A1200) : Colors.white,
+      onSecondary: isDark ? colors.onAccent : Colors.white,
       secondaryContainer: colors.goldSoft,
       onSecondaryContainer: colors.gold,
       tertiary: colors.systemIndigo,
@@ -46,11 +46,15 @@ abstract final class MlThemeFactory {
       outlineVariant: colors.separator,
       shadow: colors.cardShadowColor,
       scrim: Colors.black.withValues(alpha: 0.45),
-      inverseSurface: isDark ? const Color(0xFFF5F5F7) : const Color(0xFF1D1D21),
+      inverseSurface: isDark
+          ? MlColorTokens.light.ground
+          : MlColorTokens.dark.surface,
       onInverseSurface: isDark
-          ? const Color(0xFF1D1D21)
-          : const Color(0xFFF5F5F7),
-      inversePrimary: isDark ? const Color(0xFF0066CC) : const Color(0xFF4DA3FF),
+          ? MlColorTokens.dark.surface
+          : MlColorTokens.light.ground,
+      inversePrimary: isDark
+          ? MlColorTokens.light.accent
+          : MlColorTokens.dark.accent,
       surfaceContainerLowest: colors.ground,
       surfaceContainerLow: colors.surfaceSecondary,
       surfaceContainer: colors.surface,

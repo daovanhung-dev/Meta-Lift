@@ -10,7 +10,6 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.responses import ApiResponse, error_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_customer
 from app.modules.guest.api_gu08_list_customer_visit_schedules import query
 from app.modules.guest.shared import (
     OffsetDateTime,
@@ -19,6 +18,7 @@ from app.modules.guest.shared import (
     not_found,
     site_belongs_to_project,
 )
+from app.utils.authorization import AuthenticatedPrincipal, get_active_customer
 
 
 # Liệt kê lịch của Project liên kết theo site, purpose, trạng thái và thời gian.

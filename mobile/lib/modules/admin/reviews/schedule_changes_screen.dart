@@ -267,7 +267,9 @@ class _ScheduleChangeDetailSheetState
         requestId: widget.requestId,
         decision: decision,
         reason: _reasonController.text.trim().isEmpty
-            ? (decision == 'APPROVE' ? 'Admin duyệt yêu cầu.' : 'Admin từ chối.')
+            ? (decision == 'APPROVE'
+                  ? 'Admin duyệt yêu cầu.'
+                  : 'Admin từ chối.')
             : _reasonController.text.trim(),
         replacementScheduledAt: decision == 'APPROVE' && action == 'RESCHEDULE'
             ? requestedDateTime
@@ -321,10 +323,7 @@ class _ScheduleChangeDetailSheetState
                     adminOptionalString(detail['requestedDateTime']),
                   ),
                 ),
-              MlKeyValueRow(
-                label: 'Trạng thái',
-                value: _statusLabel(status),
-              ),
+              MlKeyValueRow(label: 'Trạng thái', value: _statusLabel(status)),
             ],
           ),
           const SizedBox(height: MlSpacing.md),

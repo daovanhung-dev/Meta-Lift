@@ -324,10 +324,9 @@ GoRouter createMetaLiftRouter(
                 ),
                 GoRoute(
                   path: 'installation-templates',
-                  builder: (context, state) =>
-                      AdminInstallationTemplatesScreen(
-                        controller: dependencies.admin.installationTemplates,
-                      ),
+                  builder: (context, state) => AdminInstallationTemplatesScreen(
+                    controller: dependencies.admin.installationTemplates,
+                  ),
                 ),
                 GoRoute(
                   path: 'settings',

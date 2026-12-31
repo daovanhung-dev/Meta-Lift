@@ -9,9 +9,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.responses import ApiResponse, error_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_customer
 from app.modules.guest.api_gu13_list_customer_notifications import query
 from app.modules.guest.shared import OffsetDateTime, list_page
+from app.utils.authorization import AuthenticatedPrincipal, get_active_customer
 
 
 # Chỉ trả notification gửi tới userId của Customer đang đăng nhập.

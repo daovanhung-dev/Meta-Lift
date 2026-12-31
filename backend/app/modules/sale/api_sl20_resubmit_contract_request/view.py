@@ -7,13 +7,14 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db, query_one
 from app.core.responses import ApiResponse, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_sale
 from app.modules.admin.shared import _command_complete
+from app.modules.sale.api_sl20_resubmit_contract_request import query as api_query
 from app.modules.sale.shared import (
     ContractCustomerInput,
     _audit_sale,
     _begin_command,
 )
+from app.utils.authorization import AuthenticatedPrincipal, get_active_sale
 
 
 # Bổ sung toàn bộ snapshot khách theo yêu cầu Admin đang ở NEEDS_INFO.
@@ -39,8 +40,7 @@ def resubmit_contract_request(
     try:
         contract_request = query_one(
             db,
-            """SELECT id, status FROM metalift.contract_creation_requests
-               WHERE id = :request_id AND sale_id = :sale_id FOR UPDATE""",
+            api_query.VIEW_RESUBMIT_CONTRACT_REQUEST_1,
             {"request_id": request_id, "sale_id": principal.user_id},
         )
         if contract_request is None:
@@ -57,17 +57,7 @@ def resubmit_contract_request(
         customer = payload
         updated = query_one(
             db,
-            """UPDATE metalift.contract_creation_requests
-               SET customer_name = :customer_name, customer_age = :customer_age,
-                   national_id = :national_id, customer_address = :customer_address,
-                   service_name = :service_name, status = 'PENDING', decision = NULL,
-                   reason = NULL, decided_by = NULL, decided_at = NULL
-               WHERE id = :request_id
-               RETURNING id AS "requestId", lead_id AS "leadId",
-                         customer_name AS "customerName",
-                         '********' || right(national_id, 4) AS "nationalIdMasked",
-                         service_name AS "serviceName", status,
-                         submitted_at AS "submittedAt", updated_at AS "updatedAt\"""",
+            api_query.VIEW_RESUBMIT_CONTRACT_REQUEST_2,
             {
                 "request_id": request_id,
                 "customer_name": customer.full_name,

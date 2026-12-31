@@ -11,7 +11,6 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import execute_query, get_db, query_one
 from app.core.responses import ApiResponse, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_customer
 from app.modules.admin.shared import (
     _command_complete,
     _command_start,
@@ -19,7 +18,9 @@ from app.modules.admin.shared import (
     _validate_idempotency_key,
 )
 from app.modules.guest.api_gu12_submit_visit_feedback import query
+from app.modules.guest.api_gu12_submit_visit_feedback import query as api_query
 from app.modules.guest.api_gu12_submit_visit_feedback.models import SubmitVisitFeedbackRequest
+from app.utils.authorization import AuthenticatedPrincipal, get_active_customer
 
 
 # Ghi một feedback bất biến cho SiteVisit thuộc Project đã liên kết với Customer.
@@ -85,10 +86,7 @@ def submit_visit_feedback(
             )
         execute_query(
             db,
-            """INSERT INTO metalift.audit_events
-               (actor_id, actor_role, action, entity_type, entity_id)
-               VALUES (:actor_id, 'CUSTOMER', 'GUEST_VISIT_FEEDBACK_SUBMITTED',
-                       'VISIT_FEEDBACK', :entity_id)""",
+            api_query.VIEW_SUBMIT_VISIT_FEEDBACK_1,
             {"actor_id": principal.user_id, "entity_id": feedback["feedbackId"]},
         )
         _command_complete(

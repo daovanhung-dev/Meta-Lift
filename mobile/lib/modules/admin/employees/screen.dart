@@ -134,7 +134,9 @@ class _AdminEmployeesScreenState extends State<AdminEmployeesScreen> {
         showMlToast(context, error.toString(), kind: MlStatusKind.error);
       }
     } finally {
-      if (mounted) setState(() => _updatingStatusFor.remove(employee.employeeId));
+      if (mounted) {
+        setState(() => _updatingStatusFor.remove(employee.employeeId));
+      }
     }
   }
 

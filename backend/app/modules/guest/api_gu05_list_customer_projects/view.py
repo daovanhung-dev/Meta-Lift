@@ -8,9 +8,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.responses import ApiResponse
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_customer
 from app.modules.guest.api_gu05_list_customer_projects import query
 from app.modules.guest.shared import list_page
+from app.utils.authorization import AuthenticatedPrincipal, get_active_customer
 
 
 # Liệt kê Project theo stage và chỉ trong phạm vi Customer đang đăng nhập.

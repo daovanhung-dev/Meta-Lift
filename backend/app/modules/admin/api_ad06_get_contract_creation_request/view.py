@@ -10,12 +10,12 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.responses import ApiResponse, success_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.shared import (
     _contract_detail,
     _resource_not_found,
     get_global_admin,
 )
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Đọc chi tiết request hợp đồng dành cho Admin toàn cục.

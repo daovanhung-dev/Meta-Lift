@@ -94,7 +94,9 @@ class _SharedAiConversationAnalysisScreenState
       }
       await _player.play(UrlSource(url));
     } catch (error) {
-      if (mounted) showMlToast(context, error.toString(), kind: MlStatusKind.error);
+      if (mounted) {
+        showMlToast(context, error.toString(), kind: MlStatusKind.error);
+      }
     }
   }
 
@@ -143,8 +145,7 @@ class _SharedAiConversationAnalysisScreenState
         else if (rows.isEmpty)
           const MlEmptyState(
             title: 'Chưa có dữ liệu phân tích',
-            message:
-                'AI sẽ tự động đánh giá cảm xúc và tiềm năng sau khi có ghi chú hoặc cuộc trò chuyện.',
+            message: 'AI sẽ tự động đánh giá cảm xúc và tiềm năng sau khi có ghi chú hoặc cuộc trò chuyện.',
             icon: Icons.auto_awesome_outlined,
           )
         else ...[
@@ -166,8 +167,7 @@ class _SharedAiConversationAnalysisScreenState
           const SizedBox(height: MlSpacing.md),
           const MlBanner(
             title: 'Gợi ý hỗ trợ quyết định',
-            message:
-                'Các chỉ số do hệ thống AI tổng hợp từ hội thoại đã lưu; nhân sự kiểm tra thực tế trước khi hành động.',
+            message: 'Các chỉ số do hệ thống AI tổng hợp từ hội thoại đã lưu; nhân sự kiểm tra thực tế trước khi hành động.',
             kind: MlStatusKind.gold,
           ),
           if (audioRef.isNotEmpty) ...[
@@ -230,8 +230,9 @@ class _SharedAiConversationAnalysisScreenState
             MlInsetGroup(
               dividerIndent: 16,
               children: [
-                for (final entry
-                    in WorkspaceData.visibleScalarFields(latest).entries)
+                for (final entry in WorkspaceData.visibleScalarFields(
+                  latest,
+                ).entries)
                   MlKeyValueRow(
                     label: WorkspaceData.labelFor(entry.key),
                     value: WorkspaceData.humanizeValue(entry.value),
@@ -262,8 +263,9 @@ class _SharedAiConversationAnalysisScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final entry
-                      in WorkspaceData.visibleScalarFields(row).entries.take(5))
+                  for (final entry in WorkspaceData.visibleScalarFields(
+                    row,
+                  ).entries.take(5))
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
                       child: Text(

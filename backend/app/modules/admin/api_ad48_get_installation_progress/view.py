@@ -10,9 +10,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_one
 from app.core.responses import ApiResponse, success_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad48_get_installation_progress import query
 from app.modules.admin.shared import _resource_not_found, get_global_admin
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Trả kế hoạch lắp đặt hoặc trạng thái cấu hình còn thiếu mà không suy ra hoàn tất.

@@ -9,9 +9,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_one
 from app.core.responses import ApiResponse, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_customer
 from app.modules.guest.api_gu04_get_customer_session import query
 from app.modules.guest.shared import mask_phone, not_found
+from app.utils.authorization import AuthenticatedPrincipal, get_active_customer
 
 
 # Trả danh tính Customer hiện tại và số Project đã được Sale liên kết.

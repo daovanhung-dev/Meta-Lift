@@ -248,7 +248,8 @@ class _AdminAiScreenState extends State<AdminAiScreen> {
           if (findings.isEmpty)
             const MlEmptyState(
               title: 'Chưa có phát hiện mới',
-              message: 'Các phân tích từ hội thoại và dự án sẽ xuất hiện tại đây.',
+              message:
+                  'Các phân tích từ hội thoại và dự án sẽ xuất hiện tại đây.',
               icon: Icons.insights_outlined,
             )
           else

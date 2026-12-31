@@ -10,9 +10,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.responses import ApiResponse, ErrorDetail, error_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad52_list_audit_logs import query
 from app.modules.admin.shared import OffsetDateTime, _list_response, get_global_admin
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Liệt kê audit metadata đã lưu mà không nhận biểu thức truy vấn tự do.

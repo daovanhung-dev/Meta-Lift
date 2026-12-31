@@ -998,7 +998,9 @@ class _ChoiceFilterRow extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         MlFilterBar<String>(
-          options: [for (final v in values) MlSegmentOption(value: v, label: v)],
+          options: [
+            for (final v in values) MlSegmentOption(value: v, label: v),
+          ],
           selected: selected,
           onChanged: onSelected,
         ),
@@ -1613,7 +1615,8 @@ class WorkspaceFormLaunchCard extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(
-            action.notice ?? 'Nhập thông tin theo yêu cầu rồi gửi lên hệ thống.',
+            action.notice ??
+                'Nhập thông tin theo yêu cầu rồi gửi lên hệ thống.',
             style: theme.typography.footnote.copyWith(
               color: theme.colors.secondaryLabel,
             ),

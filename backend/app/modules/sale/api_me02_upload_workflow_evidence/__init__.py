@@ -1,0 +1,1 @@
+"""API media dùng chung."""

@@ -1,0 +1,15 @@
+"""Các câu SQL của API Sale."""
+
+SQL_01 = """FROM metalift.sale_notifications n WHERE n.recipient_sale_id = :sale_id
+      AND (CAST(:kind AS TEXT) IS NULL OR n.kind = :kind)
+      AND (CAST(:is_read AS BOOLEAN) IS NULL OR (n.read_at IS NOT NULL) = :is_read)
+      AND (CAST(:from_at AS TIMESTAMPTZ) IS NULL OR n.created_at >= :from_at)
+      AND (CAST(:to_at AS TIMESTAMPTZ) IS NULL OR n.created_at <= :to_at)"""
+
+SQL_02 = """SELECT n.id AS "notificationId", n.kind, n.message,
+          n.created_at AS "createdAt", n.sent_at AS "sentAt", n.read_at AS "readAt",
+          n.reference_type AS "referenceType", n.reference_id AS "referenceId" """
+
+SQL_03 = """ ORDER BY n.created_at DESC, n.id DESC LIMIT :limit OFFSET :offset"""
+
+SQL_04 = """SELECT count(*) AS total """

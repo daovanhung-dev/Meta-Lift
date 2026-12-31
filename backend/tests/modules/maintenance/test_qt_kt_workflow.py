@@ -6,10 +6,12 @@ from fastapi import FastAPI, HTTPException
 from pydantic import ValidationError
 
 from app.modules.maintenance.service import _add_calendar_months
-from app.modules.qt_kt_workflow import (
+from app.modules.qt_kt_workflow.models import (
     LegacyReconciliation,
     WorkflowTaskCreate,
     WorkflowTaskSent,
+)
+from app.modules.qt_kt_workflow.shared import (
     _bm05_measurements_valid,
     _floor_measurements_valid,
     _measurement_row_valid,

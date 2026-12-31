@@ -10,7 +10,6 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_one
 from app.core.responses import ApiResponse, error_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad51_list_project_service_history import query
 from app.modules.admin.shared import (
     OffsetDateTime,
@@ -18,6 +17,7 @@ from app.modules.admin.shared import (
     _resource_not_found,
     get_global_admin,
 )
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Liệt kê lịch sử hậu mãi đã kết thúc sau khi xác minh Project/Site.

@@ -16,12 +16,12 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import execute_query, query_many, query_one
 from app.core.responses import ApiResponse, ErrorDetail, error_response, success_response
-from app.core.security.authorization import (
+from app.modules.admin import shared_query as query
+from app.utils.authorization import (
     AuthenticatedPrincipal,
     AuthenticationError,
     get_active_admin,
 )
-from app.modules.admin import shared_query as query
 
 
 # Từ chối thời điểm thiếu offset để bộ lọc và lịch không phụ thuộc timezone máy chủ.

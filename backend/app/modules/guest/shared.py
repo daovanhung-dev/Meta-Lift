@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import execute_query, query_many, query_one
 from app.core.responses import ApiResponse, error_response, success_response
+from app.modules.guest import shared_query as sql_queries
 
 
 # Từ chối thời điểm không có UTC offset để truy vấn không lệ thuộc timezone máy chủ.
@@ -67,8 +68,7 @@ def list_page(
 def has_project_link(db: Session, project_id: UUID, customer_id: UUID) -> bool:
     row = query_one(
         db,
-        """SELECT 1 AS linked FROM metalift.project_customer_links
-           WHERE project_id = :project_id AND customer_account_id = :customer_id""",
+        sql_queries.SQL_HAS_PROJECT_LINK_1,
         {"project_id": project_id, "customer_id": customer_id},
     )
     return row is not None
@@ -78,7 +78,7 @@ def has_project_link(db: Session, project_id: UUID, customer_id: UUID) -> bool:
 def site_belongs_to_project(db: Session, project_id: UUID, site_id: UUID) -> bool:
     row = query_one(
         db,
-        "SELECT 1 AS belongs FROM metalift.sites WHERE id = :site_id AND project_id = :project_id",
+        sql_queries.SQL_SITE_BELONGS_TO_PROJECT_1,
         {"project_id": project_id, "site_id": site_id},
     )
     return row is not None
@@ -103,9 +103,7 @@ def audit_guest_action(
 ) -> None:
     execute_query(
         db,
-        """INSERT INTO metalift.audit_events
-           (actor_id, actor_role, action, entity_type, entity_id)
-           VALUES (:actor_id, :actor_role, :action, :entity_type, :entity_id)""",
+        sql_queries.SQL_AUDIT_GUEST_ACTION_1,
         {
             "actor_id": actor_id,
             "actor_role": actor_role,
@@ -126,18 +124,7 @@ def enqueue_initial_survey_notifications(
 ) -> None:
     execute_query(
         db,
-        """INSERT INTO metalift.guest_notifications
-           (recipient_user_id, kind, message, reference_type, reference_id)
-           SELECT pcl.customer_account_id, 'INITIAL_SURVEY_SCHEDULED',
-                  :message,
-                  'VISIT_SCHEDULE', vs.id
-           FROM metalift.project_customer_links pcl
-           JOIN metalift.visit_schedules vs ON vs.project_id = pcl.project_id
-           WHERE pcl.project_id = :project_id
-             AND vs.purpose = 'INITIAL_SURVEY'
-             AND vs.status = 'SCHEDULED'
-             AND (CAST(:schedule_id AS UUID) IS NULL OR vs.id = :schedule_id)
-           ON CONFLICT (recipient_user_id, kind, reference_type, reference_id) DO NOTHING""",
+        sql_queries.SQL_ENQUEUE_INITIAL_SURVEY_NOTIFICATIONS_1,
         {
             "project_id": project_id,
             "schedule_id": schedule_id,

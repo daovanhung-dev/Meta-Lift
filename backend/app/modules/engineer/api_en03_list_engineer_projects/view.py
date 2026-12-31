@@ -9,9 +9,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.responses import ApiResponse
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_technician
 from app.modules.engineer.api_en03_list_engineer_projects import query
 from app.modules.engineer.shared import list_response
+from app.utils.authorization import AuthenticatedPrincipal, get_active_technician
 
 
 # Tìm Project theo giai đoạn, tên, mã hoặc địa chỉ với trạng thái assignment lọc được.

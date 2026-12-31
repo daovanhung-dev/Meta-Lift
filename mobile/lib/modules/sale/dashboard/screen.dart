@@ -155,7 +155,8 @@ class SaleDashboardScreenState extends State<SaleDashboardScreen> {
             children: [
               MlListRow(
                 title: 'Mở bàn giao dự án',
-                subtitle: 'Liên kết tài khoản khách hàng và gửi hồ sơ sang Admin',
+                subtitle:
+                    'Liên kết tài khoản khách hàng và gửi hồ sơ sang Admin',
                 icon: Icons.outbox_rounded,
                 iconColor: colors.accent,
                 iconBackground: colors.accentSoft,
@@ -163,13 +164,14 @@ class SaleDashboardScreenState extends State<SaleDashboardScreen> {
               ),
               MlListRow(
                 title: 'Lập phương án & Báo giá (BD-02)',
-                subtitle: 'Cấu hình nhiều thang, dựng bản vẽ sơ bộ và trình duyệt',
+                subtitle:
+                    'Cấu hình nhiều thang, dựng bản vẽ sơ bộ và trình duyệt',
                 icon: Icons.request_quote_rounded,
                 iconColor: colors.gold,
                 iconBackground: colors.goldSoft,
-                onTap: () => GoRouter.maybeOf(
-                  context,
-                )?.push('/sale/contracts/commercial'),
+                onTap: () =>
+                    GoRouter.maybeOf(context)
+                        ?.push('/sale/contracts/commercial'),
               ),
               MlListRow(
                 title: 'Khách hàng đang chăm sóc',
@@ -198,8 +200,7 @@ class SaleDashboardScreenState extends State<SaleDashboardScreen> {
             MlInsetGroup(
               dividerIndent: 16,
               children: [
-                for (final row in _records)
-                  _SaleOverviewRecordRow(row: row),
+                for (final row in _records) _SaleOverviewRecordRow(row: row),
               ],
             ),
           ] else if (summaryFields.isNotEmpty) ...[
@@ -251,7 +252,9 @@ class SaleDashboardScreenState extends State<SaleDashboardScreen> {
   Color _metricColor(String key, MlColorTokens colors) {
     final lower = key.toLowerCase();
     if (lower.contains('overdue')) return colors.error;
-    if (lower.contains('sign') || lower.contains('contract')) return colors.gold;
+    if (lower.contains('sign') || lower.contains('contract')) {
+      return colors.gold;
+    }
     if (lower.contains('lead')) return colors.accent;
     return colors.systemIndigo;
   }
@@ -295,9 +298,9 @@ class _SaleOverviewRecordRow extends StatelessWidget {
       onTap: leadId.isNotEmpty
           ? () => GoRouter.maybeOf(context)?.push('/sale/customers/$leadId')
           : recordId.isNotEmpty
-          ? () => GoRouter.maybeOf(
-              context,
-            )?.push('/sale/contracts/signing/$recordId')
+          ? () =>
+                GoRouter.maybeOf(context)
+                    ?.push('/sale/contracts/signing/$recordId')
           : null,
     );
   }

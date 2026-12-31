@@ -8,13 +8,13 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.responses import ApiResponse
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad21_list_admin_notifications import query
 from app.modules.admin.shared import (
     OffsetDateTime,
     _list_response,
     get_global_admin,
 )
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Liệt kê thông báo của Admin hiện tại theo loại, trạng thái đọc và ngày.

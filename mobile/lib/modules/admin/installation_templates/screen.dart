@@ -9,10 +9,7 @@ import 'package:metalift_mobile/modules/admin/shared/model.dart';
 /// Màn Admin quản trị mẫu checklist lắp đặt (thang kính / thang hố gạch).
 class AdminInstallationTemplatesScreen extends StatefulWidget {
   /// Tạo màn quản trị mẫu lắp đặt.
-  const AdminInstallationTemplatesScreen({
-    required this.controller,
-    super.key,
-  });
+  const AdminInstallationTemplatesScreen({required this.controller, super.key});
 
   final AdminInstallationTemplatesController controller;
 
@@ -120,8 +117,7 @@ class _AdminInstallationTemplatesScreenState
 
     return MlPageScaffold(
       title: 'Mẫu checklist lắp đặt',
-      subtitle:
-          'Quản lý các mốc và chỉ mục kiểm tra bắt buộc khi kỹ thuật triển khai lắp đặt.',
+      subtitle: 'Quản lý các mốc và chỉ mục kiểm tra bắt buộc khi kỹ thuật triển khai lắp đặt.',
       onBack: () => context.pop(),
       onRefresh: _load,
       actions: [
@@ -167,8 +163,7 @@ class _AdminInstallationTemplatesScreenState
         else if (_templates.isEmpty)
           MlEmptyState(
             title: 'Chưa có mẫu checklist lắp đặt',
-            message:
-                'Bấm "Khởi tạo mẫu chuẩn QT-KT-01" để tạo nhanh mẫu Thang kính và Hố gạch.',
+            message: 'Bấm "Khởi tạo mẫu chuẩn QT-KT-01" để tạo nhanh mẫu Thang kính và Hố gạch.',
             icon: Icons.checklist_rtl_rounded,
             actionLabel: 'Khởi tạo mẫu chuẩn',
             onAction: _busy ? null : _seedDefaults,

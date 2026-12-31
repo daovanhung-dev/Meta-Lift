@@ -118,7 +118,10 @@ class MlAdaptiveTable extends StatelessWidget {
                                       : TextAlign.left,
                                   style:
                                       (numericColumns.contains(c)
-                                              ? theme.typography.footnote.tabular
+                                              ? theme
+                                                    .typography
+                                                    .footnote
+                                                    .tabular
                                               : theme.typography.footnote)
                                           .copyWith(color: colors.label),
                                 ),

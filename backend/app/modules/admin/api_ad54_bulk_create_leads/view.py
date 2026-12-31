@@ -8,12 +8,12 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.responses import ApiResponse, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_admin
 from app.modules.admin import shared
 from app.modules.admin.api_ad54_bulk_create_leads import query
 from app.modules.admin.api_ad54_bulk_create_leads.models import BulkLeadImportRequest
 from app.modules.admin.shared import _replayed_response
 from app.modules.sale.shared import CreateLeadRequest
+from app.utils.authorization import AuthenticatedPrincipal, get_active_admin
 
 
 # Tạo các Lead hợp lệ chưa phân công và trả kết quả cho từng dòng nhập.

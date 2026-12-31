@@ -83,10 +83,7 @@ class _CustomerServiceFeedbackScreenState
         'projectId': widget.projectId,
         'siteVisitId': widget.siteVisitId,
       },
-      data: {
-        'rating': _rating,
-        if (comment.isNotEmpty) 'comment': comment,
-      },
+      data: {'rating': _rating, if (comment.isNotEmpty) 'comment': comment},
     );
     if (!mounted) return;
     if (result.error != null) {

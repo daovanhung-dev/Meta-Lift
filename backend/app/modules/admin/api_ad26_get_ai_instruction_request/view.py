@@ -10,12 +10,12 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_one
 from app.core.responses import ApiResponse, success_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad26_get_ai_instruction_request import query
 from app.modules.admin.shared import (
     _resource_not_found,
     get_global_admin,
 )
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Đọc một yêu cầu AI cùng finding và chỉ thị nếu đã được trả lời.

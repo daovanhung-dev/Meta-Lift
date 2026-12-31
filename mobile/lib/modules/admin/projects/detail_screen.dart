@@ -89,11 +89,7 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
     try {
       final url = await widget.controller.loadMediaUrl(mediaRef);
       if (!mounted) return;
-      await showMlPhotoLightbox(
-        context: context,
-        imageUrl: url,
-        title: title,
-      );
+      await showMlPhotoLightbox(context: context, imageUrl: url, title: title);
     } catch (error) {
       if (mounted) {
         showMlToast(
@@ -312,7 +308,8 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
           if (data.timeline.isEmpty)
             const MlEmptyState(
               title: 'Chưa có sự kiện',
-              message: 'Các mốc khảo sát, thi công và lắp đặt sẽ hiển thị tại đây.',
+              message:
+                  'Các mốc khảo sát, thi công và lắp đặt sẽ hiển thị tại đây.',
               icon: Icons.timeline_outlined,
             )
           else
@@ -456,9 +453,7 @@ class _AssignMaintenanceSheetState extends State<_AssignMaintenanceSheet> {
           DropdownButtonFormField<AdminTechnicianModel>(
             initialValue: _selected,
             dropdownColor: colors.surface,
-            decoration: const InputDecoration(
-              labelText: 'Kỹ thuật bảo trì *',
-            ),
+            decoration: const InputDecoration(labelText: 'Kỹ thuật bảo trì *'),
             items: [
               for (final technician in _technicians)
                 DropdownMenuItem(
@@ -472,8 +467,7 @@ class _AssignMaintenanceSheetState extends State<_AssignMaintenanceSheet> {
           ),
         const SizedBox(height: MlSpacing.md),
         const MlBanner(
-          message:
-              'Chu kỳ bảo trì cố định 2 tháng/lần, lịch kế tiếp tính từ ngày bảo trì thực tế.',
+          message: 'Chu kỳ bảo trì cố định 2 tháng/lần, lịch kế tiếp tính từ ngày bảo trì thực tế.',
           kind: MlStatusKind.info,
           icon: Icons.event_repeat_outlined,
         ),
@@ -522,7 +516,9 @@ class _MaintenanceHistoryCard extends StatelessWidget {
     final checklist = record['checklist'] is List
         ? adminJsonList(record['checklist'])
         : const <AdminJson>[];
-    final doneCount = checklist.where((item) => item['completed'] == true).length;
+    final doneCount = checklist
+        .where((item) => item['completed'] == true)
+        .length;
     final photos = record['photos'] is List
         ? (record['photos'] as List).whereType<String>().toList()
         : const <String>[];
@@ -675,7 +671,8 @@ class _MaintenanceHistoryCard extends StatelessWidget {
                   const SizedBox(height: 10),
                   if (feedback != null)
                     MlBanner(
-                      title: 'Đánh giá khách hàng: ${feedback['rating'] ?? 0}/5 sao',
+                      title:
+                          'Đánh giá khách hàng: ${feedback['rating'] ?? 0}/5 sao',
                       message:
                           adminOptionalString(feedback['comment']) ??
                           'Khách hàng đã xác nhận hài lòng.',

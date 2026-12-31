@@ -10,8 +10,8 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import execute_query, get_db, query_one
 from app.core.responses import ApiResponse, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad07_decide_contract_creation_request import query
+from app.modules.admin.api_ad07_decide_contract_creation_request import query as api_query
 from app.modules.admin.api_ad07_decide_contract_creation_request.models import (
     ContractDecisionRequest,
 )
@@ -25,6 +25,7 @@ from app.modules.admin.shared import (
     _validate_idempotency_key,
     get_global_admin,
 )
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Ghi quyết định hợp đồng một lần cùng audit và kết quả idempotency.
@@ -120,11 +121,7 @@ def _decide_contract_command(
         }[status]
         execute_query(
             db,
-            """INSERT INTO metalift.sale_notifications
-               (recipient_sale_id, kind, message, reference_type, reference_id)
-               VALUES (:sale_id, 'CONTRACT_REQUEST_DECISION', :message,
-                       'CONTRACT_REQUEST', :request_id)
-               ON CONFLICT DO NOTHING""",
+            api_query.VIEW__DECIDE_CONTRACT_COMMAND_1,
             {
                 "sale_id": record["sale_id"],
                 "message": notification_text,

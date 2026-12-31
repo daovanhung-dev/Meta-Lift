@@ -9,13 +9,13 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.responses import ApiResponse
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad14_list_visit_schedule_change_requests import query
 from app.modules.admin.shared import (
     OffsetDateTime,
     _list_response,
     get_global_admin,
 )
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Liệt kê yêu cầu đổi/hủy lịch theo project, kỹ thuật, trạng thái và thời gian.

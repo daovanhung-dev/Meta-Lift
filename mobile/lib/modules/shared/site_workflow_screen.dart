@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/shared/site_workflow_controller.dart';
 import 'package:metalift_mobile/modules/shared/workspace_data.dart';
 
@@ -55,11 +58,12 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
   Set<String> _responsibilities = const {};
   Map<String, Object?> _paymentSummary = const {};
   List<Map<String, Object?>> _maintenanceTemplates = const [];
+  bool _showAllSteps = false;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   /// Tải workflow, biểu mẫu, phát sinh và dấu vết đã lưu.
@@ -172,9 +176,11 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
         final warningText = warnings is List && warnings.isNotEmpty
             ? ' ${warnings.join(' ')}'
             : '';
-        ScaffoldMessenger.of(
+        showMlToast(
           context,
-        ).showSnackBar(SnackBar(content: Text('$successMessage$warningText')));
+          '$successMessage$warningText',
+          kind: MlStatusKind.success,
+        );
       }
       return null;
     } catch (error) {
@@ -936,10 +942,10 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
       );
       await _load();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Đã ghi khoản thu, chờ Kế toán xác nhận.'),
-          ),
+        showMlToast(
+          context,
+          'Đã ghi khoản thu, chờ Kế toán xác nhận.',
+          kind: MlStatusKind.success,
         );
       }
     } catch (error) {
@@ -1022,118 +1028,222 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
   }
 
   /// Hiển thị trạng thái BM-11 và quyết định phù hợp với chức trách.
-  Widget _maintenanceTemplateCard() => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
+  Widget _maintenanceTemplateCard() {
+    final theme = context.ml;
+    final colors = theme.colors;
+    return MlCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Mẫu bảo trì BM-11',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 6),
-          if (_maintenanceTemplates.isEmpty)
-            const Text('Chưa có mẫu BM-11 cho loại thang này.')
-          else
-            for (final template in _maintenanceTemplates)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  'Phiên bản ${WorkspaceData.firstValue(template, const ['version'])} · ${WorkspaceData.firstValue(template, const ['status'])}',
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Mẫu bảo trì BM-11',
+                  style: theme.typography.headline.copyWith(
+                    color: colors.label,
+                  ),
                 ),
-                subtitle: Text(_templateItems(template['items']).join(' · ')),
-                trailing: template['status'] == 'DRAFT' && _canManageTechnical
-                    ? IconButton(
-                        tooltip: 'Duyệt mẫu',
-                        onPressed: _saving
-                            ? null
-                            : () => _decideMaintenanceTemplate(
-                                template,
-                                'APPROVE',
-                              ),
-                        icon: const Icon(Icons.verified_outlined),
-                      )
-                    : null,
               ),
-          if (_responsibilities.contains('MAINTENANCE'))
-            TextButton.icon(
-              onPressed: _saving ? null : _createMaintenanceTemplate,
-              icon: const Icon(Icons.playlist_add_outlined),
-              label: const Text('Tạo phiên bản BM-11'),
+              MlStatusBadge(
+                label: '${_maintenanceTemplates.length} phiên bản',
+                kind: _maintenanceTemplates.isEmpty
+                    ? MlStatusKind.neutral
+                    : MlStatusKind.info,
+              ),
+            ],
+          ),
+          const SizedBox(height: MlSpacing.sm),
+          if (_maintenanceTemplates.isEmpty)
+            Text(
+              'Chưa có mẫu BM-11 cho loại thang này.',
+              style: theme.typography.footnote.copyWith(
+                color: colors.secondaryLabel,
+              ),
+            )
+          else
+            MlInsetGroup(
+              children: [
+                for (final template in _maintenanceTemplates)
+                  MlListRow(
+                    title:
+                        'Phiên bản ${WorkspaceData.firstValue(template, const ['version'])}',
+                    subtitle: _templateItems(template['items']).join(' · '),
+                    leading: Icon(
+                      Icons.checklist_rtl_rounded,
+                      color: colors.accent,
+                      size: 20,
+                    ),
+                    showChevron: false,
+                    trailing:
+                        template['status'] == 'DRAFT' && _canManageTechnical
+                        ? MlButton(
+                            label: 'Duyệt mẫu',
+                            variant: MlButtonVariant.tonal,
+                            size: MlButtonSize.compact,
+                            onPressed: _saving
+                                ? null
+                                : () => _decideMaintenanceTemplate(
+                                    template,
+                                    'APPROVE',
+                                  ),
+                          )
+                        : MlStatusBadge(
+                            label: WorkspaceData.humanizeValue(
+                              template['status'],
+                            ),
+                            kind: mlStatusKindFrom(template['status']),
+                          ),
+                  ),
+              ],
             ),
+          if (_responsibilities.contains('MAINTENANCE')) ...[
+            const SizedBox(height: MlSpacing.md),
+            MlButton(
+              label: 'Tạo phiên bản BM-11',
+              icon: Icons.playlist_add_outlined,
+              variant: MlButtonVariant.tonal,
+              size: MlButtonSize.compact,
+              expand: true,
+              onPressed: _saving ? null : _createMaintenanceTemplate,
+            ),
+          ],
         ],
       ),
-    ),
-  );
+    );
+  }
 
   List<String> _templateItems(Object? value) => value is List
       ? value.map((item) => item.toString()).toList(growable: false)
       : const [];
 
-  /// Hiển thị số tiền hợp đồng, các đợt đã ghi và quyết định đang chờ.
+  /// Hiển thị số tiền hợp đồng, tiến độ xác nhận thanh toán và các đợt thu.
   Widget _paymentCard() {
+    final theme = context.ml;
+    final colors = theme.colors;
     final receipts = _list(_paymentSummary['receipts']);
     final totalAmount = _integer(_paymentSummary['totalAmount']);
+    final recordedTotal = _integer(_paymentSummary['recordedTotal']);
+    final confirmedTotal = _integer(_paymentSummary['confirmedTotal']);
     final canSetAmount = widget.viewerRole == 'SALE' && totalAmount == 0;
     final canRecord = widget.viewerRole == 'SALE';
     final canConfirm = _responsibilities.contains('ACCOUNTING');
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+
+    return MlCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Thanh toán hợp đồng',
+                  style: theme.typography.headline.copyWith(
+                    color: colors.label,
+                  ),
+                ),
+              ),
+              if (totalAmount > 0)
+                MlStatusBadge(
+                  label:
+                      '${((confirmedTotal / totalAmount) * 100).clamp(0, 100).round()}% xác nhận',
+                  kind: confirmedTotal >= totalAmount
+                      ? MlStatusKind.success
+                      : MlStatusKind.info,
+                ),
+            ],
+          ),
+          const SizedBox(height: MlSpacing.sm),
+          if (totalAmount == 0)
             Text(
-              'Thanh toán hợp đồng',
-              style: Theme.of(context).textTheme.titleMedium,
+              'Chưa khai báo giá trị hợp đồng.',
+              style: theme.typography.footnote.copyWith(
+                color: colors.secondaryLabel,
+              ),
+            )
+          else ...[
+            MlStepProgressBar(
+              progress: (confirmedTotal / totalAmount).clamp(0.0, 1.0),
+              label: 'Kế toán xác nhận: ${_money(confirmedTotal)}',
+              trailingLabel: _money(totalAmount),
             ),
             const SizedBox(height: 6),
             Text(
-              totalAmount == 0
-                  ? 'Chưa khai báo giá trị hợp đồng.'
-                  : 'Giá trị ${_money(totalAmount)} · đã ghi ${_money(_integer(_paymentSummary['recordedTotal']))} · Kế toán xác nhận ${_money(_integer(_paymentSummary['confirmedTotal']))}',
+              'Sale đã ghi: ${_money(recordedTotal)} • Giá trị HĐ: ${_money(totalAmount)}',
+              style: theme.typography.caption1.tabular.copyWith(
+                color: colors.secondaryLabel,
+              ),
             ),
-            if (canSetAmount)
-              TextButton.icon(
-                onPressed: _saving ? null : _setContractAmount,
-                icon: const Icon(Icons.edit_outlined),
-                label: const Text('Nhập giá trị hợp đồng'),
-              ),
-            if (canRecord)
-              TextButton.icon(
-                onPressed: _saving ? null : _recordPayment,
-                icon: const Icon(Icons.add_card_outlined),
-                label: const Text('Ghi khoản khách đã thanh toán'),
-              ),
-            if (receipts.isEmpty)
-              const Text('Chưa có khoản thu được ghi nhận.')
-            else
-              for (final receipt in receipts)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    '${WorkspaceData.firstValue(receipt, const ['installment'])} · ${_money(_integer(receipt['amount']))}',
-                  ),
-                  subtitle: Text(
-                    receipt['confirmedAt'] == null
-                        ? 'Chờ Kế toán xác nhận · ${WorkspaceData.firstValue(receipt, const ['receivedAt'])}'
-                        : 'Đã xác nhận · ${WorkspaceData.firstValue(receipt, const ['confirmedAt'])}',
-                  ),
-                  trailing: canConfirm && receipt['confirmedAt'] == null
-                      ? IconButton(
-                          tooltip: 'Xác nhận tiền đã vào tài khoản',
-                          onPressed: _saving
-                              ? null
-                              : () => _confirmPayment(
-                                  WorkspaceData.idFrom(receipt, 'receiptId'),
-                                ),
-                          icon: const Icon(Icons.verified_outlined),
-                        )
-                      : null,
-                ),
           ],
-        ),
+          if (canSetAmount || canRecord) ...[
+            const SizedBox(height: MlSpacing.md),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (canSetAmount)
+                  MlButton(
+                    label: 'Nhập giá trị hợp đồng',
+                    icon: Icons.edit_outlined,
+                    variant: MlButtonVariant.tonal,
+                    size: MlButtonSize.compact,
+                    onPressed: _saving ? null : _setContractAmount,
+                  ),
+                if (canRecord)
+                  MlButton(
+                    label: 'Ghi khoản khách đã thanh toán',
+                    icon: Icons.add_card_outlined,
+                    variant: MlButtonVariant.secondary,
+                    size: MlButtonSize.compact,
+                    onPressed: _saving ? null : _recordPayment,
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: MlSpacing.md),
+          if (receipts.isEmpty)
+            Text(
+              'Chưa có khoản thu được ghi nhận.',
+              style: theme.typography.caption1.copyWith(
+                color: colors.secondaryLabel,
+              ),
+            )
+          else
+            MlInsetGroup(
+              children: [
+                for (final receipt in receipts)
+                  MlListRow(
+                    title:
+                        '${WorkspaceData.humanizeValue(receipt['installment'])} · ${_money(_integer(receipt['amount']))}',
+                    subtitle: receipt['confirmedAt'] == null
+                        ? 'Chờ Kế toán xác nhận • ${WorkspaceData.humanizeValue(receipt['receivedAt'])}'
+                        : 'Đã xác nhận • ${WorkspaceData.humanizeValue(receipt['confirmedAt'])}',
+                    leading: Icon(
+                      receipt['confirmedAt'] == null
+                          ? Icons.schedule_rounded
+                          : Icons.verified_rounded,
+                      color: receipt['confirmedAt'] == null
+                          ? colors.warning
+                          : colors.success,
+                      size: 20,
+                    ),
+                    showChevron: false,
+                    trailing: canConfirm && receipt['confirmedAt'] == null
+                        ? MlButton(
+                            label: 'Xác nhận',
+                            variant: MlButtonVariant.tonal,
+                            size: MlButtonSize.compact,
+                            onPressed: _saving
+                                ? null
+                                : () => _confirmPayment(
+                                    WorkspaceData.idFrom(receipt, 'receiptId'),
+                                  ),
+                          )
+                        : null,
+                  ),
+              ],
+            ),
+        ],
       ),
     );
   }
@@ -1180,235 +1290,311 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
   }
 
   /// Tạo thẻ một bước và trạng thái kiểm tra do backend lưu.
-  Widget _stepCard(Map<String, Object?> step) {
+  Widget _stepRow(Map<String, Object?> step) {
+    final theme = context.ml;
+    final colors = theme.colors;
     final number = _integer(step['stepNumber']);
     final status = WorkspaceData.firstValue(step, const ['status']);
     final current = number == _integer(_workflow['currentStep']);
     final complete = status == 'COMPLETED' || status == 'SKIPPED';
-    return Card(
-      margin: const EdgeInsets.only(bottom: 7),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: complete
-              ? const Color(0xFF2E7D32)
-              : current
-              ? Theme.of(context).colorScheme.primary
-              : Theme.of(context).colorScheme.surfaceContainerHighest,
-          foregroundColor: complete || current ? Colors.white : null,
-          child: Text('$number'),
-        ),
-        title: Text(_stepNames[number - 1]),
-        subtitle: Text(
-          complete
-              ? status == 'SKIPPED'
-                    ? 'Không áp dụng'
-                    : 'Đã hoàn tất'
-              : current
-              ? 'Đang thực hiện'
-              : 'Chưa bắt đầu',
-        ),
-        trailing: current ? const Icon(Icons.radio_button_checked) : null,
+    final badgeBg = complete
+        ? colors.success
+        : current
+        ? colors.accent
+        : colors.fill;
+    final badgeFg = complete
+        ? colors.onAccent
+        : current
+        ? colors.onAccent
+        : colors.secondaryLabel;
+    return MlListRow(
+      title: _stepNames[number - 1],
+      subtitle: complete
+          ? status == 'SKIPPED'
+                ? 'Không áp dụng'
+                : 'Đã hoàn tất'
+          : current
+          ? 'Đang thực hiện'
+          : 'Chưa bắt đầu',
+      leading: Container(
+        width: 30,
+        height: 30,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: badgeBg, shape: BoxShape.circle),
+        child: complete
+            ? Icon(Icons.check_rounded, size: 16, color: badgeFg)
+            : Text(
+                '$number',
+                style: theme.typography.caption1Emphasized.tabular.copyWith(
+                  color: badgeFg,
+                ),
+              ),
+      ),
+      showChevron: false,
+      trailing: current
+          ? const MlStatusBadge(label: 'Hiện tại', kind: MlStatusKind.info)
+          : null,
+    );
+  }
+
+  Widget _buildStepRibbon(List<Map<String, Object?>> steps, int currentStep) {
+    final theme = context.ml;
+    final colors = theme.colors;
+    final statusByNumber = <int, String>{
+      for (final step in steps)
+        _integer(step['stepNumber']): WorkspaceData.firstValue(step, const [
+          'status',
+        ]),
+    };
+    return SizedBox(
+      height: 54,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: 16,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final number = index + 1;
+          final status = statusByNumber[number] ?? '';
+          final complete = status == 'COMPLETED' || status == 'SKIPPED';
+          final current = number == currentStep;
+          final bg = current
+              ? colors.accent
+              : complete
+              ? colors.successSoft
+              : colors.surface;
+          final fg = current
+              ? colors.onAccent
+              : complete
+              ? colors.success
+              : colors.secondaryLabel;
+          return MlCard(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            backgroundColor: bg,
+            elevated: current,
+            radius: 14,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (complete && !current)
+                  Icon(Icons.check_circle_rounded, size: 15, color: fg)
+                else
+                  Text(
+                    'B$number',
+                    style: theme.typography.caption1Emphasized.tabular.copyWith(
+                      color: fg,
+                    ),
+                  ),
+                const SizedBox(width: 6),
+                Text(
+                  _stepNames[index],
+                  style: theme.typography.caption1Emphasized.copyWith(
+                    color: fg,
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
     final workflow = _workflow;
     final currentStep = _integer(workflow['currentStep']).clamp(1, 16).toInt();
+    final steps = _list(_data['steps']);
+    final completedSteps = steps
+        .where(
+          (row) => row['status'] == 'COMPLETED' || row['status'] == 'SKIPPED',
+        )
+        .length;
     final forms = _list(_data['forms']);
     final issues = _list(_data['issues']);
     final legacy = workflow['legacyReviewRequired'] == true;
     final formCodes = _formsForStep(currentStep);
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Quy trình QT-KT-01'),
-        actions: [
-          IconButton(
-            onPressed: _loading || _saving ? null : _load,
-            icon: const Icon(Icons.refresh),
+    final siteTitle =
+        widget.siteAddress ??
+        WorkspaceData.firstValue(workflow, const ['siteAddress']);
+    final elevatorType = WorkspaceData.firstValue(workflow, const [
+      'elevatorType',
+    ]);
+
+    return MlPageScaffold(
+      title: 'Quy trình QT-KT-01',
+      subtitle: siteTitle.isEmpty
+          ? 'Điều hành kỹ thuật 16 bước tiêu chuẩn Meta Lift.'
+          : siteTitle,
+      onRefresh: _load,
+      actions: [
+        MlIconChip(
+          icon: Icons.refresh_rounded,
+          tooltip: 'Làm mới',
+          onPressed: _loading || _saving ? null : _load,
+        ),
+      ],
+      children: [
+        if (_loading && _data.isEmpty)
+          const MlLoadingState(label: 'Đang tải quy trình 16 bước…')
+        else if (_error != null && _data.isEmpty)
+          MlErrorState(message: _error!, onRetry: _load)
+        else ...[
+          MlHeroCard(
+            eyebrow: 'Bước $currentStep / 16 • QT-KT-01',
+            title: _stepNames[currentStep - 1],
+            subtitle: [
+              if (siteTitle.isNotEmpty) siteTitle,
+              'Loại thang: ${elevatorType.isEmpty ? 'Chưa xác định' : WorkspaceData.humanizeValue(elevatorType)}',
+              if (workflow['addressConfirmedAt'] != null)
+                'Địa chỉ đã xác nhận L1: ${WorkspaceData.firstValue(workflow, const ['verifiedAddress'])}',
+            ].join('\n'),
+            trailing: MlStatusBadge(
+              label: '$completedSteps / 16',
+              kind: completedSteps == 16
+                  ? MlStatusKind.success
+                  : MlStatusKind.gold,
+            ),
+            bottom: MlStepProgressBar(
+              progress: (completedSteps / 16).clamp(0.0, 1.0),
+              color: colors.gold,
+            ),
           ),
-        ],
-      ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null && _data.isEmpty
-          ? Center(child: Text(_error!))
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-              children: [
-                Card(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.siteAddress ??
-                              WorkspaceData.firstValue(workflow, const [
-                                'siteAddress',
-                              ]),
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Bước $currentStep/16 · ${_stepNames[currentStep - 1]}',
-                        ),
-                        Text(
-                          'Loại thang: ${WorkspaceData.firstValue(workflow, const ['elevatorType']).isEmpty ? 'Chưa xác định' : WorkspaceData.firstValue(workflow, const ['elevatorType'])}',
-                        ),
-                        if (workflow['addressConfirmedAt'] != null)
-                          Text(
-                            'Địa chỉ đã xác nhận tại L1: ${WorkspaceData.firstValue(workflow, const ['verifiedAddress'])}',
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-                if (!widget.readOnly && _paymentSummary.isNotEmpty)
-                  _paymentCard(),
-                if (!widget.readOnly &&
-                    currentStep >= 15 &&
-                    (_canMaintain || _canManageTechnical))
-                  _maintenanceTemplateCard(),
-                if (legacy && !widget.readOnly && _canManageTechnical)
-                  Card(
-                    color: Theme.of(context).colorScheme.errorContainer,
-                    child: ListTile(
-                      leading: const Icon(Icons.history),
-                      title: const Text('Công trình cũ đang chờ đối chiếu'),
-                      subtitle: const Text(
-                        'Lịch sử cũ đã được chụp lưu. Cần TP Kỹ thuật xác nhận trước khi tiếp tục.',
-                      ),
-                      trailing: FilledButton(
-                        onPressed: _saving ? null : _reconcile,
-                        child: const Text('Đối chiếu'),
-                      ),
-                    ),
-                  ),
-                if (_error != null && !widget.readOnly) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    _error!,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Các bước',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ),
-                    Text(
-                      '${_list(_data['steps']).where((row) => row['status'] == 'COMPLETED' || row['status'] == 'SKIPPED').length}/16',
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                for (final step in _list(_data['steps'])) _stepCard(step),
-                if (!legacy && !widget.readOnly) ...[
-                  const SizedBox(height: 14),
-                  Text(
-                    'Thao tác bước hiện hành',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 8),
+          const SizedBox(height: MlSpacing.md),
+          _buildStepRibbon(steps, currentStep),
+          if (legacy && !widget.readOnly && _canManageTechnical) ...[
+            const SizedBox(height: MlSpacing.md),
+            MlBanner(
+              title: 'Công trình cũ đang chờ đối chiếu',
+              message: 'Lịch sử cũ đã được chụp lưu. Cần TP Kỹ thuật xác nhận trước khi tiếp tục.',
+              kind: MlStatusKind.error,
+              actionLabel: 'Đối chiếu',
+              onAction: _saving ? null : _reconcile,
+            ),
+          ],
+          if (_error != null && !widget.readOnly) ...[
+            const SizedBox(height: MlSpacing.md),
+            MlBanner(message: _error!, kind: MlStatusKind.error),
+          ],
+          if (!legacy && !widget.readOnly) ...[
+            const SizedBox(height: MlSpacing.lg),
+            MlSectionHeader(
+              'Thao tác bước $currentStep',
+              trailingText: _stepNames[currentStep - 1],
+            ),
+            MlCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
                       if (currentStep == 1 && _canManageTechnical)
-                        OutlinedButton.icon(
+                        MlButton(
+                          label: 'Phân công Kỹ thuật',
+                          icon: Icons.person_add_alt_1_outlined,
+                          variant: MlButtonVariant.tonal,
+                          size: MlButtonSize.compact,
                           onPressed: _saving ? null : _assignTechnician,
-                          icon: const Icon(Icons.person_add_alt_1),
-                          label: const Text('Phân công Kỹ thuật'),
                         ),
                       if (currentStep == 4 && _canEditForm('BM-03'))
                         for (final floor in _measurementSequences())
-                          OutlinedButton.icon(
+                          MlButton(
+                            label: 'Ghi BM-03 · T$floor',
+                            icon: Icons.description_outlined,
+                            variant: MlButtonVariant.secondary,
+                            size: MlButtonSize.compact,
                             onPressed: _saving
                                 ? null
                                 : () => _editForm('BM-03', sequence: floor),
-                            icon: const Icon(Icons.description_outlined),
-                            label: Text('Ghi BM-03 · T$floor'),
                           ),
                       for (final formCode in formCodes.where(_canEditForm))
                         if (currentStep != 4)
-                          OutlinedButton.icon(
+                          MlButton(
+                            label: 'Ghi $formCode',
+                            icon: Icons.description_outlined,
+                            variant: MlButtonVariant.tonal,
+                            size: MlButtonSize.compact,
                             onPressed: _saving
                                 ? null
                                 : () => _editForm(formCode),
-                            icon: const Icon(Icons.description_outlined),
-                            label: Text('Ghi $formCode'),
                           ),
                       if (currentStep >= 2 &&
                           currentStep <= 5 &&
                           _canSendNotice)
-                        OutlinedButton.icon(
+                        MlButton(
+                          label: 'Ghi tin Zalo',
+                          icon: Icons.chat_outlined,
+                          variant: MlButtonVariant.secondary,
+                          size: MlButtonSize.compact,
                           onPressed: _saving ? null : _recordNotice,
-                          icon: const Icon(Icons.chat_outlined),
-                          label: const Text('Ghi tin Zalo'),
                         ),
                       if (_canRecordDelivery &&
                           (currentStep == 7 ||
                               currentStep == 8 ||
                               currentStep == 9 ||
                               currentStep == 12))
-                        OutlinedButton.icon(
+                        MlButton(
+                          label: 'Ghi hàng về',
+                          icon: Icons.local_shipping_outlined,
+                          variant: MlButtonVariant.secondary,
+                          size: MlButtonSize.compact,
                           onPressed: _saving ? null : _recordDelivery,
-                          icon: const Icon(Icons.local_shipping_outlined),
-                          label: const Text('Ghi hàng về'),
                         ),
                       if (_canCreatePaymentTask && currentStep == 6)
-                        OutlinedButton.icon(
+                        MlButton(
+                          label: 'Giao đề nghị thu 40%',
+                          icon: Icons.request_quote_outlined,
+                          variant: MlButtonVariant.secondary,
+                          size: MlButtonSize.compact,
                           onPressed: _saving
                               ? null
                               : () => _createInternalTask('PAYMENT_REQUEST', 6),
-                          icon: const Icon(Icons.request_quote_outlined),
-                          label: const Text('Giao đề nghị thu 40%'),
                         ),
                       if (_canCreatePaymentTask &&
                           (currentStep == 7 ||
                               currentStep == 8 ||
                               currentStep == 9))
-                        OutlinedButton.icon(
+                        MlButton(
+                          label: 'Giao đề nghị thu 50%',
+                          icon: Icons.request_quote_outlined,
+                          variant: MlButtonVariant.secondary,
+                          size: MlButtonSize.compact,
                           onPressed: _saving
                               ? null
                               : () => _createInternalTask('PAYMENT_REQUEST', 9),
-                          icon: const Icon(Icons.request_quote_outlined),
-                          label: const Text('Giao đề nghị thu 50%'),
                         ),
                       if (_canCreatePaymentTask && currentStep == 14)
-                        OutlinedButton.icon(
+                        MlButton(
+                          label: 'Giao đề nghị thu 10%',
+                          icon: Icons.request_quote_outlined,
+                          variant: MlButtonVariant.secondary,
+                          size: MlButtonSize.compact,
                           onPressed: _saving
                               ? null
                               : () =>
                                     _createInternalTask('PAYMENT_REQUEST', 14),
-                          icon: const Icon(Icons.request_quote_outlined),
-                          label: const Text('Giao đề nghị thu 10%'),
                         ),
                       if (_canCreateProductionTask && currentStep == 6)
-                        OutlinedButton.icon(
+                        MlButton(
+                          label: 'Giao gửi đơn sản xuất',
+                          icon: Icons.precision_manufacturing_outlined,
+                          variant: MlButtonVariant.secondary,
+                          size: MlButtonSize.compact,
                           onPressed: _saving
                               ? null
                               : () =>
                                     _createInternalTask('PRODUCTION_ORDER', 6),
-                          icon: const Icon(
-                            Icons.precision_manufacturing_outlined,
-                          ),
-                          label: const Text('Giao gửi đơn sản xuất'),
                         ),
                       if (_canWriteIssues)
-                        OutlinedButton.icon(
+                        MlButton(
+                          label: 'Ghi phát sinh BM-10',
+                          icon: Icons.report_gmailerrorred_outlined,
+                          variant: MlButtonVariant.secondary,
+                          size: MlButtonSize.compact,
                           onPressed: _saving ? null : _createIssue,
-                          icon: const Icon(Icons.report_gmailerrorred_outlined),
-                          label: const Text('Ghi phát sinh BM-10'),
                         ),
                       if (_integer(workflow['floorCount']) > 0 &&
                           !const {
@@ -1420,207 +1606,343 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
                           }.contains(_integer(workflow['floorCount'])) &&
                           currentStep == 4 &&
                           _canManageTechnical)
-                        OutlinedButton.icon(
+                        MlButton(
+                          label: 'Lập lượt khảo sát riêng',
+                          icon: Icons.straighten_rounded,
+                          variant: MlButtonVariant.secondary,
+                          size: MlButtonSize.compact,
                           onPressed: _saving ? null : _planMeasurements,
-                          icon: const Icon(Icons.straighten),
-                          label: const Text('Lập lượt khảo sát riêng'),
                         ),
                       if (currentStep == 15 &&
                           _canMaintain &&
                           workflow['maintenanceAcceptedAt'] == null)
-                        OutlinedButton.icon(
+                        MlButton(
+                          label: 'Bảo trì tiếp nhận',
+                          icon: Icons.handshake_outlined,
+                          variant: MlButtonVariant.tonal,
+                          size: MlButtonSize.compact,
                           onPressed: _saving ? null : _acceptMaintenance,
-                          icon: const Icon(Icons.handshake_outlined),
-                          label: const Text('Bảo trì tiếp nhận'),
-                        ),
-                      if (_canCompleteStep(currentStep))
-                        FilledButton.icon(
-                          onPressed: _saving || legacy ? null : _completeStep,
-                          icon: const Icon(Icons.arrow_forward),
-                          label: Text(
-                            _saving
-                                ? 'Đang lưu…'
-                                : 'Hoàn tất bước $currentStep',
-                          ),
                         ),
                     ],
                   ),
-                ],
-                const SizedBox(height: 18),
-                Text('Biểu mẫu', style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 8),
-                if (forms.isEmpty)
-                  const Text('Chưa có biểu mẫu được lưu.')
-                else
-                  for (final form in forms)
-                    Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.assignment_outlined),
-                        title: Text(
-                          '${WorkspaceData.firstValue(form, const ['formCode'])} · lượt ${WorkspaceData.firstValue(form, const ['sequenceNumber'])} · v${WorkspaceData.firstValue(form, const ['version'])}',
-                        ),
-                        subtitle: Text(
-                          '${WorkspaceData.firstValue(form, const ['status'])}${WorkspaceData.firstValue(form, const ['decisionReason']).isEmpty ? '' : ' · ${WorkspaceData.firstValue(form, const ['decisionReason'])}'}',
-                        ),
-                        trailing:
-                            form['status'] == 'SUBMITTED' && _canManageTechnical
-                            ? PopupMenuButton<String>(
-                                onSelected: (choice) => _decideForm(
-                                  WorkspaceData.firstValue(form, const [
-                                    'formCode',
-                                  ]),
-                                  _integer(form['sequenceNumber']),
-                                  choice == 'APPROVE',
-                                ),
-                                itemBuilder: (_) => const [
-                                  PopupMenuItem(
-                                    value: 'APPROVE',
-                                    child: Text('Duyệt'),
-                                  ),
-                                  PopupMenuItem(
-                                    value: 'REQUEST',
-                                    child: Text('Yêu cầu sửa'),
-                                  ),
-                                ],
-                              )
-                            : null,
-                      ),
-                    ),
-                if (!widget.readOnly) const SizedBox(height: 16),
-                if (!widget.readOnly) ...[
-                  Text(
-                    'Phát sinh BM-10',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  if (_canManageTechnical) ...[
-                    Text(
-                      _data['lastIssueReview'] == null
-                          ? 'Chưa rà soát sổ phát sinh'
-                          : 'Rà soát gần nhất · ${WorkspaceData.asMap(_data['lastIssueReview'])['reviewedAt']}',
-                    ),
-                    OutlinedButton(
-                      onPressed: _saving ? null : _reviewIssues,
-                      child: const Text('Ghi rà soát tuần'),
+                  if (_canCompleteStep(currentStep)) ...[
+                    const SizedBox(height: MlSpacing.md),
+                    MlButton(
+                      label: 'Hoàn tất bước $currentStep',
+                      icon: Icons.arrow_forward_rounded,
+                      isBusy: _saving,
+                      expand: true,
+                      onPressed: legacy ? null : _completeStep,
                     ),
                   ],
-                  const SizedBox(height: 8),
-                  if (issues.isEmpty)
-                    const Text('Chưa ghi phát sinh.')
-                  else
-                    for (final issue in issues)
-                      Card(
-                        child: ListTile(
-                          leading: const Icon(Icons.warning_amber_outlined),
-                          title: Text(
-                            WorkspaceData.firstValue(issue, const ['summary']),
-                          ),
-                          subtitle: Text(
-                            '${WorkspaceData.firstValue(issue, const ['resolutionOwner'])} · hạn ${WorkspaceData.firstValue(issue, const ['dueDate'])} · ${WorkspaceData.firstValue(issue, const ['status'])}',
-                          ),
-                          trailing: Wrap(
-                            spacing: 0,
-                            children: [
-                              if (_canUpdateIssues)
-                                IconButton(
-                                  tooltip: 'Cập nhật BM-10',
-                                  onPressed: _saving
-                                      ? null
-                                      : () => _updateIssue(issue),
-                                  icon: const Icon(Icons.edit_outlined),
-                                ),
-                              if (_canManageTechnical &&
-                                  _number(issue['gapMillimeters']) >= 50 &&
-                                  issue['gapResponsibility'] == null)
-                                IconButton(
-                                  tooltip: 'TP Kỹ thuật kết luận khe hở',
-                                  onPressed: _saving
-                                      ? null
-                                      : () => _decideGap(issue),
-                                  icon: const Icon(Icons.gavel_outlined),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Lịch sử',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  for (final event in _list(_data['events']).take(20))
-                    ListTile(
-                      dense: true,
-                      leading: const Icon(Icons.history, size: 18),
-                      title: Text(
-                        WorkspaceData.firstValue(event, const ['eventType']),
-                      ),
-                      subtitle: Text(
-                        WorkspaceData.firstValue(event, const ['occurredAt']),
-                      ),
-                    ),
                 ],
-                if (_list(_data['notices']).isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    'Thông báo đã ghi',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  for (final notice in _list(_data['notices']))
-                    Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.chat_outlined),
-                        title: Text(
-                          WorkspaceData.firstValue(notice, const ['message']),
-                        ),
-                        subtitle: Text(
-                          '${WorkspaceData.firstValue(notice, const ['sentAt'])} · ${WorkspaceData.firstValue(notice, const ['recipientGroup'])} · bằng chứng: ${(notice['evidenceRefs'] is List ? (notice['evidenceRefs'] as List).join(', ') : 'không có')}',
-                        ),
-                      ),
-                    ),
-                ],
-                if (!widget.readOnly) ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    'Giao việc nội bộ và bằng chứng gửi',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  if (_list(_data['tasks']).isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 8),
-                      child: Text(
-                        'Chưa có giao việc thanh toán hoặc đặt sản xuất.',
-                      ),
-                    )
-                  else
-                    for (final task in _list(_data['tasks']))
-                      Card(
-                        child: ListTile(
-                          leading: Icon(
-                            task['taskType'] == 'PRODUCTION_ORDER'
-                                ? Icons.precision_manufacturing_outlined
-                                : Icons.request_quote_outlined,
-                          ),
-                          title: Text(_taskTitle(task)),
-                          subtitle: Text(
-                            'Giao cho ${WorkspaceData.firstValue(task, const ['assignedName'])} · ${WorkspaceData.firstValue(task, const ['status'])}'
-                            '${task['sentAt'] == null ? '' : '\nĐã gửi bởi ${WorkspaceData.firstValue(task, const ['sentByName'])} · ${WorkspaceData.firstValue(task, const ['sentAt'])}'}'
-                            '${_list(task['evidenceRefs']).isEmpty ? '' : ' · ${_list(task['evidenceRefs']).length} bằng chứng'}',
-                          ),
-                          trailing:
-                              task['status'] == 'ASSIGNED' &&
-                                  task['assignedToViewer'] == true
-                              ? FilledButton.tonal(
-                                  onPressed: _saving
-                                      ? null
-                                      : () => _markTaskSent(task),
-                                  child: const Text('Ghi đã gửi'),
-                                )
-                              : null,
-                        ),
-                      ),
-                ],
+              ),
+            ),
+          ],
+          if (!widget.readOnly && _paymentSummary.isNotEmpty) ...[
+            const SizedBox(height: MlSpacing.lg),
+            _paymentCard(),
+          ],
+          if (!widget.readOnly &&
+              currentStep >= 15 &&
+              (_canMaintain || _canManageTechnical)) ...[
+            const SizedBox(height: MlSpacing.lg),
+            _maintenanceTemplateCard(),
+          ],
+          const SizedBox(height: MlSpacing.xl),
+          MlSectionHeader(
+            'Lộ trình 16 bước',
+            trailing: MlButton(
+              label: _showAllSteps ? 'Thu gọn' : 'Xem đủ 16 bước',
+              variant: MlButtonVariant.ghost,
+              size: MlButtonSize.compact,
+              onPressed: () => setState(() => _showAllSteps = !_showAllSteps),
+            ),
+          ),
+          if (steps.isEmpty)
+            const MlEmptyState(
+              title: 'Chưa có danh sách bước chi tiết',
+              message: 'Các bước kỹ thuật sẽ hiển thị theo tiến độ công trình.',
+              icon: Icons.alt_route_rounded,
+            )
+          else
+            MlInsetGroup(
+              children: [
+                for (final step
+                    in _showAllSteps
+                        ? steps
+                        : steps.where((s) {
+                            final n = _integer(s['stepNumber']);
+                            return (n - currentStep).abs() <= 1;
+                          }))
+                  _stepRow(step),
               ],
             ),
+          const SizedBox(height: MlSpacing.xl),
+          MlSectionHeader('Biểu mẫu', trailingText: '${forms.length} biểu mẫu'),
+          if (forms.isEmpty)
+            const MlEmptyState(
+              title: 'Chưa có biểu mẫu được lưu',
+              message: 'Sử dụng các thao tác ở trên để tạo và gửi biểu mẫu BM-01…BM-09.',
+              icon: Icons.assignment_outlined,
+            )
+          else
+            MlInsetGroup(
+              children: [
+                for (final form in forms)
+                  MlListRow(
+                    title:
+                        '${WorkspaceData.firstValue(form, const ['formCode'])} · lượt ${WorkspaceData.firstValue(form, const ['sequenceNumber'])} · v${WorkspaceData.firstValue(form, const ['version'])}',
+                    subtitle: [
+                      WorkspaceData.humanizeValue(form['status']),
+                      if (WorkspaceData.firstValue(form, const [
+                        'decisionReason',
+                      ]).isNotEmpty)
+                        WorkspaceData.firstValue(form, const [
+                          'decisionReason',
+                        ]),
+                    ].join(' • '),
+                    leading: Icon(
+                      Icons.assignment_outlined,
+                      color: colors.accent,
+                      size: 20,
+                    ),
+                    showChevron: false,
+                    trailing:
+                        form['status'] == 'SUBMITTED' && _canManageTechnical
+                        ? MlGlassMenuButton<String>(
+                            useGlass: false,
+                            tooltip: 'Duyệt biểu mẫu',
+                            items: const [
+                              MlMenuItem(
+                                value: 'APPROVE',
+                                label: 'Duyệt biểu mẫu',
+                                icon: Icons.check_circle_outline_rounded,
+                              ),
+                              MlMenuItem(
+                                value: 'REQUEST',
+                                label: 'Yêu cầu sửa',
+                                icon: Icons.edit_outlined,
+                                destructive: true,
+                              ),
+                            ],
+                            onSelected: (choice) => _decideForm(
+                              WorkspaceData.firstValue(form, const [
+                                'formCode',
+                              ]),
+                              _integer(form['sequenceNumber']),
+                              choice == 'APPROVE',
+                            ),
+                          )
+                        : MlStatusBadge(
+                            label: WorkspaceData.humanizeValue(form['status']),
+                            kind: mlStatusKindFrom(form['status']),
+                          ),
+                  ),
+              ],
+            ),
+          if (!widget.readOnly) ...[
+            const SizedBox(height: MlSpacing.xl),
+            MlSectionHeader(
+              'Phát sinh BM-10',
+              subtitle: _canManageTechnical
+                  ? (_data['lastIssueReview'] == null
+                        ? 'Chưa rà soát sổ phát sinh'
+                        : 'Rà soát gần nhất: ${WorkspaceData.humanizeValue(WorkspaceData.asMap(_data['lastIssueReview'])['reviewedAt'])}')
+                  : null,
+              trailing: _canManageTechnical
+                  ? MlButton(
+                      label: 'Ghi rà soát tuần',
+                      variant: MlButtonVariant.tonal,
+                      size: MlButtonSize.compact,
+                      onPressed: _saving ? null : _reviewIssues,
+                    )
+                  : null,
+            ),
+            if (issues.isEmpty)
+              const MlEmptyState(
+                title: 'Chưa ghi phát sinh',
+                message: 'Các phát sinh kỹ thuật BM-10 tại công trình sẽ hiển thị tại đây.',
+                icon: Icons.verified_outlined,
+              )
+            else
+              for (final issue in issues) ...[
+                MlCard(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: colors.warningSoft,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          Icons.warning_amber_rounded,
+                          color: colors.warning,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: MlSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              WorkspaceData.firstValue(issue, const [
+                                'summary',
+                              ]),
+                              style: theme.typography.subheadEmphasized
+                                  .copyWith(color: colors.label),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              '${WorkspaceData.firstValue(issue, const ['resolutionOwner'])} • hạn ${WorkspaceData.firstValue(issue, const ['dueDate'])}',
+                              style: theme.typography.caption1.tabular.copyWith(
+                                color: colors.secondaryLabel,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            MlStatusBadge(
+                              label: WorkspaceData.humanizeValue(
+                                issue['status'],
+                              ),
+                              kind: mlStatusKindFrom(issue['status']),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (_canUpdateIssues)
+                        MlIconChip(
+                          icon: Icons.edit_outlined,
+                          tooltip: 'Cập nhật BM-10',
+                          useGlass: false,
+                          onPressed: _saving ? null : () => _updateIssue(issue),
+                        ),
+                      if (_canManageTechnical &&
+                          _number(issue['gapMillimeters']) >= 50 &&
+                          issue['gapResponsibility'] == null)
+                        MlIconChip(
+                          icon: Icons.gavel_outlined,
+                          tooltip: 'TP Kỹ thuật kết luận khe hở',
+                          useGlass: false,
+                          onPressed: _saving ? null : () => _decideGap(issue),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: MlSpacing.sm),
+              ],
+          ],
+          if (_list(_data['notices']).isNotEmpty) ...[
+            const SizedBox(height: MlSpacing.xl),
+            const MlSectionHeader('Thông báo đã ghi'),
+            MlInsetGroup(
+              children: [
+                for (final notice in _list(_data['notices']))
+                  MlListRow(
+                    title: WorkspaceData.firstValue(notice, const ['message']),
+                    subtitle:
+                        '${WorkspaceData.humanizeValue(notice['sentAt'])} • ${WorkspaceData.firstValue(notice, const ['recipientGroup'])}',
+                    leading: Icon(
+                      Icons.chat_outlined,
+                      color: colors.accent,
+                      size: 20,
+                    ),
+                    showChevron: false,
+                  ),
+              ],
+            ),
+          ],
+          if (!widget.readOnly) ...[
+            const SizedBox(height: MlSpacing.xl),
+            const MlSectionHeader('Giao việc nội bộ & bằng chứng gửi'),
+            if (_list(_data['tasks']).isEmpty)
+              const MlEmptyState(
+                title: 'Chưa có giao việc nội bộ',
+                message: 'Các yêu cầu thanh toán và đơn sản xuất sẽ hiển thị tại đây.',
+                icon: Icons.assignment_ind_outlined,
+              )
+            else
+              for (final task in _list(_data['tasks'])) ...[
+                MlCard(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: colors.accentSoft,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          task['taskType'] == 'PRODUCTION_ORDER'
+                              ? Icons.precision_manufacturing_outlined
+                              : Icons.request_quote_outlined,
+                          color: colors.accent,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: MlSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _taskTitle(task),
+                              style: theme.typography.subheadEmphasized
+                                  .copyWith(color: colors.label),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              'Giao cho ${WorkspaceData.firstValue(task, const ['assignedName'])} • ${WorkspaceData.humanizeValue(task['status'])}'
+                              '${task['sentAt'] == null ? '' : '\nĐã gửi bởi ${WorkspaceData.firstValue(task, const ['sentByName'])} • ${WorkspaceData.humanizeValue(task['sentAt'])}'}'
+                              '${_list(task['evidenceRefs']).isEmpty ? '' : ' • ${_list(task['evidenceRefs']).length} bằng chứng'}',
+                              style: theme.typography.caption1.copyWith(
+                                color: colors.secondaryLabel,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (task['status'] == 'ASSIGNED' &&
+                          task['assignedToViewer'] == true)
+                        MlButton(
+                          label: 'Ghi đã gửi',
+                          variant: MlButtonVariant.tonal,
+                          size: MlButtonSize.compact,
+                          onPressed: _saving ? null : () => _markTaskSent(task),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: MlSpacing.sm),
+              ],
+            if (_list(_data['events']).isNotEmpty) ...[
+              const SizedBox(height: MlSpacing.xl),
+              const MlSectionHeader('Lịch sử quy trình'),
+              MlTimeline(
+                entries: [
+                  for (final event in _list(_data['events']).take(20))
+                    MlTimelineEntry(
+                      title: WorkspaceData.humanizeValue(
+                        WorkspaceData.firstValue(event, const ['eventType']),
+                      ),
+                      timestamp: WorkspaceData.humanizeValue(
+                        WorkspaceData.firstValue(event, const ['occurredAt']),
+                      ),
+                      statusKind: MlStatusKind.info,
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ],
+      ],
     );
   }
 

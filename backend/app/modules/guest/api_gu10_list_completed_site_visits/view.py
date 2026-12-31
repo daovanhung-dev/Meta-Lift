@@ -10,7 +10,6 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.responses import ApiResponse, error_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_customer
 from app.modules.guest.api_gu10_list_completed_site_visits import query
 from app.modules.guest.shared import (
     OffsetDateTime,
@@ -19,6 +18,7 @@ from app.modules.guest.shared import (
     not_found,
     site_belongs_to_project,
 )
+from app.utils.authorization import AuthenticatedPrincipal, get_active_customer
 
 
 # Liệt kê chỉ SiteVisit COMPLETED được công nhận và feedback của caller.

@@ -153,13 +153,11 @@ class _ChatState extends State<SharedChatScreen> {
 
   Future<void> issue(bool revoke) async {
     try {
-      final result =
-          await widget.controller.request(
-                'chat.invite',
-                lead: lead,
-                revoke: revoke,
-              )
-              as Map;
+      final result = await widget.controller.request(
+        'chat.invite',
+        lead: lead,
+        revoke: revoke,
+      ) as Map;
       if (mounted) {
         setState(() {
           invite = result['code'] as String?;
@@ -285,8 +283,7 @@ class _ChatState extends State<SharedChatScreen> {
           else if (rows.isEmpty)
             const MlEmptyState(
               title: 'Chưa có hội thoại',
-              message:
-                  'Các cuộc trao đổi với khách hàng và đồng nghiệp sẽ hiển thị tại đây.',
+              message: 'Các cuộc trao đổi với khách hàng và đồng nghiệp sẽ hiển thị tại đây.',
               icon: Icons.chat_bubble_outline_rounded,
             )
           else

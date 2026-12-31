@@ -219,12 +219,13 @@ class MlIconChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.ml.colors;
-    final fg = iconColor ??
+    final fg =
+        iconColor ??
         (clearOverMedia
             ? Colors.white
             : tinted
-                ? colors.onAccent
-                : colors.label);
+            ? colors.onAccent
+            : colors.label);
 
     final circle = SizedBox.square(
       dimension: 40,

@@ -8,14 +8,15 @@ from sqlalchemy.orm import Session
 
 from app.core.database import execute_query, get_db, query_one
 from app.core.responses import ApiResponse, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_sale
 from app.modules.admin.shared import _command_complete
 from app.modules.guest.shared import enqueue_initial_survey_notifications
+from app.modules.sale.api_sl27_link_customer_account import query as api_query
 from app.modules.sale.shared import (
     CustomerProjectLinkRequest,
     _audit_sale,
     _begin_command,
 )
+from app.utils.authorization import AuthenticatedPrincipal, get_active_sale
 
 
 # Liên kết account CUSTOMER đã xác minh số điện thoại với Project của Sale.
@@ -40,9 +41,7 @@ def link_customer_account(
         return replay
     project = query_one(
         db,
-        """SELECT p.id, p.customer_id, c.phone, p.address_status
-           FROM metalift.projects p JOIN metalift.customers c ON c.id = p.customer_id
-           WHERE p.id = :project_id AND p.sale_id = :sale_id FOR UPDATE OF p""",
+        api_query.VIEW_LINK_CUSTOMER_ACCOUNT_1,
         {"project_id": project_id, "sale_id": principal.user_id},
     )
     if project is None or project.get("address_status") != "LEGACY":
@@ -50,9 +49,7 @@ def link_customer_account(
         return error_response(status_code=404, settings=settings)
     account = query_one(
         db,
-        """SELECT id, display_name, role, is_active, phone, phone_verified_at
-           FROM metalift.user_accounts
-           WHERE id = :account_id FOR UPDATE""",
+        api_query.VIEW_LINK_CUSTOMER_ACCOUNT_2,
         {"account_id": payload.customer_account_id},
     )
     if (
@@ -72,13 +69,7 @@ def link_customer_account(
     try:
         linked = query_one(
             db,
-            """INSERT INTO metalift.project_customer_links
-               (project_id, customer_id, customer_account_id, linked_by, verified_at)
-               VALUES (:project_id, :customer_id, :account_id, :actor_id, :verified_at)
-               ON CONFLICT (project_id) DO NOTHING
-               RETURNING id AS "linkId", project_id AS "projectId",
-                         customer_account_id AS "customerAccountId",
-                         linked_at AS "linkedAt\"""",
+            api_query.VIEW_LINK_CUSTOMER_ACCOUNT_3,
             {
                 "project_id": project_id,
                 "customer_id": project["customer_id"],
@@ -97,9 +88,7 @@ def link_customer_account(
         linked["customerDisplayName"] = account["display_name"]
         execute_query(
             db,
-            """UPDATE metalift.customers
-               SET customer_account_id = :account_id, updated_at = clock_timestamp()
-               WHERE id = :customer_id AND customer_account_id IS NULL""",
+            api_query.VIEW_LINK_CUSTOMER_ACCOUNT_4,
             {"account_id": account["id"], "customer_id": project["customer_id"]},
         )
         enqueue_initial_survey_notifications(db, project_id=project_id, settings=settings)

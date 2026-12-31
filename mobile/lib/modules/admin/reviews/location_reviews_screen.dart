@@ -73,8 +73,7 @@ class _AdminLocationReviewsScreenState
   Widget build(BuildContext context) {
     return MlPageScaffold(
       title: 'Rà soát vị trí GPS',
-      subtitle:
-          'Duyệt hoặc từ chối các lượt check-in thiếu GPS hoặc sai lệch khoảng cách.',
+      subtitle: 'Duyệt hoặc từ chối các lượt check-in thiếu GPS hoặc sai lệch khoảng cách.',
       onBack: () => context.pop(),
       onRefresh: _load,
       actions: [

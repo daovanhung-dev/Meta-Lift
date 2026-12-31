@@ -10,7 +10,6 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_one
 from app.core.responses import ApiResponse, ErrorDetail, error_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad43_get_project_timeline import query
 from app.modules.admin.shared import (
     OffsetDateTime,
@@ -18,6 +17,7 @@ from app.modules.admin.shared import (
     _resource_not_found,
     get_global_admin,
 )
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Trả timeline từ dự án, phân công, lịch và lượt khảo sát đã tồn tại.

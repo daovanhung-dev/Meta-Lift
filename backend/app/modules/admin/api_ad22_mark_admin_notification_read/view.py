@@ -10,7 +10,6 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_one
 from app.core.responses import ApiResponse, success_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad22_mark_admin_notification_read import query
 from app.modules.admin.shared import (
     _audit,
@@ -21,6 +20,7 @@ from app.modules.admin.shared import (
     _validate_idempotency_key,
     get_global_admin,
 )
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Đánh dấu thông báo đã đọc an toàn khi lệnh được gửi lại.

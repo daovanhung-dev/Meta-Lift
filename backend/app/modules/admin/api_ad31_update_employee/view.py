@@ -12,7 +12,6 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import execute_query, get_db, query_many, query_one
 from app.core.responses import ApiResponse, ErrorDetail, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad31_update_employee import query
 from app.modules.admin.api_ad31_update_employee.models import (
     EmployeeUpdated,
@@ -25,6 +24,7 @@ from app.modules.admin.shared import (
     _validate_idempotency_key,
     get_global_admin,
 )
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Che số điện thoại trong audit để không lưu PII đầy đủ.

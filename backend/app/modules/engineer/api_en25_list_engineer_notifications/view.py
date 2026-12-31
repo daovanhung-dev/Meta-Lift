@@ -9,9 +9,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.responses import ApiResponse
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_technician
 from app.modules.engineer.api_en25_list_engineer_notifications import query
 from app.modules.engineer.shared import OffsetDateTime, invalid_date_range, list_response
+from app.utils.authorization import AuthenticatedPrincipal, get_active_technician
 
 
 # Lọc notification theo loại, trạng thái đã đọc và thời gian tạo.

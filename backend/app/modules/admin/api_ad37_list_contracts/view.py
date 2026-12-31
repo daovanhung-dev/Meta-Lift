@@ -11,9 +11,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.responses import ApiResponse, error_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad37_list_contracts import query
 from app.modules.admin.shared import _list_response, get_global_admin
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Liệt kê hợp đồng ký thật, không suy ra từ yêu cầu đã được duyệt.

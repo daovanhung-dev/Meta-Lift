@@ -11,9 +11,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_many, query_one
 from app.core.responses import ApiResponse, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_customer
 from app.modules.guest.api_gu07_get_customer_project_progress import query
 from app.modules.guest.shared import OffsetDateTime, not_found, page_meta, site_belongs_to_project
+from app.utils.authorization import AuthenticatedPrincipal, get_active_customer
 
 
 # Trả các sự kiện tiến độ công khai theo thời gian tăng dần.

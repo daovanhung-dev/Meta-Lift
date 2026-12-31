@@ -256,8 +256,7 @@ class _EngineerMaintenanceExecutionScreenState
         _homeownerName.text.trim().isEmpty ||
         _photos.length != _photoNames.length) {
       setState(() {
-        _notice =
-            'Hoàn thành đủ checklist, nhập tên người đại diện và chụp đủ 5 ảnh hiện trạng.';
+        _notice = 'Hoàn thành đủ checklist, nhập tên người đại diện và chụp đủ 5 ảnh hiện trạng.';
         _noticeIsError = true;
       });
       return;
@@ -268,8 +267,7 @@ class _EngineerMaintenanceExecutionScreenState
     if ((homeownerSignature == null && _homeownerSignaturePhoto == null) ||
         (technicianSignature == null && _technicianSignaturePhoto == null)) {
       setState(() {
-        _notice =
-            'Mỗi người cần ký trực tiếp trên màn hình hoặc chụp chữ ký trên phiếu giấy.';
+        _notice = 'Mỗi người cần ký trực tiếp trên màn hình hoặc chụp chữ ký trên phiếu giấy.';
         _noticeIsError = true;
       });
       return;
@@ -355,9 +353,8 @@ class _EngineerMaintenanceExecutionScreenState
   }
 
   Future<void> _reschedule() async {
-    final tomorrow = DateUtils.dateOnly(
-      DateTime.now(),
-    ).add(const Duration(days: 1));
+    final tomorrow = DateUtils.dateOnly(DateTime.now())
+        .add(const Duration(days: 1));
     final selected = await showDatePicker(
       context: context,
       initialDate: tomorrow,
@@ -574,16 +571,14 @@ class _EngineerMaintenanceExecutionScreenState
           if (checkin == 'PENDING')
             const MlBanner(
               title: 'Đang chờ phê duyệt check-in',
-              message:
-                  'Check-in đang chờ Admin xác minh ảnh và lý do trước khi thực hiện phiếu BM-11.',
+              message: 'Check-in đang chờ Admin xác minh ảnh và lý do trước khi thực hiện phiếu BM-11.',
               kind: MlStatusKind.warning,
             ),
           if (checkin == 'APPROVED' && active) ...[
             if (items.isEmpty)
               const MlBanner(
                 title: 'Chưa có mẫu BM-11 hiệu lực',
-                message:
-                    'Cần Trưởng phòng Kỹ thuật phê duyệt mẫu BM-11 cho loại thang này trước khi thực hiện.',
+                message: 'Cần Trưởng phòng Kỹ thuật phê duyệt mẫu BM-11 cho loại thang này trước khi thực hiện.',
                 kind: MlStatusKind.warning,
               )
             else ...[
@@ -707,8 +702,7 @@ class _EngineerMaintenanceExecutionScreenState
           if (status == 'COMPLETED')
             const MlBanner(
               title: 'Đã hoàn tất bảo trì',
-              message:
-                  'Phiếu BM-11 đã được lưu và lịch bảo trì định kỳ tiếp theo đã được hệ thống tạo tự động.',
+              message: 'Phiếu BM-11 đã được lưu và lịch bảo trì định kỳ tiếp theo đã được hệ thống tạo tự động.',
               kind: MlStatusKind.success,
               icon: Icons.check_circle_outline_rounded,
             ),

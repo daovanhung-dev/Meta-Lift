@@ -34,3 +34,4 @@ Các kỹ năng chuyên biệt được sử dụng theo yêu cầu của tác v
 
 - [metalift-production-readiness](./skills/metalift-production-readiness/SKILL.md) hướng dẫn kiểm thử các luồng nghiệp vụ trên điện thoại thật và đánh giá mức độ sẵn sàng phát hành Meta Lift.
 - [apple-liquid-glass](./skills/apple-liquid-glass/SKILL.md) hướng dẫn nguyên tắc Apple Liquid Glass và cách áp dụng theo nền tảng, gồm Flutter.
+- [metalift-design-system](./skills/metalift-design-system/SKILL.md) tiêu chuẩn thiết kế Apple Liquid Glass nội bộ của Meta Lift (tokens, components, 3 tầng hiệu năng POCO C40 và checklist review UI).

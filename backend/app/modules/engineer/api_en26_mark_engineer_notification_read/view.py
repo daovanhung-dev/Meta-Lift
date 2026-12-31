@@ -10,7 +10,6 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import execute_query, get_db, query_one
 from app.core.responses import ApiResponse, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_technician
 from app.modules.admin.shared import (
     _command_complete,
     _command_start,
@@ -18,6 +17,7 @@ from app.modules.admin.shared import (
     _validate_idempotency_key,
 )
 from app.modules.engineer.api_en26_mark_engineer_notification_read import query
+from app.utils.authorization import AuthenticatedPrincipal, get_active_technician
 
 
 # Đánh dấu readAt một lần và lưu kết quả command để hỗ trợ retry an toàn.

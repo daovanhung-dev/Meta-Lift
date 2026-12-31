@@ -66,3 +66,13 @@ SQL_012 = """
                             VALUES (:series_id, :recipient_id, :scheduled_date)
                             ON CONFLICT (series_id, recipient_user_id, scheduled_date) DO NOTHING
                             """
+
+
+VIEW__DECIDE_SCHEDULE_COMMAND_1 = (
+    "INSERT INTO metalift.engineer_notifications\n"
+    "               (recipient_technician_id, kind, message, "
+    "reference_type, reference_id)\n"
+    "               VALUES (:technician_id, 'SCHEDULE_DECISION',\n"
+    "                       'Admin đã xử lý yêu cầu đổi hoặc hủy lịch.',\n"
+    "                       'SCHEDULE_CHANGE_REQUEST', :request_id)"
+)

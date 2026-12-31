@@ -121,11 +121,12 @@ class _CustomerProjectProgressScreenState
             children: [
               for (final row in _records)
                 MlListRow(
-                  title: WorkspaceData.firstValue(row, const [
-                    'projectName',
-                    'address',
-                    'name',
-                  ]).isEmpty
+                  title:
+                      WorkspaceData.firstValue(row, const [
+                        'projectName',
+                        'address',
+                        'name',
+                      ]).isEmpty
                       ? 'Công trình Meta Lift'
                       : WorkspaceData.firstValue(row, const [
                           'projectName',
@@ -134,10 +135,11 @@ class _CustomerProjectProgressScreenState
                         ]),
                   subtitle: WorkspaceData.firstValue(row, const ['address']),
                   icon: Icons.elevator_rounded,
-                  trailing: WorkspaceData.firstValue(row, const [
-                    'stage',
-                    'status',
-                  ]).isEmpty
+                  trailing:
+                      WorkspaceData.firstValue(row, const [
+                        'stage',
+                        'status',
+                      ]).isEmpty
                       ? null
                       : MlStatusBadge(
                           label: WorkspaceData.humanizeValue(
@@ -162,11 +164,7 @@ class _CustomerProjectProgressScreenState
             ],
           )
         else
-          MlTimeline(
-            entries: [
-              for (final row in _records) _buildEntry(row),
-            ],
-          ),
+          MlTimeline(entries: [for (final row in _records) _buildEntry(row)]),
       ],
     );
   }

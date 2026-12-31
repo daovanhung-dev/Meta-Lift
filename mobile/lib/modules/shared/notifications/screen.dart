@@ -100,7 +100,9 @@ class _RoleNotificationsScreenState extends State<RoleNotificationsScreen>
       await widget.controller.markRead(widget.role, id);
       return true;
     } catch (error) {
-      if (mounted) showMlToast(context, error.toString(), kind: MlStatusKind.error);
+      if (mounted) {
+        showMlToast(context, error.toString(), kind: MlStatusKind.error);
+      }
       return false;
     } finally {
       if (mounted) setState(() => _readingIds.remove(id));

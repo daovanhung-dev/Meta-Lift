@@ -12,8 +12,8 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import execute_query, get_db, query_one
 from app.core.responses import ApiResponse, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad16_decide_visit_schedule_change_request import query
+from app.modules.admin.api_ad16_decide_visit_schedule_change_request import query as api_query
 from app.modules.admin.api_ad16_decide_visit_schedule_change_request.models import (
     ScheduleDecisionRequest,
 )
@@ -29,6 +29,7 @@ from app.modules.admin.shared import (
     _validate_idempotency_key,
     get_global_admin,
 )
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Xử lý duyệt hoặc từ chối request lịch, thay schedule và cập nhật outbox.
@@ -233,11 +234,7 @@ def _decide_schedule_command(
         )
         execute_query(
             db,
-            """INSERT INTO metalift.engineer_notifications
-               (recipient_technician_id, kind, message, reference_type, reference_id)
-               VALUES (:technician_id, 'SCHEDULE_DECISION',
-                       'Admin đã xử lý yêu cầu đổi hoặc hủy lịch.',
-                       'SCHEDULE_CHANGE_REQUEST', :request_id)""",
+            api_query.VIEW__DECIDE_SCHEDULE_COMMAND_1,
             {"technician_id": original["technician_id"], "request_id": request_id},
         )
         _audit(

@@ -12,7 +12,7 @@ from sqlalchemy import create_engine, text
 from app.core.config import Settings
 from app.core.security.password import hash_password
 from app.main import create_app
-from app.modules.maintenance.service import ServiceFeedbackRequest
+from app.modules.maintenance.models import ServiceFeedbackRequest
 
 
 # Kiểm tra chuẩn hóa comment và giới hạn rating 1 đến 5.

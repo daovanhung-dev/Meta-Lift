@@ -77,18 +77,14 @@ class MlWorkspaceShell extends StatefulWidget {
 class _MlWorkspaceShellState extends State<MlWorkspaceShell> {
   bool _sidebarCollapsed = false;
 
-  bool get _isOnRootTab => widget.branchRootPaths.contains(
-    widget.currentLocation.split('?').first,
-  );
+  bool get _isOnRootTab =>
+      widget.branchRootPaths.contains(widget.currentLocation.split('?').first);
 
   @override
   Widget build(BuildContext context) => WorkspaceBackNavigation(
     currentIndex: widget.navigationShell.currentIndex,
-    onGoBranch: (index, {required initialLocation}) =>
-        widget.navigationShell.goBranch(
-          index,
-          initialLocation: initialLocation,
-        ),
+    onGoBranch: (index, {required initialLocation}) => widget.navigationShell
+        .goBranch(index, initialLocation: initialLocation),
     currentLocation: widget.currentLocation,
     branchRootPaths: widget.branchRootPaths,
     builder: (context, onSelectBranch) {

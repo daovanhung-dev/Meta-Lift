@@ -3,11 +3,11 @@ from uuid import uuid4
 
 from fastapi import Request
 
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad54_bulk_create_leads import view as bulk_view
 from app.modules.admin.api_ad54_bulk_create_leads.models import BulkLeadImportRequest
 from app.modules.admin.api_ad55_assign_leads import view as assign_view
 from app.modules.admin.api_ad55_assign_leads.models import AssignLeadsRequest
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Tạo Lead hợp lệ, bỏ qua số trùng và báo lỗi validation theo từng dòng.

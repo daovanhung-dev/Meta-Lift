@@ -10,9 +10,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.responses import ApiResponse, ErrorDetail, error_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad41_list_visit_schedules import query
 from app.modules.admin.shared import OffsetDateTime, _list_response, get_global_admin
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Liệt kê lịch khảo sát và tính quá hạn theo lịch active chưa có lượt đến.

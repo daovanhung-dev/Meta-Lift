@@ -187,8 +187,7 @@ class _EngineerSurveyCheckinScreenState
         if (mounted) {
           setState(() {
             _siteVisitId = visitId;
-            _notice =
-                'Đã ghi nhận lượt khảo sát ban đầu. Hãy cập nhật tọa độ công trình từ GPS để chuẩn bị cho lịch hố PIT.';
+            _notice = 'Đã ghi nhận lượt khảo sát ban đầu. Hãy cập nhật tọa độ công trình từ GPS để chuẩn bị cho lịch hố PIT.';
             _noticeSuccess = true;
           });
         }
@@ -443,8 +442,7 @@ class _EngineerSurveyCheckinScreenState
         invalid ||
         _notesController.text.trim().isEmpty) {
       setState(() {
-        _notice =
-            'Thêm ít nhất 1 số đo hợp lệ (tên, giá trị số, đơn vị) và ghi chú hiện trạng.';
+        _notice = 'Thêm ít nhất 1 số đo hợp lệ (tên, giá trị số, đơn vị) và ghi chú hiện trạng.';
         _noticeSuccess = false;
       });
       return;
@@ -516,7 +514,10 @@ class _EngineerSurveyCheckinScreenState
       ),
       children: [
         if (_loadingSchedule)
-          const MlLoadingState(label: 'Đang tải thông tin lịch khảo sát…', skeletonCount: 2)
+          const MlLoadingState(
+            label: 'Đang tải thông tin lịch khảo sát…',
+            skeletonCount: 2,
+          )
         else ...[
           MlHeroCard(
             eyebrow: purpose.isEmpty
@@ -592,7 +593,9 @@ class _EngineerSurveyCheckinScreenState
             const SizedBox(height: MlSpacing.md),
             MlBanner(
               message: _notice!,
-              kind: _noticeSuccess ? MlStatusKind.success : MlStatusKind.warning,
+              kind: _noticeSuccess
+                  ? MlStatusKind.success
+                  : MlStatusKind.warning,
             ),
           ],
           const SizedBox(height: MlSpacing.xl),
@@ -605,7 +608,8 @@ class _EngineerSurveyCheckinScreenState
               size: MlButtonSize.compact,
               onPressed: _busy
                   ? null
-                  : () => setState(() => _measurements.add(_MeasurementDraft())),
+                  : () =>
+                        setState(() => _measurements.add(_MeasurementDraft())),
             ),
           ),
           if (_measurements.isEmpty)

@@ -8,7 +8,6 @@ from pydantic import ValidationError
 
 from app.api.v1 import router as api_v1_router
 from app.core.config import Settings
-from app.core.security.authorization import AuthenticatedPrincipal, AuthenticationError
 from app.modules.admin.api_ad16_decide_visit_schedule_change_request.models import (
     ReplacementSchedule,
 )
@@ -19,6 +18,7 @@ from app.modules.admin.shared import _sale_scope_error, get_global_admin
 from app.modules.engineer.api_en09_get_visit_schedule.view import (
     get_visit_schedule as get_engineer_visit_schedule,
 )
+from app.utils.authorization import AuthenticatedPrincipal, AuthenticationError
 
 
 # Đảm bảo toàn bộ API có nguồn dữ liệu thật được gắn đúng path.

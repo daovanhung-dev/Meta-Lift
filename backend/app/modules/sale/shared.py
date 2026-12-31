@@ -17,6 +17,7 @@ from app.modules.admin.shared import (
     _validate_idempotency_key,
 )
 from app.modules.auth.api_au01_login.validate import normalize_identifier
+from app.modules.sale import shared_query as sql_queries
 
 
 # Kiểm tra dữ liệu khách lưu trong yêu cầu hợp đồng.
@@ -258,9 +259,7 @@ def _audit_sale(
 ) -> None:
     execute_query(
         db,
-        """INSERT INTO metalift.audit_events
-           (actor_id, actor_role, action, entity_type, entity_id)
-           VALUES (:actor_id, 'SALE', :action, :entity_type, :entity_id)""",
+        sql_queries.SQL_AUDIT_SALE_1,
         {
             "actor_id": actor_id,
             "action": action,
@@ -330,9 +329,7 @@ def _audit_sale_read(
 ) -> None:
     execute_query(
         db,
-        """INSERT INTO metalift.audit_events
-           (actor_id, actor_role, action, entity_type, entity_id)
-           VALUES (:actor_id, 'SALE', :action, :entity_type, :entity_id)""",
+        sql_queries.SQL_AUDIT_SALE_READ_1,
         {
             "actor_id": actor_id,
             "action": action,

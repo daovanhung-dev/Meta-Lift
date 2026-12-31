@@ -234,9 +234,7 @@ class MlErrorState extends StatelessWidget {
               borderRadius: MlShapes.panelRadius,
             ),
             child: Icon(
-              isOffline
-                  ? Icons.wifi_off_rounded
-                  : Icons.cloud_off_rounded,
+              isOffline ? Icons.wifi_off_rounded : Icons.cloud_off_rounded,
               size: 26,
               color: isOffline ? colors.warning : colors.error,
             ),

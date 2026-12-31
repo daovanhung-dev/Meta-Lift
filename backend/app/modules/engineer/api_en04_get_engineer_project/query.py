@@ -65,3 +65,11 @@ SELECT ip.id AS "installationPlanId", ip.project_id AS "projectId",
         WHERE im.plan_id = ip.id AND im.required) AS "requiredMilestoneCount"
 FROM metalift.installation_plans ip WHERE ip.project_id = :project_id
 """
+
+
+VIEW_GET_ENGINEER_PROJECT_1 = (
+    "SELECT coalesce(p.owner_address, cu.address, '') AS address\n"
+    "           FROM metalift.projects p LEFT JOIN metalift.customers cu "
+    "ON cu.id = p.customer_id\n"
+    "           WHERE p.id = :project_id"
+)

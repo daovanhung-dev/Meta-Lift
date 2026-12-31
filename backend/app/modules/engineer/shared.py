@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import query_many, query_one
 from app.core.responses import ApiResponse, error_response, success_response
+from app.modules.engineer import shared_query as sql_queries
 
 
 # Từ chối thời điểm không có offset để mọi bộ lọc dùng đúng mốc thời gian.
@@ -72,7 +73,7 @@ def project_read_access(
 ) -> tuple[dict[str, object] | None, JSONResponse | None]:
     project = query_one(
         db,
-        "SELECT id FROM metalift.projects WHERE id = :project_id",
+        sql_queries.SQL_PROJECT_READ_ACCESS_1,
         {"project_id": project_id},
     )
     if project is None:
@@ -84,9 +85,7 @@ def project_read_access(
         )
     assignment = query_one(
         db,
-        """SELECT id, status FROM metalift.technical_assignments
-           WHERE project_id = :project_id AND technician_id = :technician_id
-           ORDER BY assigned_at DESC, id DESC LIMIT 1""",
+        sql_queries.SQL_PROJECT_READ_ACCESS_2,
         {"project_id": project_id, "technician_id": technician_id},
     )
     if assignment is None:

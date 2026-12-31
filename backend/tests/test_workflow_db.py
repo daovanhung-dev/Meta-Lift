@@ -18,6 +18,7 @@ from app.core.security.access_token import decode_access_token
 from app.core.security.password import hash_password
 from app.main import create_app
 from app.modules.maintenance import service as maintenance_service
+from app.modules.maintenance.api_mt05_complete import view as maintenance_complete
 from app.modules.maintenance.worker import publish
 
 
@@ -654,7 +655,7 @@ def test_signed_project(tmp_path, monkeypatch, kind, floors):
             def now(cls, tz=None):
                 return datetime.combine(scheduled_date, time(12), tzinfo=timezone).astimezone(tz)
 
-        monkeypatch.setattr(maintenance_service, "datetime", ServiceClock)
+        monkeypatch.setattr(maintenance_complete, "datetime", ServiceClock)
         complete = call(
             f"engineer/service-schedules/{service_id}/complete",
             dict(

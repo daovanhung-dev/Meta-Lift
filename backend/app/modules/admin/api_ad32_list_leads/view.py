@@ -10,9 +10,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.responses import ApiResponse, ErrorDetail, error_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_admin
 from app.modules.admin.api_ad32_list_leads import query
 from app.modules.admin.shared import OffsetDateTime, _list_response
+from app.utils.authorization import AuthenticatedPrincipal, get_active_admin
 
 
 # Liệt kê lead theo Sale, tiềm năng và thời gian tạo.

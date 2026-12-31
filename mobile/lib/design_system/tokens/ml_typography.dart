@@ -224,7 +224,6 @@ class MlTypography {
 /// Tiện ích bật thẳng cột số (`tabularFigures`) trên mọi `TextStyle`.
 extension MlTabularTextStyle on TextStyle {
   /// Trả bản sao `TextStyle` dùng chữ số thẳng cột cho KPI, tiền VND và số đo.
-  TextStyle get tabular => copyWith(
-    fontFeatures: const [FontFeature.tabularFigures()],
-  );
+  TextStyle get tabular =>
+      copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 }

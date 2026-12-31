@@ -96,7 +96,8 @@ class _CustomerMaintenanceListViewState
   @override
   Widget build(BuildContext context) => MlPageScaffold(
     title: 'Lịch sử bảo trì',
-    subtitle: 'Chọn một lượt bảo trì để xem chi tiết và đánh giá kỹ thuật viên.',
+    subtitle:
+        'Chọn một lượt bảo trì để xem chi tiết và đánh giá kỹ thuật viên.',
     onRefresh: _load,
     children: [
       if (_loading)
@@ -219,11 +220,7 @@ class _MaintenanceRecordCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 2),
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 18,
-                color: colors.accent,
-              ),
+              Icon(Icons.chevron_right_rounded, size: 18, color: colors.accent),
             ],
           ),
         ],
@@ -295,9 +292,7 @@ class _CustomerMaintenanceDetailScreenState
 
   Future<void> _submitFeedback() async {
     if (_selectedRating < 1 || _selectedRating > 5) {
-      setState(
-        () => _formError = 'Vui lòng chọn mức hài lòng từ 1 đến 5 sao.',
-      );
+      setState(() => _formError = 'Vui lòng chọn mức hài lòng từ 1 đến 5 sao.');
       return;
     }
     setState(() {
@@ -509,10 +504,7 @@ class _SubmittedFeedbackCard extends StatelessWidget {
                   ),
                 ),
               ),
-              MlStatusBadge(
-                label: '$rating/5 sao',
-                kind: MlStatusKind.success,
-              ),
+              MlStatusBadge(label: '$rating/5 sao', kind: MlStatusKind.success),
             ],
           ),
           const SizedBox(height: MlSpacing.sm),

@@ -10,9 +10,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import execute_query, get_db, query_one
 from app.core.responses import ApiResponse, success_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad40_get_customer import query
 from app.modules.admin.shared import _resource_not_found, get_global_admin
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Trả chi tiết PII khách hàng và ghi audit truy cập.

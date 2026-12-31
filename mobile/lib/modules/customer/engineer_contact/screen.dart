@@ -155,8 +155,7 @@ class _EngineerContactPosterViewState
         else if (_data.isEmpty)
           const MlEmptyState(
             title: 'Chưa có kỹ thuật phụ trách',
-            message:
-                'Thông tin kỹ thuật viên sẽ xuất hiện ngay khi công trình được phân công.',
+            message: 'Thông tin kỹ thuật viên sẽ xuất hiện ngay khi công trình được phân công.',
             icon: Icons.engineering_outlined,
           )
         else ...[
@@ -169,9 +168,7 @@ class _EngineerContactPosterViewState
             child: Column(
               children: [
                 MlAvatar(
-                  initials: MlAvatar.initialsFrom(
-                    name.isEmpty ? 'KT' : name,
-                  ),
+                  initials: MlAvatar.initialsFrom(name.isEmpty ? 'KT' : name),
                   size: 72,
                   backgroundColor: colors.accentSoft,
                   foregroundColor: colors.accent,

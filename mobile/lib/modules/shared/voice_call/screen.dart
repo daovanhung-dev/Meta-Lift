@@ -155,8 +155,7 @@ class _SharedVoiceCallScreenState extends State<SharedVoiceCallScreen> {
         const SizedBox(height: MlSpacing.md),
         const MlBanner(
           title: 'Gọi qua trình quay số thiết bị',
-          message:
-              'Cuộc gọi được chuyển sang trình điện thoại mặc định. Sau khi gọi xong, bạn có thể lưu lại ghi chú trao đổi trong hồ sơ khách hàng.',
+          message: 'Cuộc gọi được chuyển sang trình điện thoại mặc định. Sau khi gọi xong, bạn có thể lưu lại ghi chú trao đổi trong hồ sơ khách hàng.',
           kind: MlStatusKind.info,
           icon: Icons.phone_forwarded_rounded,
         ),

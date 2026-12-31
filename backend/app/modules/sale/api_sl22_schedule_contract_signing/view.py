@@ -8,14 +8,15 @@ from sqlalchemy.orm import Session
 
 from app.core.database import execute_query, get_db, query_one
 from app.core.responses import ApiResponse, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_sale
 from app.modules.admin.shared import _command_complete
-from app.modules.commercial import _queue_document, _quotation_snapshot
+from app.modules.commercial.shared import _queue_document, _quotation_snapshot
+from app.modules.sale.api_sl22_schedule_contract_signing import query as api_query
 from app.modules.sale.shared import (
     SigningScheduleRequest,
     _audit_sale,
     _begin_command,
 )
+from app.utils.authorization import AuthenticatedPrincipal, get_active_sale
 
 
 # Lập lịch ký sau khi Admin đã duyệt và tạo hồ sơ hợp đồng thực tế.
@@ -41,10 +42,7 @@ def schedule_contract_signing(
     try:
         contract_request = query_one(
             db,
-            """SELECT id, lead_id, sale_id, quotation_id,status,
-                      customer_name,customer_address,service_name
-               FROM metalift.contract_creation_requests
-               WHERE id = :request_id AND sale_id = :sale_id FOR UPDATE""",
+            api_query.VIEW_SCHEDULE_CONTRACT_SIGNING_1,
             {"request_id": request_id, "sale_id": principal.user_id},
         )
         if contract_request is None:
@@ -60,11 +58,7 @@ def schedule_contract_signing(
             )
         contract = query_one(
             db,
-            """INSERT INTO metalift.contracts
-               (request_id,lead_id,sale_id,commercial_quote_id,status)
-               VALUES (:request_id,:lead_id,:sale_id,:quotation,'PENDING_SIGNATURE')
-               ON CONFLICT (request_id) DO NOTHING
-               RETURNING id""",
+            api_query.VIEW_SCHEDULE_CONTRACT_SIGNING_2,
             {
                 "request_id": request_id,
                 "lead_id": contract_request["lead_id"],
@@ -82,17 +76,12 @@ def schedule_contract_signing(
             )
         signing = query_one(
             db,
-            """INSERT INTO metalift.contract_signing_records (contract_id, planned_date)
-               VALUES (:contract_id, :planned_date)
-               RETURNING id AS "recordId", planned_date AS "plannedDate", status""",
+            api_query.VIEW_SCHEDULE_CONTRACT_SIGNING_3,
             {"contract_id": contract["id"], "planned_date": payload.planned_date},
         )
         execute_query(
             db,
-            """INSERT INTO metalift.contract_status_history
-               (contract_id, previous_status, new_status, actor_id, reason)
-               VALUES (:contract_id, NULL, 'PENDING_SIGNATURE', :actor_id,
-                       'Sale scheduled signing')""",
+            api_query.VIEW_SCHEDULE_CONTRACT_SIGNING_4,
             {"contract_id": contract["id"], "actor_id": principal.user_id},
         )
         if signing is None or key is None:

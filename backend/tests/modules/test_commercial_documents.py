@@ -6,13 +6,8 @@ from pathlib import Path
 import pytest
 from docx import Document
 
-from app.modules.commercial import (
-    LiftInput,
-    PriceBookInput,
-    ProposalInput,
-    QuotationInput,
-    calculate_quote_totals,
-)
+from app.modules.commercial.models import LiftInput, PriceBookInput, ProposalInput, QuotationInput
+from app.modules.commercial.shared import calculate_quote_totals
 from app.service.commercial_documents import amount_in_words, build_docx, build_pdf
 
 

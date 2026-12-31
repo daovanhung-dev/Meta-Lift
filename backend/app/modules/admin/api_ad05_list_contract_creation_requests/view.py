@@ -9,13 +9,13 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_one
 from app.core.responses import ApiResponse
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad05_list_contract_creation_requests import query
 from app.modules.admin.shared import (
     OffsetDateTime,
     _list_response,
     get_global_admin,
 )
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Trả về trường danh sách yêu cầu hợp đồng, che CCCD và hỗ trợ bộ lọc.

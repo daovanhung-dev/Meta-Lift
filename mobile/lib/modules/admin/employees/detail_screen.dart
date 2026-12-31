@@ -196,7 +196,9 @@ class _AdminEmployeeDetailScreenState extends State<AdminEmployeeDetailScreen> {
           MlErrorState(message: _error!, onRetry: _load)
         else if (data != null && employee != null) ...[
           MlHeroCard(
-            eyebrow: employee.role == 'SALE' ? 'Nhân viên Sale' : 'Kỹ thuật viên',
+            eyebrow: employee.role == 'SALE'
+                ? 'Nhân viên Sale'
+                : 'Kỹ thuật viên',
             title: employee.displayName,
             subtitle: employee.phone ?? 'Chưa cập nhật số điện thoại',
             trailing: MlStatusBadge(
@@ -230,7 +232,8 @@ class _AdminEmployeeDetailScreenState extends State<AdminEmployeeDetailScreen> {
             if (data.careEvaluations.isEmpty)
               const MlEmptyState(
                 title: 'Chưa có đánh giá chăm sóc',
-                message: 'Điểm chăm sóc khách hàng của Sale sẽ hiển thị tại đây.',
+                message:
+                    'Điểm chăm sóc khách hàng của Sale sẽ hiển thị tại đây.',
                 icon: Icons.fact_check_outlined,
               )
             else
@@ -353,7 +356,9 @@ class _EmployeeSummaryGrid extends StatelessWidget {
             label: 'Lịch quá hạn',
             value: '$overdueCount',
             icon: Icons.schedule_rounded,
-            accentColor: overdueCount > 0 ? colors.error : colors.secondaryLabel,
+            accentColor: overdueCount > 0
+                ? colors.error
+                : colors.secondaryLabel,
           ),
       ],
     );
@@ -380,7 +385,11 @@ class _CareEvaluationCard extends StatelessWidget {
               color: colors.goldSoft,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(Icons.fact_check_outlined, color: colors.gold, size: 19),
+            child: Icon(
+              Icons.fact_check_outlined,
+              color: colors.gold,
+              size: 19,
+            ),
           ),
           const SizedBox(width: MlSpacing.md),
           Expanded(
@@ -481,9 +490,7 @@ class _CommunicationRow extends StatelessWidget {
             ),
           ),
           MlIconChip(
-            icon: isPlaying
-                ? Icons.pause_rounded
-                : Icons.play_arrow_rounded,
+            icon: isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
             tooltip: onPlay == null
                 ? 'Không có bản ghi âm'
                 : isPlaying
@@ -590,9 +597,8 @@ class _EmployeeEditSheetState extends State<_EmployeeEditSheet> {
         MlTextField(
           controller: _nameController,
           label: 'Họ và tên *',
-          validator: (value) => value == null || value.trim().isEmpty
-              ? 'Nhập họ và tên.'
-              : null,
+          validator: (value) =>
+              value == null || value.trim().isEmpty ? 'Nhập họ và tên.' : null,
         ),
         const SizedBox(height: MlSpacing.md),
         MlTextField(

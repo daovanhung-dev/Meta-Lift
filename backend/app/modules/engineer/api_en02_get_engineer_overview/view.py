@@ -9,8 +9,8 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_many, query_one
 from app.core.responses import ApiResponse, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_technician
 from app.modules.engineer.api_en02_get_engineer_overview import query
+from app.utils.authorization import AuthenticatedPrincipal, get_active_technician
 
 
 # Tổng hợp số dự án, lịch sắp tới, báo cáo OH, checklist và thông báo chưa đọc.

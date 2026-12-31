@@ -9,8 +9,8 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_one
 from app.core.responses import ApiResponse, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_technician
 from app.modules.engineer.api_en01_get_engineer_session import query
+from app.utils.authorization import AuthenticatedPrincipal, get_active_technician
 
 
 # Trả thông tin tài khoản và số phân công ACTIVE từ access token hiện hành.

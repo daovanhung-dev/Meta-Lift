@@ -38,3 +38,14 @@ WHERE id = (
     ORDER BY checked_at DESC, id DESC LIMIT 1
 )
 """
+
+
+VIEW__DECIDE_LOCATION_COMMAND_1 = (
+    "INSERT INTO metalift.engineer_notifications\n"
+    "               (recipient_technician_id, kind, message, "
+    "reference_type, reference_id)\n"
+    "               VALUES (:technician_id, 'LOCATION_REVIEW',\n"
+    "                       'Admin đã xử lý xác minh vị trí buổi công "
+    "trình.',\n"
+    "                       'SITE_VISIT', :site_visit_id)"
+)

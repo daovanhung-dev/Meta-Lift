@@ -23,7 +23,10 @@ class _FakeMaintenanceController extends Fake
       return CustomerMaintenanceModel(data: detailData);
     }
     if (endpointKey == 'guest.maintenance') {
-      return CustomerMaintenanceModel(data: [detailData], records: [detailData]);
+      return CustomerMaintenanceModel(
+        data: [detailData],
+        records: [detailData],
+      );
     }
     throw UnimplementedError('Unexpected read endpoint: $endpointKey');
   }

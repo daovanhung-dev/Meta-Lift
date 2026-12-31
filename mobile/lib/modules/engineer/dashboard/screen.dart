@@ -107,12 +107,13 @@ class _EngineerDashboardScreenState extends State<EngineerDashboardScreen> {
           if (nextVisit != null)
             MlHeroCard(
               eyebrow: 'Nhiệm vụ ưu tiên tiếp theo',
-              title: WorkspaceData.firstValue(nextVisit, const [
-                'siteAddress',
-                'address',
-                'projectName',
-                'purpose',
-              ]).isEmpty
+              title:
+                  WorkspaceData.firstValue(nextVisit, const [
+                    'siteAddress',
+                    'address',
+                    'projectName',
+                    'purpose',
+                  ]).isEmpty
                   ? 'Lịch khảo sát công trình'
                   : WorkspaceData.humanizeValue(
                       WorkspaceData.firstValue(nextVisit, const [
@@ -167,8 +168,7 @@ class _EngineerDashboardScreenState extends State<EngineerDashboardScreen> {
             MlHeroCard(
               eyebrow: 'Kỹ thuật Meta Lift',
               title: 'Lịch trình hiện trường gọn gàng',
-              subtitle:
-                  'Mở danh sách công trình để xem tiến độ 16 bước QT-KT-01 hoặc lịch bảo trì.',
+              subtitle: 'Mở danh sách công trình để xem tiến độ 16 bước QT-KT-01 hoặc lịch bảo trì.',
               bottom: MlButton(
                 label: 'Mở công trình của tôi',
                 icon: Icons.apartment_rounded,
@@ -191,8 +191,7 @@ class _EngineerDashboardScreenState extends State<EngineerDashboardScreen> {
           if (_visits.isEmpty)
             const MlEmptyState(
               title: 'Chưa có lịch khảo sát mới',
-              message:
-                  'Các lịch khảo sát và kiểm tra công trình được giao sẽ hiển thị tại đây.',
+              message: 'Các lịch khảo sát và kiểm tra công trình được giao sẽ hiển thị tại đây.',
               icon: Icons.event_available_rounded,
             )
           else

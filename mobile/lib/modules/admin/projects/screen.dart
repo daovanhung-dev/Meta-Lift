@@ -236,7 +236,9 @@ class _AdminProjectsScreenState extends State<AdminProjectsScreen> {
         const SizedBox(height: MlSpacing.lg),
         MlSectionHeader(
           'Đang triển khai',
-          trailingText: data == null ? null : '${filteredProjects.length} dự án',
+          trailingText: data == null
+              ? null
+              : '${filteredProjects.length} dự án',
         ),
         if (_loading && data == null)
           const MlLoadingState(label: 'Đang tải danh sách dự án…')

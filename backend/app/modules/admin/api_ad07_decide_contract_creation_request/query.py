@@ -11,3 +11,14 @@ SQL_002 = """
                 decided_by = :actor_id, decided_at = clock_timestamp()
             WHERE id = :request_id
             """
+
+
+VIEW__DECIDE_CONTRACT_COMMAND_1 = (
+    "INSERT INTO metalift.sale_notifications\n"
+    "               (recipient_sale_id, kind, message, reference_type, "
+    "reference_id)\n"
+    "               VALUES (:sale_id, 'CONTRACT_REQUEST_DECISION', "
+    ":message,\n"
+    "                       'CONTRACT_REQUEST', :request_id)\n"
+    "               ON CONFLICT DO NOTHING"
+)

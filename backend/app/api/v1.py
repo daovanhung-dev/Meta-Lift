@@ -6,9 +6,21 @@ from fastapi import APIRouter, Depends, Header, Request, Response
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
+from app.api.chat import router as chat_router
+from app.api.commercial import router as commercial_router
+from app.api.engineer import router as engineer_router
+from app.api.first_login import router as first_login_router
+from app.api.guest import router as guest_router
+from app.api.installation_templates import router as installation_templates_router
+from app.api.maintenance import router as service_router
+from app.api.media import media_router
+from app.api.onboarding import router as owner_router
+from app.api.push_devices import router as push_devices_router
+from app.api.qt_kt_workflow import router as qt_kt_workflow_router
+from app.api.sale import router as sale_router
+from app.api.web_session import router as web_auth_router
 from app.core.database import get_db
 from app.core.responses import ApiResponse, ErrorDetail, error_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad01_get_admin_session import view as ad01
 from app.modules.admin.api_ad02_get_admin_overview import view as ad02
 from app.modules.admin.api_ad03_list_sales import view as ad03
@@ -69,19 +81,11 @@ from app.modules.admin.api_ad53_get_ai_instruction_execution.view import (
 )
 from app.modules.admin.api_ad54_bulk_create_leads.view import bulk_create_leads
 from app.modules.admin.api_ad55_assign_leads.view import assign_leads
-from app.modules.admin.installation_templates import (
-    router as installation_templates_router,
-)
 from app.modules.admin.shared import get_global_admin
 from app.modules.auth.api_au01_login.models import LoginRequest
 from app.modules.auth.api_au01_login.view import login
 from app.modules.auth.api_au02_refresh.models import RefreshRequest
 from app.modules.auth.api_au02_refresh.view import refresh_tokens
-from app.modules.auth.api_au03_push_devices.view import router as push_devices_router
-from app.modules.auth.first_login import router as first_login_router
-from app.modules.auth.web_session import router as web_auth_router
-from app.modules.chat import router as chat_router
-from app.modules.commercial import router as commercial_router
 from app.modules.engineer.api_en01_get_engineer_session.view import get_engineer_session
 from app.modules.engineer.api_en02_get_engineer_overview.view import get_engineer_overview
 from app.modules.engineer.api_en03_list_engineer_projects.view import list_engineer_projects
@@ -110,13 +114,7 @@ from app.modules.engineer.api_en25_list_engineer_notifications.view import (
 from app.modules.engineer.api_en26_mark_engineer_notification_read.view import (
     mark_engineer_notification_read,
 )
-from app.modules.engineer.router import router as engineer_router
-from app.modules.guest.router import router as guest_router
-from app.modules.maintenance.service import router as service_router
-from app.modules.qt_kt_workflow import router as qt_kt_workflow_router
-from app.modules.sale.media import media_router
-from app.modules.sale.onboarding import router as owner_router
-from app.modules.sale.router import router as sale_router
+from app.utils.authorization import AuthenticatedPrincipal
 
 router = APIRouter(prefix="/api/v1")
 router.include_router(first_login_router)

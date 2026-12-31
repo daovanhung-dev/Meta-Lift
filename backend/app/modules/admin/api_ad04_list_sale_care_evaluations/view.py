@@ -10,7 +10,6 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_one
 from app.core.responses import ApiResponse
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_admin
 from app.modules.admin.api_ad04_list_sale_care_evaluations import query
 from app.modules.admin.shared import (
     OffsetDateTime,
@@ -18,6 +17,7 @@ from app.modules.admin.shared import (
     _resource_not_found,
     _sale_scope_error,
 )
+from app.utils.authorization import AuthenticatedPrincipal, get_active_admin
 
 
 # Liệt kê điểm chăm sóc và bằng chứng của một Sale được phép xem.

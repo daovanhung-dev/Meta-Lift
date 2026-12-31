@@ -10,9 +10,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_one
 from app.core.responses import ApiResponse, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_customer
 from app.modules.guest.api_gu06_get_customer_project import query
 from app.modules.guest.shared import not_found
+from app.utils.authorization import AuthenticatedPrincipal, get_active_customer
 
 
 # Trả chi tiết Project mà không lộ CCCD, tọa độ hoặc dữ liệu nội bộ.

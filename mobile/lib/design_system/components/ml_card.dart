@@ -263,21 +263,23 @@ class MlListRow extends StatelessWidget {
     final effectiveChevron = showChevron ?? (onTap != null && trailing == null);
     final titleColor = destructive ? colors.error : colors.label;
 
-    final leadingWidget = leading ??
+    final leadingWidget =
+        leading ??
         (icon != null
             ? Container(
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
-                  color: iconBackground ??
+                  color:
+                      iconBackground ??
                       (destructive ? colors.errorSoft : colors.accentSoft),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   icon,
                   size: 18,
-                  color: iconColor ??
-                      (destructive ? colors.error : colors.accent),
+                  color:
+                      iconColor ?? (destructive ? colors.error : colors.accent),
                 ),
               )
             : null);
@@ -317,10 +319,7 @@ class MlListRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (trailing != null) ...[
-              const SizedBox(width: 10),
-              trailing!,
-            ],
+            if (trailing != null) ...[const SizedBox(width: 10), trailing!],
             if (effectiveChevron) ...[
               const SizedBox(width: 6),
               Icon(

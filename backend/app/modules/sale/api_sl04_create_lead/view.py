@@ -7,13 +7,14 @@ from sqlalchemy.orm import Session
 
 from app.core.database import execute_query, get_db, query_one
 from app.core.responses import ApiResponse, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_sale
 from app.modules.admin.shared import _command_complete
+from app.modules.sale.api_sl04_create_lead import query as api_query
 from app.modules.sale.shared import (
     CreateLeadRequest,
     _audit_sale,
     _begin_command,
 )
+from app.utils.authorization import AuthenticatedPrincipal, get_active_sale
 
 
 # Ghi Lead do Sale tiếp nhận sau khi kiểm tra trùng số điện thoại trong scope.
@@ -36,14 +37,10 @@ def create_lead(
     if replay is not None:
         return replay
     try:
-        execute_query(
-            db, "SELECT pg_advisory_xact_lock(hashtext(:phone))", {"phone": payload.phone}
-        )
+        execute_query(db, api_query.VIEW_CREATE_LEAD_1, {"phone": payload.phone})
         duplicate = query_one(
             db,
-            """SELECT id FROM metalift.leads
-               WHERE phone = :phone
-               LIMIT 1 FOR UPDATE""",
+            api_query.VIEW_CREATE_LEAD_2,
             {"sale_id": principal.user_id, "phone": payload.phone},
         )
         if duplicate is not None:
@@ -56,12 +53,7 @@ def create_lead(
             )
         lead = query_one(
             db,
-            """INSERT INTO metalift.leads
-               (sale_id, phone, full_name, age, address, objective, initial_potential)
-               VALUES (:sale_id, :phone, :full_name, :age, :address, :objective, :potential)
-               RETURNING id AS "leadId", sale_id AS "saleId", phone, full_name AS "fullName",
-                         age, address, objective, initial_potential AS "initialPotential",
-                         created_at AS "createdAt", updated_at AS "updatedAt\"""",
+            api_query.VIEW_CREATE_LEAD_3,
             {
                 "sale_id": principal.user_id,
                 "phone": payload.phone,

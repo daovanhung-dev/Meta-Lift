@@ -11,7 +11,9 @@ from fastapi.testclient import TestClient
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.responses import success_response
-from app.modules.auth import web_session
+from app.modules.auth.api_au05_web_login import view as web_login
+from app.modules.auth.api_au06_web_refresh import view as web_refresh
+from app.modules.auth.api_au07_web_logout import view as web_logout
 
 
 # Cung cấp client với session giả để kiểm tra route Web không kết nối database thật.
@@ -32,7 +34,7 @@ def test_web_login_sets_cookie_with_requested_lifetime(
     remember_login: bool,
 ) -> None:
     monkeypatch.setattr(
-        web_session,
+        web_login,
         "login",
         lambda *_args: success_response(
             data={
@@ -78,7 +80,7 @@ def test_web_login_rejects_cross_origin_request(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        web_session,
+        web_login,
         "login",
         lambda *_args: pytest.fail("login must not run for a foreign origin"),
     )
@@ -101,7 +103,7 @@ def test_web_refresh_rotates_cookie_without_returning_refresh_token(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        web_session,
+        web_refresh,
         "refresh_tokens",
         lambda *_args: success_response(
             data={
@@ -142,8 +144,8 @@ def test_web_logout_revokes_session_and_clears_cookies(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     db = Mock()
-    monkeypatch.setattr(web_session, "query_one", lambda *_args: {"session_id": uuid4()})
-    monkeypatch.setattr(web_session, "execute_query", lambda *_args: None)
+    monkeypatch.setattr(web_logout, "query_one", lambda *_args: {"session_id": uuid4()})
+    monkeypatch.setattr(web_logout, "execute_query", lambda *_args: None)
     web_auth_client.app.dependency_overrides[get_db] = lambda: db
 
     response = web_auth_client.post(

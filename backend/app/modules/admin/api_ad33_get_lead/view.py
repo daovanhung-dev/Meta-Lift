@@ -10,9 +10,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import execute_query, get_db, query_many, query_one
 from app.core.responses import ApiResponse, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_admin
 from app.modules.admin.api_ad33_get_lead import query
 from app.modules.admin.shared import _resource_not_found
+from app.utils.authorization import AuthenticatedPrincipal, get_active_admin
 
 
 # Đọc lead, insight gần nhất và các tham chiếu yêu cầu hợp đồng.

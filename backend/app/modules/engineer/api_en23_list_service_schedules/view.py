@@ -11,9 +11,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.responses import ApiResponse
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_technician
 from app.modules.engineer.api_en23_list_service_schedules import query
 from app.modules.engineer.shared import OffsetDateTime, invalid_date_range, list_response
+from app.utils.authorization import AuthenticatedPrincipal, get_active_technician
 
 
 # Liệt kê lịch dịch vụ hiện hành theo loại và ngày ở múi giờ nghiệp vụ.

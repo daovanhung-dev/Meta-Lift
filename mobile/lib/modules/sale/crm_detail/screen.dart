@@ -101,7 +101,9 @@ class _SaleCrmDetailScreenState extends State<SaleCrmDetailScreen> {
         kind: MlStatusKind.success,
       );
     } catch (error) {
-      if (mounted) showMlToast(context, error.toString(), kind: MlStatusKind.error);
+      if (mounted) {
+        showMlToast(context, error.toString(), kind: MlStatusKind.error);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -173,7 +175,9 @@ class _SaleCrmDetailScreenState extends State<SaleCrmDetailScreen> {
       );
       await _load();
     } catch (error) {
-      if (mounted) showMlToast(context, error.toString(), kind: MlStatusKind.error);
+      if (mounted) {
+        showMlToast(context, error.toString(), kind: MlStatusKind.error);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -257,7 +261,9 @@ class _SaleCrmDetailScreenState extends State<SaleCrmDetailScreen> {
       );
       await _load();
     } catch (error) {
-      if (mounted) showMlToast(context, error.toString(), kind: MlStatusKind.error);
+      if (mounted) {
+        showMlToast(context, error.toString(), kind: MlStatusKind.error);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -281,7 +287,9 @@ class _SaleCrmDetailScreenState extends State<SaleCrmDetailScreen> {
       );
       await _load();
     } catch (error) {
-      if (mounted) showMlToast(context, error.toString(), kind: MlStatusKind.error);
+      if (mounted) {
+        showMlToast(context, error.toString(), kind: MlStatusKind.error);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -363,7 +371,8 @@ class _SaleCrmDetailScreenState extends State<SaleCrmDetailScreen> {
                                 ),
                               MlStatusBadge(
                                 label: _careStatusLabel(_careStatus),
-                                kind: _careStatus == 'SIGNED' ||
+                                kind:
+                                    _careStatus == 'SIGNED' ||
                                         _careStatus == 'AGREED_TO_SIGN'
                                     ? MlStatusKind.success
                                     : _careStatus == 'NOT_INTERESTED'
@@ -441,8 +450,7 @@ class _SaleCrmDetailScreenState extends State<SaleCrmDetailScreen> {
             if (isSigned)
               const MlBanner(
                 title: 'Đã ký hợp đồng',
-                message:
-                    'Khách hàng này đã hoàn tất ký hợp đồng và chuyển sang giai đoạn bàn giao.',
+                message: 'Khách hàng này đã hoàn tất ký hợp đồng và chuyển sang giai đoạn bàn giao.',
                 kind: MlStatusKind.success,
               )
             else
@@ -456,12 +464,13 @@ class _SaleCrmDetailScreenState extends State<SaleCrmDetailScreen> {
                     label: 'Không có nhu cầu',
                   ),
                 ],
-                selected: const [
-                  'NEW',
-                  'CARING',
-                  'AGREED_TO_SIGN',
-                  'NOT_INTERESTED',
-                ].contains(_careStatus)
+                selected:
+                    const [
+                      'NEW',
+                      'CARING',
+                      'AGREED_TO_SIGN',
+                      'NOT_INTERESTED',
+                    ].contains(_careStatus)
                     ? _careStatus
                     : 'NEW',
                 onChanged: _updateCareStatus,
@@ -529,8 +538,7 @@ class _SaleCrmDetailScreenState extends State<SaleCrmDetailScreen> {
             if (_followUps.isEmpty)
               MlEmptyState(
                 title: 'Chưa có lịch hẹn nào',
-                message:
-                    'Đặt lịch nhắc để theo sát khách hàng đúng thời điểm chốt hợp đồng.',
+                message: 'Đặt lịch nhắc để theo sát khách hàng đúng thời điểm chốt hợp đồng.',
                 icon: Icons.alarm_add_outlined,
                 actionLabel: 'Đặt lịch ngay',
                 onAction: _createFollowUp,
@@ -557,12 +565,12 @@ class _SaleCrmDetailScreenState extends State<SaleCrmDetailScreen> {
                                   onPressed: _busy
                                       ? null
                                       : () => _updateFollowUpStatus(
-                                            WorkspaceData.idFrom(
-                                              item,
-                                              'followUpId',
-                                            ),
-                                            'COMPLETED',
+                                          WorkspaceData.idFrom(
+                                            item,
+                                            'followUpId',
                                           ),
+                                          'COMPLETED',
+                                        ),
                                 ),
                                 const SizedBox(width: 4),
                                 MlIconChip(
@@ -573,12 +581,12 @@ class _SaleCrmDetailScreenState extends State<SaleCrmDetailScreen> {
                                   onPressed: _busy
                                       ? null
                                       : () => _updateFollowUpStatus(
-                                            WorkspaceData.idFrom(
-                                              item,
-                                              'followUpId',
-                                            ),
-                                            'CANCELLED',
+                                          WorkspaceData.idFrom(
+                                            item,
+                                            'followUpId',
                                           ),
+                                          'CANCELLED',
+                                        ),
                                 ),
                               ],
                             )
@@ -742,11 +750,12 @@ class _SaleLeadConversationsScreenState
             children: [
               for (final row in _rows)
                 MlListRow(
-                  title: WorkspaceData.firstValue(row, const [
-                    'contentPreview',
-                    'contentText',
-                    'kind',
-                  ]).isEmpty
+                  title:
+                      WorkspaceData.firstValue(row, const [
+                        'contentPreview',
+                        'contentText',
+                        'kind',
+                      ]).isEmpty
                       ? 'Trao đổi chăm sóc'
                       : WorkspaceData.humanizeValue(
                           WorkspaceData.firstValue(row, const [
@@ -943,9 +952,9 @@ class _SaleLeadCareEvaluationsScreenState
                       Expanded(
                         child: Text(
                           WorkspaceData.firstValue(row, const [
-                            'score',
-                            'careScore',
-                          ]).isEmpty
+                                'score',
+                                'careScore',
+                              ]).isEmpty
                               ? 'Đánh giá chăm sóc'
                               : 'Điểm: ${WorkspaceData.firstValue(row, const ['score', 'careScore'])}',
                           style: theme.typography.headline.tabular.copyWith(
@@ -974,8 +983,9 @@ class _SaleLeadCareEvaluationsScreenState
                     ],
                   ),
                   const SizedBox(height: 8),
-                  for (final entry
-                      in WorkspaceData.visibleScalarFields(row).entries.take(5))
+                  for (final entry in WorkspaceData.visibleScalarFields(
+                    row,
+                  ).entries.take(5))
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
@@ -1057,7 +1067,9 @@ class _SaleContractRequestCreateScreenState
       );
       Navigator.of(context).maybePop(true);
     } catch (error) {
-      if (mounted) showMlToast(context, error.toString(), kind: MlStatusKind.error);
+      if (mounted) {
+        showMlToast(context, error.toString(), kind: MlStatusKind.error);
+      }
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -1125,9 +1137,8 @@ class _SaleContractRequestCreateScreenState
                     controller: _address,
                     label: 'Địa chỉ công trình',
                     prefixIcon: Icons.location_on_outlined,
-                    validator: (v) => v == null || v.trim().isEmpty
-                        ? 'Nhập địa chỉ.'
-                        : null,
+                    validator: (v) =>
+                        v == null || v.trim().isEmpty ? 'Nhập địa chỉ.' : null,
                   ),
                   const SizedBox(height: MlSpacing.md),
                   MlTextField(
@@ -1143,8 +1154,7 @@ class _SaleContractRequestCreateScreenState
             ),
             const SizedBox(height: MlSpacing.md),
             const MlBanner(
-              message:
-                  'Yêu cầu sau khi được Admin duyệt sẽ mở khóa bước lập lịch ký hợp đồng.',
+              message: 'Yêu cầu sau khi được Admin duyệt sẽ mở khóa bước lập lịch ký hợp đồng.',
               kind: MlStatusKind.info,
             ),
           ],

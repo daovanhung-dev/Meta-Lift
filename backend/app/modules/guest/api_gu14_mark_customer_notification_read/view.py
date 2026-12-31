@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db, query_one
 from app.core.responses import ApiResponse, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_customer
 from app.modules.admin.shared import (
     _command_complete,
     _command_start,
@@ -19,6 +18,7 @@ from app.modules.admin.shared import (
 )
 from app.modules.guest.api_gu14_mark_customer_notification_read import query
 from app.modules.guest.shared import audit_guest_action
+from app.utils.authorization import AuthenticatedPrincipal, get_active_customer
 
 
 # Đánh dấu notification của caller đã đọc, giữ readAt ổn định khi gọi lại.

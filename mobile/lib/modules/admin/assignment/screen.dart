@@ -78,8 +78,7 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
     final activeTechnicianId = data.request.activeTechnicianId;
     if (activeTechnicianId != null && activeTechnicianId == technicianId) {
       setState(
-        () => _error =
-            'Kỹ thuật này đang phụ trách dự án. Hãy chọn người khác để thay thế.',
+        () => _error = 'Kỹ thuật này đang phụ trách dự án. Hãy chọn người khác để thay thế.',
       );
       return;
     }
@@ -179,8 +178,7 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
             const MlSectionHeader('Mẫu checklist lắp đặt'),
             if (data.templates.isEmpty)
               const MlBanner(
-                message:
-                    'Chưa có mẫu lắp đặt hoạt động. Bạn vẫn có thể phân công Kỹ thuật; checklist lắp đặt chưa khả dụng.',
+                message: 'Chưa có mẫu lắp đặt hoạt động. Bạn vẫn có thể phân công Kỹ thuật; checklist lắp đặt chưa khả dụng.',
                 kind: MlStatusKind.info,
               )
             else

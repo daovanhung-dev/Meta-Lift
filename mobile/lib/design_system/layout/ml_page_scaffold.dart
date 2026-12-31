@@ -165,12 +165,7 @@ class MlPageScaffold extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        hPad,
-                        topSafe + 6,
-                        hPad,
-                        0,
-                      ),
+                      padding: EdgeInsets.fromLTRB(hPad, topSafe + 6, hPad, 0),
                       child: Center(
                         child: ConstrainedBox(
                           constraints: BoxConstraints(maxWidth: maxWidth),
@@ -191,7 +186,11 @@ class MlPageScaffold extends StatelessWidget {
                                     Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        for (var i = 0; i < actions.length; i++) ...[
+                                        for (
+                                          var i = 0;
+                                          i < actions.length;
+                                          i++
+                                        ) ...[
                                           if (i > 0) const SizedBox(width: 8),
                                           actions[i],
                                         ],

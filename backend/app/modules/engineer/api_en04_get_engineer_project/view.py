@@ -10,9 +10,10 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_many, query_one
 from app.core.responses import ApiResponse, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_technician
 from app.modules.engineer.api_en04_get_engineer_project import query
+from app.modules.engineer.api_en04_get_engineer_project import query as api_query
 from app.modules.engineer.shared import project_read_access
+from app.utils.authorization import AuthenticatedPrincipal, get_active_technician
 
 
 # Trả chủ nhà, Site, lịch sử liên hệ và tóm tắt lắp đặt trong phạm vi assignment.
@@ -52,9 +53,7 @@ def get_engineer_project(
     project.pop("ownerAddress", None)
     owner_address = query_one(
         db,
-        """SELECT coalesce(p.owner_address, cu.address, '') AS address
-           FROM metalift.projects p LEFT JOIN metalift.customers cu ON cu.id = p.customer_id
-           WHERE p.id = :project_id""",
+        api_query.VIEW_GET_ENGINEER_PROJECT_1,
         {"project_id": project_id},
     )
     project["owner"]["address"] = owner_address["address"] if owner_address else ""

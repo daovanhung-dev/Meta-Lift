@@ -8,13 +8,14 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db, query_one
 from app.core.responses import ApiResponse, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_sale
 from app.modules.admin.shared import _command_complete
+from app.modules.sale.api_sl06_update_lead import query as api_query
 from app.modules.sale.shared import (
     UpdateLeadRequest,
     _audit_sale,
     _begin_command,
 )
+from app.utils.authorization import AuthenticatedPrincipal, get_active_sale
 
 
 # Cập nhật các trường nguồn Lead mà không ghi đè insight do hệ thống tạo.
@@ -40,8 +41,7 @@ def update_lead(
     try:
         lead = query_one(
             db,
-            """SELECT id, care_status FROM metalift.leads
-               WHERE id = :lead_id AND sale_id = :sale_id FOR UPDATE""",
+            api_query.VIEW_UPDATE_LEAD_1,
             {"lead_id": lead_id, "sale_id": principal.user_id},
         )
         if lead is None:
@@ -58,8 +58,7 @@ def update_lead(
         if payload.phone is not None:
             duplicate = query_one(
                 db,
-                """SELECT id FROM metalift.leads
-                   WHERE sale_id = :sale_id AND phone = :phone AND id <> :lead_id LIMIT 1""",
+                api_query.VIEW_UPDATE_LEAD_2,
                 {
                     "sale_id": principal.user_id,
                     "phone": payload.phone,
@@ -86,34 +85,19 @@ def update_lead(
         }
         updated = query_one(
             db,
-            """UPDATE metalift.leads SET
-                 phone = coalesce(:phone, phone), full_name = coalesce(:full_name, full_name),
-                 age = coalesce(:age, age), address = coalesce(:address, address),
-                 objective = coalesce(:objective, objective),
-                 initial_potential = coalesce(:initial_potential, initial_potential),
-                 care_status = coalesce(:care_status, care_status),
-                 updated_at = clock_timestamp()
-               WHERE id = :lead_id AND sale_id = :sale_id
-               RETURNING id AS "leadId", sale_id AS "saleId", phone, full_name AS "fullName",
-                         age, address, objective, initial_potential AS "initialPotential",
-                         care_status AS "careStatus",
-                         created_at AS "createdAt", updated_at AS "updatedAt\"""",
+            api_query.VIEW_UPDATE_LEAD_3,
             {**fields, "lead_id": lead_id, "sale_id": principal.user_id},
         )
         if updated is None or key is None:
             raise RuntimeError("Không cập nhật được Lead.")
         activity = query_one(
             db,
-            'SELECT max(occurred_at) AS "lastConversationAt" '
-            "FROM metalift.lead_communications WHERE lead_id = :lead_id",
+            api_query.VIEW_UPDATE_LEAD_4,
             {"lead_id": lead_id},
         )
         insight = query_one(
             db,
-            """SELECT id AS \"insightId\", communication_id AS \"conversationId\",
-              potential, sentiment, analyzed_at AS \"analyzedAt\"
-              FROM metalift.customer_insights WHERE lead_id = :lead_id
-              ORDER BY analyzed_at DESC, id DESC LIMIT 1""",
+            api_query.VIEW_UPDATE_LEAD_5,
             {"lead_id": lead_id},
         )
         updated["lastActivityAt"] = activity["lastConversationAt"] if activity else None

@@ -10,9 +10,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_many, query_one
 from app.core.responses import ApiResponse, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_technician
 from app.modules.engineer.api_en09_get_visit_schedule import query
 from app.modules.engineer.shared import project_read_access
+from app.utils.authorization import AuthenticatedPrincipal, get_active_technician
 
 
 # Trả lịch, reminder, yêu cầu đổi/hủy và SiteVisit nếu lịch đã có buổi.

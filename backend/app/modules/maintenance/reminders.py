@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.core.database import execute_query
+from app.modules.maintenance import reminders_query as sql_queries
 
 
 # Tạo reminder D-3, D-2 và D-1 theo ngày địa phương, không gửi notification.
@@ -33,10 +34,7 @@ def enqueue_service_reminders(
             CursorResult[Any],
             execute_query(
                 db,
-                """INSERT INTO metalift.service_reminder_outbox
-                   (schedule_id, recipient_user_id, scheduled_date)
-                   VALUES (:schedule_id, :recipient_user_id, :scheduled_date)
-                   ON CONFLICT (schedule_id, recipient_user_id, scheduled_date) DO NOTHING""",
+                sql_queries.SQL_ENQUEUE_SERVICE_REMINDERS_1,
                 {
                     "schedule_id": schedule_id,
                     "recipient_user_id": technician_id,
@@ -54,9 +52,7 @@ def supersede_service_reminders(db: Session, schedule_id: UUID) -> int:
         CursorResult[Any],
         execute_query(
             db,
-            """UPDATE metalift.service_reminder_outbox
-               SET status = 'SUPERSEDED'
-               WHERE schedule_id = :schedule_id AND status IN ('PENDING', 'FAILED')""",
+            sql_queries.SQL_SUPERSEDE_SERVICE_REMINDERS_1,
             {"schedule_id": schedule_id},
         ),
     )

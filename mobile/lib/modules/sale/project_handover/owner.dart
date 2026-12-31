@@ -105,9 +105,7 @@ class _OwnerState extends State<SaleOwnerScreen> {
               if (rows.isEmpty) {
                 return MlEmptyState(
                   title: 'Không có hồ sơ chờ chốt địa chỉ',
-                  message:
-                      result.error ??
-                      'Các dự án mới ký hợp đồng cần xác nhận địa chỉ sẽ hiển thị tại đây.',
+                  message: result.error ?? 'Các dự án mới ký hợp đồng cần xác nhận địa chỉ sẽ hiển thị tại đây.',
                   icon: Icons.home_work_outlined,
                 );
               }

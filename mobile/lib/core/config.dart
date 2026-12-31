@@ -72,12 +72,14 @@ class Setting {
     }
 
     final uri = Uri.tryParse(qaBaseUrl);
-    final isLocalQa = uri != null &&
+    final isLocalQa =
+        uri != null &&
         uri.scheme == 'http' &&
         const {'127.0.0.1', 'localhost'}.contains(uri.host) &&
         uri.hasPort &&
         uri.port > 0;
-    final isDev3Qa = uri != null &&
+    final isDev3Qa =
+        uri != null &&
         uri.scheme == 'https' &&
         uri.host == 'metalift.s2w.click' &&
         !uri.hasPort;

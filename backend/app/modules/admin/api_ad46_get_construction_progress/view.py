@@ -10,9 +10,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_many, query_one
 from app.core.responses import ApiResponse, success_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad46_get_construction_progress import query
 from app.modules.admin.shared import _resource_not_found, get_global_admin
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Trả tiến độ thực tế từ SiteVisit, số đo đã lưu và báo cáo OH.

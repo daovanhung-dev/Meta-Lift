@@ -10,13 +10,14 @@ from sqlalchemy.orm import Session
 
 from app.core.database import execute_query, get_db, query_one
 from app.core.responses import ApiResponse, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_sale
 from app.modules.admin.shared import _command_complete
+from app.modules.sale.api_sl08_create_conversation import query as api_query
 from app.modules.sale.shared import (
     CreateConversationRequest,
     _audit_sale,
     _begin_command,
 )
+from app.utils.authorization import AuthenticatedPrincipal, get_active_sale
 
 
 # Lưu hội thoại cùng operation và outbox để worker có thể tiếp nhận sau này.
@@ -63,7 +64,7 @@ def create_conversation(
     try:
         lead = query_one(
             db,
-            "SELECT id FROM metalift.leads WHERE id = :lead_id AND sale_id = :sale_id FOR UPDATE",
+            api_query.VIEW_CREATE_CONVERSATION_1,
             {"lead_id": lead_id, "sale_id": principal.user_id},
         )
         if lead is None:
@@ -72,10 +73,7 @@ def create_conversation(
         if payload.audio_ref is not None:
             audio = query_one(
                 db,
-                """SELECT media_ref FROM metalift.media_assets
-                   WHERE media_ref = :media_ref AND owner_user_id = :sale_id
-                     AND parent_type = 'LEAD' AND parent_id = :lead_id
-                     AND content_type LIKE 'audio/%'""",
+                api_query.VIEW_CREATE_CONVERSATION_2,
                 {
                     "media_ref": payload.audio_ref,
                     "sale_id": principal.user_id,
@@ -92,18 +90,7 @@ def create_conversation(
                 )
         communication = query_one(
             db,
-            """INSERT INTO metalift.lead_communications
-               (lead_id, sale_id, sender_user_id, kind, channel, direction, occurred_at,
-                content_text, recording_ref, recording_status, analysis_status)
-               VALUES (:lead_id, :sale_id, :sale_id, :kind, :channel, 'OUTBOUND',
-                       :occurred_at, :content_text, :audio_ref,
-                       :recording_status,
-                       'QUEUED')
-               RETURNING id AS "conversationId", lead_id AS "leadId", sale_id AS "saleId",
-                         kind, channel, occurred_at AS "occurredAt",
-                         left(content_text, 240) AS "contentPreview",
-                         content_ref AS "contentRef", recording_ref AS "audioRef",
-                         analysis_status AS "analysisStatus", created_at AS "createdAt\"""",
+            api_query.VIEW_CREATE_CONVERSATION_3,
             {
                 "lead_id": lead_id,
                 "sale_id": principal.user_id,
@@ -124,12 +111,7 @@ def create_conversation(
             content_bytes = payload.content_text.encode("utf-8")
             execute_query(
                 db,
-                """INSERT INTO metalift.media_assets
-                   (media_ref, parent_type, parent_id, owner_user_id, content_type,
-                    size_bytes, sha256, storage_key, inline_content, created_by)
-                   VALUES (:media_ref, 'LEAD_COMMUNICATION', :parent_id, :owner_id,
-                           'text/plain; charset=utf-8', :size_bytes, :sha256, NULL,
-                           :inline_content, :owner_id)""",
+                api_query.VIEW_CREATE_CONVERSATION_4,
                 {
                     "media_ref": content_ref,
                     "parent_id": communication["conversationId"],
@@ -141,23 +123,20 @@ def create_conversation(
             )
             execute_query(
                 db,
-                "UPDATE metalift.lead_communications SET content_ref = :content_ref WHERE id = :id",
+                api_query.VIEW_CREATE_CONVERSATION_5,
                 {"content_ref": content_ref, "id": communication["conversationId"]},
             )
             communication["contentRef"] = content_ref
         operation = query_one(
             db,
-            """INSERT INTO metalift.sale_analysis_operations (communication_id)
-               VALUES (:communication_id)
-               RETURNING id AS \"operationId\", created_at AS \"createdAt\"""",
+            api_query.VIEW_CREATE_CONVERSATION_6,
             {"communication_id": communication["conversationId"]},
         )
         if operation is None:
             raise RuntimeError("Không tạo được operation phân tích.")
         execute_query(
             db,
-            """INSERT INTO metalift.sale_analysis_outbox (operation_id, payload)
-               VALUES (:operation_id, CAST(:payload AS JSONB))""",
+            api_query.VIEW_CREATE_CONVERSATION_7,
             {
                 "operation_id": operation["operationId"],
                 "payload": json.dumps(

@@ -211,9 +211,7 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen>
         else if (visible.isEmpty)
           MlEmptyState(
             title: _unreadOnly ? 'Đã đọc tất cả' : 'Chưa có thông báo',
-            message: _unreadOnly
-                ? 'Bạn đã xem hết các thông báo quan trọng.'
-                : 'Các thông báo bàn giao, hợp đồng và yêu cầu AI sẽ xuất hiện tại đây.',
+            message: _unreadOnly ? 'Bạn đã xem hết các thông báo quan trọng.' : 'Các thông báo bàn giao, hợp đồng và yêu cầu AI sẽ xuất hiện tại đây.',
             icon: Icons.notifications_none_rounded,
           )
         else

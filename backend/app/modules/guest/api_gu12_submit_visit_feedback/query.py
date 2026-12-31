@@ -24,3 +24,12 @@ ON CONFLICT (customer_id, site_visit_id) DO NOTHING
 RETURNING id AS "feedbackId", site_visit_id AS "siteVisitId", rating, comment,
           submitted_at AS "submittedAt"
 """
+
+
+VIEW_SUBMIT_VISIT_FEEDBACK_1 = (
+    "INSERT INTO metalift.audit_events\n"
+    "               (actor_id, actor_role, action, entity_type, entity_id)\n"
+    "               VALUES (:actor_id, 'CUSTOMER', "
+    "'GUEST_VISIT_FEEDBACK_SUBMITTED',\n"
+    "                       'VISIT_FEEDBACK', :entity_id)"
+)

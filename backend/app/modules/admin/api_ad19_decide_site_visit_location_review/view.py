@@ -10,8 +10,8 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import execute_query, get_db, query_one
 from app.core.responses import ApiResponse, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad19_decide_site_visit_location_review import query
+from app.modules.admin.api_ad19_decide_site_visit_location_review import query as api_query
 from app.modules.admin.api_ad19_decide_site_visit_location_review.models import (
     LocationDecisionRequest,
 )
@@ -25,6 +25,7 @@ from app.modules.admin.shared import (
     _validate_idempotency_key,
     get_global_admin,
 )
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Ghi quyết định vị trí sau khi khóa SiteVisit đang chờ xử lý.
@@ -137,11 +138,7 @@ def _decide_location_command(
         )
         execute_query(
             db,
-            """INSERT INTO metalift.engineer_notifications
-               (recipient_technician_id, kind, message, reference_type, reference_id)
-               VALUES (:technician_id, 'LOCATION_REVIEW',
-                       'Admin đã xử lý xác minh vị trí buổi công trình.',
-                       'SITE_VISIT', :site_visit_id)""",
+            api_query.VIEW__DECIDE_LOCATION_COMMAND_1,
             {"technician_id": visit["technician_id"], "site_visit_id": site_visit_id},
         )
         _audit(

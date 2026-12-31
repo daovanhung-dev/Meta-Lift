@@ -33,7 +33,9 @@ class MlAvatar extends StatelessWidget {
         .toList();
     if (parts.isEmpty) return fallback;
     if (parts.length == 1) {
-      return parts.first.substring(0, parts.first.length.clamp(1, 2)).toUpperCase();
+      return parts.first
+          .substring(0, parts.first.length.clamp(1, 2))
+          .toUpperCase();
     }
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
@@ -51,7 +53,11 @@ class MlAvatar extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       child: icon != null
-          ? Icon(icon, size: size * 0.5, color: foregroundColor ?? colors.accent)
+          ? Icon(
+              icon,
+              size: size * 0.5,
+              color: foregroundColor ?? colors.accent,
+            )
           : Text(
               initials,
               style: theme.typography.footnoteEmphasized.copyWith(
@@ -81,7 +87,10 @@ class MlBrandMark extends StatelessWidget {
         color: colors.elevatedHero,
         shape: MlShapes.superellipse(
           size * 0.28,
-          side: BorderSide(color: colors.gold.withValues(alpha: 0.65), width: 1),
+          side: BorderSide(
+            color: colors.gold.withValues(alpha: 0.65),
+            width: 1,
+          ),
         ),
         shadows: [
           BoxShadow(
@@ -95,11 +104,8 @@ class MlBrandMark extends StatelessWidget {
         'assets/logo.jpg',
         fit: BoxFit.contain,
         semanticLabel: 'Meta Lift',
-        errorBuilder: (_, _, _) => Icon(
-          Icons.elevator_rounded,
-          color: colors.gold,
-          size: size * 0.52,
-        ),
+        errorBuilder: (_, _, _) =>
+            Icon(Icons.elevator_rounded, color: colors.gold, size: size * 0.52),
       ),
     );
   }

@@ -93,10 +93,7 @@ class MlChecklistTile extends StatelessWidget {
                   ],
                 ),
               ),
-              if (trailing != null) ...[
-                const SizedBox(width: 8),
-                trailing!,
-              ],
+              if (trailing != null) ...[const SizedBox(width: 8), trailing!],
             ],
           ),
         ),
@@ -174,10 +171,7 @@ class MlStepProgressBar extends StatelessWidget {
             width: double.infinity,
             child: Stack(
               children: [
-                ColoredBox(
-                  color: colors.fill,
-                  child: const SizedBox.expand(),
-                ),
+                ColoredBox(color: colors.fill, child: const SizedBox.expand()),
                 AnimatedFractionallySizedBox(
                   duration: MlMotion.resolveDuration(context, MlMotion.normal),
                   curve: MlMotion.easeOut,

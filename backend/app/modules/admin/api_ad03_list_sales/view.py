@@ -9,12 +9,12 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.responses import ApiResponse, ErrorDetail, error_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_admin
 from app.modules.admin.api_ad03_list_sales import query
 from app.modules.admin.shared import (
     OffsetDateTime,
     _list_response,
 )
+from app.utils.authorization import AuthenticatedPrincipal, get_active_admin
 
 
 # Liệt kê Sale có lead, điểm chăm sóc và phân bố mức tiềm năng.

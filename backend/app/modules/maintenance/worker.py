@@ -6,73 +6,40 @@ import re
 import time
 from datetime import datetime
 from typing import Any
-from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.core.database import build_engine, build_session_factory, execute_query, query_one
-from app.modules.commercial_worker import process_commercial_documents
+from app.modules.commercial.jobs.documents import process_commercial_documents
+from app.modules.maintenance import worker_query as sql_queries
 from app.modules.notifications.push_delivery import process_push_outbox
+from app.service.ollama import generate
 
 
 # Chuyển từng nhắc lịch đúng người, giữ giao dịch ghi thông báo và trạng thái cùng nhau.
 def publish(db: Session, now: datetime) -> None:
-    execute_query(db, "SELECT pg_advisory_xact_lock(hashtext('metalift.notices'))", {})
+    execute_query(db, sql_queries.SQL_PUBLISH_1, {})
     params = {"day": now.date(), "now": now}
     execute_query(
         db,
-        """INSERT INTO metalift.service_reminder_outbox
-        (schedule_id,recipient_user_id,scheduled_date)
-        SELECT id,technician_id,:day FROM metalift.service_schedules
-        WHERE status='SCHEDULED' AND scheduled_at<=:day AND technician_id IS NOT NULL
-        ON CONFLICT DO NOTHING""",
+        sql_queries.SQL_PUBLISH_2,
         params,
     )
     execute_query(
         db,
-        """WITH sent AS (
-        UPDATE metalift.service_reminder_outbox o SET status='SENT',sent_at=:now
-        FROM metalift.service_schedules s WHERE s.id=o.schedule_id AND s.status='SCHEDULED'
-        AND o.status='PENDING' AND o.scheduled_date=:day AND o.recipient_user_id=s.technician_id
-        RETURNING o.recipient_user_id,s.id,s.scheduled_at,s.created_by)
-        INSERT INTO metalift.engineer_notifications
-        (recipient_technician_id,kind,message,reference_type,reference_id,sent_at)
-        SELECT recipient_user_id,'SERVICE_REMINDER',
-        CASE WHEN scheduled_at<:day THEN 'Lịch bảo trì quá hạn. Hãy đến công trình.'
-             WHEN scheduled_at=:day THEN 'Hôm nay đến hạn bảo trì. Hãy check-in tại công trình.'
-             ELSE 'Sắp đến lịch bảo trì ngày '||to_char(scheduled_at,'DD/MM/YYYY') END,
-        'SERVICE_SCHEDULE',id,:now FROM sent""",
+        sql_queries.SQL_PUBLISH_3,
         params,
     )
     execute_query(
         db,
-        """INSERT INTO metalift.admin_notifications
-        (recipient_admin_id,kind,message,related_entity_type,related_entity_id,created_at)
-        SELECT a.id,'SERVICE_OVERDUE','Lịch bảo trì đã quá hạn. Hãy kiểm tra phân công.',
-               'SERVICE_SCHEDULE',s.id,:now
-        FROM metalift.service_schedules s CROSS JOIN metalift.user_accounts a
-        WHERE s.status='SCHEDULED' AND s.scheduled_at<:day
-        AND a.role='ADMIN' AND a.admin_scope='GLOBAL' AND a.is_active
-        AND NOT EXISTS (SELECT 1 FROM metalift.admin_notifications n WHERE n.kind='SERVICE_OVERDUE'
-         AND n.recipient_admin_id=a.id AND n.related_entity_id=s.id
-         AND timezone('Asia/Ho_Chi_Minh',n.created_at)::date=:day)""",
+        sql_queries.SQL_PUBLISH_4,
         params,
     )
     execute_query(
         db,
-        """WITH sent AS (
-        UPDATE metalift.reminder_outbox o SET status='SENT',sent_at=:now
-        FROM metalift.reminder_series r JOIN metalift.visit_schedules v ON v.id=r.schedule_id
-        WHERE r.id=o.series_id AND r.status='ACTIVE' AND v.status='SCHEDULED'
-        AND o.status='PENDING' AND o.scheduled_date=:day
-        AND NOT EXISTS (SELECT 1 FROM metalift.site_visits WHERE schedule_id=v.id)
-        RETURNING o.recipient_user_id,v.id)
-        INSERT INTO metalift.engineer_notifications
-        (recipient_technician_id,kind,message,reference_type,reference_id,sent_at)
-        SELECT recipient_user_id,'VISIT_REMINDER','Sắp đến lịch kiểm tra công trình.',
-        'VISIT_SCHEDULE',id,:now FROM sent""",
+        sql_queries.SQL_PUBLISH_5,
         params,
     )
     db.commit()
@@ -80,43 +47,13 @@ def publish(db: Session, now: datetime) -> None:
 
 # Phát thông báo lịch hẹn chăm sóc lại của Sale ngay khi tới giờ, không phụ thuộc mốc 09:00.
 def publish_follow_ups(db: Session, now: datetime) -> None:
-    execute_query(db, "SELECT pg_advisory_xact_lock(hashtext('metalift.followups'))", {})
+    execute_query(db, sql_queries.SQL_PUBLISH_FOLLOW_UPS_1, {})
     execute_query(
         db,
-        """WITH sent AS (
-        UPDATE metalift.lead_follow_ups SET notified_at=:now WHERE status='SCHEDULED'
-        AND notified_at IS NULL AND scheduled_at<=:now RETURNING sale_id,lead_id)
-        INSERT INTO metalift.sale_notifications
-        (recipient_sale_id,kind,message,reference_type,reference_id,sent_at)
-        SELECT sale_id,'FOLLOW_UP','Đến giờ chăm sóc khách hàng.','LEAD',lead_id,:now FROM sent""",
+        sql_queries.SQL_PUBLISH_FOLLOW_UPS_2,
         {"now": now},
     )
     db.commit()
-
-
-# Yêu cầu mô hình trả dữ liệu JSON và giới hạn thời gian chờ.
-def generate(settings: Settings, prompt: str) -> dict[str, Any]:
-    data = json.dumps(
-        {
-            "model": settings.ollama_model,
-            "prompt": prompt,
-            "stream": False,
-            "format": "json",
-            "options": {"temperature": 0, "num_ctx": 2048, "num_predict": 450},
-        }
-    ).encode()
-    with urlopen(
-        Request(
-            settings.ollama_url + "/api/generate",
-            data=data,
-            headers={"Content-Type": "application/json"},
-        ),
-        timeout=90,
-    ) as response:
-        result = json.loads(json.load(response)["response"])
-    if not isinstance(result, dict):
-        raise ValueError
-    return result
 
 
 # Ghép tín hiệu ngôn ngữ tối thiểu với từng tiêu chí để từ chối trích dẫn sai mục.
@@ -277,12 +214,7 @@ def evaluate(db: Session, settings: Settings, row: dict[str, Any]) -> None:
         raise ValueError
     history = query_one(
         db,
-        """SELECT string_agg(body, E'\n' ORDER BY id) AS text FROM
-        (SELECT body,id FROM metalift.chat_messages WHERE lead_id=:lead_id
-        AND (sender_id=:sale_id OR recipient_id=:sale_id)
-        AND (sender_id IS NULL OR recipient_id IS NULL OR EXISTS (SELECT 1 FROM metalift.customers
-        WHERE source_lead_id=:lead_id AND customer_account_id IN(sender_id,recipient_id)))
-        ORDER BY id DESC LIMIT 8) messages""",
+        sql_queries.SQL_EVALUATE_1,
         row,
     )
     context = (history or {}).get("text") or source
@@ -303,53 +235,29 @@ def evaluate(db: Session, settings: Settings, row: dict[str, Any]) -> None:
     }
     result = query_one(
         db,
-        """WITH evaluation AS (
-        INSERT INTO metalift.care_evaluations(sale_id,lead_id,
-            communication_id,score,max_score,passed,criteria)
-        VALUES (:sale_id,:lead_id,:communication_id,:score,100,:score>=80,CAST(:criteria AS jsonb))
-        RETURNING id), insight AS (
-        INSERT INTO metalift.customer_insights(lead_id,communication_id,potential,sentiment,
-        approach_advice,evidence_refs) VALUES (:lead_id,:communication_id,:potential,:sentiment,
-        :advice,CAST(:refs AS jsonb)) RETURNING id)
-        UPDATE metalift.sale_analysis_operations SET status='SUCCEEDED',completed_at=now(),
-        evaluation_id=evaluation.id,insight_id=insight.id FROM evaluation,insight
-        WHERE sale_analysis_operations.id=:operation_id RETURNING sale_analysis_operations.id""",
+        sql_queries.SQL_EVALUATE_2,
         params,
     )
     assert result
     execute_query(
         db,
-        """UPDATE metalift.lead_communications SET analysis_status='SUCCEEDED'
-        WHERE id=:communication_id""",
+        sql_queries.SQL_EVALUATE_3,
         params,
     )
     execute_query(
         db,
-        """UPDATE metalift.sale_analysis_outbox SET status='PUBLISHED',published_at=now()
-        WHERE operation_id=:operation_id""",
+        sql_queries.SQL_EVALUATE_4,
         params,
     )
     execute_query(
         db,
-        """INSERT INTO metalift.sale_notifications
-        (recipient_sale_id,kind,message,reference_type,reference_id)
-        VALUES (:sale_id,'CARE_INSIGHT',:advice,'CONVERSATION',:communication_id)""",
+        sql_queries.SQL_EVALUATE_5,
         params,
     )
     if score < 80:
         execute_query(
             db,
-            """WITH finding AS (
-            INSERT INTO metalift.ai_review_findings(summary,subject_type,
-            subject_id,requires_instruction)
-            VALUES (:advice,'SALE',:sale_id,true) RETURNING id), question AS (
-            INSERT INTO metalift.ai_instruction_requests(finding_id,question)
-            SELECT id,'Bạn muốn hướng dẫn Sale chăm sóc khách thế nào?' FROM finding RETURNING id)
-            INSERT INTO metalift.admin_notifications
-            (recipient_admin_id,kind,message,related_entity_type,related_entity_id)
-            SELECT a.id,'AI_INSTRUCTION_REQUEST','Cần xem lại nội dung chăm sóc khách hàng.',
-            'AI_INSTRUCTION_REQUEST',q.id FROM question q CROSS JOIN metalift.user_accounts a
-            WHERE a.role='ADMIN' AND a.admin_scope='GLOBAL' AND a.is_active""",
+            sql_queries.SQL_EVALUATE_6,
             params,
         )
     db.commit()
@@ -359,12 +267,7 @@ def evaluate(db: Session, settings: Settings, row: dict[str, Any]) -> None:
 def process(db: Session, settings: Settings) -> None:
     row = query_one(
         db,
-        """SELECT o.operation_id,o.attempt_count,c.id AS communication_id,
-        c.content_text,c.sale_id,c.lead_id FROM metalift.sale_analysis_outbox o
-        JOIN metalift.sale_analysis_operations a ON a.id=o.operation_id
-        JOIN metalift.lead_communications c ON c.id=a.communication_id
-        WHERE o.status='PENDING' AND o.next_attempt_at<=now()
-        ORDER BY o.created_at LIMIT 1 FOR UPDATE OF o SKIP LOCKED""",
+        sql_queries.SQL_PROCESS_1,
         {},
     )
     if not row:
@@ -377,25 +280,17 @@ def process(db: Session, settings: Settings) -> None:
         logging.error("Phân tích thất bại (%s)", type(exc).__name__)
         execute_query(
             db,
-            """UPDATE metalift.sale_analysis_outbox SET attempt_count=attempt_count+1,
-            next_attempt_at=now()+interval '1 minute',
-            status=CASE WHEN attempt_count>=2 THEN 'FAILED' ELSE 'PENDING' END
-            WHERE operation_id=:operation_id AND status='PENDING'""",
+            sql_queries.SQL_PROCESS_2,
             row,
         )
         execute_query(
             db,
-            """UPDATE metalift.sale_analysis_operations SET status='FAILED',
-            failure_code='ANALYSIS_FAILED',completed_at=now() WHERE id=:operation_id
-            AND EXISTS (SELECT 1 FROM metalift.sale_analysis_outbox WHERE operation_id=:operation_id
-            AND status='FAILED')""",
+            sql_queries.SQL_PROCESS_3,
             row,
         )
         execute_query(
             db,
-            """UPDATE metalift.lead_communications SET analysis_status='FAILED'
-            WHERE id=:communication_id AND EXISTS (SELECT 1 FROM metalift.sale_analysis_operations
-            WHERE id=:operation_id AND status='FAILED')""",
+            sql_queries.SQL_PROCESS_4,
             row,
         )
         db.commit()
@@ -405,20 +300,7 @@ def process(db: Session, settings: Settings) -> None:
 def instructions(db: Session) -> None:
     execute_query(
         db,
-        """WITH done AS (
-        UPDATE metalift.ai_instruction_outbox o SET status='ACKNOWLEDGED',acknowledged_at=now()
-        FROM metalift.admin_instructions i 
-            JOIN metalift.ai_instruction_requests r ON r.id=i.request_id
-        JOIN metalift.ai_review_findings f ON f.id=r.finding_id
-        WHERE o.instruction_id=i.id AND o.status='PENDING' AND f.subject_type='SALE'
-        AND EXISTS(SELECT 1 FROM metalift.user_accounts 
-            WHERE id=f.subject_id AND role='SALE' AND is_active)
-        RETURNING i.id,i.content,f.subject_id), notice AS (
-        INSERT INTO metalift.sale_notifications(recipient_sale_id,kind,message)
-        SELECT subject_id,'CARE_INSIGHT',content FROM done)
-        UPDATE metalift.ai_instruction_executions e SET status='SUCCEEDED',started_at=now(),
-        finished_at=now(),attempt_count=attempt_count+1,result_summary='Đã gửi hướng dẫn cho Sale.'
-        FROM done WHERE e.instruction_id=done.id""",
+        sql_queries.SQL_INSTRUCTIONS_1,
         {},
     )
     db.commit()

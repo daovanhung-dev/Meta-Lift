@@ -10,7 +10,6 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import execute_query, get_db, query_one
 from app.core.responses import ApiResponse, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_technician
 from app.modules.admin.shared import (
     _command_complete,
     _command_start,
@@ -19,6 +18,7 @@ from app.modules.admin.shared import (
 )
 from app.modules.engineer.api_en06_update_site_location import query
 from app.modules.engineer.api_en06_update_site_location.models import SiteLocationUpdate
+from app.utils.authorization import AuthenticatedPrincipal, get_active_technician
 
 
 # Ghi vị trí mới và bản lịch sử bất biến trong cùng transaction.

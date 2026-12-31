@@ -11,8 +11,8 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import execute_query, get_db, query_one
 from app.core.responses import ApiResponse, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad13_assign_project_request_technician import query
+from app.modules.admin.api_ad13_assign_project_request_technician import query as api_query
 from app.modules.admin.api_ad13_assign_project_request_technician.models import (
     AssignmentCommand,
 )
@@ -27,6 +27,7 @@ from app.modules.admin.shared import (
     _validate_idempotency_key,
     get_global_admin,
 )
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Gán Technician lần đầu hoặc thay người đang phụ trách và lưu lịch sử.
@@ -133,8 +134,7 @@ def _assign_project_command(
         if payload.templateId:
             template = query_one(
                 db,
-                """SELECT id FROM metalift.installation_checklist_templates
-                WHERE id=:template AND status='ACTIVE' FOR SHARE""",
+                api_query.VIEW__ASSIGN_PROJECT_COMMAND_1,
                 {"template": payload.templateId},
             )
             if not template:
@@ -142,9 +142,7 @@ def _assign_project_command(
                 return _resource_not_found(settings)
             execute_query(
                 db,
-                """INSERT INTO metalift.project_installation_template_assignments
-                (project_id,template_id,assigned_by) VALUES (:project,:template,:actor)
-                ON CONFLICT (project_id) DO NOTHING""",
+                api_query.VIEW__ASSIGN_PROJECT_COMMAND_2,
                 {
                     "project": project_request["project_id"],
                     "template": payload.templateId,
@@ -167,10 +165,7 @@ def _assign_project_command(
         inserted["technicianName"] = technician["display_name"]
         execute_query(
             db,
-            """INSERT INTO metalift.engineer_notifications
-               (recipient_technician_id, kind, message, reference_type, reference_id)
-               VALUES (:technician_id, 'PROJECT_ASSIGNED',
-                       'Bạn được phân công vào một dự án mới.', 'PROJECT', :project_id)""",
+            api_query.VIEW__ASSIGN_PROJECT_COMMAND_3,
             {
                 "technician_id": payload.technicianId,
                 "project_id": project_request["project_id"],
@@ -183,9 +178,7 @@ def _assign_project_command(
         )
         execute_query(
             db,
-            """UPDATE metalift.projects SET stage = 'INITIAL_SURVEY'
-               WHERE id = :project_id AND stage = 'HANDOVER'
-                 AND EXISTS (SELECT 1 FROM metalift.sites WHERE project_id = :project_id)""",
+            api_query.VIEW__ASSIGN_PROJECT_COMMAND_4,
             {"project_id": project_request["project_id"]},
         )
         _audit(

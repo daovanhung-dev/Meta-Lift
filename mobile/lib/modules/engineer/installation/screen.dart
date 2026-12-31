@@ -316,8 +316,7 @@ class _EngineerInstallationScreenState
     final approved = await showMlConfirmDialog(
       context: context,
       title: 'Chốt hoàn thành lắp đặt?',
-      message:
-          'Xác nhận toàn bộ hạng mục lắp đặt đã hoàn tất để nghiệm thu và bàn giao.',
+      message: 'Xác nhận toàn bộ hạng mục lắp đặt đã hoàn tất để nghiệm thu và bàn giao.',
       confirmLabel: 'Chốt hoàn thành',
     );
     if (!approved) return;
@@ -440,7 +439,9 @@ class _EngineerInstallationScreenState
       children: [
         WorkspaceHeroCard(
           eyebrow: 'Tiến độ lắp đặt',
-          title: projectName.isEmpty ? 'Kế hoạch lắp đặt công trình' : projectName,
+          title: projectName.isEmpty
+              ? 'Kế hoạch lắp đặt công trình'
+              : projectName,
           message: checklistItems.isEmpty
               ? 'Checklist từng mốc sẽ hiển thị ngay khi kế hoạch được khởi tạo.'
               : '$completedItems / ${checklistItems.length} hạng mục hoàn thành',
@@ -523,7 +524,8 @@ class _EngineerInstallationScreenState
                             '${item['required'] == true ? ' • Bắt buộc' : ''}'
                             '${item['evidenceRefs'] is List && (item['evidenceRefs'] as List).isNotEmpty ? ' • ${(item['evidenceRefs'] as List).length} ảnh' : ''}',
                         checked: _complete(item),
-                        enabled: item['completedAt'] == null && _busyKey == null,
+                        enabled:
+                            item['completedAt'] == null && _busyKey == null,
                         onChanged: (_) => _completeItem(milestone, item),
                       ),
                   const SizedBox(height: MlSpacing.sm),

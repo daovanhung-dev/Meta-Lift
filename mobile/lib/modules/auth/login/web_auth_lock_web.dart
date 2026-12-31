@@ -7,10 +7,7 @@ Future<String?> withWebAuthLock(Future<String?> Function() operation) async {
   final result = await web.window.navigator.locks
       .request(
         'metalift-auth-refresh',
-        ((web.Lock? _) async {
-          final token = await operation();
-          return token?.toJS;
-        }).toJS,
+        ((web.Lock? _) => operation().then((token) => token?.toJS).toJS).toJS,
       )
       .toDart;
   return result?.dartify() as String?;

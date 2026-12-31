@@ -28,15 +28,9 @@ void main() {
           _contrastRatio(c.secondaryLabel, c.surface),
           greaterThanOrEqualTo(4.5),
         );
-        expect(
-          _contrastRatio(c.onAccent, c.accent),
-          greaterThanOrEqualTo(4.5),
-        );
+        expect(_contrastRatio(c.onAccent, c.accent), greaterThanOrEqualTo(4.5));
         expect(_contrastRatio(c.error, c.surface), greaterThanOrEqualTo(4.5));
-        expect(
-          _contrastRatio(c.success, c.surface),
-          greaterThanOrEqualTo(4.5),
-        );
+        expect(_contrastRatio(c.success, c.surface), greaterThanOrEqualTo(4.5));
         // Ground và surface phải tách biệt rõ ràng trong cả Light và Dark mode.
         expect(c.ground, isNot(equals(c.surface)));
       });
@@ -76,27 +70,28 @@ void main() {
   });
 
   group('MlGlassSurface tiers & accessibility fallbacks', () {
-    testWidgets('falls back cleanly to opaque surface under reduced transparency', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MlDesignScope(
-          settings: const MlAppearanceSettings(
-            glassQuality: MlGlassQuality.reducedTransparency,
-          ),
-          capabilities: const MlGlassCapabilities.fallback(),
-          onSettingsChanged: (_) {},
-          child: MaterialApp(
-            theme: MlThemeFactory.light(),
-            home: const Scaffold(
-              body: MlGlassSurface(child: Text('Glass Control')),
+    testWidgets(
+      'falls back cleanly to opaque surface under reduced transparency',
+      (tester) async {
+        await tester.pumpWidget(
+          MlDesignScope(
+            settings: const MlAppearanceSettings(
+              glassQuality: MlGlassQuality.reducedTransparency,
+            ),
+            capabilities: const MlGlassCapabilities.fallback(),
+            onSettingsChanged: (_) {},
+            child: MaterialApp(
+              theme: MlThemeFactory.light(),
+              home: const Scaffold(
+                body: MlGlassSurface(child: Text('Glass Control')),
+              ),
             ),
           ),
-        ),
-      );
-      expect(find.text('Glass Control'), findsOneWidget);
-      expect(find.byType(BackdropFilter), findsNothing);
-    });
+        );
+        expect(find.text('Glass Control'), findsOneWidget);
+        expect(find.byType(BackdropFilter), findsNothing);
+      },
+    );
 
     testWidgets('uses BackdropFilter in blur tier when transparency allowed', (
       tester,
@@ -190,6 +185,67 @@ void main() {
       await tester.tap(find.text('Chờ duyệt'));
       await tester.pumpAndSettle();
       expect(selected, 'B');
+    });
+
+    test('MlBanner blended container maintains >= 4.5:1 contrast in all 4 palettes', () {
+      for (final c in const [
+        MlColorTokens.light,
+        MlColorTokens.dark,
+        MlColorTokens.highContrastLight,
+        MlColorTokens.highContrastDark,
+      ]) {
+        final isDark = c.brightness == Brightness.dark;
+        final textColor = isDark
+            ? c.label.withValues(alpha: 0.88)
+            : c.secondaryLabel;
+        for (final soft in [
+          c.infoSoft,
+          c.successSoft,
+          c.warningSoft,
+          c.errorSoft,
+          c.goldSoft,
+          c.neutralSoft,
+        ]) {
+          final bg = Color.alphaBlend(soft, c.surface);
+          final resolvedText = Color.alphaBlend(textColor, bg);
+          expect(_contrastRatio(resolvedText, bg), greaterThanOrEqualTo(4.5));
+          expect(_contrastRatio(c.label, bg), greaterThanOrEqualTo(4.5));
+        }
+      }
+    });
+
+    testWidgets('MlAmbientGround fills entire viewport edge-to-edge', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: MlThemeFactory.dark(),
+          home: const Scaffold(
+            body: MlAmbientGround(child: Text('Short body')),
+          ),
+        ),
+      );
+      final groundSize = tester.getSize(find.byType(MlAmbientGround));
+      final screenSize = tester.getSize(find.byType(Scaffold));
+      expect(groundSize, equals(screenSize));
+    });
+
+    testWidgets('MlMotion collapses durations when disableAnimations is true', (
+      tester,
+    ) async {
+      late Duration resolved;
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: Builder(
+            builder: (context) {
+              resolved = MlMotion.resolveDuration(context, MlMotion.normal);
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      expect(resolved, Duration.zero);
     });
   });
 }

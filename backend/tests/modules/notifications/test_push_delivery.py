@@ -1,6 +1,6 @@
 """Kiểm thử payload Android push không làm lộ nội dung nghiệp vụ."""
 
-from app.modules.notifications.push_delivery import build_fcm_payload
+from app.service.firebase import build_fcm_payload
 
 
 # Tạo payload FCM tối thiểu đại diện một notification đã lưu.

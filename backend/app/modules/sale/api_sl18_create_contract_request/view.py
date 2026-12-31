@@ -7,13 +7,14 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db, query_one
 from app.core.responses import ApiResponse, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_sale
 from app.modules.admin.shared import _command_complete
+from app.modules.sale.api_sl18_create_contract_request import query as api_query
 from app.modules.sale.shared import (
     CreateContractRequest,
     _audit_sale,
     _begin_command,
 )
+from app.utils.authorization import AuthenticatedPrincipal, get_active_sale
 
 
 # Tạo yêu cầu hợp đồng từ Lead đang thuộc quyền Sale.
@@ -38,7 +39,7 @@ def create_contract_request(
     try:
         lead = query_one(
             db,
-            "SELECT id FROM metalift.leads WHERE id = :lead_id AND sale_id = :sale_id FOR UPDATE",
+            api_query.VIEW_CREATE_CONTRACT_REQUEST_1,
             {"lead_id": payload.lead_id, "sale_id": principal.user_id},
         )
         if lead is None:
@@ -47,10 +48,7 @@ def create_contract_request(
         if payload.quotation_id is not None:
             quotation = query_one(
                 db,
-                """SELECT id FROM metalift.commercial_quotations
-                   WHERE id=:id AND lead_id=:lead AND sale_id=:sale
-                     AND status='ACCEPTED' AND valid_until>=CURRENT_DATE
-                   FOR UPDATE""",
+                api_query.VIEW_CREATE_CONTRACT_REQUEST_2,
                 {
                     "id": payload.quotation_id,
                     "lead": payload.lead_id,
@@ -69,8 +67,7 @@ def create_contract_request(
                 )
         existing = query_one(
             db,
-            """SELECT id FROM metalift.contract_creation_requests
-               WHERE lead_id = :lead_id AND status IN ('PENDING', 'APPROVED') LIMIT 1""",
+            api_query.VIEW_CREATE_CONTRACT_REQUEST_3,
             {"lead_id": payload.lead_id},
         )
         if existing is not None:
@@ -84,17 +81,7 @@ def create_contract_request(
         customer = payload.customer
         created = query_one(
             db,
-            """INSERT INTO metalift.contract_creation_requests
-               (lead_id, sale_id, quotation_id, customer_name, customer_age, national_id,
-                customer_address, service_name)
-               VALUES (:lead_id, :sale_id, :quotation_id, :customer_name,
-                       :customer_age, :national_id,
-                       :customer_address, :service_name)
-               RETURNING id AS "requestId", lead_id AS "leadId",
-                         customer_name AS "customerName",
-                         '********' || right(national_id, 4) AS "nationalIdMasked",
-                         service_name AS "serviceName", status,
-                         submitted_at AS "submittedAt", updated_at AS "updatedAt\"""",
+            api_query.VIEW_CREATE_CONTRACT_REQUEST_4,
             {
                 "lead_id": payload.lead_id,
                 "sale_id": principal.user_id,

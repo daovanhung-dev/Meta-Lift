@@ -12,10 +12,10 @@ from sqlalchemy.exc import IntegrityError
 
 from app.core.database import get_db
 from app.core.security.access_token import create_access_token
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_admin
 from app.core.security.password import verify_password
 from app.modules.admin.api_ad28_create_employee import query
 from app.modules.auth.api_au01_login.validate import normalize_identifier
+from app.utils.authorization import AuthenticatedPrincipal, get_active_admin
 
 
 # Cung cấp client Admin và database double để kiểm tra route không cần PostgreSQL.
@@ -319,7 +319,7 @@ def test_admin_authorization_requires_active_admin_account(
     settings: object,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from app.core.security import authorization
+    from app.utils import authorization
 
     admin_settings = settings
     actor_id = uuid4()

@@ -9,13 +9,13 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.responses import ApiResponse
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad17_list_site_visit_location_reviews import query
 from app.modules.admin.shared import (
     OffsetDateTime,
     _list_response,
     get_global_admin,
 )
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Liệt kê SiteVisit có GPS lệch quá ngưỡng hoặc không có tọa độ.

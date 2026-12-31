@@ -10,9 +10,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_many, query_one
 from app.core.responses import ApiResponse, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_technician
 from app.modules.engineer.api_en17_get_installation_plan import query
 from app.modules.engineer.shared import project_read_access
+from app.utils.authorization import AuthenticatedPrincipal, get_active_technician
 
 
 # Trả thỏa thuận, version template, toàn bộ milestone, item và progress update.

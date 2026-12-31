@@ -42,11 +42,7 @@ class MlStatusBadge extends StatelessWidget {
         colors.error,
         Icons.error_rounded,
       ),
-      MlStatusKind.info => (
-        colors.infoSoft,
-        colors.info,
-        Icons.info_rounded,
-      ),
+      MlStatusKind.info => (colors.infoSoft, colors.info, Icons.info_rounded),
       MlStatusKind.gold => (
         colors.goldSoft,
         colors.gold,

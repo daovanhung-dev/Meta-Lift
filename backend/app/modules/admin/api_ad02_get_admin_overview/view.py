@@ -8,11 +8,11 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_one
 from app.core.responses import ApiResponse, success_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad02_get_admin_overview import query
 from app.modules.admin.shared import (
     get_global_admin,
 )
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Tổng hợp số lượng công việc đang chờ và thông báo chưa đọc.

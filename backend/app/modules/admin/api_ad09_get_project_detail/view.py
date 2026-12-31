@@ -10,13 +10,13 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_many, query_one
 from app.core.responses import ApiResponse, success_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad09_get_project_detail import query
 from app.modules.admin.shared import (
     _assignment_resource,
     _resource_not_found,
     get_global_admin,
 )
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Tải assignment mới nhất theo project hoặc trả null nếu chưa có.

@@ -10,12 +10,12 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_many, query_one
 from app.core.responses import ApiResponse, success_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad18_get_site_visit_location_review import query
 from app.modules.admin.shared import (
     _resource_not_found,
     get_global_admin,
 )
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Đọc dữ liệu lịch, site, GPS và xác nhận Technician của một SiteVisit.

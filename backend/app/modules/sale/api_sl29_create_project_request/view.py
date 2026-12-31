@@ -8,14 +8,15 @@ from sqlalchemy.orm import Session
 
 from app.core.database import execute_query, get_db, query_one
 from app.core.responses import ApiResponse, error_response, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_sale
 from app.modules.admin.shared import _command_complete
+from app.modules.sale.api_sl29_create_project_request import query as api_query
 from app.modules.sale.shared import (
     ProjectRequestCreate,
     _audit_sale,
     _begin_command,
     _owner_details,
 )
+from app.utils.authorization import AuthenticatedPrincipal, get_active_sale
 
 
 # Gửi yêu cầu bàn giao sau khi Customer account đã được liên kết với Project.
@@ -40,10 +41,7 @@ def create_project_request(
     try:
         project = query_one(
             db,
-            """SELECT p.id, p.customer_id, c.phone, p.owner_address, p.address_status
-               FROM metalift.projects p
-               JOIN metalift.customers c ON c.id = p.customer_id
-               WHERE p.id = :project_id AND p.sale_id = :sale_id FOR UPDATE OF p""",
+            api_query.VIEW_CREATE_PROJECT_REQUEST_1,
             {"project_id": payload.project_id, "sale_id": principal.user_id},
         )
         if project is None:
@@ -51,9 +49,7 @@ def create_project_request(
             return error_response(status_code=404, settings=settings)
         signed_contract = query_one(
             db,
-            """SELECT id FROM metalift.contracts
-               WHERE project_id = :project_id AND sale_id = :sale_id AND status = 'SIGNED'
-               LIMIT 1""",
+            api_query.VIEW_CREATE_PROJECT_REQUEST_2,
             {"project_id": payload.project_id, "sale_id": principal.user_id},
         )
         if signed_contract is None:
@@ -66,12 +62,7 @@ def create_project_request(
             )
         link = query_one(
             db,
-            """SELECT pcl.id AS "linkId", pcl.project_id AS "projectId",
-                      pcl.customer_account_id AS "customerAccountId",
-                      a.display_name AS "customerDisplayName", pcl.linked_at AS "linkedAt"
-               FROM metalift.project_customer_links pcl
-               JOIN metalift.user_accounts a ON a.id = pcl.customer_account_id
-               WHERE pcl.project_id = :project_id LIMIT 1""",
+            api_query.VIEW_CREATE_PROJECT_REQUEST_3,
             {"project_id": payload.project_id},
         )
         if link is None:
@@ -103,11 +94,7 @@ def create_project_request(
             )
         created = query_one(
             db,
-            """INSERT INTO metalift.project_requests
-               (project_id, sale_id, owner_details)
-               VALUES (:project_id, :sale_id, CAST(:owner_details AS jsonb))
-               RETURNING id AS "requestId", project_id AS "projectId", sale_id AS "saleId",
-                         owner_details AS "ownerDetails", status, submitted_at AS "submittedAt\"""",
+            api_query.VIEW_CREATE_PROJECT_REQUEST_4,
             {
                 "project_id": payload.project_id,
                 "sale_id": principal.user_id,
@@ -127,10 +114,7 @@ def create_project_request(
         created["customerProjectLink"] = link
         execute_query(
             db,
-            """INSERT INTO metalift.handover_supports
-               (project_id, customer_account_id, started_by)
-               VALUES (:project_id, :customer_account_id, :started_by)
-               ON CONFLICT (project_id) DO NOTHING""",
+            api_query.VIEW_CREATE_PROJECT_REQUEST_5,
             {
                 "project_id": payload.project_id,
                 "customer_account_id": link["customerAccountId"],

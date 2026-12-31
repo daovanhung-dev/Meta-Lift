@@ -8,8 +8,8 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_one
 from app.core.responses import ApiResponse, success_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_admin
 from app.modules.admin.api_ad01_get_admin_session import query
+from app.utils.authorization import AuthenticatedPrincipal, get_active_admin
 
 
 # Trả session Admin cùng scope, Sale được giao và quyền hiển thị.

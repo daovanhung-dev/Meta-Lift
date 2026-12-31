@@ -14,13 +14,13 @@ from app.modules.admin.installation_templates import (
     TemplateMilestoneInput,
     _default_qt_kt_templates,
 )
-from app.modules.commercial import (
-    LiftInput,
+from app.modules.commercial.models import LiftInput
+from app.modules.commercial.shared import (
     _missing_dimension_fields,
     _missing_dimensions_from_payload,
 )
-from app.modules.engineer.router import ChecklistItemCompletionRequest
-from app.modules.maintenance.service import Result
+from app.modules.engineer.models import ChecklistItemCompletionRequest
+from app.modules.maintenance.models import Result
 from app.modules.sale.follow_ups import CreateFollowUpRequest, UpdateFollowUpRequest
 from app.modules.sale.shared import UpdateLeadRequest
 

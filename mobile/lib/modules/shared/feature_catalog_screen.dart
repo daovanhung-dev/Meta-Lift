@@ -83,8 +83,7 @@ class RoleFeatureCatalog {
         ),
         RoleFeatureCatalogItem(
           title: 'Mẫu checklist lắp đặt',
-          description:
-              'Khởi tạo và kích hoạt mẫu thang kính / thang hố gạch.',
+          description: 'Khởi tạo và kích hoạt mẫu thang kính / thang hố gạch.',
           status: 'Có thể sử dụng',
           icon: Icons.checklist_rtl_rounded,
           location: '/admin/installation-templates',
@@ -148,16 +147,14 @@ class RoleFeatureCatalog {
         ),
         RoleFeatureCatalogItem(
           title: 'Gọi điện và ghi âm trong ứng dụng',
-          description:
-              'Kết nối qua trình gọi điện của thiết bị và lưu ghi chú chăm sóc.',
+          description: 'Kết nối qua trình gọi điện của thiết bị và lưu ghi chú chăm sóc.',
           status: 'Một phần',
           icon: Icons.call_rounded,
           location: '/sale/customers',
         ),
         RoleFeatureCatalogItem(
           title: 'Phân tích cảm xúc và phân loại AI',
-          description:
-              'AI tự phân loại tiềm năng, cảm xúc và gợi ý tiếp cận.',
+          description: 'AI tự phân loại tiềm năng, cảm xúc và gợi ý tiếp cận.',
           status: 'Có thể sử dụng',
           icon: Icons.auto_awesome_rounded,
           location: '/sale/customers',
@@ -234,8 +231,7 @@ class RoleFeatureCatalog {
         ),
         RoleFeatureCatalogItem(
           title: 'Nhắc lịch tự động D-3 đến D-1',
-          description:
-              'Hệ thống tự gửi nhắc lịch khảo sát & bảo trì lúc 09:00 hằng ngày.',
+          description: 'Hệ thống tự gửi nhắc lịch khảo sát & bảo trì lúc 09:00 hằng ngày.',
           status: 'Có thể sử dụng',
           icon: Icons.notifications_active_rounded,
           location: '/engineer',
@@ -321,8 +317,7 @@ class RoleFeatureCatalog {
       'Bảo trì': [
         RoleFeatureCatalogItem(
           title: 'Lịch, lịch sử và đánh giá bảo trì',
-          description:
-              'Xem lịch bảo trì định kỳ và đánh giá kỹ thuật viên sau hoàn tất.',
+          description: 'Xem lịch bảo trì định kỳ và đánh giá kỹ thuật viên sau hoàn tất.',
           status: 'Có thể sử dụng',
           icon: Icons.build_rounded,
           location: '/customer/maintenance',

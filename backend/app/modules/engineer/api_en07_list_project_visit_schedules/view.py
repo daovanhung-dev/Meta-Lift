@@ -10,7 +10,6 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.responses import ApiResponse
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_technician
 from app.modules.engineer.api_en07_list_project_visit_schedules import query
 from app.modules.engineer.shared import (
     OffsetDateTime,
@@ -18,6 +17,7 @@ from app.modules.engineer.shared import (
     list_response,
     project_read_access,
 )
+from app.utils.authorization import AuthenticatedPrincipal, get_active_technician
 
 
 # Liệt kê lịch theo Site, purpose, trạng thái và khoảng thời gian trong Project.

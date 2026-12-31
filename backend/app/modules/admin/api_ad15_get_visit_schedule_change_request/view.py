@@ -10,7 +10,6 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_one
 from app.core.responses import ApiResponse, success_response
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad15_get_visit_schedule_change_request import query
 from app.modules.admin.shared import (
     _resource_not_found,
@@ -18,6 +17,7 @@ from app.modules.admin.shared import (
     _schedule_resource,
     get_global_admin,
 )
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Đọc yêu cầu đổi/hủy cùng lý do và lịch gốc.

@@ -79,7 +79,10 @@ class _CommonProfileScreenState extends State<CommonProfileScreen> {
       onRefresh: _load,
       children: [
         if (_loading)
-          const MlLoadingState(label: 'Đang tải thông tin tài khoản…', skeletonCount: 1)
+          const MlLoadingState(
+            label: 'Đang tải thông tin tài khoản…',
+            skeletonCount: 1,
+          )
         else if (_error != null && _profile.isEmpty)
           MlErrorState(message: _error!, onRetry: _load)
         else ...[
@@ -101,7 +104,9 @@ class _CommonProfileScreenState extends State<CommonProfileScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        displayName.isEmpty ? 'Tài khoản Meta Lift' : displayName,
+                        displayName.isEmpty
+                            ? 'Tài khoản Meta Lift'
+                            : displayName,
                         style: theme.typography.title3Emphasized.copyWith(
                           color: colors.label,
                         ),
@@ -128,7 +133,11 @@ class _CommonProfileScreenState extends State<CommonProfileScreen> {
               if (username.isNotEmpty)
                 MlKeyValueRow(label: 'Tên đăng nhập', value: username),
               if (phone.isNotEmpty)
-                MlKeyValueRow(label: 'Số điện thoại', value: phone, tabular: true),
+                MlKeyValueRow(
+                  label: 'Số điện thoại',
+                  value: phone,
+                  tabular: true,
+                ),
               if (roleRaw.isNotEmpty)
                 MlKeyValueRow(
                   label: 'Vai trò',

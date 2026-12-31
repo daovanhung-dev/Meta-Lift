@@ -8,9 +8,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.responses import ApiResponse
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad29_list_employees import query
 from app.modules.admin.shared import _list_response, get_global_admin
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Liệt kê nhân viên kể cả tài khoản đã vô hiệu hóa.

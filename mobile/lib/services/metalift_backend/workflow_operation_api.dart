@@ -20,8 +20,9 @@ class WorkflowOperationApi extends MetaliftBackendEndpoint {
     pathParameters: {
       for (final entry in pathParameters.entries)
         path.contains('{${entry.key}}')
-            ? entry.key
-            : _toBackendPathKey(entry.key): entry.value,
+                ? entry.key
+                : _toBackendPathKey(entry.key):
+            entry.value,
     },
     queryParameters: queryParameters,
     data: data,

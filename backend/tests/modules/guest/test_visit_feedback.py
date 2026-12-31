@@ -8,9 +8,9 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.guest.api_gu12_submit_visit_feedback import view
 from app.modules.guest.api_gu12_submit_visit_feedback.models import SubmitVisitFeedbackRequest
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Chặn rating ngoài miền và chuẩn hóa comment trước khi gọi database.

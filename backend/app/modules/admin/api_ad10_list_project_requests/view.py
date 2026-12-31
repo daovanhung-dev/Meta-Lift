@@ -9,13 +9,13 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.responses import ApiResponse
-from app.core.security.authorization import AuthenticatedPrincipal
 from app.modules.admin.api_ad10_list_project_requests import query
 from app.modules.admin.shared import (
     OffsetDateTime,
     _list_response,
     get_global_admin,
 )
+from app.utils.authorization import AuthenticatedPrincipal
 
 
 # Liệt kê project request theo trạng thái, Sale, từ khóa và thời gian.

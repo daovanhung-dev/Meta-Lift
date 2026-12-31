@@ -21,7 +21,8 @@ class EngineerSurveyScheduleScreen extends StatelessWidget {
   Widget build(BuildContext context) => RoleFeatureScreen(
     controller: controller,
     title: 'Lên lịch khảo sát',
-    subtitle: 'Tạo và quản lý lịch hẹn khảo sát, kiểm tra hố pit và hiện trạng.',
+    subtitle:
+        'Tạo và quản lý lịch hẹn khảo sát, kiểm tra hố pit và hiện trạng.',
     screenId: 'E07',
     stickyAction: true,
     endpointKey: 'engineer.visit.schedules',
@@ -113,8 +114,7 @@ class EngineerVisitScheduleDetailScreen extends StatelessWidget {
           dateTime: true,
         ),
       ],
-      notice:
-          'Lịch hẹn hiện tại vẫn giữ nguyên cho đến khi Admin phê duyệt yêu cầu.',
+      notice: 'Lịch hẹn hiện tại vẫn giữ nguyên cho đến khi Admin phê duyệt yêu cầu.',
     ),
     footerWidgets: [
       const SizedBox(height: MlSpacing.md),

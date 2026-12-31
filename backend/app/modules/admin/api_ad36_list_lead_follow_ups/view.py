@@ -10,9 +10,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.database import get_db, query_one
 from app.core.responses import ApiResponse, error_response
-from app.core.security.authorization import AuthenticatedPrincipal, get_active_admin
 from app.modules.admin.api_ad36_list_lead_follow_ups import query
 from app.modules.admin.shared import OffsetDateTime, _list_response, _resource_not_found
+from app.utils.authorization import AuthenticatedPrincipal, get_active_admin
 
 
 # Liệt kê lịch chăm sóc theo phạm vi Sale mà Admin có thể xem.

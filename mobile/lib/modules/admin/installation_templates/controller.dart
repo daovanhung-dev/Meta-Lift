@@ -36,9 +36,8 @@ class AdminInstallationTemplatesController extends AdminControllerSupport {
       readData(createApi.call(data: payload));
 
   /// Kích hoạt một mẫu checklist lắp đặt.
-  Future<AdminJson> activateTemplate(String templateId) => readData(
-    activateApi.call(pathParameters: {'templateId': templateId}),
-  );
+  Future<AdminJson> activateTemplate(String templateId) =>
+      readData(activateApi.call(pathParameters: {'templateId': templateId}));
 
   /// Gán mẫu checklist đang hiệu lực cho một dự án.
   Future<AdminJson> assignProjectTemplate({

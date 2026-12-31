@@ -17,11 +17,11 @@ from app.core.config import Settings, get_settings
 from app.core.database import build_engine, build_session_factory
 from app.core.middleware import TraceIdMiddleware
 from app.core.responses import ErrorDetail, error_response
-from app.core.security.authorization import (
+from app.core.trace import get_trace_id
+from app.utils.authorization import (
     AuthenticationError,
     authentication_error_handler,
 )
-from app.core.trace import get_trace_id
 
 logger = logging.getLogger("metalift.api")
 
