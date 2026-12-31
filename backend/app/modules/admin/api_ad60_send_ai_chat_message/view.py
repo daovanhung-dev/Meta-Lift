@@ -13,6 +13,7 @@ from app.core.responses import ApiResponse, success_response
 from app.modules.admin.ai_chat_reader import (
     build_fallback_summary,
     build_system_prompt,
+    ensure_polite_boss_tone,
     notify_global_admins,
     read_readonly_snapshot,
     select_domains_for_question,
@@ -61,14 +62,20 @@ def send_ai_chat_message(
     history_messages.append({"role": "user", "content": payload.message})
     used_fallback = False
     try:
-        assistant_content = chat_reply(
+        raw_reply = chat_reply(
             settings,
-            build_system_prompt(snapshot),
+            build_system_prompt(snapshot, question=payload.message),
             history_messages,
+        )
+        assistant_content = ensure_polite_boss_tone(
+            raw_reply,
+            snapshot,
+            alerts,
+            question=payload.message,
         )
     except Exception as exc:
         logging.warning("Ollama chat fallback (%s)", type(exc).__name__)
-        assistant_content = build_fallback_summary(snapshot, alerts)
+        assistant_content = build_fallback_summary(snapshot, alerts, question=payload.message)
         used_fallback = True
 
     # 3. Lưu phiên và cặp tin nhắn vào database trong transaction ghi riêng.
@@ -114,10 +121,11 @@ def send_ai_chat_message(
     )
     notified_count = 0
     if should_notify and assistant_msg is not None:
+        first_line = assistant_content.splitlines()[0][:200]
         summary_line = (
-            f"Báo cáo AI ({len(alerts)} cảnh báo): {assistant_content.splitlines()[0][:200]}"
+            f"Dạ thưa Sếp ({len(alerts)} mục cần lưu tâm): {first_line}"
             if alerts
-            else f"Báo cáo từ Trợ lý AI: {assistant_content.splitlines()[0][:220]}"
+            else f"Dạ thưa Sếp, báo cáo mới từ Trợ lý AI: {first_line}"
         )
         notified_count = notify_global_admins(
             db,

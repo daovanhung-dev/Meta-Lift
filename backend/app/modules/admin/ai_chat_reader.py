@@ -158,14 +158,124 @@ def read_readonly_snapshot(
     return snapshot, sources, alerts
 
 
-# Tạo câu trả lời tiếng Việt có cấu trúc từ số liệu thực khi Ollama bận hoặc lỗi.
+# Các từ khóa nhận diện nhanh sắc thái cảm xúc của Sếp để AI điều chỉnh giọng điệu phù hợp.
+_STRESSED_KEYWORDS: tuple[str, ...] = (
+    "bực",
+    "tức",
+    "mệt",
+    "chán",
+    "căng thẳng",
+    "áp lực",
+    "lo lắng",
+    "sốt ruột",
+    "khó chịu",
+    "đau đầu",
+    "thất vọng",
+    "quá chậm",
+    "sao lâu",
+    "tệ quá",
+    "phiền",
+    "gấp",
+    "khẩn",
+    "quá hạn",
+    "rối",
+)
+
+_HAPPY_KEYWORDS: tuple[str, ...] = (
+    "cảm ơn",
+    "cam on",
+    "tuyệt vời",
+    "tốt lắm",
+    "rất tốt",
+    "giỏi lắm",
+    "hay lắm",
+    "hài lòng",
+    "vui quá",
+    "xuất sắc",
+    "ok lắm",
+    "tuyệt",
+)
+
+
+# Nhận diện nhanh cảm xúc từ câu nhắn của Sếp để AI ứng xử tinh tế và đồng cảm.
+def detect_boss_emotion(question: str) -> str:
+    lowered = question.casefold()
+    if any(keyword in lowered for keyword in _STRESSED_KEYWORDS):
+        return "stressed"
+    if any(keyword in lowered for keyword in _HAPPY_KEYWORDS):
+        return "happy"
+    return "neutral"
+
+
+# Kiểm tra văn bản có chứa chữ Trung hoặc rỗng để tránh phản hồi lệch ngôn ngữ.
+def _contains_cjk(text: str) -> bool:
+    return any(
+        "\u3400" <= char <= "\u4dbf" or "\u4e00" <= char <= "\u9fff" or "\uf900" <= char <= "\ufaff"
+        for char in text
+    )
+
+
+# Chuẩn hóa câu trả lời từ Ollama để luôn xưng Dạ thưa Sếp, tinh tế và chủ động hỏi hỗ trợ thêm.
+def ensure_polite_boss_tone(
+    reply: str,
+    snapshot: dict[str, Any],
+    alerts: list[dict[str, Any]],
+    question: str = "",
+) -> str:
+    cleaned = reply.strip()
+    if not cleaned or _contains_cjk(cleaned):
+        return build_fallback_summary(snapshot, alerts, question=question)
+    lowered_head = cleaned[:40].casefold()
+    emotion = detect_boss_emotion(question)
+    if not lowered_head.startswith("dạ"):
+        if emotion == "stressed":
+            prefix = (
+                "Dạ xin thưa Sếp, em rất hiểu Sếp đang lo lắng và bận tâm lúc này ạ. "
+                "Em xin phép báo cáo ngay để Sếp dễ xử lý:\n\n"
+            )
+        elif emotion == "happy":
+            prefix = (
+                "Dạ em xin chân thành cảm ơn Sếp ạ! Em rất vui được đồng hành và hỗ trợ Sếp:\n\n"
+            )
+        else:
+            prefix = "Dạ thưa Sếp, em xin phép báo cáo chi tiết để Sếp nắm rõ ạ:\n\n"
+        cleaned = prefix + cleaned
+    if "?" not in cleaned.splitlines()[-1]:
+        cleaned = (
+            cleaned.rstrip()
+            + "\n\nDạ Sếp có muốn em tra cứu sâu thêm mục nào hoặc chuẩn bị gợi ý hướng xử lý "
+            "tiếp theo để hỗ trợ Sếp ngay không ạ?"
+        )
+    return cleaned
+
+
+# Tạo câu trả lời tiếng Việt lễ phép, tinh tế từ số liệu thực khi Ollama bận hoặc lỗi.
 def build_fallback_summary(
     snapshot: dict[str, Any],
     alerts: list[dict[str, Any]],
+    question: str = "",
 ) -> str:
     overview = snapshot.get("overview") or {}
+    emotion = detect_boss_emotion(question)
+    if emotion == "stressed":
+        opening = (
+            "Dạ xin thưa Sếp, em rất hiểu Sếp đang lo lắng và chịu nhiều áp lực lúc này ạ. "
+            "Sếp cứ yên tâm để em tổng hợp nhanh, rõ ràng nhất từ cơ sở dữ liệu (chế độ chỉ đọc) "
+            "để Sếp đỡ mất thời gian ạ:"
+        )
+    elif emotion == "happy":
+        opening = (
+            "Dạ em xin chân thành cảm ơn Sếp đã động viên ạ! Em rất vui được phục vụ và "
+            "xin phép báo cáo nhanh số liệu hiện tại từ cơ sở dữ liệu (chế độ chỉ đọc) "
+            "để Sếp xem qua ạ:"
+        )
+    else:
+        opening = (
+            "Dạ thưa Sếp, em xin phép tổng hợp nhanh tình hình hệ thống Meta Lift từ cơ sở dữ liệu "
+            "(chế độ chỉ đọc) để Sếp nắm rõ ạ:"
+        )
     lines = [
-        "Tổng hợp nhanh từ cơ sở dữ liệu (chế độ chỉ đọc):",
+        opening,
         (
             f"- Nhân sự đang hoạt động: {overview.get('active_admins', 0)} Admin, "
             f"{overview.get('active_sales', 0)} Sale, "
@@ -201,26 +311,48 @@ def build_fallback_summary(
         )
     if alerts:
         lines.append("")
-        lines.append("Cảnh báo cần Admin chú ý:")
+        lines.append("Dạ có một số điểm cần Sếp ưu tiên lưu tâm ạ:")
         for alert in alerts:
             lines.append(f"- {alert['label']}: {alert['count']}")
+        lines.append("")
+        lines.append(
+            "Dạ em xin gợi ý Sếp có thể kiểm tra trước các mục cảnh báo đỏ/vàng ở trên "
+            "để xử lý kịp thời ạ. Sếp có muốn em soi chi tiết từng mục, kiểm tra hiệu suất Sale "
+            "hay xem danh sách công trình để hỗ trợ Sếp ngay không ạ?"
+        )
     else:
         lines.append("")
-        lines.append("Hiện không có mục tồn đọng hay cảnh báo quá hạn nào.")
+        lines.append(
+            "Dạ thật vui báo cáo Sếp: hiện hệ thống đang vận hành rất ổn định, chưa có mục "
+            "tồn đọng hay cảnh báo quá hạn nào ạ!"
+        )
+        lines.append(
+            "Dạ Sếp có muốn em kiểm tra thêm báo cáo doanh thu, tiến độ dự án hay hiệu suất "
+            "chăm sóc của đội Sale để hỗ trợ Sếp thêm không ạ?"
+        )
     return "\n".join(lines)
 
 
-# Xây dựng system prompt ép AI chỉ trả lời bằng tiếng Việt dựa đúng trên snapshot chỉ đọc.
-def build_system_prompt(snapshot: dict[str, Any]) -> str:
-    encoded = json.dumps(snapshot, ensure_ascii=False, default=str)
+# Xây dựng system prompt huấn luyện AI lễ phép, tinh tế cảm xúc Sếp và chủ động hỗ trợ.
+def build_system_prompt(snapshot: dict[str, Any], question: str = "") -> str:
+    encoded = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":"), default=str)
+    emotion = detect_boss_emotion(question)
+    emotion_hint = {
+        "stressed": "Cảm xúc Sếp: đang lo/mệt — hãy đồng cảm, trấn an nhẹ rồi báo cáo gọn.",
+        "happy": "Cảm xúc Sếp: đang vui/khen — hãy cảm ơn lễ phép, khiêm tốn và niềm nở hỗ trợ.",
+        "neutral": "Cảm xúc Sếp: bình thường — hãy niềm nở, ngoan ngoãn, chuyên nghiệp.",
+    }[emotion]
     return (
-        "Bạn là Trợ lý AI điều hành nội bộ của công ty thang máy Meta Lift. "
-        "Bạn CHỈ CÓ QUYỀN ĐỌC dữ liệu từ database, tuyệt đối không chỉnh sửa dữ liệu "
-        "và không bịa thêm bất kỳ con số hay tên nào ngoài dữ liệu JSON dưới đây. "
-        "Hãy trả lời ngắn gọn, rõ ràng, chuyên nghiệp bằng tiếng Việt, dùng gạch đầu dòng "
-        "và nêu rõ các mục cần Admin chú ý hoặc hành động đề xuất (không tự thực thi). "
-        "Nếu không có dữ liệu liên quan, hãy nói rõ là hiện có 0 bản ghi.\n\n"
-        f"DỮ LIỆU CHỈ ĐỌC HIỆN TẠI:\n{encoded}"
+        "Bạn là Trợ lý AI tận tụy của Sếp tại Meta Lift (chỉ đọc DB, không bịa số liệu).\n"
+        "Quy tắc bắt buộc:\n"
+        "1. Chỉ dùng tiếng Việt lễ phép, chuyên nghiệp, tuyệt đối không dùng tiếng Anh/chữ Trung.\n"
+        "2. Xưng 'em', gọi 'Sếp', luôn mở đầu bằng 'Dạ thưa Sếp,' hoặc 'Dạ xin thưa Sếp,' "
+        "và dùng 'ạ'.\n"
+        "3. Để ý cảm xúc Sếp và tỏ ra đồng cảm chân thành.\n"
+        "4. Trình bày ngắn gọn bằng gạch đầu dòng, chủ động gợi ý 1-2 hướng xử lý (chỉ gợi ý, "
+        "không tự sửa DB), và luôn kết thúc bằng câu hỏi nhiệt tình hỏi Sếp cần giúp gì thêm.\n"
+        f"{emotion_hint}\n"
+        f"Dữ liệu JSON chỉ đọc: {encoded}"
     )
 
 
@@ -237,7 +369,9 @@ def notify_global_admins(
     admins = query_many(db, sql.SQL_LIST_GLOBAL_ADMINS)
     safe_message = message.strip()[:450]
     if not safe_message:
-        safe_message = "Trợ lý AI vừa gửi một báo cáo mới từ dữ liệu hệ thống."
+        safe_message = (
+            "Dạ thưa Sếp, em vừa gửi một báo cáo mới từ dữ liệu hệ thống để Sếp tiện xem qua ạ."
+        )
     for admin in admins:
         execute_query(
             db,

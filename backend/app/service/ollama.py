@@ -49,7 +49,7 @@ def chat_reply(
             "messages": payload_messages,
             "stream": False,
             "keep_alive": "30m",
-            "options": {"temperature": 0.1, "num_ctx": 2048, "num_predict": 320},
+            "options": {"temperature": 0.25, "num_ctx": 2048, "num_predict": 240},
         }
     ).encode()
     with urlopen(
@@ -58,7 +58,7 @@ def chat_reply(
             data=data,
             headers={"Content-Type": "application/json"},
         ),
-        timeout=12,
+        timeout=30,
     ) as response:
         body = json.load(response)
     content = str((body.get("message") or {}).get("content") or "")

@@ -365,7 +365,10 @@ def publish_daily_admin_ai_digest(db: Session, now: datetime) -> None:
         session_id=session_row["id"],
         actor_id=admin["id"],
         actor_role="ADMIN",
-        message=f"Báo cáo AI sáng {now.strftime('%d/%m')}: phát hiện {len(alerts)} mục cần chú ý.",
+        message=(
+            f"Dạ thưa Sếp, báo cáo AI sáng {now.strftime('%d/%m')} phát hiện {len(alerts)} "
+            "mục cần Sếp lưu tâm ạ. Em đã chuẩn bị sẵn chi tiết để Sếp xem ngay ạ!"
+        ),
         action="AI_CHAT_DAILY_DIGEST_SENT",
     )
     db.commit()

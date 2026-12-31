@@ -16,6 +16,9 @@ from app.main import create_app
 from app.modules.admin.ai_chat_reader import (
     build_alerts,
     build_fallback_summary,
+    build_system_prompt,
+    detect_boss_emotion,
+    ensure_polite_boss_tone,
     select_domains_for_question,
 )
 from app.modules.admin.ai_chat_reader_query import SET_READ_ONLY
@@ -69,8 +72,41 @@ def test_build_alerts_and_fallback_summary() -> None:
         "overdue_issues",
     } <= codes
     summary = build_fallback_summary(snapshot, alerts)
+    assert summary.startswith("Dạ thưa Sếp")
     assert "Lịch bảo trì quá hạn: 2" in summary
     assert "Khách tự đăng ký chờ duyệt: 1" in summary
+    assert "?" in summary.splitlines()[-1]
+
+
+# Đảm bảo prompt và giọng điệu AI lễ phép, tinh tế cảm xúc Sếp và luôn chủ động hỏi hỗ trợ thêm.
+def test_ai_persona_prompt_emotion_and_polite_tone() -> None:
+    assert detect_boss_emotion("Hôm nay nhiều việc quá hạn mệt và bực quá em ơi") == "stressed"
+    assert detect_boss_emotion("Tuyệt vời, cảm ơn em nhiều nhé") == "happy"
+    assert detect_boss_emotion("Báo cáo tiến độ dự án hôm nay") == "neutral"
+
+    snapshot = {"overview": {"active_projects": 1, "overdue_maintenance": 0}}
+    prompt_stressed = build_system_prompt(snapshot, question="Hôm nay áp lực quá em ơi")
+    assert "Dạ thưa Sếp" in prompt_stressed
+    assert "Dạ xin thưa Sếp" in prompt_stressed
+    assert "cảm xúc" in prompt_stressed.lower()
+    assert "đồng cảm" in prompt_stressed.lower()
+
+    stressed_fallback = build_fallback_summary(
+        snapshot, [], question="Sao nhiều việc chậm quá, lo lắng quá"
+    )
+    assert stressed_fallback.startswith("Dạ xin thưa Sếp")
+    assert "lo lắng" in stressed_fallback
+    assert "?" in stressed_fallback.splitlines()[-1]
+
+    normalized = ensure_polite_boss_tone(
+        "Hiện có 1 dự án đang chạy.", snapshot, [], question="Tổng quan dự án"
+    )
+    assert normalized.startswith("Dạ thưa Sếp")
+    assert "?" in normalized.splitlines()[-1]
+
+    cjk_safe = ensure_polite_boss_tone("请提供更多信息", snapshot, [], question="Báo cáo")
+    assert cjk_safe.startswith("Dạ thưa Sếp")
+    assert "请" not in cjk_safe
 
 
 # Đảm bảo 4 route chat AI yêu cầu xác thực hợp lệ.

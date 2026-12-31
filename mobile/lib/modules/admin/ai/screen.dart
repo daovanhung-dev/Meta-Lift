@@ -538,7 +538,7 @@ class _AdminAiScreenState extends State<AdminAiScreen> {
                   const SizedBox(width: MlSpacing.sm),
                   Expanded(
                     child: Text(
-                      'Hỏi nhanh Trợ lý AI Meta Lift',
+                      'Dạ chào Sếp, em là Trợ lý AI Meta Lift',
                       style: theme.typography.headline.copyWith(
                         color: colors.label,
                       ),
@@ -548,7 +548,8 @@ class _AdminAiScreenState extends State<AdminAiScreen> {
               ),
               const SizedBox(height: MlSpacing.xs),
               Text(
-                'Chọn một câu hỏi gợi ý hoặc nhập câu hỏi của bạn ở thanh phía dưới.',
+                'Dạ Sếp cần em kiểm tra số liệu hay hỗ trợ việc gì hôm nay ạ? '
+                'Sếp cứ chọn gợi ý bên dưới hoặc nhắn trực tiếp cho em nhé!',
                 style: theme.typography.footnote.copyWith(
                   color: colors.secondaryLabel,
                 ),
@@ -583,7 +584,7 @@ class _AdminAiScreenState extends State<AdminAiScreen> {
         ],
         if (_chatSending)
           const MlLoadingState(
-            label: 'AI đang đọc dữ liệu và tổng hợp câu trả lời…',
+            label: 'Dạ Sếp chờ em một chút, em đang tổng hợp báo cáo ngay ạ…',
           ),
       ],
       const SizedBox(height: 84),
@@ -606,7 +607,7 @@ class _AdminAiScreenState extends State<AdminAiScreen> {
             onSubmitted: (_) => unawaited(_sendMessage()),
             style: theme.typography.subhead.copyWith(color: colors.label),
             decoration: InputDecoration(
-              hintText: 'Hỏi AI về Lead, dự án, lịch bảo trì…',
+              hintText: 'Dạ Sếp muốn hỏi về Lead, dự án, bảo trì…',
               filled: true,
               fillColor: colors.surface,
               contentPadding: const EdgeInsets.symmetric(
