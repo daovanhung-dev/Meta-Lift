@@ -42,8 +42,8 @@
     "use_cases_mapped_to_sequence": 36,
     "use_cases_mapped_to_class": 36,
     "detailed_actions_mapped_to_use_case": 56,
-    "markdown_files_checked": 118,
-    "broken_local_links": 37,
+    "markdown_files_checked": 119,
+    "broken_local_links": 29,
     "open_issue_references": 20,
     "open_issues_defined": 20,
     "render_pages": 46,
@@ -83,15 +83,8 @@
     {
       "name": "Local Markdown links",
       "status": "FAIL",
-      "detail": "118 Markdown files checked",
+      "detail": "119 Markdown files checked",
       "issues": [
-        "docs/diagrams/AC/MetaLift_ActivityDiagram_v1.1.md: missing local target ../../bd/bd.md",
-        "docs/diagrams/AC/MetaLift_ActivityDiagram_v1.1.md: missing local target ../../bd/bd.md",
-        "docs/diagrams/Class/MetaLift_ClassDiagram_v1.1.md: missing local target ../../bd/bd.md",
-        "docs/diagrams/Class/MetaLift_ClassDiagram_v1.1.md: missing local target ../../bd/bd.md",
-        "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.1.md: missing local target ../../bd/bd.md",
-        "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.1.md: missing local target ../../bd/bd.md",
-        "docs/diagrams/UC/MetaLift_UseCase_v1.1.md: missing local target ../../bd/bd.md",
         "docs/reports/qa/PRODUCTION_READINESS_REPORT.md: link leaves workspace: /home/daovanhung/.local/state/metalift/qa/QA-20261229-1621/evidence/verification-summary.txt",
         "docs/reports/qa/PRODUCTION_READINESS_REPORT.md: link leaves workspace: /home/daovanhung/.local/state/metalift/qa/QA-20261229-1621/evidence/metalift_admin_employee_validation.png",
         "docs/reports/qa/PRODUCTION_READINESS_REPORT.md: link leaves workspace: /home/daovanhung/.local/state/metalift/qa/QA-20261229-1621/evidence/metalift_admin_employee_validation.png",
@@ -120,8 +113,7 @@
         "docs/reports/qa/PRODUCTION_READINESS_REPORT.md: link leaves workspace: /home/daovanhung/.local/state/metalift/qa/QA-20261229-1621/evidence/metalift-readiness-format.log",
         "docs/reports/qa/PRODUCTION_READINESS_REPORT.md: link leaves workspace: /home/daovanhung/.local/state/metalift/qa/QA-20261229-1621/evidence/metalift-readiness-mypy.log",
         "docs/reports/qa/PRODUCTION_READINESS_REPORT.md: link leaves workspace: /home/daovanhung/.local/state/metalift/qa/QA-20261229-1621/evidence/metalift-readiness-db-gated-pytest.log",
-        "docs/reports/qa/PRODUCTION_READINESS_REPORT.md: link leaves workspace: /home/daovanhung/.local/state/metalift/qa/QA-20261229-1621/evidence/verification-summary.txt",
-        "docs/reviews/production-readiness/supervised-mission/SESSION_002_PHASE01_REPORT.md: missing local target ../../../bd/bd.md"
+        "docs/reports/qa/PRODUCTION_READINESS_REPORT.md: link leaves workspace: /home/daovanhung/.local/state/metalift/qa/QA-20261229-1621/evidence/verification-summary.txt"
       ]
     },
     {
@@ -146,6 +138,6 @@
     "status": "FAIL",
     "tests_run": 10,
     "command": "python -m unittest tools.metalift_docs.test_validate",
-    "output": ".......F.F\n======================================================================\nFAIL: test_current_document_inventory_and_traceability_validate (tools.metalift_docs.test_validate.WorkspaceGateTests.test_current_document_inventory_and_traceability_validate)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/daovanhung/Desktop/Develop/Meta_Lift/tools/metalift_docs/test_validate.py\", line 93, in test_current_document_inventory_and_traceability_validate\n    self.assertEqual(\"PASS\", result[\"overall_status\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'PASS' != 'FAIL'\n- PASS\n+ FAIL\n\n\n======================================================================\nFAIL: test_release_gate_stays_blocked_without_decisions_and_render_evidence (tools.metalift_docs.test_validate.WorkspaceGateTests.test_release_gate_stays_blocked_without_decisions_and_render_evidence)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/daovanhung/Desktop/Develop/Meta_Lift/tools/metalift_docs/test_validate.py\", line 118, in test_release_gate_stays_blocked_without_decisions_and_render_evidence\n    self.assertGreater(result[\"open_p0_issues\"], 0)\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 not greater than 0\n\n----------------------------------------------------------------------\nRan 10 tests in 0.701s\n\nFAILED (failures=2)"
+    "output": ".......F.F\n======================================================================\nFAIL: test_current_document_inventory_and_traceability_validate (tools.metalift_docs.test_validate.WorkspaceGateTests.test_current_document_inventory_and_traceability_validate)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/daovanhung/Desktop/Develop/Meta_Lift/tools/metalift_docs/test_validate.py\", line 93, in test_current_document_inventory_and_traceability_validate\n    self.assertEqual(\"PASS\", result[\"overall_status\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'PASS' != 'FAIL'\n- PASS\n+ FAIL\n\n\n======================================================================\nFAIL: test_release_gate_stays_blocked_without_decisions_and_render_evidence (tools.metalift_docs.test_validate.WorkspaceGateTests.test_release_gate_stays_blocked_without_decisions_and_render_evidence)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/daovanhung/Desktop/Develop/Meta_Lift/tools/metalift_docs/test_validate.py\", line 118, in test_release_gate_stays_blocked_without_decisions_and_render_evidence\n    self.assertGreater(result[\"open_p0_issues\"], 0)\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 not greater than 0\n\n----------------------------------------------------------------------\nRan 10 tests in 0.882s\n\nFAILED (failures=2)"
   }
 }
