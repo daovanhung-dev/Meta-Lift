@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:metalift_mobile/design_system/design_system.dart';
 
@@ -18,12 +21,23 @@ class AppBootstrapApp extends StatefulWidget {
 
 class _AppBootstrapAppState extends State<AppBootstrapApp> {
   late Future<Widget> _initialization;
+  ThemeMode _startupThemeMode = ThemeMode.light;
 
   @override
   void initState() {
     super.initState();
     _initialization = _startInitialization();
+    unawaited(
+      const MlAppearancePreferences().load().then((settings) {
+        if (mounted && settings.themeMode != _startupThemeMode) {
+          setState(() => _startupThemeMode = settings.themeMode);
+        }
+      }),
+    );
   }
+
+  /// Lỗi cuối cùng đã được ghi log trong debug để tránh log lặp lại khi rebuild.
+  Object? _lastLoggedError;
 
   /// Chuyển cả lỗi đồng bộ thành Future lỗi để UI có thể hiển thị nút thử lại.
   Future<Widget> _startInitialization() =>
@@ -31,6 +45,7 @@ class _AppBootstrapAppState extends State<AppBootstrapApp> {
 
   /// Khởi động lại bootstrap khi người dùng yêu cầu thử lại.
   void _retry() {
+    _lastLoggedError = null;
     final initialization = _startInitialization();
     setState(() {
       _initialization = initialization;
@@ -42,10 +57,20 @@ class _AppBootstrapAppState extends State<AppBootstrapApp> {
     future: _initialization,
     builder: (context, snapshot) {
       if (snapshot.hasError) {
-        return AppStartupScreen(failed: true, onRetry: _retry);
+        if (kDebugMode && !identical(_lastLoggedError, snapshot.error)) {
+          _lastLoggedError = snapshot.error;
+          debugPrint('Meta Lift bootstrap failed: ${snapshot.error}');
+          debugPrintStack(stackTrace: snapshot.stackTrace);
+        }
+        return AppStartupScreen(
+          failed: true,
+          onRetry: _retry,
+          errorDetail: kDebugMode ? snapshot.error.toString() : null,
+          themeMode: _startupThemeMode,
+        );
       }
       if (snapshot.hasData) return snapshot.data!;
-      return const AppStartupScreen();
+      return AppStartupScreen(themeMode: _startupThemeMode);
     },
   );
 }
@@ -53,7 +78,13 @@ class _AppBootstrapAppState extends State<AppBootstrapApp> {
 /// Hiển thị tiến độ khởi tạo ứng dụng chuẩn Apple Liquid Glass (hỗ trợ Light & Dark).
 class AppStartupScreen extends StatelessWidget {
   /// Tạo trạng thái đang khởi động hoặc lỗi có thể thử lại.
-  const AppStartupScreen({this.failed = false, this.onRetry, super.key});
+  const AppStartupScreen({
+    this.failed = false,
+    this.onRetry,
+    this.errorDetail,
+    this.themeMode = ThemeMode.light,
+    super.key,
+  });
 
   /// Cho biết bootstrap thất bại và cần người dùng thử lại.
   final bool failed;
@@ -61,22 +92,34 @@ class AppStartupScreen extends StatelessWidget {
   /// Hành động khởi động lại bootstrap sau khi thất bại.
   final VoidCallback? onRetry;
 
+  /// Chi tiết lỗi chẩn đoán (chỉ truyền khi chạy debug build).
+  final String? errorDetail;
+
+  /// Chế độ màu hiển thị trong lúc khởi tạo (mặc định Sáng).
+  final ThemeMode themeMode;
+
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
+    themeMode: themeMode,
     theme: MlThemeFactory.light(),
     darkTheme: MlThemeFactory.dark(),
     highContrastTheme: MlThemeFactory.highContrastLight(),
     highContrastDarkTheme: MlThemeFactory.highContrastDark(),
-    home: _StartupBody(failed: failed, onRetry: onRetry),
+    home: _StartupBody(
+      failed: failed,
+      onRetry: onRetry,
+      errorDetail: errorDetail,
+    ),
   );
 }
 
 class _StartupBody extends StatelessWidget {
-  const _StartupBody({required this.failed, this.onRetry});
+  const _StartupBody({required this.failed, this.onRetry, this.errorDetail});
 
   final bool failed;
   final VoidCallback? onRetry;
+  final String? errorDetail;
 
   @override
   Widget build(BuildContext context) {
@@ -123,6 +166,17 @@ class _StartupBody extends StatelessWidget {
                                 color: colors.label,
                               ),
                             ),
+                            if (errorDetail != null &&
+                                errorDetail!.trim().isNotEmpty) ...[
+                              const SizedBox(height: MlSpacing.sm),
+                              SelectableText(
+                                errorDetail!,
+                                textAlign: TextAlign.center,
+                                style: theme.typography.caption1.copyWith(
+                                  color: colors.secondaryLabel,
+                                ),
+                              ),
+                            ],
                             if (onRetry != null) ...[
                               const SizedBox(height: MlSpacing.lg),
                               FilledButton(

@@ -3,7 +3,7 @@
 **Document ID:** ML-BD-01  
 **Version:** 1.2 candidate  
 **Status:** REVIEW_REQUIRED — chưa được phê duyệt  
-**Business source:** [BD gốc](../bd/bd.md)  
+**Business source:** [BD gốc](../bd/0.bd.md)  
 **Decision evidence:** [Decision Log](../governance/DecisionLog.md) · [Open Issues](../governance/OpenIssues.md)
 
 ## 1. Mục tiêu và phạm vi
@@ -53,4 +53,4 @@ Admin nhận thông báo. AI rà soát tình hình, hỏi khi cần và chờ Ad
 - Xem Readiness Matrix và Open Issues trước khi dùng chi tiết đang mở cho thiết kế triển khai.
 
 ## 5. Trạng thái
-BD gốc tại docs/bd/bd.md được bảo toàn làm nguồn lịch sử. V1.2 này là bản chuẩn hóa ứng viên. Chỉ chuyển sang APPROVED khi người có thẩm quyền xác nhận nội dung và các quyết định P0 cần thiết.
+BD gốc tại docs/bd/0.bd.md được bảo toàn làm nguồn lịch sử. V1.2 này là bản chuẩn hóa ứng viên. Chỉ chuyển sang APPROVED khi người có thẩm quyền xác nhận nội dung và các quyết định P0 cần thiết.

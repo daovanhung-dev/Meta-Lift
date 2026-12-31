@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:metalift_mobile/core/config.dart';
 import 'package:metalift_mobile/core/service_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_contract_requests_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_customer_registrations_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_leads_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_sales_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_session_api.dart';
@@ -71,6 +72,7 @@ import 'package:metalift_mobile/services/metalift_backend/patch_sale_follow_up_a
 import 'package:metalift_mobile/services/metalift_backend/patch_sale_lead_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_bulk_leads_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_contract_request_decision_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_admin_customer_registration_decision_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_lead_assignments_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_site_maintenance_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_chat_guest_send_api.dart';
@@ -652,6 +654,15 @@ class RoleWorkflowApi {
           serviceApi: serviceApi,
           setting: setting,
         ),
+        'admin.customer.registrations': GetAdminCustomerRegistrationsApi(
+          serviceApi: serviceApi,
+          setting: setting,
+        ),
+        'admin.customer.registration.decision':
+            PostAdminCustomerRegistrationDecisionApi(
+              serviceApi: serviceApi,
+              setting: setting,
+            ),
         'commercial.active_price_book': GetCommercialActivePriceBookApi(
           serviceApi: serviceApi,
           setting: setting,

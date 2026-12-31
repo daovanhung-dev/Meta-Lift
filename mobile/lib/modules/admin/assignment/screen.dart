@@ -111,7 +111,6 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.ml.colors;
     final data = _data;
     final request = data?.request;
     final owner = request?.ownerDetails ?? const <String, Object?>{};
@@ -133,19 +132,14 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
       onBack: () => context.pop(),
       stickyBottom: data == null || request == null
           ? null
-          : MlGlassSurface(
-              variant: MlGlassVariant.text,
-              borderRadius: MlShapes.pillRadius,
-              padding: const EdgeInsets.all(6),
-              child: MlButton(
-                label: isReplacement
-                    ? 'Xác nhận thay đổi kỹ thuật'
-                    : 'Xác nhận phân công',
-                icon: Icons.check_circle_outline_rounded,
-                isBusy: _submitting,
-                expand: true,
-                onPressed: alreadyAssigned ? null : _submit,
-              ),
+          : MlButton(
+              label: isReplacement
+                  ? 'Xác nhận thay đổi kỹ thuật'
+                  : 'Xác nhận phân công',
+              icon: Icons.check_circle_outline_rounded,
+              isBusy: _submitting,
+              expand: true,
+              onPressed: alreadyAssigned ? null : _submit,
             ),
       children: [
         if (_loading && data == null)
@@ -184,16 +178,16 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
             else
               MlCard(
                 padding: const EdgeInsets.all(MlSpacing.md),
-                child: DropdownButtonFormField<String>(
+                child: MlPickerField<String>(
                   key: ValueKey(data),
-                  initialValue: _template,
-                  dropdownColor: colors.surface,
-                  decoration: const InputDecoration(labelText: 'Mẫu lắp đặt'),
-                  items: [
+                  label: 'Mẫu lắp đặt',
+                  value: _template,
+                  prefixIcon: Icons.checklist_rtl_rounded,
+                  options: [
                     for (final row in data.templates)
-                      DropdownMenuItem(
+                      MlPickerOption(
                         value: row['templateId'].toString(),
-                        child: Text(_templateLabel(row)),
+                        label: _templateLabel(row),
                       ),
                   ],
                   onChanged: (value) => setState(() => _template = value),

@@ -17,10 +17,10 @@
 ```bash
 cp .env.example .env
 flutter pub get
-flutter run --dart-define=METALIFT_QA_API_BASE_URL=https://metalift.s2w.click
+flutter run
 ```
 
-Debug và profile bắt buộc truyền `METALIFT_QA_API_BASE_URL`; ứng dụng từ chối khởi chạy nếu thiếu giá trị này để tránh gửi dữ liệu thử nghiệm tới môi trường thật. Build QA Android dùng cùng tham số và tạo package `.qa`:
+Với bản debug/profile, ứng dụng mặc định cho phép chạy trực tiếp nếu `API_BASE_URL` trong `.env` là `https://metalift.s2w.click` (Dev3) hoặc loopback (`http://127.0.0.1:<port>`, `http://localhost:<port>`), đồng thời tự cô lập SQLite sang `metalift_test.db`. Nếu `.env` trỏ tới host khác, debug/profile bắt buộc truyền `--dart-define=METALIFT_QA_API_BASE_URL=...` để tránh gửi dữ liệu thử nghiệm nhầm môi trường. Build QA Android dùng package `.qa`:
 
 ```bash
 flutter build apk --debug \

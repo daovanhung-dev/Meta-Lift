@@ -23,6 +23,9 @@ class EngineerMaintenanceListScreen extends StatelessWidget {
     endpointKey: 'engineer.service.schedules',
     queryParameters: const {'page': 1, 'pageSize': 100},
     searchEnabled: true,
+    emptyTitle: 'Chưa có lịch bảo trì',
+    emptyMessage:
+        'Các lượt bảo trì định kỳ được giao sẽ hiển thị tại đây kèm nhắc lịch.',
     onOpenRecord: (row) {
       final id = WorkspaceData.idFrom(row, 'serviceScheduleId');
       if (id.isNotEmpty) onOpenTask(id);

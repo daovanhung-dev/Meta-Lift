@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metalift_mobile/core/config.dart';
 import 'package:metalift_mobile/core/query_database/auth.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/auth/login/controller.dart';
 import 'package:metalift_mobile/modules/auth/login/model.dart';
 import 'package:metalift_mobile/modules/auth/login/screen.dart';
@@ -175,8 +176,8 @@ void main() {
       expect(find.text('Đang xác thực...'), findsOneWidget);
       expect(
         tester
-            .widget<FilledButton>(find.byKey(const ValueKey('login-submit')))
-            .onPressed,
+            .widget<MlPressable>(find.byKey(const ValueKey('login-submit')))
+            .onTap,
         isNull,
       );
 

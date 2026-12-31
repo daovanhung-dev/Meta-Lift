@@ -163,7 +163,7 @@ class DocumentDeliveryInput(BaseModel):
         return self
 
 
-# Nhận thông tin pháp nhân và tài khoản nhận tiền do Admin cấu hình.
+# Nhận thông tin pháp nhân và liên hệ chân trang do Admin cấu hình (không lưu tài khoản ngân hàng).
 class CommercialProfileInput(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
@@ -171,6 +171,7 @@ class CommercialProfileInput(BaseModel):
     companyAddress: str = Field(min_length=1, max_length=4000)
     taxCode: str = Field(default="", max_length=32)
     representative: str = Field(default="", max_length=255)
+    contactInfo: str = Field(default="", max_length=500)
     bankName: str = Field(default="", max_length=255)
     bankAccountName: str = Field(default="", max_length=255)
     bankAccountNumber: str = Field(default="", max_length=64)

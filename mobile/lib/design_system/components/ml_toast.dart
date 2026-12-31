@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:metalift_mobile/design_system/components/ml_badge.dart';
+import 'package:metalift_mobile/design_system/layout/ml_page_scaffold.dart';
 import 'package:metalift_mobile/design_system/theme/ml_theme_extension.dart';
 
 /// Hiển thị thông báo ngắn nổi phía trên vùng thao tác, đồng bộ với theme hiện tại.
@@ -29,12 +30,25 @@ void showMlToast(
     MlStatusKind.neutral => colors.onElevatedHero,
   };
 
+  final chrome = MlWorkspaceChromeScope.maybeOf(context);
+  final bottomSafe = MediaQuery.maybePaddingOf(context)?.bottom ?? 0;
+  final keyboardOpen =
+      (MediaQuery.maybeViewInsetsOf(context)?.bottom ?? 0) > 80;
+  final bottomOffset = keyboardOpen
+      ? 12.0
+      : (chrome != null && chrome.bottomInset > 0
+            ? chrome.bottomInset + 8.0
+            : bottomSafe + 18.0);
+
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
+        dismissDirection: DismissDirection.horizontal,
+        duration: const Duration(milliseconds: 2800),
         backgroundColor: colors.elevatedHero,
+        elevation: 6,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         content: Row(
           children: [
@@ -50,7 +64,7 @@ void showMlToast(
             ),
           ],
         ),
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 86),
+        margin: EdgeInsets.fromLTRB(16, 0, 16, bottomOffset),
       ),
     );
 }

@@ -220,17 +220,12 @@ class _SaleContractConfirmationScreenState
       title: 'Xác nhận ký hợp đồng',
       subtitle: 'Ghi nhận thời điểm ký thực tế và tải ảnh bằng chứng.',
       onRefresh: _load,
-      stickyBottom: MlGlassSurface(
-        variant: MlGlassVariant.text,
-        borderRadius: MlShapes.pillRadius,
-        padding: const EdgeInsets.all(6),
-        child: MlButton(
-          label: isConfirmed ? 'Đã xác nhận ký' : 'Xác nhận đã ký',
-          icon: Icons.verified_outlined,
-          isBusy: _busy,
-          expand: true,
-          onPressed: readyToConfirm && !isConfirmed ? _confirm : null,
-        ),
+      stickyBottom: MlButton(
+        label: isConfirmed ? 'Đã xác nhận ký' : 'Xác nhận đã ký',
+        icon: Icons.verified_outlined,
+        isBusy: _busy,
+        expand: true,
+        onPressed: readyToConfirm && !isConfirmed ? _confirm : null,
       ),
       children: [
         MlHeroCard(

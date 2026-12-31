@@ -6,25 +6,25 @@ OPEN means the issue lacks authoritative evidence or a confirmed answer. Close a
 
 | ID | Priority | Status | Issue |
 |---|---|---|---|
-| OI-QA-001 | P0 | OPEN | Q01–Q13 records referenced by V1.1 are absent. |
-| OI-M01 | P0 | OPEN | Contract request, signing and project model are not settled by BD. |
-| OI-M02 | P0 | OPEN | Project/site/elevator and installation-plan scope/cardinality are not settled. |
-| OI-Q01 | P1 | OPEN | Intake actor, lead source and assignment rules are incomplete. |
-| OI-Q02 | P0 | OPEN | Call/chat/recording, consent, access and retention need a decision. |
-| OI-Q03 | P0 | OPEN | Sale AI scoring criteria, thresholds and evidence rules lack a source record. |
-| OI-Q04 | P1 | OPEN | Signing photo acceptance, retry and correction behavior are not defined. |
-| OI-Q05 | P0 | OPEN | Contract approval and project/site/elevator claims require provenance. |
-| OI-Q06 | P1 | OPEN | Customer-technician contact confirmation and handover closure are unclear. |
-| OI-Q07 | P0 | OPEN | Reminder timing, timezone, reschedule/cancel, stale events and deduplication are incomplete. |
-| OI-Q08 | P0 | OPEN | GPS origin, accuracy, distance threshold and exception path are incomplete. |
-| OI-Q09 | P1 | OPEN | Visit rating scale, response absence and edit rights are not defined. |
-| OI-Q10 | P0 | OPEN | Survey/OH data, checklist and technical acceptance evidence are missing. |
-| OI-Q11 | P0 | OPEN | Maintenance/warranty meaning, schedule source and lifecycle are unclear. |
-| OI-Q12 | P0 | OPEN | AI operational scope, cadence and post-instruction action are unclear. |
-| OI-Q13 | P0 | OPEN | Authentication, resource scope, Admin tiers, audit and retention are incomplete. |
+| OI-QA-001 | P0 | RESOLVED | Q01–Q13 lịch sử được thay thế bằng quyết định chính thức tại `DEC-011` (`forms.md` Bảng 7, 2026-12-31). |
+| OI-M01 | P0 | RESOLVED | Mô hình Lead → Quotation → ContractRequest → Contract → Project chốt tại `DEC-011`. |
+| OI-M02 | P0 | RESOLVED | Quan hệ Project/Site/Workflow 16 bước QT-KT-01 chốt tại `DEC-011`. |
+| OI-Q01 | P1 | RESOLVED | Cả Admin (tay/Excel) và Sale đều tạo Lead; khách tự đăng ký qua Admin duyệt (`DEC-011`, `DEC-014`). |
+| OI-Q02 | P0 | RESOLVED | VoIP/ghi âm hoãn sang sau v1 (`DEC-015`, `docs/notes/VOIP_CALL_RECORDING_NOTE.md`); lưu trữ 5 năm (`DEC-011`). |
+| OI-Q03 | P0 | RESOLVED | Tiêu chí AI Ollama trích dẫn nguyên văn và chỉ hỏi/chờ chỉ thị Admin chốt tại `DEC-011`. |
+| OI-Q04 | P1 | RESOLVED | Ảnh ký HĐ JPEG/PNG ≤ 10MB idempotent, không ghi đè chốt tại `DEC-011`. |
+| OI-Q05 | P0 | RESOLVED | Quy trình duyệt yêu cầu hợp đồng chốt tại `DEC-011`. |
+| OI-Q06 | P1 | RESOLVED | Sale theo dõi tới khi Khách & KT xác nhận liên hệ thành công chốt tại `DEC-011`. |
+| OI-Q07 | P0 | RESOLVED | Quy tắc nhắc lịch `Asia/Ho_Chi_Minh` (`D-3..D-1` khảo sát, `D-3..D-0` bảo trì lúc `09:00`) chốt tại `DEC-011`. |
+| OI-Q08 | P0 | RESOLVED | GPS ≤ `50m`, ngoại lệ lý do + ảnh do Admin duyệt có audit chốt tại `DEC-011`. |
+| OI-Q09 | P1 | RESOLVED | Đánh giá `1–5` sao 1 lần, không sửa/xóa sau khi gửi chốt tại `DEC-011`. |
+| OI-Q10 | P0 | RESOLVED | Phê duyệt `QT-KT-01` v1, mẫu lắp đặt `QT-KT-01-V1` và 10/9 mục `BM-11` chốt tại `DEC-010`. |
+| OI-Q11 | P0 | RESOLVED | Chu kỳ bảo trì mặc định `2 tháng/lần`, đổi lịch cần lý do ≥ 10 ký tự chốt tại `DEC-011`. |
+| OI-Q12 | P0 | RESOLVED | AI chỉ hỏi và chờ chỉ thị Admin, không tự thực thi hành động chốt tại `DEC-011`. |
+| OI-Q13 | P0 | RESOLVED | 4 vai trò gốc + 4 chức trách mở rộng, lưu trữ tối thiểu 5 năm chốt tại `DEC-011`. |
 | OI-DOC-002 | P1 | RESOLVED | The initial scan found missing local link targets; the current validator must report zero. |
 | OI-DOC-003 | P1 | RESOLVED | The original validator pinned absent paths, old hashes and fixed page counts; current checks use live inventory. |
-| OI-DOC-004 | P1 | OPEN | No Draw.io-compatible local rendering or visual evidence is available; visual acceptance is blocked. |
+| OI-DOC-004 | P1 | DEFERRED | Không coi render 46 trang Draw.io là điều kiện chặn Go-Live v1 (`DEC-012`); review song song sau. |
 | OI-DOC-005 | P2 | OPEN | AD01/AD02 reference a template folder absent from this checkout. |
 
 ## OI-QA-001

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import ClassVar, Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
@@ -47,7 +47,6 @@ class SettingsConstants:
     system_error: str = "ML-SYS-001"
     system_unavailable: str = "ML-SYS-002"
     idempotency_ttl_hours: int = 24
-    customer_initial_password: str = "1234567890"
     first_login_minutes: int = 5
     guest_password_min_length: int = 12
     business_timezone: str = "Asia/Ho_Chi_Minh"
@@ -168,6 +167,7 @@ class Settings(BaseSettings):
     app_name: str = "Meta Lift API"
     ollama_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen2.5:1.5b"
+    ollama_chat_model: str = ""
     app_env: Literal["development", "test", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
 
@@ -183,6 +183,7 @@ class Settings(BaseSettings):
     refresh_token_pepper: SecretStr
 
     cors_allowed_origins: list[str] = Field(default_factory=list)
+    customer_initial_password: str = Field(default="1234567890", min_length=8, max_length=128)
     media_storage_root: str = ".data/media"
     media_public_base_url: str = "http://127.0.0.1:8000"
     fcm_service_account_json: SecretStr | None = None
@@ -237,6 +238,19 @@ class Settings(BaseSettings):
         if value < 1:
             raise ValueError("JWT_ACCESS_TOKEN_EXPIRE_MINUTES must be at least 1")
         return value
+
+    # Chặn cấu hình production dùng URL media trỏ loopback nội bộ.
+    @model_validator(mode="after")
+    def validate_production_public_url(self) -> "Settings":
+        if self.app_env == "production":
+            normalized = self.media_public_base_url.strip().lower()
+            if not normalized.startswith("https://") or any(
+                host in normalized for host in ("//127.0.0.1", "//localhost", "//0.0.0.0")
+            ):
+                raise ValueError(
+                    "MEDIA_PUBLIC_BASE_URL must be an HTTPS public domain when APP_ENV=production"
+                )
+        return self
 
 
 # Trả về cấu hình đã kiểm tra được dùng chung trong tiến trình.

@@ -88,7 +88,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         else if (_projects.isEmpty)
           const MlEmptyState(
             title: 'Chưa có công trình được liên kết',
-            message: 'Hãy liên hệ nhân viên kinh doanh Meta Lift để gắn tài khoản vào dự án đã ký.',
+            message: 'Tài khoản của bạn đã sẵn sàng. Nhân viên kinh doanh Meta Lift sẽ liên hệ tư vấn và liên kết công trình sau khi ký hợp đồng.',
             icon: Icons.home_work_outlined,
           )
         else

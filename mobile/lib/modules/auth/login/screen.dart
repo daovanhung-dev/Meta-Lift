@@ -39,6 +39,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool rememberLogin = false;
   bool isSubmitting = false;
   bool changing = false;
+  bool _submitted = false;
   String? _loginError;
 
   @override
@@ -55,6 +56,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (isSubmitting) return;
 
     if (!changing && !(_formKey.currentState?.validate() ?? false)) {
+      setState(() => _submitted = true);
       if (identifierController.text.trim().isEmpty) {
         _identifierFocus.requestFocus();
       } else {
@@ -195,6 +197,27 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ],
                               ),
                             ),
+                            if (MlDesignScope.maybeOf(context) != null)
+                              MlIconChip(
+                                icon: theme.isDark
+                                    ? Icons.light_mode_outlined
+                                    : Icons.dark_mode_outlined,
+                                tooltip: theme.isDark
+                                    ? 'Chuyển sang chế độ sáng'
+                                    : 'Chuyển sang chế độ tối',
+                                onPressed: () {
+                                  final scope = MlDesignScope.maybeOf(context);
+                                  if (scope != null) {
+                                    scope.onSettingsChanged(
+                                      scope.settings.copyWith(
+                                        themeMode: theme.isDark
+                                            ? ThemeMode.light
+                                            : ThemeMode.dark,
+                                      ),
+                                    );
+                                  }
+                                },
+                              ),
                           ],
                         ),
                         SizedBox(height: compact ? 18 : 26),
@@ -205,8 +228,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             onDisposeAction: AutofillContextAction.cancel,
                             child: Form(
                               key: _formKey,
-                              autovalidateMode:
-                                  AutovalidateMode.onUserInteraction,
+                              autovalidateMode: _submitted
+                                  ? AutovalidateMode.onUserInteraction
+                                  : AutovalidateMode.disabled,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
@@ -366,46 +390,15 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ],
                                   ),
                                   const SizedBox(height: MlSpacing.lg),
-                                  SizedBox(
-                                    height: 52,
-                                    child: FilledButton(
-                                      key: const ValueKey('login-submit'),
-                                      onPressed: isSubmitting
-                                          ? null
-                                          : handleLogin,
-                                      child: AnimatedSwitcher(
-                                        duration: MlMotion.resolveDuration(
-                                          context,
-                                          MlMotion.fast,
-                                        ),
-                                        child: isSubmitting
-                                            ? Row(
-                                                key: const ValueKey(
-                                                  'login-busy',
-                                                ),
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  SizedBox.square(
-                                                    dimension: 18,
-                                                    child:
-                                                        CircularProgressIndicator(
-                                                          strokeWidth: 2,
-                                                          color:
-                                                              colors.onAccent,
-                                                        ),
-                                                  ),
-                                                  const SizedBox(width: 10),
-                                                  const Text(
-                                                    'Đang xác thực...',
-                                                  ),
-                                                ],
-                                              )
-                                            : const Text(
-                                                key: ValueKey('login-ready'),
-                                                'Đăng nhập',
-                                              ),
-                                      ),
-                                    ),
+                                  MlButton(
+                                    buttonKey: const ValueKey('login-submit'),
+                                    label: isSubmitting
+                                        ? 'Đang xác thực...'
+                                        : 'Đăng nhập',
+                                    size: MlButtonSize.large,
+                                    isBusy: isSubmitting,
+                                    expand: true,
+                                    onPressed: handleLogin,
                                   ),
                                   const SizedBox(height: MlSpacing.md),
                                   MlBanner(
@@ -418,13 +411,24 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                         const SizedBox(height: MlSpacing.lg),
-                        Center(
-                          child: MlButton(
-                            label: 'Nhắn tin bằng mã mời',
-                            icon: Icons.chat_bubble_outline_rounded,
-                            variant: MlButtonVariant.glass,
-                            onPressed: () => context.push('/guest-chat'),
-                          ),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: MlSpacing.sm,
+                          runSpacing: MlSpacing.sm,
+                          children: [
+                            MlButton(
+                              label: 'Đăng ký tài khoản khách hàng',
+                              icon: Icons.person_add_outlined,
+                              variant: MlButtonVariant.tonal,
+                              onPressed: () => context.push('/register'),
+                            ),
+                            MlButton(
+                              label: 'Nhắn tin bằng mã mời',
+                              icon: Icons.chat_bubble_outline_rounded,
+                              variant: MlButtonVariant.glass,
+                              onPressed: () => context.push('/guest-chat'),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: MlSpacing.md),
                         Text(

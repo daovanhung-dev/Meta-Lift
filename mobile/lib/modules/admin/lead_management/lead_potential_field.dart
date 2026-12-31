@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 
 /// Chọn mức tiềm năng Lead và hiển thị an toàn giá trị ngoài hợp đồng API.
 class LeadPotentialField extends StatelessWidget {
@@ -29,37 +30,48 @@ class LeadPotentialField extends StatelessWidget {
   Widget build(BuildContext context) {
     final isUnsupported = !isSupported(value);
     final displayValue = value.trim();
-    final invalidLabel = displayValue.isEmpty
-        ? 'Chưa chọn mức tiềm năng'
-        : 'Không hỗ trợ: $displayValue';
     final errorMessage = displayValue.isEmpty
         ? 'Chọn mức tiềm năng được hỗ trợ trước khi thêm Lead.'
         : 'Giá trị "$displayValue" chưa được hỗ trợ. Hãy chọn mức khác.';
 
-    return DropdownButtonFormField<String>(
-      key: key ?? const ValueKey('lead-potential-field'),
-      initialValue: value,
-      decoration: InputDecoration(
-        labelText: 'Tiềm năng ban đầu',
-        errorText: isUnsupported ? errorMessage : null,
-        errorMaxLines: 2,
-      ),
-      items: [
-        if (isUnsupported)
-          DropdownMenuItem<String>(
-            value: value,
-            enabled: false,
-            child: Text(invalidLabel),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        MlPickerField<String>(
+          key: key ?? const ValueKey('lead-potential-field'),
+          label: 'Tiềm năng ban đầu',
+          value: isUnsupported ? null : value,
+          hint: isUnsupported
+              ? (displayValue.isEmpty
+                    ? 'Chưa chọn mức tiềm năng'
+                    : 'Không hỗ trợ: $displayValue')
+              : null,
+          searchable: false,
+          options: [
+            for (final potential in supportedValues)
+              MlPickerOption(
+                value: potential,
+                label: _potentialLabel(potential),
+              ),
+          ],
+          onChanged: (nextValue) {
+            if (nextValue != null) onChanged(nextValue);
+          },
+        ),
+        if (isUnsupported) ...[
+          const SizedBox(height: 5),
+          Padding(
+            padding: const EdgeInsets.only(left: 14),
+            child: Text(
+              errorMessage,
+              style: context.ml.typography.caption1.copyWith(
+                color: context.ml.colors.error,
+              ),
+            ),
           ),
-        for (final potential in supportedValues)
-          DropdownMenuItem<String>(
-            value: potential,
-            child: Text(_potentialLabel(potential)),
-          ),
+        ],
       ],
-      onChanged: (nextValue) {
-        if (nextValue != null) onChanged(nextValue);
-      },
     );
   }
 }

@@ -20,7 +20,7 @@ Số lượng UML là thống kê baseline của V1.1; chúng không chứng min
 
 ## 2026-12-26 — V1.2 review candidate
 
-- Giữ nguyên docs/bd/bd.md và nội dung lịch sử UML V1.0/V1.1.
+- Giữ nguyên docs/bd/0.bd.md và nội dung lịch sử UML V1.0/V1.1.
 - Bổ sung lớp tài liệu business/design/test V1.2, traceability và ma trận trạng thái bị chặn.
 - Tạo bốn cặp UML V1.2 kế thừa nội dung V1.1, kèm trang provenance; Q claims vẫn chưa được xác minh.
 - Sửa liên kết tài liệu cũ và thay liên kết Q&A/template vắng mặt bằng issue tracking.

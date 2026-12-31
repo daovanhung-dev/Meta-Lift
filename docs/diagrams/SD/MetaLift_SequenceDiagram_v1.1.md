@@ -2,7 +2,7 @@
 
 **DocID:** ML-SD-01 · **Phiên bản:** 1.1 · **Nguồn mô hình:** V1.0
 **Ngày cập nhật:** 2026-12-05 · **Phạm vi:** Thiết kế logic
-**Nguồn BD:** BD có kiểm soát V1.1 (tệp không có trong checkout), dựa trên nguồn chính thức [docs/bd/bd.md](../../bd/bd.md). Không tìm thấy bd.txt.
+**Nguồn BD:** BD có kiểm soát V1.1 (tệp không có trong checkout), dựa trên nguồn chính thức [docs/bd/0.bd.md](../../bd/0.bd.md). Không tìm thấy bd.txt.
 **Biểu đồ đi kèm:** [MetaLift_SequenceDiagram_v1.1.drawio](MetaLift_SequenceDiagram_v1.1.drawio)
 **Tình trạng:** Ứng viên rà soát; chưa được phê duyệt phát hành.  
 **Theo dõi:** [DecisionLog](../../governance/DecisionLog.md) · [OpenIssues](../../governance/OpenIssues.md) · [ReadinessMatrix](../../governance/ReadinessMatrix.md).
@@ -15,7 +15,7 @@ Sequence Diagram mô tả sự tương tác theo thời gian giữa các tác nh
 
 | Nguồn | Tệp | Phạm vi |
 |---|---|---|
-| BD | ML-BD-01 V1.1 (tệp không có trong checkout), nguồn [bd/bd.md](../../bd/bd.md) | Nguồn BD chính thức hiện có theo SRC-01; không tìm thấy bd.txt. |
+| BD | ML-BD-01 V1.1 (tệp không có trong checkout), nguồn [bd/0.bd.md](../../bd/0.bd.md) | Nguồn BD chính thức hiện có theo SRC-01; không tìm thấy bd.txt. |
 | UC | [ML-UC-01 V1.1](../UC/MetaLift_UseCase_v1.1.md) | 36 UC, 15 BR, 9 trang. |
 | AC | [ML-AC-01 V1.1](../AC/MetaLift_ActivityDiagram_v1.1.md) | 56 hành động chi tiết, 7 tổng quan, 10 trang. |
 | CD | [ML-CD-01 V1.1](../Class/MetaLift_ClassDiagram_v1.1.md) | 35 lớp, 64 quan hệ, 11 trang. |

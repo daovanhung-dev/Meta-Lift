@@ -96,9 +96,11 @@ class _AdminContractRequestsScreenState
               variant: MlButtonVariant.ghost,
               onPressed: () => Navigator.pop(context, false),
             ),
-            FilledButton(
+            MlButton(
+              label: 'Duyệt',
+              icon: Icons.check_rounded,
+              size: MlButtonSize.compact,
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Duyệt'),
             ),
           ],
         ),
@@ -268,18 +270,12 @@ class _ContractRequestCard extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              FilledButton.icon(
+              MlButton(
+                label: 'Duyệt',
+                icon: Icons.check_rounded,
+                size: MlButtonSize.compact,
+                isBusy: isBusy,
                 onPressed: hasBusyRequest ? null : () => onDecision('APPROVE'),
-                icon: isBusy
-                    ? SizedBox.square(
-                        dimension: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: colors.onAccent,
-                        ),
-                      )
-                    : const Icon(Icons.check_rounded, size: 18),
-                label: const Text('Duyệt'),
               ),
               MlButton(
                 label: 'Yêu cầu bổ sung',

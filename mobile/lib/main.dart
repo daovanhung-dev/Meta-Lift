@@ -36,10 +36,14 @@ Future<Widget> _initializeMetaLiftApp() async {
   await dotenv.load(fileName: '.env');
 
   const qaApiBaseUrl = String.fromEnvironment('METALIFT_QA_API_BASE_URL');
+  const overrideApiBaseUrl = String.fromEnvironment('API_BASE_URL');
   final environment = Setting.resolveEnvironmentForBuild(
     environment: dotenv.env,
     isReleaseBuild: kReleaseMode,
     qaApiBaseUrl: qaApiBaseUrl,
+    overrideApiBaseUrl: overrideApiBaseUrl,
+    isWeb: kIsWeb,
+    webOrigin: kIsWeb ? Uri.base : null,
   );
   final setting = Setting(environment: environment);
   final database = await AppDatabase.open(setting: setting);

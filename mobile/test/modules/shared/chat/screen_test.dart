@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/shared/chat/controller.dart';
 import 'package:metalift_mobile/modules/shared/chat/screen.dart';
 
@@ -80,11 +81,9 @@ void main() {
       expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
       expect(
         tester
-            .widget<FilledButton>(
-              find.widgetWithText(FilledButton, 'Mở trò chuyện'),
-            )
-            .onPressed,
-        isNull,
+            .widget<MlButton>(find.widgetWithText(MlButton, 'Mở trò chuyện'))
+            .isBusy,
+        isTrue,
       );
       expect(find.text('Nhập tin nhắn'), findsNothing);
 

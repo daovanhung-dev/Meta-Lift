@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:uuid/uuid.dart';
 
@@ -206,53 +207,50 @@ class _ChatState extends State<SharedChatScreen> {
                   MlBanner(message: error!, kind: MlStatusKind.error),
                   const SizedBox(height: MlSpacing.md),
                 ],
-                TextField(
+                MlTextField(
                   controller: input,
+                  label: 'Mã mời từ Sale',
+                  hint: 'Nhập mã mời gồm chữ và số',
+                  prefixIcon: Icons.key_rounded,
                   enabled: !loading,
                   autocorrect: false,
+                  enableSuggestions: false,
+                  textInputAction: TextInputAction.done,
                   onChanged: (_) {
                     if (error != null) setState(() => error = null);
                   },
-                  decoration: const InputDecoration(
-                    labelText: 'Mã mời từ Sale',
-                    prefixIcon: Icon(Icons.key_rounded),
-                  ),
+                  onFieldSubmitted: (_) {
+                    if (loading) return;
+                    if (input.text.trim().isEmpty) {
+                      setState(() => error = 'Vui lòng nhập mã mời.');
+                      return;
+                    }
+                    setState(() {
+                      code = input.text.trim();
+                      input.clear();
+                      error = null;
+                    });
+                    unawaited(load());
+                  },
                 ),
                 const SizedBox(height: MlSpacing.lg),
-                SizedBox(
-                  height: 50,
-                  child: FilledButton(
-                    onPressed: loading
-                        ? null
-                        : () {
-                            if (input.text.trim().isEmpty) {
-                              setState(() => error = 'Vui lòng nhập mã mời.');
-                              return;
-                            }
-                            setState(() {
-                              code = input.text.trim();
-                              input.clear();
-                              error = null;
-                            });
-                            unawaited(load());
-                          },
-                    child: loading
-                        ? Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox.square(
-                                dimension: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: colors.onAccent,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              const Text('Mở trò chuyện'),
-                            ],
-                          )
-                        : const Text('Mở trò chuyện'),
-                  ),
+                MlButton(
+                  label: 'Mở trò chuyện',
+                  icon: Icons.arrow_forward_rounded,
+                  isBusy: loading,
+                  expand: true,
+                  onPressed: () {
+                    if (input.text.trim().isEmpty) {
+                      setState(() => error = 'Vui lòng nhập mã mời.');
+                      return;
+                    }
+                    setState(() {
+                      code = input.text.trim();
+                      input.clear();
+                      error = null;
+                    });
+                    unawaited(load());
+                  },
                 ),
               ],
             ),
@@ -368,11 +366,32 @@ class _ChatState extends State<SharedChatScreen> {
                           ),
                           if (invite != null) ...[
                             const SizedBox(height: 8),
-                            SelectableText(
-                              invite!,
-                              style: theme.typography.mono.copyWith(
-                                color: colors.accent,
-                              ),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: SelectableText(
+                                    invite!,
+                                    style: theme.typography.mono.copyWith(
+                                      color: colors.accent,
+                                    ),
+                                  ),
+                                ),
+                                MlIconChip(
+                                  icon: Icons.copy_rounded,
+                                  tooltip: 'Sao chép mã mời',
+                                  useGlass: false,
+                                  onPressed: () {
+                                    Clipboard.setData(
+                                      ClipboardData(text: invite!),
+                                    );
+                                    showMlToast(
+                                      context,
+                                      'Đã sao chép mã mời.',
+                                      kind: MlStatusKind.success,
+                                    );
+                                  },
+                                ),
+                              ],
                             ),
                           ],
                         ],

@@ -9,7 +9,7 @@ from app.modules.commercial.models import CommercialProfileInput
 from app.modules.commercial.shared import DB, Admin
 
 
-# Admin cập nhật thông tin doanh nghiệp cho các tài liệu mới.
+# Admin cập nhật thông tin pháp nhân và liên hệ chân trang cho các tài liệu mới.
 def update_commercial_profile(
     payload: CommercialProfileInput, principal: Admin, db: DB, request: Request
 ) -> ApiResponse:
@@ -25,9 +25,7 @@ def update_commercial_profile(
             "address": payload.companyAddress,
             "tax": payload.taxCode,
             "representative": payload.representative,
-            "bank": payload.bankName,
-            "account_name": payload.bankAccountName,
-            "account": payload.bankAccountNumber,
+            "contact_info": payload.contactInfo,
             "actor": principal.user_id,
         },
     )

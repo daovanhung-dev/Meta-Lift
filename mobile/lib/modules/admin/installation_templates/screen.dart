@@ -129,25 +129,16 @@ class _AdminInstallationTemplatesScreenState
         ),
       ],
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            MlButton(
-              label: 'Khởi tạo mẫu chuẩn QT-KT-01',
-              icon: Icons.auto_fix_high_outlined,
-              size: MlButtonSize.compact,
-              isBusy: _busy,
-              onPressed: _seedDefaults,
-            ),
-            MlButton(
-              label: 'Tạo mẫu mới',
-              icon: Icons.add_rounded,
-              variant: MlButtonVariant.secondary,
-              size: MlButtonSize.compact,
-              onPressed: _busy ? null : _createCustom,
-            ),
-          ],
+        Align(
+          alignment: Alignment.centerLeft,
+          child: MlButton(
+            label: 'Khởi tạo mẫu chuẩn QT-KT-01',
+            icon: Icons.auto_fix_high_outlined,
+            variant: MlButtonVariant.tonal,
+            size: MlButtonSize.compact,
+            isBusy: _busy,
+            onPressed: _seedDefaults,
+          ),
         ),
         if (_notice != null) ...[
           const SizedBox(height: MlSpacing.md),

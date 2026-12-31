@@ -1,7 +1,7 @@
 # Meta Lift | Tình trạng chức năng theo QT-KT-01
 
 Cập nhật: 26-12-2026
-Phạm vi đối chiếu: [QT-KT-01 bản dự thảo lần 2](../bd/QT-KT-01_Quy-trinh-ky-thuat_V261226.md), từ tiếp nhận công trình đến bảo trì.
+Phạm vi đối chiếu: [QT-KT-01 bản dự thảo lần 2](../bd/1.QT-KT-01_Quy-trinh-ky-thuat_V261226.md), từ tiếp nhận công trình đến bảo trì.
 
 ## Kết luận
 

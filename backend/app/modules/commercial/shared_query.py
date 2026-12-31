@@ -16,9 +16,7 @@ REQUIRE_LEAD_OWNER_1 = """SELECT id,full_name AS "fullName",phone,address,age
            FROM metalift.leads WHERE id=:lead AND sale_id=:sale"""
 
 QUEUE_DOCUMENT_1 = """SELECT company_name AS "companyName",company_address AS "companyAddress",
-                  tax_code AS "taxCode",representative,bank_name AS "bankName",
-                  bank_account_name AS "bankAccountName",
-                  bank_account_number AS "bankAccountNumber"
+                  tax_code AS "taxCode",representative,contact_info AS "contactInfo"
            FROM metalift.commercial_profiles WHERE id=1"""
 
 QUEUE_DOCUMENT_2 = """

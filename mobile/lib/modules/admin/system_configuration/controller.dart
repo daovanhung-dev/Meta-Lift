@@ -9,7 +9,7 @@ class AdminSystemConfigurationController {
   AdminSystemConfigurationModel get state =>
       const AdminSystemConfigurationModel(
         isAvailable: false,
-        message: 'Backend hiện chưa đăng ký API đọc hoặc cập nhật system configuration. Không có giá trị nào bên dưới được lưu hoặc áp dụng.',
+        message: 'Các danh mục chuẩn đang ở chế độ chỉ đọc để giữ nhất quán quy trình vận hành. Liên hệ quản trị kỹ thuật khi cần cập nhật quy chuẩn.',
         sections: [
           AdminConfigurationSectionModel(
             title: 'Checklist theo quy trình',

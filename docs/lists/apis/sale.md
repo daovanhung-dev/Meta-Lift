@@ -3,7 +3,7 @@
 - **DocID:** ML-API-SALE-01 · **Phiên bản:** 1.0
 - **Trạng thái:** Tài liệu chuẩn API Sale
 - **Ngày:** 2026-12-05
-- **Căn cứ nghiệp vụ:** [BD](../../bd/bd.md); [UC V1.1](../../diagrams/UC/MetaLift_UseCase_v1.1.md), [AC V1.1](../../diagrams/AC/MetaLift_ActivityDiagram_v1.1.md), [Class Diagram V1.1](../../diagrams/Class/MetaLift_ClassDiagram_v1.1.md), [Sequence Diagram V1.1](../../diagrams/SD/MetaLift_SequenceDiagram_v1.1.md).
+- **Căn cứ nghiệp vụ:** [BD](../../bd/0.bd.md); [UC V1.1](../../diagrams/UC/MetaLift_UseCase_v1.1.md), [AC V1.1](../../diagrams/AC/MetaLift_ActivityDiagram_v1.1.md), [Class Diagram V1.1](../../diagrams/Class/MetaLift_ClassDiagram_v1.1.md), [Sequence Diagram V1.1](../../diagrams/SD/MetaLift_SequenceDiagram_v1.1.md).
 - **Chuẩn dùng chung:** [API Admin](admin.md), [API Kỹ thuật](engineer.md), [Request](../core/requests.md), [Response](../core/responses.md), [Business Code](../core/business_codes.md).
 
 ## 1. Mục tiêu và phạm vi

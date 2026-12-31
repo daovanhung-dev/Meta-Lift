@@ -23,6 +23,7 @@ import 'package:metalift_mobile/modules/admin/system_configuration/screen.dart';
 import 'package:metalift_mobile/modules/auth/init.dart';
 import 'package:metalift_mobile/modules/auth/login/model.dart';
 import 'package:metalift_mobile/modules/auth/login/screen.dart';
+import 'package:metalift_mobile/modules/auth/register/screen.dart';
 import 'package:metalift_mobile/modules/common/init.dart';
 import 'package:metalift_mobile/modules/customer/init.dart';
 import 'package:metalift_mobile/modules/engineer/init.dart';
@@ -100,11 +101,14 @@ GoRouter createMetaLiftRouter(
       return path == '/bootstrap' ? null : '/bootstrap';
     }
     if (!dependencies.readState().authorized) {
-      return path == '/login' || path == '/bootstrap' || path == '/guest-chat'
+      return path == '/login' ||
+              path == '/register' ||
+              path == '/bootstrap' ||
+              path == '/guest-chat'
           ? null
           : '/login';
     }
-    if (path == '/login' || path == '/bootstrap') {
+    if (path == '/login' || path == '/register' || path == '/bootstrap') {
       return dependencies.readState().homePath;
     }
     if (path.startsWith('/admin') &&
@@ -148,6 +152,13 @@ GoRouter createMetaLiftRouter(
           notice: dependencies.readState().loginNotice,
           onAuthenticated: dependencies.onAuthenticated,
         ),
+      ),
+    ),
+    GoRoute(
+      path: '/register',
+      builder: (context, state) => guardRootRouteBack(
+        context,
+        CustomerRegisterScreen(controller: dependencies.auth.registration),
       ),
     ),
     GoRoute(
@@ -422,6 +433,7 @@ GoRouter createMetaLiftRouter(
                 session: dependencies.readState().adminSession!,
                 onLogout: dependencies.onLogout,
                 focusRequestId: state.uri.queryParameters['requestId'],
+                focusSessionId: state.uri.queryParameters['sessionId'],
               ),
             ),
           ],
@@ -965,6 +977,7 @@ GoRouter createMetaLiftRouter(
         displayName: dependencies.readState().workspaceSession?.displayName,
         onProfile: () => context.go('/customer/profile'),
         onLogout: dependencies.onLogout,
+        onChat: () => context.push('/shared/chat?mode=customer'),
         onNotifications: () => context.push(
           '/shared/notifications?role=${dependencies.readState().workspaceSession?.role ?? 'CUSTOMER'}',
         ),
@@ -1037,9 +1050,11 @@ GoRouter createMetaLiftRouter(
                 controller: dependencies.customer.projectProgress,
                 onOpenProject: (projectId) =>
                     context.push('/customer/progress/$projectId'),
-                onOpenFeedback: (siteVisitId) => context.push(
-                  '/customer/feedback/${state.pathParameters['projectId'] ?? ''}/$siteVisitId',
-                ),
+                onOpenFeedback: (siteVisitId) {
+                  final projectId = state.pathParameters['projectId'];
+                  if (projectId == null || projectId.isEmpty) return;
+                  context.push('/customer/feedback/$projectId/$siteVisitId');
+                },
                 siteWorkflow: dependencies.customer.siteWorkflow,
                 onOpenWorkflow: (site) {
                   final projectId = WorkspaceData.idFrom(site, 'projectId');

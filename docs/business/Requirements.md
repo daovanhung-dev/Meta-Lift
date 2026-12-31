@@ -1,7 +1,7 @@
 # Meta Lift — Requirements V1.2
 
 **Document ID:** ML-REQ-01 · **Status:** REVIEW_REQUIRED  
-Requirements are decomposed from [the original BD](../bd/bd.md). PARTIAL means the high-level business outcome is stated but its guard, exception or acceptance detail is unresolved. BLOCKED means the requirement itself depends on missing authority.
+Requirements are decomposed from [the original BD](../bd/0.bd.md). PARTIAL means the high-level business outcome is stated but its guard, exception or acceptance detail is unresolved. BLOCKED means the requirement itself depends on missing authority.
 
 | ID | Requirement | Source | Actor | Trigger / input | Observable outcome / completion | Rule | Status |
 |---|---|---|---|---|---|---|---|

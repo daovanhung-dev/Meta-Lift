@@ -115,7 +115,7 @@ class SaleDashboardScreenState extends State<SaleDashboardScreen> {
                 : 'Không gian kinh doanh',
             subtitle: _records.isNotEmpty
                 ? 'Bạn có ${_records.length} mục cần ưu tiên theo dõi hôm nay.'
-                : 'Tiếp nhận khách mới, lập báo giá BD-02 và theo sát tiến độ bàn giao.',
+                : 'Tiếp nhận khách mới, lập báo giá và theo sát tiến độ bàn giao.',
             bottom: Row(
               children: [
                 Expanded(
@@ -163,7 +163,7 @@ class SaleDashboardScreenState extends State<SaleDashboardScreen> {
                 onTap: widget.onOpenHandover,
               ),
               MlListRow(
-                title: 'Lập phương án & Báo giá (BD-02)',
+                title: 'Lập phương án & Báo giá',
                 subtitle:
                     'Cấu hình nhiều thang, dựng bản vẽ sơ bộ và trình duyệt',
                 icon: Icons.request_quote_rounded,
@@ -234,18 +234,26 @@ class SaleDashboardScreenState extends State<SaleDashboardScreen> {
 
   IconData _metricIcon(String key) {
     final lower = key.toLowerCase();
-    if (lower.contains('sign') || lower.contains('contract')) {
-      return Icons.draw_rounded;
+    if (lower.contains('overdue')) return Icons.warning_amber_rounded;
+    if (lower.contains('unread') || lower.contains('notif')) {
+      return Icons.notifications_active_rounded;
     }
+    if (lower.contains('needsinfo') || lower.contains('needs_info')) {
+      return Icons.edit_note_rounded;
+    }
+    if (lower.contains('pending')) return Icons.pending_actions_rounded;
+    if (lower.contains('sign')) return Icons.draw_rounded;
+    if (lower.contains('contract')) return Icons.description_rounded;
     if (lower.contains('lead') || lower.contains('customer')) {
       return Icons.people_alt_rounded;
     }
     if (lower.contains('follow') || lower.contains('schedule')) {
       return Icons.alarm_rounded;
     }
-    if (lower.contains('handover') || lower.contains('project')) {
-      return Icons.apartment_rounded;
+    if (lower.contains('handover') || lower.contains('support')) {
+      return Icons.handshake_rounded;
     }
+    if (lower.contains('project')) return Icons.apartment_rounded;
     return Icons.insights_rounded;
   }
 

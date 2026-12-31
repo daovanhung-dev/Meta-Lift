@@ -320,8 +320,8 @@ class _CommercialWorkspaceScreenState extends State<CommercialWorkspaceScreen> {
   Future<void> _editProfile() async {
     final payload = await showMlGlassSheet<Map<String, Object?>>(
       context: context,
-      title: 'Hồ sơ pháp nhân & tài khoản',
-      subtitle: 'Thông tin này sẽ được in trực tiếp trên báo giá và đề nghị thanh toán mới.',
+      title: 'Hồ sơ pháp nhân công ty',
+      subtitle: 'Thông tin pháp nhân in trên báo giá và hồ sơ hợp đồng (không thu tiền trực tuyến trên ứng dụng).',
       builder: (_) => _ProfileSheet(initial: _profile),
     );
     if (payload == null) return;
@@ -782,7 +782,7 @@ class _CommercialWorkspaceScreenState extends State<CommercialWorkspaceScreen> {
           ],
         ),
       const SizedBox(height: MlSpacing.xl),
-      const MlSectionHeader('Pháp nhân & tài khoản nhận tiền'),
+      const MlSectionHeader('Pháp nhân & liên hệ'),
       MlInsetGroup(
         children: [
           MlListRow(
@@ -792,8 +792,10 @@ class _CommercialWorkspaceScreenState extends State<CommercialWorkspaceScreen> {
             subtitle: [
               if (WorkspaceData.firstValue(_profile, ['taxCode']).isNotEmpty)
                 'MST: ${WorkspaceData.firstValue(_profile, ['taxCode'])}',
-              if (WorkspaceData.firstValue(_profile, ['bankName']).isNotEmpty)
-                WorkspaceData.firstValue(_profile, ['bankName']),
+              if (WorkspaceData.firstValue(_profile, [
+                'contactInfo',
+              ]).isNotEmpty)
+                WorkspaceData.firstValue(_profile, ['contactInfo']),
             ].join(' • '),
             leading: Icon(
               Icons.business_outlined,
@@ -1503,22 +1505,20 @@ class _ProposalSheetState extends State<_ProposalSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.ml.colors;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DropdownButtonFormField<String>(
-          initialValue: _leadId,
-          dropdownColor: colors.surface,
-          decoration: const InputDecoration(labelText: 'Khách hàng / Lead *'),
-          items: [
+        MlPickerField<String>(
+          label: 'Khách hàng / Lead *',
+          value: _leadId,
+          enabled: !widget.isEditingDraft,
+          prefixIcon: Icons.person_outline_rounded,
+          options: [
             for (final lead in widget.leads)
-              DropdownMenuItem(
+              MlPickerOption(
                 value: WorkspaceData.firstValue(lead, ['id', 'leadId']),
-                child: Text(
-                  WorkspaceData.firstValue(lead, ['fullName', 'name']),
-                ),
+                label: WorkspaceData.firstValue(lead, ['fullName', 'name']),
               ),
           ],
           onChanged: widget.isEditingDraft
@@ -1642,13 +1642,13 @@ class _ProposalSheetState extends State<_ProposalSheet> {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: DropdownButtonFormField<String>(
-                  initialValue: lift.type,
-                  dropdownColor: colors.surface,
-                  decoration: const InputDecoration(labelText: 'Loại'),
-                  items: const [
-                    DropdownMenuItem(value: 'GLASS', child: Text('Kính')),
-                    DropdownMenuItem(value: 'MASONRY', child: Text('Hố gạch')),
+                child: MlPickerField<String>(
+                  label: 'Loại',
+                  value: lift.type,
+                  searchable: false,
+                  options: const [
+                    MlPickerOption(value: 'GLASS', label: 'Kính'),
+                    MlPickerOption(value: 'MASONRY', label: 'Hố gạch'),
                   ],
                   onChanged: (value) => setState(() {
                     lift.type = value ?? 'GLASS';
@@ -2149,7 +2149,5 @@ const _profileLabels = {
   'companyAddress': 'Địa chỉ',
   'taxCode': 'Mã số thuế',
   'representative': 'Người đại diện',
-  'bankName': 'Ngân hàng',
-  'bankAccountName': 'Tên tài khoản',
-  'bankAccountNumber': 'Số tài khoản',
+  'contactInfo': 'Hotline / Email / Website',
 };

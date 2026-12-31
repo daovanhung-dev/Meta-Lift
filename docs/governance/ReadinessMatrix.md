@@ -4,7 +4,7 @@
 
 | Hạng mục | Trạng thái | Bằng chứng hiện tại | Điều kiện tiếp theo |
 |---|---|---|---|
-| Original BD and lifecycle | PARTIAL | docs/bd/bd.md; candidate BasicDesign | Confirm missing process details and approve the controlled design. |
+| Original BD and lifecycle | PARTIAL | docs/bd/0.bd.md; candidate BasicDesign | Confirm missing process details and approve the controlled design. |
 | Requirement decomposition | REVIEW_REQUIRED | 27 requirement rows derived from BD/supporting gaps | Business owner reviews wording, actors, outcomes and exceptions. |
 | Requirement trace and case records | STRUCTURAL PASS | Validator reports all 27 IDs in trace and test specification | Review behavior and acceptance criteria; rows do not prove executable coverage. |
 | Q01–Q13 provenance | BLOCKED | V1.1 claims remain; Q&A decision sources absent in this checkout | Restore authoritative Q&A/approval records and reconcile each claim. |

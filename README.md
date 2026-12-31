@@ -68,6 +68,25 @@ Với volume hiện hữu, áp dụng migration tiến tới bằng tài khoản
     docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20270106_push_app_permissions.sql
     docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20270107_commercial_automation.sql
     docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20270108_commercial_worker_recovery.sql
+    docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20270109_service_feedback.sql
+    docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20270110_production_readiness.sql
+    docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U metalift_owner -d metalift < infra/migrations/20270111_production_release_readiness.sql
+
+Hoặc dùng script tự động áp dụng đúng thứ tự kèm ghi nhận checksum vào bảng `metalift.schema_migrations`:
+
+```bash
+bash infra/apply_migrations.sh
+```
+
+### Đóng gói Docker chuyển sang máy chủ Production mới
+
+```bash
+# Đặt phiên bản image cố định trong .env (ví dụ METALIFT_IMAGE_TAG=1.0.0)
+docker compose build server
+docker save metalift-server:1.0.0 | gzip > metalift-server-1.0.0.tar.gz
+# Trên server mới: docker load < metalift-server-1.0.0.tar.gz && cấu hình .env từ .env.example
+# Dùng deploy/nginx/metalift.conf.template để sinh cấu hình Nginx theo tên miền mới.
+```
 
 Với volume mới, Compose tự chạy các migration ở trên sau schema và chạy `014_app_role.sh` trước các migration `20270106_push_app_permissions.sql` và `20270107_commercial_automation.sql`. Với volume hiện hữu chưa có `metalift_app`, chỉ chạy script tạo role sau khi đã áp dụng các migration tạo bảng; sau đó chạy các migration phân quyền và thương mại. Nếu role đã tồn tại, chỉ chạy các migration SQL còn thiếu.
 

@@ -70,7 +70,7 @@ No production secret rotation was performed. Proposed controlled rotation, if an
 
 ## Business source, decision and documentation audit
 
-Authority remains: original [BD](../../../bd/bd.md), then approved Q&A records if supplied. The Q&A records cited by V1.1 are absent from this checkout. Diagrams, source code and API catalogs are evidence of implementation/design, not approval of new business rules. QT-KT-01 Draft 2 dated 2026-12-26 is the preferred technical comparison baseline for the supervised mission, but has blank approval fields and remains a draft.
+Authority remains: original [BD](../../../bd/0.bd.md), then approved Q&A records if supplied. The Q&A records cited by V1.1 are absent from this checkout. Diagrams, source code and API catalogs are evidence of implementation/design, not approval of new business rules. QT-KT-01 Draft 2 dated 2026-12-26 is the preferred technical comparison baseline for the supervised mission, but has blank approval fields and remains a draft.
 
 ### Open P0 decisions
 

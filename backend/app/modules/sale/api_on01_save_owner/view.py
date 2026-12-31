@@ -20,7 +20,7 @@ from app.modules.sale.onboarding import (
 from app.modules.sale.shared import _audit_sale, _begin_command
 
 
-# Tạo tài khoản và liên kết hoặc cập nhật địa chỉ đang chờ xác nhận.
+# Tạo hoặc liên kết lại tài khoản khách hàng đã có và cập nhật địa chỉ chờ xác nhận.
 def save_owner(
     project_id: UUID, payload: Owner, request: Request, sale: Sale, db: Database, key: Key
 ) -> ApiResponse | JSONResponse:
@@ -48,21 +48,39 @@ def save_owner(
         return error_response(
             status_code=409, message="Đang chờ khách xác nhận địa chỉ.", settings=settings
         )
-    username = None
+    username: str | None = None
+    existing_account_linked = False
     try:
         if not project["customer_account_id"]:
-            username = "ml" + uuid4().hex
-            account = query_one(
+            existing = query_one(
                 db,
-                query.SQL_02,
-                params
-                | {
-                    "username": username,
-                    "password": hash_password(settings.constants.customer_initial_password),
-                },
+                query.SQL_FIND_EXISTING_BY_PHONE,
+                {"phone": project["owner_phone"]},
             )
-            assert account
-            params["account"] = account["id"]
+            if existing is not None:
+                if existing["role"] != "CUSTOMER" or not existing["is_active"]:
+                    db.rollback()
+                    return error_response(
+                        status_code=409,
+                        message="Số điện thoại đã thuộc tài khoản khác hoặc đang bị khóa.",
+                        settings=settings,
+                    )
+                params["account"] = existing["id"]
+                username = existing["username"]
+                existing_account_linked = True
+            else:
+                username = "ml" + uuid4().hex
+                account = query_one(
+                    db,
+                    query.SQL_02,
+                    params
+                    | {
+                        "username": username,
+                        "password": hash_password(settings.customer_initial_password),
+                    },
+                )
+                assert account
+                params["account"] = account["id"]
             execute_query(
                 db,
                 query.SQL_03,
@@ -104,7 +122,11 @@ def save_owner(
             params,
         )
         _audit_sale(db, sale.user_id, "OWNER_SAVED", "PROJECT", project_id)
-        data = {"username": username, "revision": project["address_revision"] + 1}
+        data = {
+            "username": username,
+            "existingAccountLinked": existing_account_linked,
+            "revision": project["address_revision"] + 1,
+        }
         _command_complete(db, sale.user_id, op, key, None, settings.constants.success, data, 200)
         db.commit()
         return success_response(data=data, settings=settings)

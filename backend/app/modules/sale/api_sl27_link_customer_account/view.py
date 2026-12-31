@@ -44,9 +44,21 @@ def link_customer_account(
         api_query.VIEW_LINK_CUSTOMER_ACCOUNT_1,
         {"project_id": project_id, "sale_id": principal.user_id},
     )
-    if project is None or project.get("address_status") != "LEGACY":
+    if project is None:
         db.rollback()
-        return error_response(status_code=404, settings=settings)
+        return error_response(
+            status_code=404,
+            business_code=settings.constants.resource_not_found,
+            settings=settings,
+        )
+    if project.get("address_status") != "LEGACY":
+        db.rollback()
+        return error_response(
+            status_code=409,
+            business_code=settings.constants.resource_state_conflict,
+            message="Dự án mới dùng luồng lưu chủ nhà và xác nhận địa chỉ trước khi bàn giao.",
+            settings=settings,
+        )
     account = query_one(
         db,
         api_query.VIEW_LINK_CUSTOMER_ACCOUNT_2,

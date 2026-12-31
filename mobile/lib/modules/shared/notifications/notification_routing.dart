@@ -17,7 +17,10 @@ String? resolveNotificationTargetRoute({
       'CONTRACT_REQUEST' => '/admin/contract-requests',
       'AI_INSTRUCTION_REQUEST' when id.isNotEmpty =>
         '/admin/ai?requestId=${Uri.encodeComponent(id)}',
-      'LEAD' => '/admin/leads',
+      'AI_CHAT_SESSION' || 'AI_CHAT_REPORT' when id.isNotEmpty =>
+        '/admin/ai?sessionId=${Uri.encodeComponent(id)}',
+      'AI_CHAT_SESSION' || 'AI_CHAT_REPORT' => '/admin/ai',
+      'LEAD' || 'CUSTOMER_REGISTRATION' => '/admin/leads',
       'SITE_VISIT' || 'LOCATION_REVIEW' => '/admin/location-reviews',
       'SCHEDULE_CHANGE_REQUEST' => '/admin/schedule-changes',
       'SERVICE_SCHEDULE' => '/admin/projects',

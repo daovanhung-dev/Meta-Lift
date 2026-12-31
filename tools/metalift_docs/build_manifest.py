@@ -80,7 +80,7 @@ def build_manifest(root: Path) -> dict:
         "status": "REVIEW_REQUIRED",
         "approval_status": "NOT_RECORDED",
         "generated_at": datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).isoformat(timespec="seconds"),
-        "source_of_truth": "docs/bd/bd.md",
+        "source_of_truth": "docs/bd/0.bd.md",
         "control_records_excluded_from_content_digest": sorted(EXCLUDED),
         "validation_snapshot": {
             "overall_status": verification.get("overall_status", "NOT_RUN"),

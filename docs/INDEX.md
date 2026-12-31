@@ -7,7 +7,7 @@
 
 | Ưu tiên | Document ID | Tài liệu | Phiên bản/trạng thái | Phạm vi và phụ thuộc |
 |---:|---|---|---|---|
-| 1 | ML-BD-SRC-01 | [BD gốc](bd/bd.md) | Nguồn nghiệp vụ | Roadmap nghiệp vụ gốc; được giữ nguyên. |
+| 1 | ML-BD-SRC-01 | [BD gốc](bd/0.bd.md) | Nguồn nghiệp vụ | Roadmap nghiệp vụ gốc; được giữ nguyên. |
 | 2 | ML-QA-SRC-01 | Hồ sơ Q&A được xác nhận | KHÔNG CÓ trong checkout này | Cần để xác minh các claim Q01–Q13; xem OI-QA-001. |
 | 3 | ML-BD-01 | [Basic Design](business/BasicDesign.md) | V1.2 REVIEW_REQUIRED | Ứng viên chuẩn hóa từ BD và decision có nguồn. |
 | 4 | ML-REQ-01 | [Requirements](business/Requirements.md) | V1.2 REVIEW_REQUIRED | Phân rã BD; phụ thuộc Basic Design/Open Issues. |

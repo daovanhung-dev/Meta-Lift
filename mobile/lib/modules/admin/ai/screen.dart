@@ -1,19 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/admin/admin_models.dart';
 import 'package:metalift_mobile/modules/admin/ai/controller.dart';
 import 'package:metalift_mobile/modules/admin/shared/widgets.dart';
 
-/// Trung tâm Trợ lý AI — phát hiện vận hành, yêu cầu chỉ thị và lịch sử phản hồi.
+/// Trung tâm Trợ lý AI — chat chỉ đọc database, phát hiện vận hành và chỉ thị.
 class AdminAiScreen extends StatefulWidget {
   /// Tạo tab Trợ lý AI.
   const AdminAiScreen({
     required this.controller,
     required this.session,
     this.focusRequestId,
+    this.focusSessionId,
     this.onLogout,
     super.key,
   });
@@ -21,13 +21,29 @@ class AdminAiScreen extends StatefulWidget {
   final AdminAiController controller;
   final AdminSessionModel session;
   final String? focusRequestId;
+  final String? focusSessionId;
   final VoidCallback? onLogout;
 
   @override
   State<AdminAiScreen> createState() => _AdminAiScreenState();
 }
 
+enum _AiMode { chat, directives }
+
 class _AdminAiScreenState extends State<AdminAiScreen> {
+  static const _quickPrompts = <String>[
+    'Tổng quan hệ thống hôm nay',
+    'Khách tự đăng ký và Lead mới',
+    'Lịch bảo trì nào đang quá hạn?',
+    'Tiến độ các dự án hiện tại',
+    'Hiệu suất chăm sóc của Sale',
+  ];
+
+  final _chatInput = TextEditingController();
+  late _AiMode _mode = widget.focusRequestId != null
+      ? _AiMode.directives
+      : _AiMode.chat;
+
   AdminAiPageData? _data;
   String? _error;
   String? _sendingRequestId;
@@ -35,10 +51,167 @@ class _AdminAiScreenState extends State<AdminAiScreen> {
   bool _loading = true;
   final GlobalKey _focusedRequestKey = GlobalKey();
 
+  List<AdminAiChatSessionModel> _sessions = const [];
+  List<AdminAiChatMessageModel> _messages = const [];
+  String? _activeSessionId;
+  String? _chatError;
+  String? _notifyingMessageId;
+  bool _chatLoading = false;
+  bool _chatSending = false;
+
   @override
   void initState() {
     super.initState();
+    _activeSessionId = widget.focusSessionId;
     unawaited(_load());
+    unawaited(_loadChatSessions(initialSessionId: widget.focusSessionId));
+  }
+
+  @override
+  void didUpdateWidget(covariant AdminAiScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.focusSessionId != null &&
+        widget.focusSessionId != oldWidget.focusSessionId) {
+      setState(() => _mode = _AiMode.chat);
+      unawaited(_selectSession(widget.focusSessionId!));
+    } else if (widget.focusRequestId != null &&
+        widget.focusRequestId != oldWidget.focusRequestId) {
+      setState(() => _mode = _AiMode.directives);
+      _scrollToFocusedRequest();
+    }
+  }
+
+  @override
+  void dispose() {
+    _chatInput.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadChatSessions({String? initialSessionId}) async {
+    setState(() {
+      _chatLoading = true;
+      _chatError = null;
+    });
+    try {
+      final sessions = await widget.controller.loadChatSessions();
+      if (!mounted) return;
+      setState(() => _sessions = sessions);
+      final targetId = initialSessionId?.isNotEmpty == true
+          ? initialSessionId
+          : _activeSessionId;
+      if (targetId != null && targetId.isNotEmpty) {
+        await _selectSession(targetId);
+      }
+    } catch (error) {
+      if (mounted) setState(() => _chatError = error.toString());
+    } finally {
+      if (mounted) setState(() => _chatLoading = false);
+    }
+  }
+
+  Future<void> _selectSession(String sessionId) async {
+    setState(() {
+      _activeSessionId = sessionId;
+      _chatLoading = true;
+      _chatError = null;
+    });
+    try {
+      final messages = await widget.controller.loadChatMessages(sessionId);
+      if (!mounted) return;
+      setState(() => _messages = messages);
+    } catch (error) {
+      if (mounted) setState(() => _chatError = error.toString());
+    } finally {
+      if (mounted) setState(() => _chatLoading = false);
+    }
+  }
+
+  void _startNewChat() {
+    setState(() {
+      _activeSessionId = null;
+      _messages = const [];
+      _chatError = null;
+    });
+  }
+
+  Future<void> _sendMessage([String? preset]) async {
+    final text = (preset ?? _chatInput.text).trim();
+    if (text.isEmpty || _chatSending) return;
+    if (preset == null) _chatInput.clear();
+    setState(() {
+      _chatSending = true;
+      _chatError = null;
+    });
+    try {
+      final result = await widget.controller.sendChatMessage(
+        message: text,
+        sessionId: _activeSessionId,
+      );
+      if (!mounted) return;
+      setState(() {
+        _activeSessionId = result.sessionId;
+        _messages = [..._messages, result.userMessage, result.assistantMessage];
+      });
+      if (result.notifiedAdminsCount > 0) {
+        showMlToast(
+          context,
+          'AI phát hiện cảnh báo và đã gửi thông báo tới ${result.notifiedAdminsCount} Admin.',
+          kind: MlStatusKind.warning,
+        );
+      }
+      final updatedSessions = await widget.controller.loadChatSessions();
+      if (mounted) setState(() => _sessions = updatedSessions);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _chatError = error.toString());
+      }
+    } finally {
+      if (mounted) setState(() => _chatSending = false);
+    }
+  }
+
+  Future<void> _notifyMessage(AdminAiChatMessageModel msg) async {
+    if (_notifyingMessageId != null || msg.notifiedAdmins) return;
+    setState(() => _notifyingMessageId = msg.messageId);
+    try {
+      final recipients = await widget.controller.notifyChatMessage(
+        msg.messageId,
+      );
+      if (!mounted) return;
+      setState(() {
+        _messages = _messages
+            .map(
+              (item) => item.messageId == msg.messageId
+                  ? AdminAiChatMessageModel(
+                      messageId: item.messageId,
+                      sessionId: item.sessionId,
+                      sender: item.sender,
+                      content: item.content,
+                      dataSources: item.dataSources,
+                      alerts: item.alerts,
+                      notifiedAdmins: true,
+                      createdAt: item.createdAt,
+                    )
+                  : item,
+            )
+            .toList(growable: false);
+      });
+      showMlToast(
+        context,
+        'Đã gửi báo cáo AI vào thông báo ($recipients Admin).',
+        kind: MlStatusKind.success,
+      );
+    } catch (error) {
+      if (mounted) {
+        showMlToast(
+          context,
+          'Không gửi được thông báo: $error',
+          kind: MlStatusKind.error,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _notifyingMessageId = null);
+    }
   }
 
   Future<void> _load() async {
@@ -142,151 +315,427 @@ class _AdminAiScreenState extends State<AdminAiScreen> {
 
     return MlPageScaffold(
       title: 'Trợ lý AI',
-      subtitle: 'Giám sát phát hiện vận hành và gửi chỉ thị điều phối.',
+      subtitle: 'Hỏi đáp chỉ đọc dữ liệu hệ thống và gửi báo cáo cho Admin.',
       showBackButton: false,
-      onRefresh: _load,
+      onRefresh: () async {
+        await Future.wait([
+          _load(),
+          _loadChatSessions(initialSessionId: _activeSessionId),
+        ]);
+      },
       actions: [
+        if (_mode == _AiMode.chat)
+          MlIconChip(
+            icon: Icons.add_comment_outlined,
+            tooltip: 'Cuộc trò chuyện mới',
+            onPressed: _chatSending ? null : _startNewChat,
+          ),
         MlIconChip(
           icon: Icons.refresh_rounded,
           tooltip: 'Làm mới',
-          onPressed: _loading ? null : _load,
+          onPressed: _loading
+              ? null
+              : () {
+                  unawaited(_load());
+                  unawaited(
+                    _loadChatSessions(initialSessionId: _activeSessionId),
+                  );
+                },
         ),
-        MlIconChip(
-          icon: Icons.notifications_none_rounded,
-          tooltip: 'Thông báo',
-          onPressed: () => openAdminNotifications(context),
-        ),
-        if (widget.onLogout != null)
-          MlGlassMenuButton<String>(
-            tooltip: 'Tài khoản',
-            items: const [
-              MlMenuItem(
-                value: 'chat',
-                label: 'Tin nhắn',
-                icon: Icons.chat_bubble_outline_rounded,
-              ),
-              MlMenuItem(
-                value: 'profile',
-                label: 'Hồ sơ cá nhân',
-                icon: Icons.person_outline_rounded,
-              ),
-              MlMenuItem(
-                value: 'logout',
-                label: 'Đăng xuất',
-                icon: Icons.logout_rounded,
-                destructive: true,
-              ),
-            ],
-            onSelected: (value) {
-              if (value == 'chat') context.push('/shared/chat');
-              if (value == 'profile') context.go('/admin/profile');
-              if (value == 'logout') widget.onLogout!();
-            },
-          ),
       ],
+      stickyBottom: _mode == _AiMode.chat ? _buildChatComposer(context) : null,
       children: [
-        MlHeroCard(
-          eyebrow: 'Trung tâm hỗ trợ AI',
-          title: waitingCount > 0
-              ? '$waitingCount yêu cầu cần chỉ thị'
-              : 'Mọi yêu cầu AI đã được xử lý',
-          subtitle:
-              '${findings.length} phát hiện đã ghi nhận • ${allHistory.length} chỉ thị đã gửi.',
-          trailing: MlStatusBadge(
-            label: '$waitingCount chờ',
-            kind: waitingCount > 0
-                ? MlStatusKind.warning
-                : MlStatusKind.success,
-          ),
+        MlSegmentedControl<_AiMode>(
+          options: [
+            const MlSegmentOption(value: _AiMode.chat, label: 'Chat với AI'),
+            MlSegmentOption(
+              value: _AiMode.directives,
+              label: waitingCount > 0
+                  ? 'Chỉ thị ($waitingCount)'
+                  : 'Phát hiện & Chỉ thị',
+            ),
+          ],
+          selected: _mode,
+          onChanged: (value) => setState(() => _mode = value),
         ),
         const SizedBox(height: MlSpacing.md),
-        MlSegmentedControl<String>(
-          options: const [
-            MlSegmentOption(value: 'Tất cả', label: 'Tất cả'),
-            MlSegmentOption(value: 'Chờ chỉ thị', label: 'Chờ chỉ thị'),
-            MlSegmentOption(value: 'Đã gửi chỉ thị', label: 'Đã gửi'),
-          ],
-          selected: _statusFilter,
-          onChanged: (value) => setState(() => _statusFilter = value),
-        ),
-        if (_loading && data == null) ...[
-          const SizedBox(height: MlSpacing.lg),
-          const MlLoadingState(label: 'Đang tải dữ liệu AI…'),
-        ] else if (_error != null && data == null) ...[
-          const SizedBox(height: MlSpacing.lg),
-          MlErrorState(message: _error!, onRetry: _load),
-        ] else ...[
-          const SizedBox(height: MlSpacing.xl),
-          MlSectionHeader(
-            'Yêu cầu chờ chỉ thị',
-            trailingText: '${requests.length} yêu cầu',
+        if (_mode == _AiMode.chat)
+          ..._buildChatView(context)
+        else ...[
+          MlHeroCard(
+            eyebrow: 'Trung tâm hỗ trợ AI',
+            title: waitingCount > 0
+                ? '$waitingCount yêu cầu cần chỉ thị'
+                : 'Mọi yêu cầu AI đã được xử lý',
+            subtitle:
+                '${findings.length} phát hiện đã ghi nhận • ${allHistory.length} chỉ thị đã gửi.',
+            trailing: MlStatusBadge(
+              label: '$waitingCount chờ',
+              kind: waitingCount > 0
+                  ? MlStatusKind.warning
+                  : MlStatusKind.success,
+            ),
           ),
-          if (requests.isEmpty)
-            const MlEmptyState(
-              title: 'Không có yêu cầu chờ',
-              message: 'Khi AI cần hướng dẫn nghiệp vụ từ Admin, mục đó sẽ hiện tại đây.',
-              icon: Icons.auto_awesome_outlined,
-            )
-          else
-            for (final request in requests) ...[
-              _AiRequestCard(
-                key: request.requestId == widget.focusRequestId
-                    ? _focusedRequestKey
-                    : null,
-                request: request,
-                focused: request.requestId == widget.focusRequestId,
-                isSending: _sendingRequestId == request.requestId,
-                onAnswer: () => _answerRequest(request),
-              ),
-              const SizedBox(height: MlSpacing.sm),
-            ],
-          const SizedBox(height: MlSpacing.xl),
-          MlSectionHeader(
-            'Phát hiện đã ghi nhận',
-            trailingText: '${findings.length} mục',
-          ),
-          if (findings.isEmpty)
-            const MlEmptyState(
-              title: 'Chưa có phát hiện mới',
-              message:
-                  'Các phân tích từ hội thoại và dự án sẽ xuất hiện tại đây.',
-              icon: Icons.insights_outlined,
-            )
-          else
-            for (final finding in findings) ...[
-              _AiFindingCard(finding: finding),
-              const SizedBox(height: MlSpacing.sm),
-            ],
-          const SizedBox(height: MlSpacing.xl),
-          MlSectionHeader(
-            'Chỉ thị đã gửi gần đây',
-            trailingText: '${instructionHistory.length} mục',
-          ),
-          if (instructionHistory.isEmpty)
-            const MlEmptyState(
-              title: 'Chưa có chỉ thị nào',
-              message: 'Các phản hồi Admin đã gửi cho AI sẽ lưu tại đây.',
-              icon: Icons.history_rounded,
-            )
-          else
-            for (final request in instructionHistory) ...[
-              _InstructionHistoryCard(
-                key: request.requestId == widget.focusRequestId
-                    ? _focusedRequestKey
-                    : null,
-                request: request,
-              ),
-              const SizedBox(height: MlSpacing.sm),
-            ],
-        ],
-        if (_error != null && data != null) ...[
           const SizedBox(height: MlSpacing.md),
-          MlBanner(
-            message: 'Làm mới thất bại: $_error',
-            kind: MlStatusKind.error,
+          MlSegmentedControl<String>(
+            options: const [
+              MlSegmentOption(value: 'Tất cả', label: 'Tất cả'),
+              MlSegmentOption(value: 'Chờ chỉ thị', label: 'Chờ chỉ thị'),
+              MlSegmentOption(value: 'Đã gửi chỉ thị', label: 'Đã gửi'),
+            ],
+            selected: _statusFilter,
+            onChanged: (value) => setState(() => _statusFilter = value),
           ),
+          if (_loading && data == null) ...[
+            const SizedBox(height: MlSpacing.lg),
+            const MlLoadingState(label: 'Đang tải dữ liệu AI…'),
+          ] else if (_error != null && data == null) ...[
+            const SizedBox(height: MlSpacing.lg),
+            MlErrorState(message: _error!, onRetry: _load),
+          ] else ...[
+            const SizedBox(height: MlSpacing.xl),
+            MlSectionHeader(
+              'Yêu cầu chờ chỉ thị',
+              trailingText: '${requests.length} yêu cầu',
+            ),
+            if (requests.isEmpty)
+              const MlEmptyState(
+                title: 'Không có yêu cầu chờ',
+                message: 'Khi AI cần hướng dẫn nghiệp vụ từ Admin, mục đó sẽ hiện tại đây.',
+                icon: Icons.auto_awesome_outlined,
+              )
+            else
+              for (final request in requests) ...[
+                _AiRequestCard(
+                  key: request.requestId == widget.focusRequestId
+                      ? _focusedRequestKey
+                      : null,
+                  request: request,
+                  focused: request.requestId == widget.focusRequestId,
+                  isSending: _sendingRequestId == request.requestId,
+                  onAnswer: () => _answerRequest(request),
+                ),
+                const SizedBox(height: MlSpacing.sm),
+              ],
+            const SizedBox(height: MlSpacing.xl),
+            MlSectionHeader(
+              'Phát hiện đã ghi nhận',
+              trailingText: '${findings.length} mục',
+            ),
+            if (findings.isEmpty)
+              const MlEmptyState(
+                title: 'Chưa có phát hiện mới',
+                message:
+                    'Các phân tích từ hội thoại và dự án sẽ xuất hiện tại đây.',
+                icon: Icons.insights_outlined,
+              )
+            else
+              for (final finding in findings) ...[
+                _AiFindingCard(finding: finding),
+                const SizedBox(height: MlSpacing.sm),
+              ],
+            const SizedBox(height: MlSpacing.xl),
+            MlSectionHeader(
+              'Chỉ thị đã gửi gần đây',
+              trailingText: '${instructionHistory.length} mục',
+            ),
+            if (instructionHistory.isEmpty)
+              const MlEmptyState(
+                title: 'Chưa có chỉ thị nào',
+                message: 'Các phản hồi Admin đã gửi cho AI sẽ lưu tại đây.',
+                icon: Icons.history_rounded,
+              )
+            else
+              for (final request in instructionHistory) ...[
+                _InstructionHistoryCard(
+                  key: request.requestId == widget.focusRequestId
+                      ? _focusedRequestKey
+                      : null,
+                  request: request,
+                ),
+                const SizedBox(height: MlSpacing.sm),
+              ],
+          ],
+          if (_error != null && data != null) ...[
+            const SizedBox(height: MlSpacing.md),
+            MlBanner(
+              message: 'Làm mới thất bại: $_error',
+              kind: MlStatusKind.error,
+            ),
+          ],
         ],
       ],
+    );
+  }
+
+  List<Widget> _buildChatView(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
+    return [
+      const MlBanner(
+        message: 'Chế độ chỉ đọc: AI chỉ truy vấn số liệu tổng hợp an toàn từ database, không chỉnh sửa dữ liệu hay đọc mật khẩu/token.',
+        kind: MlStatusKind.info,
+      ),
+      if (_sessions.isNotEmpty) ...[
+        const SizedBox(height: MlSpacing.md),
+        const MlSectionHeader('Phiên gần đây'),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(right: MlSpacing.sm),
+                child: MlButton(
+                  label: 'Phiên mới',
+                  icon: Icons.add_rounded,
+                  variant: _activeSessionId == null
+                      ? MlButtonVariant.primary
+                      : MlButtonVariant.secondary,
+                  size: MlButtonSize.compact,
+                  onPressed: _chatSending ? null : _startNewChat,
+                ),
+              ),
+              for (final session in _sessions.take(8))
+                Padding(
+                  padding: const EdgeInsets.only(right: MlSpacing.sm),
+                  child: MlButton(
+                    label: session.title.length > 22
+                        ? '${session.title.substring(0, 22)}…'
+                        : session.title,
+                    variant: session.sessionId == _activeSessionId
+                        ? MlButtonVariant.tonal
+                        : MlButtonVariant.secondary,
+                    size: MlButtonSize.compact,
+                    onPressed: _chatSending
+                        ? null
+                        : () => unawaited(_selectSession(session.sessionId)),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+      if (_chatError != null) ...[
+        const SizedBox(height: MlSpacing.md),
+        MlBanner(message: _chatError!, kind: MlStatusKind.error),
+      ],
+      const SizedBox(height: MlSpacing.md),
+      if (_chatLoading && _messages.isEmpty)
+        const MlLoadingState(label: 'Đang tải hội thoại AI…')
+      else if (_messages.isEmpty) ...[
+        MlCard(
+          padding: const EdgeInsets.all(MlSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.auto_awesome_rounded,
+                    color: colors.gold,
+                    size: 22,
+                  ),
+                  const SizedBox(width: MlSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      'Hỏi nhanh Trợ lý AI Meta Lift',
+                      style: theme.typography.headline.copyWith(
+                        color: colors.label,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: MlSpacing.xs),
+              Text(
+                'Chọn một câu hỏi gợi ý hoặc nhập câu hỏi của bạn ở thanh phía dưới.',
+                style: theme.typography.footnote.copyWith(
+                  color: colors.secondaryLabel,
+                ),
+              ),
+              const SizedBox(height: MlSpacing.md),
+              Wrap(
+                spacing: MlSpacing.sm,
+                runSpacing: MlSpacing.sm,
+                children: [
+                  for (final prompt in _quickPrompts)
+                    MlButton(
+                      label: prompt,
+                      variant: MlButtonVariant.tonal,
+                      size: MlButtonSize.compact,
+                      onPressed: _chatSending
+                          ? null
+                          : () => unawaited(_sendMessage(prompt)),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ] else ...[
+        for (final msg in _messages) ...[
+          _AiChatBubble(
+            message: msg,
+            isNotifying: _notifyingMessageId == msg.messageId,
+            onNotify: () => unawaited(_notifyMessage(msg)),
+          ),
+          const SizedBox(height: MlSpacing.sm),
+        ],
+        if (_chatSending)
+          const MlLoadingState(
+            label: 'AI đang đọc dữ liệu và tổng hợp câu trả lời…',
+          ),
+      ],
+      const SizedBox(height: 84),
+    ];
+  }
+
+  Widget _buildChatComposer(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: TextField(
+            controller: _chatInput,
+            enabled: !_chatSending,
+            minLines: 1,
+            maxLines: 4,
+            textInputAction: TextInputAction.send,
+            onSubmitted: (_) => unawaited(_sendMessage()),
+            style: theme.typography.subhead.copyWith(color: colors.label),
+            decoration: InputDecoration(
+              hintText: 'Hỏi AI về Lead, dự án, lịch bảo trì…',
+              filled: true,
+              fillColor: colors.surface,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 10,
+              ),
+              border: const OutlineInputBorder(
+                borderRadius: MlShapes.pillRadius,
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: const OutlineInputBorder(
+                borderRadius: MlShapes.pillRadius,
+                borderSide: BorderSide.none,
+              ),
+              focusedBorder: const OutlineInputBorder(
+                borderRadius: MlShapes.pillRadius,
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        MlIconChip(
+          icon: _chatSending
+              ? Icons.hourglass_top_rounded
+              : Icons.arrow_upward_rounded,
+          tooltip: 'Gửi câu hỏi',
+          useGlass: false,
+          tinted: true,
+          onPressed: _chatSending ? null : () => unawaited(_sendMessage()),
+        ),
+      ],
+    );
+  }
+}
+
+class _AiChatBubble extends StatelessWidget {
+  const _AiChatBubble({
+    required this.message,
+    required this.isNotifying,
+    required this.onNotify,
+  });
+
+  final AdminAiChatMessageModel message;
+  final bool isNotifying;
+  final VoidCallback onNotify;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.ml;
+    final colors = theme.colors;
+    final isAi = message.isAssistant;
+    return Align(
+      alignment: isAi ? Alignment.centerLeft : Alignment.centerRight,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 680),
+        child: MlCard(
+          backgroundColor: isAi ? colors.surface : colors.accent,
+          padding: const EdgeInsets.all(MlSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (isAi) ...[
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.auto_awesome_rounded,
+                      size: 16,
+                      color: colors.gold,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Trợ lý AI',
+                      style: theme.typography.caption1Emphasized.copyWith(
+                        color: colors.secondaryLabel,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+              ],
+              Text(
+                message.content,
+                style: theme.typography.body.copyWith(
+                  color: isAi ? colors.label : colors.onAccent,
+                ),
+              ),
+              if (isAi && message.alerts.isNotEmpty) ...[
+                const SizedBox(height: MlSpacing.sm),
+                MlBanner(
+                  message: message.alerts
+                      .map((alert) => '${alert.label}: ${alert.count}')
+                      .join(' • '),
+                  kind: message.alerts.any((a) => a.severity == 'error')
+                      ? MlStatusKind.error
+                      : MlStatusKind.warning,
+                ),
+              ],
+              if (isAi && message.dataSources.isNotEmpty) ...[
+                const SizedBox(height: MlSpacing.sm),
+                Text(
+                  'Nguồn đọc: ${message.dataSources.join(', ')}',
+                  style: theme.typography.caption2.copyWith(
+                    color: colors.tertiaryLabel,
+                  ),
+                ),
+              ],
+              if (isAi) ...[
+                const SizedBox(height: MlSpacing.sm),
+                if (message.notifiedAdmins)
+                  const MlStatusBadge(
+                    label: 'Đã gửi thông báo Admin',
+                    kind: MlStatusKind.success,
+                  )
+                else
+                  MlButton(
+                    label: 'Gửi vào thông báo Admin',
+                    icon: Icons.notifications_active_outlined,
+                    variant: MlButtonVariant.tonal,
+                    size: MlButtonSize.compact,
+                    isBusy: isNotifying,
+                    onPressed: isNotifying ? null : onNotify,
+                  ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

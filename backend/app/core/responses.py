@@ -85,7 +85,16 @@ def error_response(
     """Build a safe error response using the shared Meta Lift envelope."""
     config = settings or get_settings()
     resolved_business_code = (
-        config.constants.system_error if business_code is None else business_code
+        config.constants.resource_not_found
+        if business_code is None and status_code == 404
+        else (config.constants.system_error if business_code is None else business_code)
+    )
+    resolved_message = (
+        "Không tìm thấy dữ liệu yêu cầu."
+        if business_code is None
+        and status_code == 404
+        and message == "Hệ thống chưa thể xử lý yêu cầu."
+        else message
     )
     resolved_trace_id = resolve_trace_id(trace_id)
     response_headers = dict(headers or {})
@@ -93,7 +102,7 @@ def error_response(
     content: ApiResponse = {
         "success": False,
         "businessCode": resolved_business_code,
-        "message": message,
+        "message": resolved_message,
         "data": None,
         "meta": {},
         "traceId": resolved_trace_id,

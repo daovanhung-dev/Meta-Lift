@@ -2,7 +2,7 @@
 
 **DocID:** ML-UC-01 · **Phiên bản:** 1.1 · **Nguồn mô hình:** V1.0
 **Ngày cập nhật:** 2026-12-05 · **Phạm vi:** Thiết kế logic
-**Nguồn BD:** BD có kiểm soát V1.1 (tệp không có trong checkout), dựa trên nguồn chính thức [docs/bd/bd.md](../../bd/bd.md). Không tìm thấy bd.txt.
+**Nguồn BD:** BD có kiểm soát V1.1 (tệp không có trong checkout), dựa trên nguồn chính thức [docs/bd/0.bd.md](../../bd/0.bd.md). Không tìm thấy bd.txt.
 **Biểu đồ đi kèm:** [MetaLift_UseCase_v1.1.drawio](MetaLift_UseCase_v1.1.drawio)
 **Tình trạng:** Ứng viên rà soát; chưa được phê duyệt phát hành.  
 **Theo dõi:** [DecisionLog](../../governance/DecisionLog.md) · [OpenIssues](../../governance/OpenIssues.md) · [ReadinessMatrix](../../governance/ReadinessMatrix.md).

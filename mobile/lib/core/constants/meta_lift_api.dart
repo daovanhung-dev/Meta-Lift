@@ -5,6 +5,11 @@ class MetaLiftApi {
 
   /// Endpoint kiểm tra tiến trình sống của server.
   final String authFirstPassword = '/api/v1/auth/first-password';
+  final String guestRegistrations = '/api/v1/guest/registrations';
+  final String adminCustomerRegistrations =
+      '/api/v1/admin/customer-registrations';
+  final String adminCustomerRegistrationDecision =
+      '/api/v1/admin/customer-registrations/{registrationId}/decision';
   final String saleOwner = '/api/v1/sale/projects/{projectId}/owner';
   final String guestAddress = '/api/v1/guest/projects/{projectId}/address';
   final String guestAddressDecision =
@@ -30,6 +35,12 @@ class MetaLiftApi {
       '/api/v1/admin/visit-schedule-change-requests/{requestId}/decision';
   final String adminProjectMaintenanceHistory =
       '/api/v1/admin/projects/{projectId}/maintenance-history';
+  final String adminAiChatSessions = '/api/v1/admin/ai/chat/sessions';
+  final String adminAiChatMessages =
+      '/api/v1/admin/ai/chat/sessions/{sessionId}/messages';
+  final String adminAiChatSend = '/api/v1/admin/ai/chat/sessions/messages';
+  final String adminAiChatNotify =
+      '/api/v1/admin/ai/chat/messages/{messageId}/notify';
   final String adminMaintenanceCheckinReview =
       '/api/v1/admin/maintenance-schedules/{scheduleId}/review';
   final String chatThreads = '/api/v1/chat/threads';

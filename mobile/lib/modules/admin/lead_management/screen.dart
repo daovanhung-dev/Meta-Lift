@@ -21,12 +21,14 @@ class AdminLeadManagementScreen extends StatefulWidget {
       _AdminLeadManagementScreenState();
 }
 
-enum _LeadTab { assign, batchImport }
+enum _LeadTab { assign, registrations, batchImport }
 
 class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
   final List<_LeadDraft> _drafts = [_LeadDraft()];
   List<Map<String, Object?>> _leads = const [];
   List<Map<String, Object?>> _sales = const [];
+  List<Map<String, Object?>> _registrations = const [];
+  final Map<String, String> _selectedRegistrationSale = {};
   final Set<String> _selectedLeadIds = {};
   _LeadTab _tab = _LeadTab.assign;
   String? _selectedSaleId;
@@ -59,13 +61,16 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
           queryParameters: const {'page': 1, 'pageSize': 100},
         ),
         widget.controller.loadSales(),
+        widget.controller.loadCustomerRegistrations(),
       ]);
       final leadState = results[0] as AdminLeadManagementModel;
       final sales = results[1] as List<Map<String, Object?>>;
+      final registrations = results[2] as List<Map<String, Object?>>;
       if (mounted) {
         setState(() {
           _leads = leadState.records;
           _sales = sales;
+          _registrations = registrations;
           _selectedLeadIds.removeWhere(
             (id) => !_leads.any((row) => row['leadId'].toString() == id),
           );
@@ -279,12 +284,125 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
     }
   }
 
+  Future<void> _approveRegistration(Map<String, Object?> reg) async {
+    final id = (reg['registrationId'] ?? '').toString();
+    final saleId = _selectedRegistrationSale[id];
+    if (id.isEmpty || saleId == null || saleId.isEmpty) {
+      setState(() {
+        _message = 'Vui lòng chọn Sale phụ trách trước khi duyệt.';
+        _messageKind = MlStatusKind.warning;
+      });
+      return;
+    }
+    setState(() => _submitting = true);
+    try {
+      final result = await widget.controller.decideCustomerRegistration(
+        registrationId: id,
+        decision: 'APPROVE',
+        saleId: saleId,
+      );
+      if (!mounted) return;
+      setState(() {
+        _submitting = false;
+        _message =
+            'Đã duyệt tài khoản ${reg['username'] ?? ''} và giao cho ${result['assignedSaleName'] ?? 'Sale'}.';
+        _messageKind = MlStatusKind.success;
+      });
+      await _load();
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _submitting = false;
+          _message = error.toString();
+          _messageKind = MlStatusKind.error;
+        });
+      }
+    }
+  }
+
+  Future<void> _rejectRegistration(Map<String, Object?> reg) async {
+    final id = (reg['registrationId'] ?? '').toString();
+    if (id.isEmpty) return;
+    final reasonController = TextEditingController();
+    final reason = await showMlGlassSheet<String>(
+      context: context,
+      title: 'Từ chối đăng ký',
+      subtitle: 'Nhập lý do từ chối tối thiểu 5 ký tự để lưu hồ sơ.',
+      builder: (sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MlTextField(
+            controller: reasonController,
+            label: 'Lý do từ chối *',
+            hint: 'Ví dụ: Không liên hệ được qua số điện thoại',
+            minLines: 2,
+            maxLines: 4,
+          ),
+          const SizedBox(height: MlSpacing.lg),
+          Row(
+            children: [
+              Expanded(
+                child: MlButton(
+                  label: 'Hủy',
+                  variant: MlButtonVariant.secondary,
+                  onPressed: () => Navigator.of(sheetContext).pop(),
+                ),
+              ),
+              const SizedBox(width: MlSpacing.sm),
+              Expanded(
+                flex: 2,
+                child: MlButton(
+                  label: 'Xác nhận từ chối',
+                  variant: MlButtonVariant.destructive,
+                  onPressed: () {
+                    final text = reasonController.text.trim();
+                    if (text.length < 5) return;
+                    Navigator.of(sheetContext).pop(text);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    reasonController.dispose();
+    if (reason == null || !mounted) return;
+    setState(() => _submitting = true);
+    try {
+      await widget.controller.decideCustomerRegistration(
+        registrationId: id,
+        decision: 'REJECT',
+        reason: reason,
+      );
+      if (!mounted) return;
+      setState(() {
+        _submitting = false;
+        _message = 'Đã từ chối yêu cầu đăng ký ${reg['username'] ?? ''}.';
+        _messageKind = MlStatusKind.success;
+      });
+      await _load();
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _submitting = false;
+          _message = error.toString();
+          _messageKind = MlStatusKind.error;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = context.ml;
     final colors = theme.colors;
     final unassigned = _leads.where((row) => row['saleId'] == null).toList();
     final assigned = _leads.where((row) => row['saleId'] != null).toList();
+    final pendingRegistrations = _registrations
+        .where((row) => row['status'] == 'PENDING')
+        .toList();
 
     return MlPageScaffold(
       title: 'Quản lý data khách hàng',
@@ -304,9 +422,13 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
               value: _LeadTab.assign,
               label: 'Phân công (${unassigned.length})',
             ),
+            MlSegmentOption(
+              value: _LeadTab.registrations,
+              label: 'Đăng ký (${pendingRegistrations.length})',
+            ),
             const MlSegmentOption(
               value: _LeadTab.batchImport,
-              label: 'Nhập hàng loạt',
+              label: 'Nhập Excel',
             ),
           ],
           selected: _tab,
@@ -317,7 +439,21 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
           MlBanner(message: _message!, kind: _messageKind),
         ],
         const SizedBox(height: MlSpacing.lg),
-        if (_tab == _LeadTab.batchImport) ...[
+        if (_tab == _LeadTab.registrations) ...[
+          if (_loading)
+            const MlLoadingState(label: 'Đang tải yêu cầu đăng ký…')
+          else if (_registrations.isEmpty)
+            const MlEmptyState(
+              title: 'Chưa có yêu cầu tự đăng ký',
+              message: 'Khi khách hàng đăng ký tài khoản từ màn đăng nhập, yêu cầu sẽ xuất hiện tại đây.',
+              icon: Icons.person_add_disabled_outlined,
+            )
+          else
+            for (final reg in _registrations) ...[
+              _buildRegistrationCard(context, reg),
+              const SizedBox(height: MlSpacing.md),
+            ],
+        ] else if (_tab == _LeadTab.batchImport) ...[
           MlCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -429,17 +565,16 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
                     ),
                   ),
                   const SizedBox(height: MlSpacing.sm),
-                  DropdownButtonFormField<String>(
-                    initialValue: _selectedSaleId,
-                    dropdownColor: colors.surface,
-                    decoration: const InputDecoration(
-                      labelText: 'Phân công cho Sale',
-                    ),
-                    items: [
+                  MlPickerField<String>(
+                    label: 'Phân công cho Sale',
+                    value: _selectedSaleId,
+                    prefixIcon: Icons.support_agent_outlined,
+                    options: [
                       for (final sale in _sales)
-                        DropdownMenuItem(
+                        MlPickerOption(
                           value: sale['saleId'].toString(),
-                          child: Text((sale['displayName'] ?? '').toString()),
+                          label: (sale['displayName'] ?? '').toString(),
+                          icon: Icons.person_outline_rounded,
                         ),
                     ],
                     onChanged: (value) =>
@@ -467,7 +602,8 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
           else if (unassigned.isEmpty)
             const MlEmptyState(
               title: 'Không có Lead chờ phân công',
-              message: 'Chuyển sang mục "Nhập hàng loạt" để thêm data khách hàng mới.',
+              message:
+                  'Chuyển sang mục "Nhập Excel" để thêm data khách hàng mới.',
               icon: Icons.how_to_reg_outlined,
             )
           else
@@ -551,6 +687,130 @@ class _AdminLeadManagementScreenState extends State<AdminLeadManagementScreen> {
             ],
         ],
       ],
+    );
+  }
+
+  Widget _buildRegistrationCard(
+    BuildContext context,
+    Map<String, Object?> reg,
+  ) {
+    final theme = context.ml;
+    final colors = theme.colors;
+    final id = (reg['registrationId'] ?? '').toString();
+    final status = (reg['status'] ?? 'PENDING').toString().toUpperCase();
+    final isPending = status == 'PENDING';
+    final statusLabel = switch (status) {
+      'APPROVED' => 'Đã duyệt',
+      'REJECTED' => 'Đã từ chối',
+      _ => 'Chờ duyệt',
+    };
+    final statusKind = switch (status) {
+      'APPROVED' => MlStatusKind.success,
+      'REJECTED' => MlStatusKind.error,
+      _ => MlStatusKind.warning,
+    };
+
+    return MlCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  (reg['fullName'] ?? 'Khách hàng').toString(),
+                  style: theme.typography.headline.copyWith(
+                    color: colors.label,
+                  ),
+                ),
+              ),
+              const SizedBox(width: MlSpacing.sm),
+              MlStatusBadge(label: statusLabel, kind: statusKind),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Tài khoản: ${reg['username'] ?? '—'} • Năm sinh: ${reg['birthYear'] ?? '—'}',
+            style: theme.typography.footnote.copyWith(
+              color: colors.secondaryLabel,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Số điện thoại: ${reg['phone'] ?? '—'}',
+            style: theme.typography.footnote.tabular.copyWith(
+              color: colors.secondaryLabel,
+            ),
+          ),
+          if (!isPending && reg['assignedSaleName'] != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Sale phụ trách: ${reg['assignedSaleName']}',
+              style: theme.typography.caption1.copyWith(
+                color: colors.tertiaryLabel,
+              ),
+            ),
+          ],
+          if (!isPending && reg['decisionReason'] != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Lý do: ${reg['decisionReason']}',
+              style: theme.typography.caption1.copyWith(
+                color: colors.tertiaryLabel,
+              ),
+            ),
+          ],
+          if (isPending) ...[
+            const SizedBox(height: MlSpacing.md),
+            MlPickerField<String>(
+              label: 'Chọn Sale chăm sóc',
+              value: _selectedRegistrationSale[id],
+              prefixIcon: Icons.support_agent_outlined,
+              options: [
+                for (final sale in _sales)
+                  MlPickerOption(
+                    value: sale['saleId'].toString(),
+                    label: (sale['displayName'] ?? '').toString(),
+                    icon: Icons.person_outline_rounded,
+                  ),
+              ],
+              onChanged: (value) {
+                if (value == null) return;
+                setState(() => _selectedRegistrationSale[id] = value);
+              },
+            ),
+            const SizedBox(height: MlSpacing.md),
+            Row(
+              children: [
+                Expanded(
+                  child: MlButton(
+                    label: 'Từ chối',
+                    variant: MlButtonVariant.destructive,
+                    size: MlButtonSize.compact,
+                    onPressed: _submitting
+                        ? null
+                        : () => _rejectRegistration(reg),
+                  ),
+                ),
+                const SizedBox(width: MlSpacing.sm),
+                Expanded(
+                  flex: 2,
+                  child: MlButton(
+                    label: 'Duyệt & phân Sale',
+                    icon: Icons.check_rounded,
+                    size: MlButtonSize.compact,
+                    isBusy: _submitting,
+                    onPressed:
+                        _submitting || _selectedRegistrationSale[id] == null
+                        ? null
+                        : () => _approveRegistration(reg),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

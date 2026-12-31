@@ -4,13 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:metalift_mobile/core/back_navigation.dart';
 import 'package:metalift_mobile/design_system/components/ml_avatar.dart';
 import 'package:metalift_mobile/design_system/components/ml_button.dart';
+import 'package:metalift_mobile/design_system/components/ml_dialog.dart';
 import 'package:metalift_mobile/design_system/components/ml_menu.dart';
 import 'package:metalift_mobile/design_system/components/ml_pressable.dart';
 import 'package:metalift_mobile/design_system/layout/ml_page_scaffold.dart';
 import 'package:metalift_mobile/design_system/materials/ml_ambient_ground.dart';
 import 'package:metalift_mobile/design_system/materials/ml_background_extension.dart';
 import 'package:metalift_mobile/design_system/materials/ml_liquid_glass.dart';
-import 'package:metalift_mobile/design_system/materials/ml_scroll_edge.dart';
+import 'package:metalift_mobile/design_system/theme/ml_design_scope.dart';
 import 'package:metalift_mobile/design_system/theme/ml_theme_extension.dart';
 import 'package:metalift_mobile/design_system/tokens/ml_motion.dart';
 import 'package:metalift_mobile/design_system/tokens/ml_shapes.dart';
@@ -114,12 +115,18 @@ class _MlWorkspaceShellState extends State<MlWorkspaceShell> {
     required ValueChanged<int> onSelectBranch,
     required bool showTopBar,
   }) {
+    final topSafe = MediaQuery.paddingOf(context).top;
     final bottomSafe = MediaQuery.paddingOf(context).bottom;
-    final tabBarReserved =
-        MlSpacing.floatingTabBarHeight +
-        MlSpacing.floatingTabBarMargin +
-        bottomSafe +
-        8;
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 80;
+    final showTabBar = _isOnRootTab && !keyboardOpen;
+    final topBarReserved = showTopBar ? topSafe + 60.0 : 0.0;
+    final tabBarReserved = showTabBar
+        ? MlSpacing.floatingTabBarHeight +
+              MlSpacing.floatingTabBarMargin +
+              bottomSafe +
+              12
+        : 0.0;
+    final motionDuration = MlMotion.resolveDuration(context, MlMotion.fast);
 
     return Scaffold(
       backgroundColor: context.ml.colors.ground,
@@ -127,47 +134,66 @@ class _MlWorkspaceShellState extends State<MlWorkspaceShell> {
         child: Stack(
           children: [
             Positioned.fill(
-              child: Column(
-                children: [
-                  if (showTopBar) _buildTopUtilityBar(context, compact: true),
-                  Expanded(
-                    child: MlWorkspaceChromeScope(
-                      bottomInset: tabBarReserved,
-                      hasTopShellChrome: showTopBar,
-                      child: WorkspaceNavigationSelectionScope(
-                        selectedBranch: widget.navigationShell.currentIndex,
-                        child: widget.navigationShell,
-                      ),
-                    ),
-                  ),
-                ],
+              child: MlWorkspaceChromeScope(
+                topInset: topBarReserved,
+                bottomInset: tabBarReserved,
+                hasTopShellChrome: showTopBar,
+                child: WorkspaceNavigationSelectionScope(
+                  selectedBranch: widget.navigationShell.currentIndex,
+                  child: widget.navigationShell,
+                ),
               ),
             ),
+            if (showTopBar)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: _buildFloatingTopChrome(context, compact: true),
+              ),
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const MlScrollEdgeEffect(
-                    alignment: Alignment.bottomCenter,
-                    height: 22,
-                  ),
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      12,
-                      0,
-                      12,
-                      bottomSafe + MlSpacing.floatingTabBarMargin,
+              child: IgnorePointer(
+                ignoring: !showTabBar,
+                child: AnimatedSlide(
+                  duration: motionDuration,
+                  curve: MlMotion.easeOut,
+                  offset: showTabBar ? Offset.zero : const Offset(0, 1.25),
+                  child: AnimatedOpacity(
+                    duration: motionDuration,
+                    opacity: showTabBar ? 1 : 0,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: const [0.0, 0.34, 0.72, 1.0],
+                          colors: [
+                            context.ml.colors.ground.withValues(alpha: 0.0),
+                            context.ml.colors.ground.withValues(alpha: 0.78),
+                            context.ml.colors.ground.withValues(alpha: 0.96),
+                            context.ml.colors.ground,
+                          ],
+                        ),
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          12,
+                          18,
+                          12,
+                          bottomSafe + MlSpacing.floatingTabBarMargin,
+                        ),
+                        child: _FloatingGlassTabBar(
+                          destinations: widget.destinations,
+                          selectedIndex: widget.navigationShell.currentIndex,
+                          onSelect: onSelectBranch,
+                        ),
+                      ),
                     ),
-                    child: _FloatingGlassTabBar(
-                      destinations: widget.destinations,
-                      selectedIndex: widget.navigationShell.currentIndex,
-                      onSelect: onSelectBranch,
-                    ),
                   ),
-                ],
+                ),
               ),
             ),
           ],
@@ -184,6 +210,8 @@ class _MlWorkspaceShellState extends State<MlWorkspaceShell> {
   }) {
     final collapsed = _sidebarCollapsed || !isWideDesktop;
     final sidebarWidth = collapsed ? 84.0 : 252.0;
+    final topSafe = MediaQuery.paddingOf(context).top;
+    final topBarReserved = showTopBar ? topSafe + 60.0 : 0.0;
 
     return Scaffold(
       backgroundColor: context.ml.colors.ground,
@@ -207,11 +235,11 @@ class _MlWorkspaceShellState extends State<MlWorkspaceShell> {
               ),
             ),
             Expanded(
-              child: Column(
+              child: Stack(
                 children: [
-                  if (showTopBar) _buildTopUtilityBar(context, compact: false),
-                  Expanded(
+                  Positioned.fill(
                     child: MlWorkspaceChromeScope(
+                      topInset: topBarReserved,
                       bottomInset: 0,
                       hasTopShellChrome: showTopBar,
                       child: WorkspaceNavigationSelectionScope(
@@ -220,6 +248,13 @@ class _MlWorkspaceShellState extends State<MlWorkspaceShell> {
                       ),
                     ),
                   ),
+                  if (showTopBar)
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: _buildFloatingTopChrome(context, compact: false),
+                    ),
                 ],
               ),
             ),
@@ -229,21 +264,54 @@ class _MlWorkspaceShellState extends State<MlWorkspaceShell> {
     );
   }
 
+  Widget _buildFloatingTopChrome(
+    BuildContext context, {
+    required bool compact,
+  }) {
+    final colors = context.ml.colors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: const [0.0, 0.28, 0.72, 1.0],
+          colors: [
+            colors.ground,
+            colors.ground.withValues(alpha: 0.94),
+            colors.ground.withValues(alpha: 0.70),
+            colors.ground.withValues(alpha: 0.0),
+          ],
+        ),
+      ),
+      child: _buildTopUtilityBar(context, compact: compact),
+    );
+  }
+
   Widget _buildTopUtilityBar(BuildContext context, {required bool compact}) {
     final theme = context.ml;
     final colors = theme.colors;
     final hPad = MlSpacing.pageHorizontalPadding(
       MediaQuery.sizeOf(context).width,
     );
-    final headerName =
-        widget.displayName != null && widget.displayName!.trim().isNotEmpty
-        ? widget.displayName!
-        : 'Meta Lift';
+    final rawName = widget.displayName?.trim() ?? '';
+    final headerName = rawName.isNotEmpty ? rawName : 'Meta Lift';
+    final friendlyRole = switch (widget.roleLabel) {
+      'Admin' => 'Quản trị viên',
+      'Sale' => 'Nhân viên kinh doanh',
+      'Kỹ thuật' => 'Kỹ thuật viên',
+      'Khách hàng' => 'Chủ nhà',
+      _ => widget.roleLabel,
+    };
+    final subtitleText =
+        rawName.isNotEmpty &&
+            rawName.toLowerCase() == widget.roleLabel.toLowerCase()
+        ? friendlyRole
+        : widget.roleLabel;
 
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 6),
+        padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 10),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(
@@ -255,7 +323,7 @@ class _MlWorkspaceShellState extends State<MlWorkspaceShell> {
                   if (compact) ...[
                     MlAvatar(
                       initials: _roleInitials(widget.roleLabel),
-                      size: 36,
+                      size: 38,
                       backgroundColor: colors.elevatedHero,
                       foregroundColor: colors.gold,
                     ),
@@ -275,7 +343,7 @@ class _MlWorkspaceShellState extends State<MlWorkspaceShell> {
                           ),
                         ),
                         Text(
-                          widget.roleLabel,
+                          subtitleText,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.typography.caption2.copyWith(
@@ -305,22 +373,51 @@ class _MlWorkspaceShellState extends State<MlWorkspaceShell> {
                     tooltip: 'Tài khoản',
                     icon: Icons.person_outline_rounded,
                     useBackdropGroup: true,
-                    items: const [
-                      MlMenuItem(
+                    items: [
+                      if (MlDesignScope.maybeOf(context) != null)
+                        MlMenuItem(
+                          value: 'toggle_theme',
+                          label: theme.isDark ? 'Chế độ sáng' : 'Chế độ tối',
+                          icon: theme.isDark
+                              ? Icons.light_mode_outlined
+                              : Icons.dark_mode_outlined,
+                        ),
+                      const MlMenuItem(
                         value: 'profile',
                         label: 'Hồ sơ & Hiển thị',
                         icon: Icons.tune_rounded,
                       ),
-                      MlMenuItem(
+                      const MlMenuItem(
                         value: 'logout',
                         label: 'Đăng xuất',
                         icon: Icons.logout_rounded,
                         destructive: true,
                       ),
                     ],
-                    onSelected: (value) {
+                    onSelected: (value) async {
+                      if (value == 'toggle_theme') {
+                        final scope = MlDesignScope.maybeOf(context);
+                        if (scope != null) {
+                          scope.onSettingsChanged(
+                            scope.settings.copyWith(
+                              themeMode: theme.isDark
+                                  ? ThemeMode.light
+                                  : ThemeMode.dark,
+                            ),
+                          );
+                        }
+                      }
                       if (value == 'profile') widget.onProfile();
-                      if (value == 'logout') widget.onLogout();
+                      if (value == 'logout') {
+                        final confirmed = await showMlConfirmDialog(
+                          context: context,
+                          title: 'Đăng xuất?',
+                          message: 'Bạn sẽ cần đăng nhập lại để tiếp tục truy cập không gian làm việc.',
+                          confirmLabel: 'Đăng xuất',
+                          destructive: true,
+                        );
+                        if (confirmed) widget.onLogout();
+                      }
                     },
                   ),
                 ],

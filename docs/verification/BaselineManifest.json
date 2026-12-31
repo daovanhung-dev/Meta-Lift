@@ -4,8 +4,8 @@
   "document_version": "1.2",
   "status": "REVIEW_REQUIRED",
   "approval_status": "NOT_RECORDED",
-  "generated_at": "2026-12-26T15:48:32+07:00",
-  "source_of_truth": "docs/bd/bd.md",
+  "generated_at": "2026-12-31T11:22:55+07:00",
+  "source_of_truth": "docs/bd/0.bd.md",
   "control_records_excluded_from_content_digest": [
     "docs/verification/BaselineManifest.json",
     "docs/verification/QAReport.md",
@@ -13,7 +13,7 @@
     "docs/verification/VerificationResults.json"
   ],
   "validation_snapshot": {
-    "overall_status": "PASS",
+    "overall_status": "FAIL",
     "render_status": "BLOCKED",
     "release_status": "BLOCKED",
     "counts": {
@@ -52,14 +52,14 @@
       "use_cases_mapped_to_sequence": 36,
       "use_cases_mapped_to_class": 36,
       "detailed_actions_mapped_to_use_case": 56,
-      "markdown_files_checked": 74,
-      "broken_local_links": 0,
+      "markdown_files_checked": 118,
+      "broken_local_links": 37,
       "open_issue_references": 20,
       "open_issues_defined": 20,
       "render_pages": 46,
       "render_pages_pass": 0
     },
-    "open_p0_issues": 12
+    "open_p0_issues": 0
   },
   "diagram_pages": {
     "docs/diagrams/AC/MetaLift_ActivityDiagram_v1.0.drawio": 10,
@@ -79,38 +79,53 @@
   "files": [
     {
       "path": ".agents/INDEX.md",
-      "size_bytes": 2137,
-      "sha256": "6f7f238619a7b2b6f5c06999d7a16f23d927a54d27ac837c86fea955ed97d661"
+      "size_bytes": 2521,
+      "sha256": "d986f31de25d76f71da7810068516a439353b49812cd79ef38f2c428f12f6eaa"
     },
     {
       "path": "docs/AgentReference.md",
-      "size_bytes": 2626,
-      "sha256": "549dd3931ea9e60ab9335e315a98a2ff23a754c9338a2a286258d99c3e5d1682"
+      "size_bytes": 2923,
+      "sha256": "0623bd8b53e2fac1d849b5cd74fdf4408cf503939a878c0db86fe8bb70a89ebe"
     },
     {
       "path": "docs/INDEX.md",
-      "size_bytes": 6245,
-      "sha256": "efec087bda5cbc3e659a0fad26e6316747e1a3a0b2eebf95ab5f2ab61e7a2dd0"
+      "size_bytes": 6247,
+      "sha256": "56c4fa5102c561a50c308212f7f7ba226c3a2d1998538da3da1074c29f8aa24a"
     },
     {
       "path": "docs/README.md",
-      "size_bytes": 634,
-      "sha256": "93fc627a5cbe60a5dbcc305a13ddfdf00bd4c4039f1de39221bfd4749f2be5da"
+      "size_bytes": 638,
+      "sha256": "cbe4f94bc7403056faa65cb3c92c5d365718688ae693c709e9b13e9379db5fd1"
     },
     {
       "path": "docs/accounts/account.md",
-      "size_bytes": 2252,
-      "sha256": "84e7f393e81c9df8fb6c36e8bec564ac6534528272b23a46b1b37b80c60fe9a6"
+      "size_bytes": 709,
+      "sha256": "61536fa9569934a2ac9359da2275906c1008be131830218623411a90c4c5f340"
     },
     {
-      "path": "docs/bd/bd.md",
-      "size_bytes": 4748,
-      "sha256": "02c198181ebf733fba8f29458068dcd967d93a139ac72d672e87de5ed74178a3"
+      "path": "docs/accounts/seed_accounts.md",
+      "size_bytes": 1676,
+      "sha256": "2d691f7b9ecfb08670793337ad1abac81e5b283e1f11c5ff367aa033bee0e514"
+    },
+    {
+      "path": "docs/bd/0.bd.md",
+      "size_bytes": 5457,
+      "sha256": "26215869ab3f61b839b3736f96205d58239e43346f63c3dcc5a876235a7eeec4"
+    },
+    {
+      "path": "docs/bd/1.QT-KT-01_Quy-trinh-ky-thuat_V261226.md",
+      "size_bytes": 31128,
+      "sha256": "fc60aac25fe08d0f91c10ed7e4eade925be7a6131a31e96fb9eb5f151217fdb5"
+    },
+    {
+      "path": "docs/bd/2.BD-02_Tu-dong-hoa-ho-so-kinh-doanh.md",
+      "size_bytes": 12880,
+      "sha256": "fe0f8971ece583c83e59f2896c39c555ee55f472ae10355fa28c0f5de3a688ce"
     },
     {
       "path": "docs/business/BasicDesign.md",
-      "size_bytes": 5631,
-      "sha256": "26fa60ed5e2b7c591a5b0679e0813e30d6a49c146158ff89683d65b94462642e"
+      "size_bytes": 5635,
+      "sha256": "26f0a7796adfc7a63834f44c92e2dcbb9ab6f8f7da16c6724c6e105ed5556364"
     },
     {
       "path": "docs/business/BusinessRules.md",
@@ -124,8 +139,8 @@
     },
     {
       "path": "docs/business/Requirements.md",
-      "size_bytes": 6361,
-      "sha256": "49f400d6921d07f6051da8462757c9d218311969958a5c23ab53e92056d00525"
+      "size_bytes": 6363,
+      "sha256": "dab17e824f4788f0c43256075b2170e89dded45c3fa1a47e2dbd6a6603ca25fe"
     },
     {
       "path": "docs/dd/api/AD01_lay_phien_va_quyen_admin_hien_tai/00_Cover.md",
@@ -139,8 +154,8 @@
     },
     {
       "path": "docs/dd/api/AD01_lay_phien_va_quyen_admin_hien_tai/02_Overview.md",
-      "size_bytes": 4104,
-      "sha256": "f693a6c6e9d2fc5e3b2357d3103f3cac26505225509b0188b6e91d6e51e625be"
+      "size_bytes": 4106,
+      "sha256": "352e1355591a25e7c84175e3125a6bfccb6b79e633b2cdbe960476b0ec8d274d"
     },
     {
       "path": "docs/dd/api/AD01_lay_phien_va_quyen_admin_hien_tai/03_Request.md",
@@ -179,8 +194,8 @@
     },
     {
       "path": "docs/dd/api/AD02_lay_so_lieu_tong_quan_admin/02_Overview.md",
-      "size_bytes": 6736,
-      "sha256": "884563485c307f5b7cecd6d7977291bcf8e4aa44bed5b6bee982e17a1999b993"
+      "size_bytes": 6738,
+      "sha256": "9b1fb981df3b6431f77a6ef6daeea43096820745c9e5d4f08ab26dab75dbd12e"
     },
     {
       "path": "docs/dd/api/AD02_lay_so_lieu_tong_quan_admin/03_Request.md",
@@ -289,18 +304,18 @@
     },
     {
       "path": "docs/diagrams/AC/MetaLift_ActivityDiagram_v1.1.md",
-      "size_bytes": 27442,
-      "sha256": "fce905d74cc5cd37978404134406dba69bfaa352aae616d3d887326bf5ebf4e6"
+      "size_bytes": 27450,
+      "sha256": "7960ed86cd8975ed7928b9796017d2ad2a73148582bfe2907a0645b7f916bb65"
     },
     {
       "path": "docs/diagrams/AC/MetaLift_ActivityDiagram_v1.2.drawio",
-      "size_bytes": 148820,
-      "sha256": "ad7c3a90f7fab65b4039ea0ed53b6c807112a69f6bba8897ba76cfd5cb11fd44"
+      "size_bytes": 160155,
+      "sha256": "e786f5974b67933f336534475ef7be00c8ac71e82202238c9f630e6dc288209a"
     },
     {
       "path": "docs/diagrams/AC/MetaLift_ActivityDiagram_v1.2.md",
-      "size_bytes": 28233,
-      "sha256": "a265e0912e3437df56ab54c79f957039c3d51af3f49452561d5b035935350da2"
+      "size_bytes": 28241,
+      "sha256": "0395ee58e8d71216f3b6d6baba9aff8cf7205b65bd821d53beb68c9df49599a8"
     },
     {
       "path": "docs/diagrams/Class/MetaLift_ClassDiagram_v1.0.drawio",
@@ -319,8 +334,8 @@
     },
     {
       "path": "docs/diagrams/Class/MetaLift_ClassDiagram_v1.1.md",
-      "size_bytes": 50252,
-      "sha256": "cc791cf1e5ab8e5d91eb8a6883464b204b94b72e6609c61d6d8148f221c6f459"
+      "size_bytes": 50260,
+      "sha256": "3cd54d0d6d67ff181a9d2aceb8ccc74ca924c61ef3b3f57ba481a0012b114903"
     },
     {
       "path": "docs/diagrams/Class/MetaLift_ClassDiagram_v1.2.drawio",
@@ -329,8 +344,8 @@
     },
     {
       "path": "docs/diagrams/Class/MetaLift_ClassDiagram_v1.2.md",
-      "size_bytes": 51057,
-      "sha256": "7de354f40705bb0eddf09b01417eeaf89baf57f2b2c4e165755566897ac024ee"
+      "size_bytes": 51065,
+      "sha256": "5bd75fcbd541e4e0c57e4a2a91ed22da92ca28e8f6a1e3662ead356120cd3880"
     },
     {
       "path": "docs/diagrams/README.md",
@@ -354,8 +369,8 @@
     },
     {
       "path": "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.1.md",
-      "size_bytes": 57822,
-      "sha256": "6341851c8971f66ff9f381b3877ce7e68cce6a97e014e6917835fc031d2551dc"
+      "size_bytes": 57830,
+      "sha256": "55b066cc6a2e5eef338e198c2307bf3075dd5631f3fb64c1af86ee29110a278e"
     },
     {
       "path": "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.2.drawio",
@@ -364,8 +379,8 @@
     },
     {
       "path": "docs/diagrams/SD/MetaLift_SequenceDiagram_v1.2.md",
-      "size_bytes": 58603,
-      "sha256": "d0ec08a2b32417738dd3087efc3b5a121db8f74873c5bceebbe6fa297618f116"
+      "size_bytes": 58611,
+      "sha256": "9a561bba7042c47a4b19c3c833f7a5d4bfba86343ccafc9f22b6b58d677c2445"
     },
     {
       "path": "docs/diagrams/State/MetaLift_StateMachine_v1.2.drawio",
@@ -389,8 +404,8 @@
     },
     {
       "path": "docs/diagrams/UC/MetaLift_UseCase_v1.1.md",
-      "size_bytes": 26686,
-      "sha256": "dafcaed5697ee08006ebfc7c1b39888069335a1b7bbc6b58910c2ea09c4afcda"
+      "size_bytes": 26690,
+      "sha256": "e4788cda824d0b6a4b22bf8911be6ad47b72a378dd31d8ca0ad0f223dca0d03a"
     },
     {
       "path": "docs/diagrams/UC/MetaLift_UseCase_v1.2.drawio",
@@ -399,33 +414,43 @@
     },
     {
       "path": "docs/diagrams/UC/MetaLift_UseCase_v1.2.md",
-      "size_bytes": 27413,
-      "sha256": "cd439ea951ba6819b02170927e43dc9c54ede7f2a2747012081bf7e89782d090"
+      "size_bytes": 27417,
+      "sha256": "237a4a1ad6674518a2b9acfad9cff52310f45710e60e53bb9172f7184d43c630"
     },
     {
       "path": "docs/governance/DecisionLog.md",
-      "size_bytes": 1804,
-      "sha256": "cf3f410f6f959812c89d69f661d758500f0d0421d18e413ae13c10e2ff729b9f"
+      "size_bytes": 5658,
+      "sha256": "0ca44020d001cbe9d0b1ae412ae722f23e446b030dde26d27b4de562dd54f320"
     },
     {
       "path": "docs/governance/DocumentChangeLog.md",
-      "size_bytes": 1540,
-      "sha256": "be10963cc777f674c4704f2740683d4ac629b3c494747bd9d10964de62362a0f"
+      "size_bytes": 1542,
+      "sha256": "8c1d2082a8bd1e66ac1ef2d02d54bd282cd9558d0ca987332221a249dcd013ba"
     },
     {
       "path": "docs/governance/OpenIssues.md",
-      "size_bytes": 11814,
-      "sha256": "62371226eab44166e457e8a9875c42b516639f588ebb7f31ead3deceddd33f3d"
+      "size_bytes": 12372,
+      "sha256": "e859860a17dbba2dea6030a59c7daef7a7d45d0bf2c826bf1d04ac1c05e698fa"
     },
     {
       "path": "docs/governance/ReadinessMatrix.md",
-      "size_bytes": 3281,
-      "sha256": "dcb4ec31fd9c59f973a27a1a97bcd18aa5edac5568cfc0f1fa09b7c9bf8c71e9"
+      "size_bytes": 3283,
+      "sha256": "bdfd60523c4b3337b5828fa42459bd8b4f1a80d8d98bc8edca3a18a9cb31d908"
     },
     {
       "path": "docs/governance/TraceabilityMatrix.md",
       "size_bytes": 5352,
       "sha256": "31fc455e3da504103ce96a6d079393bf5fe27696541cafc2d93a691ca1a33e61"
+    },
+    {
+      "path": "docs/gui/connect_db/metalift_db.md",
+      "size_bytes": 16371,
+      "sha256": "e634f2410235216b2e3cd12fbe83dd0350fadc64d10c27a407802a68b78200e6"
+    },
+    {
+      "path": "docs/gui/connect_db/prompts.md",
+      "size_bytes": 363,
+      "sha256": "e94f845f8220d0c9e1c1cd3126e71bf595c700d1cf8bb27f5df84be1324713a7"
     },
     {
       "path": "docs/list_feature.md",
@@ -434,8 +459,8 @@
     },
     {
       "path": "docs/lists/apis/admin.md",
-      "size_bytes": 95453,
-      "sha256": "9e935b158c53836195fa3c6790150105cff379835201877b6692c4ed5021731c"
+      "size_bytes": 95457,
+      "sha256": "eda1febfc18e6115a0010b7098396458654932ad6e456f24a466fe90e8720045"
     },
     {
       "path": "docs/lists/apis/auth.md",
@@ -444,18 +469,18 @@
     },
     {
       "path": "docs/lists/apis/engineer.md",
-      "size_bytes": 58050,
-      "sha256": "b38fe6bbf693e25f451157cd459167ac5bee8692c62a838518029e63d563b737"
+      "size_bytes": 58052,
+      "sha256": "570132a01a03016ac30cab0adb93e56dbdf27c4dbf8129a19610d527bbfcae37"
     },
     {
       "path": "docs/lists/apis/guest.md",
-      "size_bytes": 37813,
-      "sha256": "393521fe8c8d04d764b43041afc720031df7afa5c5efc7ce47ba7cda50942eee"
+      "size_bytes": 37815,
+      "sha256": "97ee09160f6d724e4b3336afd6408a93087a0c75755d7870ee8f1655a983a681"
     },
     {
       "path": "docs/lists/apis/sale.md",
-      "size_bytes": 56009,
-      "sha256": "ead33749d34689cc9dc3e51eea83df83803753e48f159877cb7dcf7b2467f7e6"
+      "size_bytes": 56011,
+      "sha256": "378f4ac921c2e2026b6080a5aa081e6f04894459a99c0ca3bafe628c82bb8302"
     },
     {
       "path": "docs/lists/core/business_codes.md",
@@ -473,9 +498,204 @@
       "sha256": "701d428cb406ebce4747334de77d094a4387f17e9cd230e8f58387c7091ac218"
     },
     {
+      "path": "docs/notes/VOIP_CALL_RECORDING_NOTE.md",
+      "size_bytes": 2559,
+      "sha256": "350f560ab79f6a4b386b4bcc7ce97233d9803c9f080ab7c2cc052103ef9bb0c6"
+    },
+    {
+      "path": "docs/plans/PLAN_LUNA_BD02_Ho_so_thuong_mai.md",
+      "size_bytes": 11674,
+      "sha256": "04b5b94c26fab55be8c39d22c8317838039c04853ea37a0fe314eb148a92abe7"
+    },
+    {
+      "path": "docs/reports/qa/PRODUCTION_READINESS_REPORT.md",
+      "size_bytes": 267851,
+      "sha256": "603ffe8b90fe065d154a3412ff82ab09ffb50e6f9593ec5454e7a90f407cd8e6"
+    },
+    {
+      "path": "docs/reviews/MetaLift_BD_TestReport_20261227.md",
+      "size_bytes": 12454,
+      "sha256": "8db5112a78d9b2f9eb50ad888407c6b1828633d0d071cb13c5b4d2bfe5ab8ba5"
+    },
+    {
+      "path": "docs/reviews/QT-KT-01_tinh-trang-chuc-nang_20261226.md",
+      "size_bytes": 7429,
+      "sha256": "89434a9369c43e2f3647f24e936f24c3deaa5fa3a63dfa5c4d57fa686e75a4a1"
+    },
+    {
       "path": "docs/reviews/check_screen.md",
       "size_bytes": 15208,
       "sha256": "1ecb95eebc3cc3cd4693c5736896f7bb260a4414d54d967f337efb0d4cae0dfd"
+    },
+    {
+      "path": "docs/reviews/finish/A/e2e_testcases.md",
+      "size_bytes": 60078,
+      "sha256": "7e5facca09448cf4a72b757fc29ac87a3575b38e1a7d13fa7c1fd4061ee6d86b"
+    },
+    {
+      "path": "docs/reviews/finish/A/walkthrough.md",
+      "size_bytes": 13131,
+      "sha256": "40d812b75b15ecdb8f43f4e3fd02d4df685ec4381b7c8b1f0c238c38735fbb3e"
+    },
+    {
+      "path": "docs/reviews/finish/B/forms.md",
+      "size_bytes": 66533,
+      "sha256": "8a728508ade9699422c58993be8153e91adfb188756536db5887b636e5df5744"
+    },
+    {
+      "path": "docs/reviews/finish/B/review_block_release.md",
+      "size_bytes": 33383,
+      "sha256": "be8df6505eec2459a3edc92a13b217abc8a5764bca90d13aad9c8ff632d4739d"
+    },
+    {
+      "path": "docs/reviews/production-readiness/QA-20261228-232823/PRODUCTION_READINESS_REPORT.md",
+      "size_bytes": 143360,
+      "sha256": "eb1d4a3cba7f8e6dcf992d9cad2632bda3b182b56cb16f24b3d8bbe42180bc6a"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/BUG_TRACKER.md",
+      "size_bytes": 10101,
+      "sha256": "29b0eb6192be253b56cb1a09a22b008b9dd1f0ea033e02be7db6d811b52cf071"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/DIRECTIVE_003.md",
+      "size_bytes": 3898,
+      "sha256": "aec3093a767a941cc4d03e36411664eb7fd62610a03bca26f22c89d33917d5d8"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/DIRECTIVE_005.md",
+      "size_bytes": 6719,
+      "sha256": "c76563e97d44926b342b4b24c2b23fe34dde9a60a3b255ae3caec475d4fc4898"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/DIRECTIVE_006.md",
+      "size_bytes": 4553,
+      "sha256": "eed15a7d3501eef2cf8e3b4112e032f75a5881f60fb3fb6e55c45ca6c5f83501"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/DIRECTIVE_007_A01.md",
+      "size_bytes": 3317,
+      "sha256": "c10ec4ab6bb73f985806497ebf394943fd4942e6f9dbaf44c33b4807527993b4"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/DIRECTIVE_008.md",
+      "size_bytes": 4272,
+      "sha256": "e7d6a587740b462894c83e5a4ff4debee9d3ed182beff9347c0249f10701e761"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/EXECUTION_CHECKPOINT.md",
+      "size_bytes": 19839,
+      "sha256": "0f688a13b93a20cf492bf31c9379609d3dd9d9b8ae8b75eaf4247061108c690f"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/FINAL_RELEASE_REVIEW.md",
+      "size_bytes": 917,
+      "sha256": "6d31a04d6c82dcc428880e50040c7e5bd1efa3c7e9e1677232f0d6d06c7a14bd"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/PRODUCTION_STATUS.md",
+      "size_bytes": 3890,
+      "sha256": "a46dbc9642f06a37150b21d114941064f393082544f7a5b728348d7fb5df0f4d"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/PROJECT_OWNER_ACTION_REQUIRED.md",
+      "size_bytes": 3427,
+      "sha256": "7c1cae3a72aabe209437a2e70a41814d27188e2349f921bcaa95e4c6ffe5a085"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/SESSION_001_DISCOVERY_REPORT.md",
+      "size_bytes": 19240,
+      "sha256": "8d07a23d26cd15fc8bec8b55bae2aa204be0fb6ddb4ba740fcd07b87ca1446cd"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/SESSION_002_PHASE01_REPORT.md",
+      "size_bytes": 17011,
+      "sha256": "dcb6cbeecac74fcce8ea4fd4498d029ce9592dbb013f0ed36a72849d640aaa84"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/SESSION_003_IMPLEMENTATION_REPORT.md",
+      "size_bytes": 14693,
+      "sha256": "91997c27260021564ea2b50ac25a78aec0d3d56b421f1fe88d4afee40e372e6b"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/SESSION_004_IMPLEMENTATION_REPORT.md",
+      "size_bytes": 6584,
+      "sha256": "ffcbd5c839497431bdacd36c1fa8d8a1fbe1851958db503b288f8f21a2a9324a"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/SESSION_005_IMPLEMENTATION_REPORT.md",
+      "size_bytes": 8714,
+      "sha256": "538ea31dcde3671e0de1a0c0a15a4859c43b075eb64cc4909358160329aa2861"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/SESSION_006_ANDROID_HANDOFF.md",
+      "size_bytes": 2753,
+      "sha256": "8c52d51614d724b8debdec12a7e8c36dd634d639285621395c60501c010476f5"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/SESSION_006_IMPLEMENTATION_REPORT.md",
+      "size_bytes": 5345,
+      "sha256": "3b9f043d87940e759f0da922dff78924e2fb154ffef2e7b4377c1688b0c756d3"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/SESSION_006_RELEASE_CANDIDATE.md",
+      "size_bytes": 4170,
+      "sha256": "1b0379a564f6d4e9973fca5685c19c89c121ae248c5177f7e885b9e6b8549720"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/SESSION_007_IMPLEMENTATION_REPORT.md",
+      "size_bytes": 9417,
+      "sha256": "22c43df991b205f6b33b5d10646c7e8b43bd093f1c76ed50b52d1d4f21cb1c49"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/SESSION_REPORTS.md",
+      "size_bytes": 7916,
+      "sha256": "08e531c035cbcf07a2c135d11bd675eb47acb0a701a53839a77699bfc828c79e"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/SUPERVISOR_002_REVIEW.md",
+      "size_bytes": 689,
+      "sha256": "fc96fa626fca55aa91441177c8ab1d9cbceee121f5feef751324f3cb43dcf5d0"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/SUPERVISOR_003_REVIEW.md",
+      "size_bytes": 2832,
+      "sha256": "fc9ef9b24a0b165d63a1bf0374c926211846df659997a725390887f75c5acc42"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/SUPERVISOR_004_REVIEW.md",
+      "size_bytes": 4527,
+      "sha256": "336592f74e817b0a76176c7de23956b00dc0777bc8e9378b3a24a98b67665aa3"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/SUPERVISOR_005_REVIEW.md",
+      "size_bytes": 1525,
+      "sha256": "b55ab6b981c17998d30b22ffed2fe906b5e597658e2b0fab3d456be425d7dc93"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/SUPERVISOR_DIRECTIVES.md",
+      "size_bytes": 12364,
+      "sha256": "c7895583d7a7b2821750749b75737235f9a9ef7a5b5261d5dc9770c327eaa91b"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/TEST_MATRIX.md",
+      "size_bytes": 20467,
+      "sha256": "e1fe140c507c01a9192ba02ade4f25fb024991116b443507f00ca407ba7838a0"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/evidence/SESSION_004_NETWORK_AND_BUILD.md",
+      "size_bytes": 1930,
+      "sha256": "356d4589f858ba799fa3ca0cde53cd68fd64128352e41641f895cbd0bc806ba3"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/evidence/SESSION_005_BUILD_AND_BM10_GATE.md",
+      "size_bytes": 3770,
+      "sha256": "8e48649483aabaee753541fb69c8d69894ccb3972a796a96fd195cc75cee4143"
+    },
+    {
+      "path": "docs/reviews/production-readiness/supervised-mission/evidence/SESSION_006_DEV3_PREFLIGHT.md",
+      "size_bytes": 5178,
+      "sha256": "eff429d856ec652d1a3df7c89b315a9954e6abc100c30936f6312b23394e93a7"
     },
     {
       "path": "docs/testing/EndToEnd.md",
@@ -499,8 +719,8 @@
     },
     {
       "path": "tools/metalift_docs/build_manifest.py",
-      "size_bytes": 4199,
-      "sha256": "f0a48e540a4370c3b00bc7743f9612968658865f875d7d79dd1e4568deefc102"
+      "size_bytes": 4201,
+      "sha256": "048cbc2480847bc4a739142be3abc099cd355759e2eaf6c0c60b2c25d9c6c407"
     },
     {
       "path": "tools/metalift_docs/build_v11.py",

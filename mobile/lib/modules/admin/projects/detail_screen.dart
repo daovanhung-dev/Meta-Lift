@@ -435,7 +435,6 @@ class _AssignMaintenanceSheetState extends State<_AssignMaintenanceSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.ml.colors;
     if (_loading) {
       return const MlLoadingState(label: 'Đang tải danh sách kỹ thuật…');
     }
@@ -450,15 +449,17 @@ class _AssignMaintenanceSheetState extends State<_AssignMaintenanceSheet> {
             icon: Icons.engineering_outlined,
           )
         else
-          DropdownButtonFormField<AdminTechnicianModel>(
-            initialValue: _selected,
-            dropdownColor: colors.surface,
-            decoration: const InputDecoration(labelText: 'Kỹ thuật bảo trì *'),
-            items: [
+          MlPickerField<AdminTechnicianModel>(
+            label: 'Kỹ thuật bảo trì *',
+            value: _selected,
+            enabled: !_saving,
+            prefixIcon: Icons.engineering_outlined,
+            options: [
               for (final technician in _technicians)
-                DropdownMenuItem(
+                MlPickerOption(
                   value: technician,
-                  child: Text(technician.displayName),
+                  label: technician.displayName,
+                  icon: Icons.person_outline_rounded,
                 ),
             ],
             onChanged: _saving

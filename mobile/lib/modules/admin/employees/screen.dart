@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/admin/admin_models.dart';
 import 'package:metalift_mobile/modules/admin/employees/controller.dart';
-import 'package:metalift_mobile/modules/admin/shared/widgets.dart';
 
 /// Danh sách Sale và Kỹ thuật kèm chỉ số hiệu suất chuẩn Apple Liquid Glass.
 class AdminEmployeesScreen extends StatefulWidget {
@@ -163,38 +162,6 @@ class _AdminEmployeesScreenState extends State<AdminEmployeesScreen> {
           tinted: true,
           onPressed: _creating ? null : _createEmployee,
         ),
-        MlIconChip(
-          icon: Icons.notifications_none_rounded,
-          tooltip: 'Thông báo',
-          onPressed: () => openAdminNotifications(context),
-        ),
-        if (widget.onLogout != null)
-          MlGlassMenuButton<String>(
-            tooltip: 'Tài khoản',
-            items: const [
-              MlMenuItem(
-                value: 'chat',
-                label: 'Tin nhắn',
-                icon: Icons.chat_bubble_outline_rounded,
-              ),
-              MlMenuItem(
-                value: 'profile',
-                label: 'Hồ sơ cá nhân',
-                icon: Icons.person_outline_rounded,
-              ),
-              MlMenuItem(
-                value: 'logout',
-                label: 'Đăng xuất',
-                icon: Icons.logout_rounded,
-                destructive: true,
-              ),
-            ],
-            onSelected: (value) {
-              if (value == 'chat') context.push('/shared/chat');
-              if (value == 'profile') context.go('/admin/profile');
-              if (value == 'logout') widget.onLogout!();
-            },
-          ),
       ],
       children: [
         MlMetricGrid(

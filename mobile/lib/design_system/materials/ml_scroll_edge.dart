@@ -8,12 +8,14 @@ class MlScrollEdgeEffect extends StatelessWidget {
   const MlScrollEdgeEffect({
     required this.alignment,
     this.height = 28,
+    this.opaqueEdgeAlpha = 0.94,
     super.key,
   });
 
   /// `Alignment.topCenter` cho mép dưới toolbar, `Alignment.bottomCenter` cho mép trên tab bar.
   final Alignment alignment;
   final double height;
+  final double opaqueEdgeAlpha;
 
   @override
   Widget build(BuildContext context) {
@@ -29,11 +31,11 @@ class MlScrollEdgeEffect extends StatelessWidget {
               begin: isTop ? Alignment.topCenter : Alignment.bottomCenter,
               end: isTop ? Alignment.bottomCenter : Alignment.topCenter,
               colors: [
-                colors.ground.withValues(alpha: 0.92),
-                colors.ground.withValues(alpha: 0.48),
+                colors.ground.withValues(alpha: opaqueEdgeAlpha),
+                colors.ground.withValues(alpha: opaqueEdgeAlpha * 0.62),
                 colors.ground.withValues(alpha: 0.0),
               ],
-              stops: const [0.0, 0.52, 1.0],
+              stops: const [0.0, 0.56, 1.0],
             ),
           ),
         ),

@@ -2,14 +2,14 @@
 
 **DocID:** ML-AC-01 · **Phiên bản:** 1.1 · **Nguồn mô hình:** V1.0
 **Ngày cập nhật:** 2026-12-05 · **Phạm vi:** Thiết kế logic
-**Nguồn BD:** BD có kiểm soát V1.1 (tệp không có trong checkout), dựa trên nguồn chính thức [docs/bd/bd.md](../../bd/bd.md). Không tìm thấy bd.txt.
+**Nguồn BD:** BD có kiểm soát V1.1 (tệp không có trong checkout), dựa trên nguồn chính thức [docs/bd/0.bd.md](../../bd/0.bd.md). Không tìm thấy bd.txt.
 **Biểu đồ đi kèm:** [MetaLift_ActivityDiagram_v1.1.drawio](MetaLift_ActivityDiagram_v1.1.drawio)
 **Tình trạng:** Ứng viên rà soát; chưa được phê duyệt phát hành.  
 **Theo dõi:** [DecisionLog](../../governance/DecisionLog.md) · [OpenIssues](../../governance/OpenIssues.md) · [ReadinessMatrix](../../governance/ReadinessMatrix.md).
 
 ## 1. Nguồn và phạm vi
 
-- Nguồn nghiệp vụ duy nhất: [docs/bd/bd.md](../../bd/bd.md). Không tìm thấy bd.txt để so sánh.
+- Nguồn nghiệp vụ duy nhất: [docs/bd/0.bd.md](../../bd/0.bd.md). Không tìm thấy bd.txt để so sánh.
 - Use Case tham chiếu: ML-UC-01 V1.1 trong thư mục UC.
 - AC mô tả luồng, trách nhiệm, quyết định và nhánh độc lập; không thay thế UC, SD, CD, ERD hoặc đặc tả kỹ thuật.
 

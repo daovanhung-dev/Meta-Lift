@@ -3,12 +3,14 @@ import 'package:metalift_mobile/core/database.dart';
 import 'package:metalift_mobile/core/query_database/auth.dart';
 import 'package:metalift_mobile/core/service_api.dart';
 import 'package:metalift_mobile/modules/auth/login/controller.dart';
+import 'package:metalift_mobile/modules/auth/register/controller.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_auth_first_password_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_auth_login_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_auth_refresh_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_auth_web_logout_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_guest_registration_api.dart';
 
-/// Controller đăng nhập dùng API và database đã khởi tạo ở composition root.
+/// Controller đăng nhập và tự đăng ký dùng API/database từ composition root.
 class AuthModule {
   AuthModule({
     required ServiceApi authServiceApi,
@@ -32,7 +34,14 @@ class AuthModule {
            serviceApi: authServiceApi,
            setting: setting,
          ),
+       ),
+       registration = CustomerRegistrationController(
+         registrationApi: PostGuestRegistrationApi(
+           serviceApi: authServiceApi,
+           setting: setting,
+         ),
        );
 
   final LoginController login;
+  final CustomerRegistrationController registration;
 }

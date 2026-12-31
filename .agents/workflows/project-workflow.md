@@ -4,7 +4,7 @@
 
 ## 1. Nắm luồng nghiệp vụ
 
-Chạy `git status --short --branch` để xác định nhánh và thay đổi có sẵn. Giữ nguyên công việc ngoài phạm vi. Đọc [BD](../../docs/bd/bd.md), xác định vai trò, các bước trước và sau thao tác, dữ liệu và kết quả mong đợi. Khi cần đối chiếu thiết kế, ưu tiên phiên bản mới nhất liên quan.
+Chạy `git status --short --branch` để xác định nhánh và thay đổi có sẵn. Giữ nguyên công việc ngoài phạm vi. Đọc [BD](../../docs/bd/0.bd.md), xác định vai trò, các bước trước và sau thao tác, dữ liệu và kết quả mong đợi. Khi cần đối chiếu thiết kế, ưu tiên phiên bản mới nhất liên quan.
 
 ## 2. Kiểm tra dev3 trước khi làm việc
 

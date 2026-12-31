@@ -122,6 +122,8 @@ def build_docx(document_type: str, snapshot: dict[str, Any]) -> bytes:
         document.add_paragraph(f"Mã số thuế: {snapshot['taxCode']}")
     if snapshot.get("representative"):
         document.add_paragraph(f"Người đại diện: {snapshot['representative']}")
+    if snapshot.get("contactInfo"):
+        document.add_paragraph(f"Liên hệ: {snapshot['contactInfo']}")
     document.add_paragraph(f"Mã hồ sơ: {display_value(snapshot.get('documentNumber'))}")
     if snapshot.get("contractNumber"):
         document.add_paragraph(f"Hợp đồng: {snapshot['contractNumber']}")
@@ -193,24 +195,21 @@ def build_docx(document_type: str, snapshot: dict[str, Any]) -> bytes:
         if snapshot.get("totalAmount") is not None:
             p = document.add_paragraph(f"Bằng chữ: {amount_in_words(int(snapshot['totalAmount']))}")
             p.runs[0].italic = True
+    if snapshot.get("validUntil"):
+        document.add_paragraph(f"Hiệu lực báo giá đến: {display_value(snapshot.get('validUntil'))}")
     if "amount" in snapshot:
         document.add_heading("Khoản thanh toán", level=1)
         document.add_paragraph(f"Đợt: {display_value(snapshot.get('installment'))}")
         document.add_paragraph(f"Số tiền: {format_vnd(snapshot.get('amount'))}")
         document.add_paragraph(f"Bằng chữ: {amount_in_words(int(snapshot.get('amount') or 0))}")
         if snapshot.get("paymentReference"):
-            document.add_paragraph(f"Mã giao dịch: {snapshot['paymentReference']}")
+            document.add_paragraph(f"Mã chứng từ / giao dịch: {snapshot['paymentReference']}")
         if snapshot.get("receivedAt"):
-            document.add_paragraph(f"Ngày nhận: {display_value(snapshot['receivedAt'])}")
-    if any(snapshot.get(key) for key in ("bankName", "bankAccountNumber", "bankAccountName")):
-        document.add_heading("Thông tin chuyển khoản", level=1)
-        for label, key in (
-            ("Ngân hàng", "bankName"),
-            ("Tên tài khoản", "bankAccountName"),
-            ("Số tài khoản", "bankAccountNumber"),
-        ):
-            if snapshot.get(key):
-                document.add_paragraph(f"{label}: {snapshot[key]}")
+            document.add_paragraph(f"Ngày ghi nhận: {display_value(snapshot['receivedAt'])}")
+        document.add_paragraph(
+            "Lưu ý: Hệ thống chỉ ghi nhận số liệu và chứng từ đối soát nội bộ, "
+            "không thực hiện giao dịch thanh toán trực tuyến trong ứng dụng."
+        )
     if document_type == "CONTRACT":
         document.add_heading("Tiến độ thanh toán dự kiến", level=1)
         for label, percent in (
@@ -220,6 +219,7 @@ def build_docx(document_type: str, snapshot: dict[str, Any]) -> bytes:
             ("Khi kiểm định và bàn giao", "Đạt 100% lũy kế"),
         ):
             document.add_paragraph(f"{label}: {percent}")
+        document.add_paragraph("Thời hạn bảo hành tiêu chuẩn: 24 tháng kể từ ngày bàn giao.")
         document.add_heading("Xác nhận và chữ ký", level=1)
         document.add_paragraph(
             "Đại diện bên bán: ____________________     Đại diện khách hàng: ____________________"
@@ -357,6 +357,7 @@ def build_pdf(document_type: str, snapshot: dict[str, Any], font_path: str) -> b
         ("Địa chỉ đơn vị", "companyAddress"),
         ("Mã số thuế", "taxCode"),
         ("Người đại diện", "representative"),
+        ("Liên hệ", "contactInfo"),
     ):
         if snapshot.get(key):
             story.append(Paragraph(f"{label}: {display_value(snapshot[key])}", body_style))
@@ -452,6 +453,13 @@ def build_pdf(document_type: str, snapshot: dict[str, Any], font_path: str) -> b
         story.append(
             Paragraph(f"Bằng chữ: {amount_in_words(int(snapshot['totalAmount']))}", body_style)
         )
+    if snapshot.get("validUntil"):
+        story.append(
+            Paragraph(
+                f"Hiệu lực báo giá đến: {display_value(snapshot.get('validUntil'))}",
+                body_style,
+            )
+        )
     if "amount" in snapshot:
         story.append(Spacer(1, 3 * mm))
         story.append(Paragraph(f"Đợt: {display_value(snapshot.get('installment'))}", body_style))
@@ -462,22 +470,21 @@ def build_pdf(document_type: str, snapshot: dict[str, Any], font_path: str) -> b
         if snapshot.get("paymentReference"):
             story.append(
                 Paragraph(
-                    f"Mã giao dịch: {display_value(snapshot['paymentReference'])}", body_style
+                    f"Mã chứng từ / giao dịch: {display_value(snapshot['paymentReference'])}",
+                    body_style,
                 )
             )
         if snapshot.get("receivedAt"):
             story.append(
-                Paragraph(f"Ngày nhận: {display_value(snapshot['receivedAt'])}", body_style)
+                Paragraph(f"Ngày ghi nhận: {display_value(snapshot['receivedAt'])}", body_style)
             )
-    if any(snapshot.get(key) for key in ("bankName", "bankAccountNumber", "bankAccountName")):
-        story.append(Spacer(1, 3 * mm))
-        for label, key in (
-            ("Ngân hàng", "bankName"),
-            ("Tên tài khoản", "bankAccountName"),
-            ("Số tài khoản", "bankAccountNumber"),
-        ):
-            if snapshot.get(key):
-                story.append(Paragraph(f"{label}: {display_value(snapshot[key])}", body_style))
+        story.append(
+            Paragraph(
+                "Lưu ý: Hệ thống chỉ ghi nhận số liệu và chứng từ đối soát nội bộ, "
+                "không thực hiện giao dịch thanh toán trực tuyến trong ứng dụng.",
+                body_style,
+            )
+        )
     if document_type == "CONTRACT":
         story.extend(
             (
@@ -487,6 +494,10 @@ def build_pdf(document_type: str, snapshot: dict[str, Any], font_path: str) -> b
                 Paragraph("Trước sản xuất: đạt 40% lũy kế", body_style),
                 Paragraph("Trước giao hàng: đạt 90% lũy kế", body_style),
                 Paragraph("Khi kiểm định và bàn giao: đạt 100% lũy kế", body_style),
+                Paragraph(
+                    "Thời hạn bảo hành tiêu chuẩn: 24 tháng kể từ ngày bàn giao.",
+                    body_style,
+                ),
                 Spacer(1, 10 * mm),
                 Paragraph(
                     "Đại diện bên bán: ____________________     "

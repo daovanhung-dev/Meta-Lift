@@ -2,23 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:metalift_mobile/design_system/components/ml_button.dart';
 import 'package:metalift_mobile/design_system/materials/ml_ambient_ground.dart';
 import 'package:metalift_mobile/design_system/materials/ml_liquid_glass.dart';
-import 'package:metalift_mobile/design_system/materials/ml_scroll_edge.dart';
 import 'package:metalift_mobile/design_system/theme/ml_theme_extension.dart';
 import 'package:metalift_mobile/design_system/tokens/ml_shapes.dart';
 import 'package:metalift_mobile/design_system/tokens/ml_spacing.dart';
 
 /// Thông tin khoảng đệm chrome mà `MlWorkspaceShell` truyền xuống mọi `MlPageScaffold`
-/// để nội dung cuộn trôi tự nhiên phía dưới floating capsule tab bar mà không bị che khuất.
+/// để nội dung cuộn trôi tự nhiên phía dưới top utility bar và floating capsule tab bar.
 class MlWorkspaceChromeScope extends InheritedWidget {
   /// Cung cấp khoảng đệm trên/dưới cho trang nằm trong shell điều hướng.
   const MlWorkspaceChromeScope({
     required this.bottomInset,
     required this.hasTopShellChrome,
-    required super.child,
+    this.topInset = 0,
     super.key,
+    required super.child,
   });
 
   final double bottomInset;
+  final double topInset;
   final bool hasTopShellChrome;
 
   /// Đọc thông tin chrome nếu trang nằm trong `MlWorkspaceShell`.
@@ -28,6 +29,7 @@ class MlWorkspaceChromeScope extends InheritedWidget {
   @override
   bool updateShouldNotify(covariant MlWorkspaceChromeScope oldWidget) =>
       bottomInset != oldWidget.bottomInset ||
+      topInset != oldWidget.topInset ||
       hasTopShellChrome != oldWidget.hasTopShellChrome;
 }
 
@@ -78,20 +80,28 @@ class MlPageScaffold extends StatelessWidget {
     final handleBack =
         onBack ?? (canPop ? () => Navigator.of(context).maybePop() : null);
 
-    final hasTopBar = effectiveShowBack || actions.isNotEmpty;
-    final topSafe = chrome?.hasTopShellChrome == true
-        ? 0.0
+    final hasShellTopBar = chrome?.hasTopShellChrome == true;
+    final hasFloatingToolbar =
+        !hasShellTopBar && (effectiveShowBack || actions.isNotEmpty);
+    final hasInlineHeaderActions = hasShellTopBar && actions.isNotEmpty;
+    final topSafe = hasShellTopBar
+        ? chrome!.topInset
         : MediaQuery.paddingOf(context).top;
     final bottomSafe = MediaQuery.paddingOf(context).bottom;
-    final shellBottomInset = chrome?.bottomInset ?? 0.0;
-    final stickySpace = stickyBottom != null ? 86.0 : 0.0;
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    final keyboardOpen = keyboardInset > 80;
+    final shellBottomInset = keyboardOpen ? 0.0 : (chrome?.bottomInset ?? 0.0);
+    final stickySpace = stickyBottom != null ? 84.0 : 0.0;
     final scrollTopPadding =
-        topSafe + (hasTopBar ? MlSpacing.toolbarHeight + 14 : 12);
+        topSafe + (hasFloatingToolbar ? MlSpacing.toolbarHeight + 16 : 12);
     final scrollBottomPadding =
-        mathMax(shellBottomInset, bottomSafe) + stickySpace + 28;
+        mathMax(shellBottomInset, bottomSafe) +
+        stickySpace +
+        (keyboardOpen ? 16 : 28);
 
     Widget scrollView = CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
         SliverPadding(
           padding: EdgeInsets.fromLTRB(
@@ -108,14 +118,47 @@ class MlPageScaffold extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        title,
-                        style:
-                            (compactTitle
-                                    ? theme.typography.title2Emphasized
-                                    : theme.typography.title1Emphasized)
-                                .copyWith(color: colors.label),
-                      ),
+                      if (hasInlineHeaderActions)
+                        BackdropGroup(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  title,
+                                  style:
+                                      (compactTitle
+                                              ? theme
+                                                    .typography
+                                                    .title2Emphasized
+                                              : theme
+                                                    .typography
+                                                    .title1Emphasized)
+                                          .copyWith(color: colors.label),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  for (var i = 0; i < actions.length; i++) ...[
+                                    if (i > 0) const SizedBox(width: 6),
+                                    actions[i],
+                                  ],
+                                ],
+                              ),
+                            ],
+                          ),
+                        )
+                      else
+                        Text(
+                          title,
+                          style:
+                              (compactTitle
+                                      ? theme.typography.title2Emphasized
+                                      : theme.typography.title1Emphasized)
+                                  .copyWith(color: colors.label),
+                        ),
                       if (subtitle != null && subtitle!.isNotEmpty) ...[
                         const SizedBox(height: 5),
                         Text(
@@ -151,63 +194,69 @@ class MlPageScaffold extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: colors.ground,
+      backgroundColor: hasShellTopBar ? Colors.transparent : colors.ground,
       body: MlAmbientGround(
         child: Stack(
           children: [
             Positioned.fill(child: scrollView),
-            if (hasTopBar)
+            if (hasFloatingToolbar)
               Positioned(
                 top: 0,
                 left: 0,
                 right: 0,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(hPad, topSafe + 6, hPad, 0),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(maxWidth: maxWidth),
-                          child: BackdropGroup(
-                            child: SizedBox(
-                              height: MlSpacing.toolbarHeight,
-                              child: Row(
-                                children: [
-                                  if (effectiveShowBack)
-                                    MlIconChip(
-                                      icon: Icons.chevron_left_rounded,
-                                      tooltip: 'Quay lại',
-                                      useBackdropGroup: true,
-                                      onPressed: handleBack,
-                                    ),
-                                  const Spacer(),
-                                  if (actions.isNotEmpty)
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        for (
-                                          var i = 0;
-                                          i < actions.length;
-                                          i++
-                                        ) ...[
-                                          if (i > 0) const SizedBox(width: 8),
-                                          actions[i],
-                                        ],
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0.0, 0.28, 0.72, 1.0],
+                      colors: [
+                        colors.ground,
+                        colors.ground.withValues(alpha: 0.94),
+                        colors.ground.withValues(alpha: 0.68),
+                        colors.ground.withValues(alpha: 0.0),
+                      ],
+                    ),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(hPad, topSafe + 6, hPad, 16),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: maxWidth),
+                        child: BackdropGroup(
+                          child: SizedBox(
+                            height: MlSpacing.toolbarHeight,
+                            child: Row(
+                              children: [
+                                if (effectiveShowBack)
+                                  MlIconChip(
+                                    icon: Icons.chevron_left_rounded,
+                                    tooltip: 'Quay lại',
+                                    useBackdropGroup: true,
+                                    onPressed: handleBack,
+                                  ),
+                                const Spacer(),
+                                if (actions.isNotEmpty)
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      for (
+                                        var i = 0;
+                                        i < actions.length;
+                                        i++
+                                      ) ...[
+                                        if (i > 0) const SizedBox(width: 8),
+                                        actions[i],
                                       ],
-                                    ),
-                                ],
-                              ),
+                                    ],
+                                  ),
+                              ],
                             ),
                           ),
                         ),
                       ),
                     ),
-                    const MlScrollEdgeEffect(
-                      alignment: Alignment.topCenter,
-                      height: 18,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             if (stickyBottom != null)
@@ -215,33 +264,40 @@ class MlPageScaffold extends StatelessWidget {
                 left: 0,
                 right: 0,
                 bottom: 0,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const MlScrollEdgeEffect(
-                      alignment: Alignment.bottomCenter,
-                      height: 20,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0.0, 0.34, 0.78, 1.0],
+                      colors: [
+                        colors.ground.withValues(alpha: 0.0),
+                        colors.ground.withValues(alpha: 0.76),
+                        colors.ground.withValues(alpha: 0.95),
+                        colors.ground,
+                      ],
                     ),
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        hPad,
-                        0,
-                        hPad,
-                        mathMax(shellBottomInset, bottomSafe) + 10,
-                      ),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(maxWidth: maxWidth),
-                          child: MlGlassSurface(
-                            variant: MlGlassVariant.text,
-                            borderRadius: MlShapes.panelRadius,
-                            padding: const EdgeInsets.all(10),
-                            child: stickyBottom!,
-                          ),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      hPad,
+                      18,
+                      hPad,
+                      mathMax(shellBottomInset, keyboardOpen ? 0 : bottomSafe) +
+                          10,
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: maxWidth),
+                        child: MlGlassSurface(
+                          variant: MlGlassVariant.text,
+                          borderRadius: MlShapes.panelRadius,
+                          padding: const EdgeInsets.all(10),
+                          child: stickyBottom!,
                         ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
           ],

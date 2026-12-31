@@ -81,6 +81,24 @@ from app.modules.admin.api_ad53_get_ai_instruction_execution.view import (
 )
 from app.modules.admin.api_ad54_bulk_create_leads.view import bulk_create_leads
 from app.modules.admin.api_ad55_assign_leads.view import assign_leads
+from app.modules.admin.api_ad56_list_customer_registrations.view import (
+    list_customer_registrations,
+)
+from app.modules.admin.api_ad57_decide_customer_registration.view import (
+    decide_customer_registration,
+)
+from app.modules.admin.api_ad58_list_ai_chat_sessions.view import (
+    list_ai_chat_sessions,
+)
+from app.modules.admin.api_ad59_get_ai_chat_messages.view import (
+    get_ai_chat_messages,
+)
+from app.modules.admin.api_ad60_send_ai_chat_message.view import (
+    send_ai_chat_message,
+)
+from app.modules.admin.api_ad61_notify_ai_chat_message.view import (
+    notify_ai_chat_message,
+)
 from app.modules.admin.shared import get_global_admin
 from app.modules.auth.api_au01_login.models import LoginRequest
 from app.modules.auth.api_au01_login.view import login
@@ -382,6 +400,38 @@ router.add_api_route(
     status_code=201,
     tags=["admin"],
 )
+router.add_api_route(
+    "/admin/ai/chat/sessions",
+    list_ai_chat_sessions,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/ai/chat/sessions/{sessionId}/messages",
+    get_ai_chat_messages,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/ai/chat/sessions/messages",
+    send_ai_chat_message,
+    methods=["POST"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/ai/chat/messages/{messageId}/notify",
+    notify_ai_chat_message,
+    methods=["POST"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
 
 
 # Tiếp nhận yêu cầu Admin tạo account nhân viên SALE hoặc TECHNICIAN.
@@ -479,6 +529,22 @@ router.add_api_route(
 router.add_api_route(
     "/admin/leads/assignments",
     assign_leads,
+    methods=["POST"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/customer-registrations",
+    list_customer_registrations,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/customer-registrations/{registrationId}/decision",
+    decide_customer_registration,
     methods=["POST"],
     response_model=ApiResponse,
     status_code=200,

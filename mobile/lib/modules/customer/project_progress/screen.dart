@@ -110,9 +110,11 @@ class _CustomerProjectProgressScreenState
           MlErrorState(message: _error!, onRetry: _load)
         else if (_records.isEmpty)
           MlEmptyState(
-            title: projectId == null ? 'Chọn dự án' : 'Chưa có mốc cập nhật',
+            title: projectId == null
+                ? 'Chưa có công trình được liên kết'
+                : 'Chưa có mốc cập nhật',
             message: projectId == null
-                ? 'Hãy chọn một dự án được liên kết để xem tiến độ.'
+                ? 'Tiến độ khảo sát và thi công sẽ xuất hiện sau khi công trình được bàn giao.'
                 : 'Các mốc khảo sát và thi công sẽ cập nhật tự động tại đây.',
             icon: Icons.timeline_rounded,
           )

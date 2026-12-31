@@ -9,7 +9,8 @@ class Setting {
   factory Setting({Map<String, String>? environment}) {
     final values = Map<String, String>.unmodifiable(environment ?? dotenv.env);
     final appEnv = _parseAppEnv(_requiredValue(values, 'APP_ENV'));
-    final apiBaseUrl = _parseBaseUrl(_requiredValue(values, 'API_BASE_URL'));
+    final rawBaseUrl = _requiredValue(values, 'API_BASE_URL');
+    final apiBaseUrl = _parseBaseUrl(rawBaseUrl);
     final connectTimeout = _parseTimeout(values, 'CONNECT_TIMEOUT_MS');
     final receiveTimeout = _parseTimeout(values, 'RECEIVE_TIMEOUT_MS');
 
@@ -47,14 +48,18 @@ class Setting {
   final AppColors colors = const AppColors();
   final AppStrings strings = const AppStrings();
 
-  /// Chọn endpoint an toàn theo build mode và không cho debug fallback production.
+  /// Chọn endpoint an toàn theo build mode và hỗ trợ ghi đè domain khi build.
   static Map<String, String> resolveEnvironmentForBuild({
     required Map<String, String> environment,
     required bool isReleaseBuild,
     required String qaApiBaseUrl,
+    String overrideApiBaseUrl = '',
+    bool isWeb = false,
+    Uri? webOrigin,
   }) {
     final resolved = Map<String, String>.of(environment);
     final qaBaseUrl = qaApiBaseUrl.trim();
+    final explicitOverride = overrideApiBaseUrl.trim();
 
     if (isReleaseBuild) {
       if (qaBaseUrl.isNotEmpty) {
@@ -62,16 +67,32 @@ class Setting {
           'Bản release không được cấu hình endpoint QA.',
         );
       }
+      if (explicitOverride.isNotEmpty) {
+        resolved['API_BASE_URL'] = explicitOverride;
+      } else if (isWeb &&
+          webOrigin != null &&
+          webOrigin.hasAuthority &&
+          const {'http', 'https'}.contains(webOrigin.scheme)) {
+        final configured = (resolved['API_BASE_URL'] ?? '').trim();
+        if (configured.isEmpty || configured.toUpperCase() == 'AUTO') {
+          resolved['API_BASE_URL'] = webOrigin.origin;
+        }
+      }
       return Map<String, String>.unmodifiable(resolved);
     }
 
-    if (qaBaseUrl.isEmpty) {
+    final candidateBaseUrl = qaBaseUrl.isNotEmpty
+        ? qaBaseUrl
+        : (explicitOverride.isNotEmpty
+              ? explicitOverride
+              : (resolved['API_BASE_URL'] ?? '').trim());
+    if (candidateBaseUrl.isEmpty) {
       throw const FormatException(
         'Bản debug/profile cần METALIFT_QA_API_BASE_URL trỏ tới QA.',
       );
     }
 
-    final uri = Uri.tryParse(qaBaseUrl);
+    final uri = Uri.tryParse(candidateBaseUrl);
     final isLocalQa =
         uri != null &&
         uri.scheme == 'http' &&
@@ -90,8 +111,11 @@ class Setting {
         uri.hasQuery ||
         uri.hasFragment ||
         (uri.path.isNotEmpty && uri.path != '/')) {
-      throw const FormatException(
-        'Bản debug/profile chỉ được dùng QA loopback hoặc HTTPS Dev3.',
+      throw FormatException(
+        qaBaseUrl.isEmpty && explicitOverride.isEmpty
+            ? 'Bản debug/profile cần METALIFT_QA_API_BASE_URL trỏ tới QA '
+                  '(hoặc API_BASE_URL là loopback/Dev3).'
+            : 'Bản debug/profile chỉ được dùng QA loopback hoặc HTTPS Dev3.',
       );
     }
 

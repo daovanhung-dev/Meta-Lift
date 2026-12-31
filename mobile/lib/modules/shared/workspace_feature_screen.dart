@@ -328,17 +328,12 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
       stickyBottom:
           widget.stickyFooter ??
           (widget.stickyAction && widget.action != null
-              ? MlGlassSurface(
-                  variant: MlGlassVariant.text,
-                  borderRadius: MlShapes.pillRadius,
-                  padding: const EdgeInsets.all(6),
-                  child: MlButton(
-                    label: widget.action!.label,
-                    icon: widget.action!.icon,
-                    isBusy: _submitting,
-                    expand: true,
-                    onPressed: _runAction,
-                  ),
+              ? MlButton(
+                  label: widget.action!.label,
+                  icon: widget.action!.icon,
+                  isBusy: _submitting,
+                  expand: true,
+                  onPressed: _runAction,
                 )
               : null),
       children: [
@@ -1166,29 +1161,24 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
       subtitle:
           widget.action.notice ?? 'Kiểm tra thông tin trước khi gửi yêu cầu.',
       maxWidth: 620,
-      stickyBottom: MlGlassSurface(
-        variant: MlGlassVariant.text,
-        borderRadius: MlShapes.pillRadius,
-        padding: const EdgeInsets.all(6),
-        child: Row(
-          children: [
-            Expanded(
-              child: MlButton(
-                label: 'Hủy',
-                variant: MlButtonVariant.secondary,
-                onPressed: () => Navigator.pop(context),
-              ),
+      stickyBottom: Row(
+        children: [
+          Expanded(
+            child: MlButton(
+              label: 'Hủy',
+              variant: MlButtonVariant.secondary,
+              onPressed: () => Navigator.pop(context),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: MlButton(
-                label: 'Gửi yêu cầu',
-                icon: widget.action.icon,
-                onPressed: _submit,
-              ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: MlButton(
+              label: 'Gửi yêu cầu',
+              icon: widget.action.icon,
+              onPressed: _submit,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
       children: [
         Form(
@@ -1208,20 +1198,14 @@ class _WorkspaceActionPageState extends State<_WorkspaceActionPage> {
                     MlSectionHeader(entry.value.section!),
                   ],
                   if (entry.value.options != null)
-                    DropdownButtonFormField<String>(
-                      initialValue: _selections[entry.value.keyName],
-                      dropdownColor: colors.surface,
-                      decoration: InputDecoration(
-                        labelText: entry.value.required
-                            ? '${entry.value.label} *'
-                            : entry.value.label,
-                      ),
-                      items: [
+                    MlPickerField<String>(
+                      label: entry.value.required
+                          ? '${entry.value.label} *'
+                          : entry.value.label,
+                      value: _selections[entry.value.keyName],
+                      options: [
                         for (final option in entry.value.options!)
-                          DropdownMenuItem<String>(
-                            value: option.$1,
-                            child: Text(option.$2),
-                          ),
+                          MlPickerOption(value: option.$1, label: option.$2),
                       ],
                       onChanged: (value) => setState(
                         () => _selections[entry.value.keyName] = value,
@@ -1809,7 +1793,7 @@ class WorkspaceRecordCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  title.isEmpty ? 'Bản ghi Meta Lift' : title,
+                  title.isEmpty ? 'Thông tin tổng hợp' : title,
                   style: theme.typography.headline.copyWith(
                     color: colors.label,
                   ),

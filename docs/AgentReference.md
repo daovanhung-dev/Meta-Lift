@@ -5,7 +5,7 @@ Dùng [INDEX.md](INDEX.md) làm bản đồ tài liệu. V1.2 là review candida
 ## Bắt đầu mọi task
 
 1. Đọc [AGENTS.md](../AGENTS.md), [project workflow](../.agents/workflows/project-workflow.md), [.agents/INDEX.md](../.agents/INDEX.md) và chỉ mục tài liệu này.
-2. Giữ nguyên Git state và giới hạn task. Đọc [BD gốc](bd/bd.md) trước khi đưa ra nhận định nghiệp vụ.
+2. Giữ nguyên Git state và giới hạn task. Đọc [BD gốc](bd/0.bd.md) trước khi đưa ra nhận định nghiệp vụ.
 3. Kiểm tra nguồn provenance và trạng thái issue. Câu trong UML/API/source tự nó không phải quyết định nghiệp vụ đã duyệt.
 
 ## Thứ tự đọc theo task
@@ -13,7 +13,7 @@ Dùng [INDEX.md](INDEX.md) làm bản đồ tài liệu. V1.2 là review candida
 | Task | Thứ tự gợi ý |
 |---|---|
 | Phân tích nghiệp vụ | INDEX → BD gốc → Basic Design → Requirements → Business Rules → Use Case/Activity |
-| Báo giá, bản vẽ, hợp đồng, thanh toán | [BD gốc](bd/bd.md) → [BD-02](bd/BD-02_Tu-dong-hoa-ho-so-kinh-doanh.md) → [kế hoạch Luna](plans/PLAN_LUNA_BD02_Ho_so_thuong_mai.md) → QT-KT-01 draft nếu cần mốc kỹ thuật → API/schema/source hiện tại → test |
+| Báo giá, bản vẽ, hợp đồng, thanh toán | [BD gốc](bd/0.bd.md) → [BD-02](bd/2.BD-02_Tu-dong-hoa-ho-so-kinh-doanh.md) → [kế hoạch Luna](plans/PLAN_LUNA_BD02_Ho_so_thuong_mai.md) → QT-KT-01 draft nếu cần mốc kỹ thuật → API/schema/source hiện tại → test |
 | Coding | Requirement → Business Rules → Use Case → Activity → Sequence → Class/state → API → Data Dictionary → UI → source liên quan |
 | Fix bug | Expected behavior/trạng thái quyết định → Business Rules → State Transition Matrix → API contract → source → Test Specification |
 | Testing | Use Case → acceptance criteria → Business Rules → RBAC → Test Specification → E2E |

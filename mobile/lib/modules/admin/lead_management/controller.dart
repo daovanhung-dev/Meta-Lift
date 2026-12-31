@@ -14,6 +14,40 @@ class AdminLeadManagementController extends RoleFeatureController {
     ),
   );
 
+  /// Tải danh sách yêu cầu tự đăng ký của khách hàng chờ duyệt hoặc đã xử lý.
+  Future<List<Map<String, Object?>>> loadCustomerRegistrations() async => rows(
+    await read(
+      'admin.customer.registrations',
+      queryParameters: const {'page': 1, 'pageSize': 100},
+    ),
+  );
+
+  /// Duyệt yêu cầu tự đăng ký kèm phân công Sale hoặc từ chối kèm lý do.
+  Future<Map<String, Object?>> decideCustomerRegistration({
+    required String registrationId,
+    required String decision,
+    String? saleId,
+    String? reason,
+  }) async {
+    final data = <String, Object?>{
+      'decision': decision,
+      if (saleId != null && saleId.isNotEmpty) 'saleId': saleId,
+      if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
+    };
+    final response = await submit(
+      'admin.customer.registration.decision',
+      pathParameters: {'registrationId': registrationId},
+      data: data,
+      idempotent: true,
+    );
+    return response is Map
+        ? {
+            for (final entry in response.entries)
+              entry.key.toString(): entry.value,
+          }
+        : const {};
+  }
+
   /// Gửi nhiều dòng Lead mới và trả kết quả riêng cho từng dòng.
   Future<Map<String, Object?>> importRows(
     List<Map<String, Object?>> rows,
@@ -68,11 +102,16 @@ class AdminLeadManagementController extends RoleFeatureController {
   }
 
   @override
-  Set<String> get readEndpointKeys => const {'admin.leads', 'admin.sales'};
+  Set<String> get readEndpointKeys => const {
+    'admin.leads',
+    'admin.sales',
+    'admin.customer.registrations',
+  };
 
   @override
   Set<String> get writeEndpointKeys => const {
     'admin.leads.bulk',
     'admin.leads.assign',
+    'admin.customer.registration.decision',
   };
 }

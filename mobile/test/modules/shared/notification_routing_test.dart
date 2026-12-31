@@ -98,6 +98,22 @@ void main() {
         ),
         '/admin/ai?requestId=ai-1',
       );
+      expect(
+        resolveNotificationTargetRoute(
+          role: 'ADMIN',
+          referenceType: 'CUSTOMER_REGISTRATION',
+          referenceId: 'reg-1',
+        ),
+        '/admin/leads',
+      );
+      expect(
+        resolveNotificationTargetRoute(
+          role: 'ADMIN',
+          referenceType: 'AI_CHAT_SESSION',
+          referenceId: 'sess-1',
+        ),
+        '/admin/ai?sessionId=sess-1',
+      );
     });
 
     test('điều hướng thông báo Khách hàng', () {

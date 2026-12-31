@@ -34,23 +34,24 @@ class AdminSystemConfigurationScreen extends StatelessWidget {
         const SizedBox(height: MlSpacing.xl),
         const MlSectionHeader('Nhóm loại công trình'),
         const MlInsetGroup(
+          dividerIndent: 52,
           children: [
             MlListRow(
               title: 'Nhà ở dân dụng',
               subtitle: 'Thang máy gia đình tiêu chuẩn & hố kính',
-              leading: Icon(Icons.home_outlined, size: 20),
+              icon: Icons.home_outlined,
               showChevron: false,
             ),
             MlListRow(
               title: 'Chung cư & Căn hộ dịch vụ',
               subtitle: 'Tải trọng trung bình, tần suất vận hành cao',
-              leading: Icon(Icons.apartment_outlined, size: 20),
+              icon: Icons.apartment_outlined,
               showChevron: false,
             ),
             MlListRow(
               title: 'Công trình thương mại',
               subtitle: 'Văn phòng, khách sạn và tổ hợp dịch vụ',
-              leading: Icon(Icons.business_outlined, size: 20),
+              icon: Icons.business_outlined,
               showChevron: false,
             ),
           ],
@@ -59,16 +60,15 @@ class AdminSystemConfigurationScreen extends StatelessWidget {
           const SizedBox(height: MlSpacing.xl),
           const MlSectionHeader('Nhóm quy chuẩn áp dụng'),
           MlInsetGroup(
+            dividerIndent: 52,
             children: [
               for (final section in model.sections)
                 MlListRow(
                   title: section.title,
                   subtitle: section.subtitle,
-                  leading: Icon(
-                    Icons.tune_rounded,
-                    color: colors.gold,
-                    size: 20,
-                  ),
+                  icon: Icons.tune_rounded,
+                  iconColor: colors.gold,
+                  iconBackground: colors.goldSoft,
                   showChevron: false,
                 ),
             ],

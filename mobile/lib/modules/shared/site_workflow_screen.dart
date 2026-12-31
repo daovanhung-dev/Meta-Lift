@@ -457,24 +457,28 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
         ? ''
         : await showDialog<String>(
             context: context,
-            builder: (dialogContext) => AlertDialog(
-              title: const Text('Lý do yêu cầu cập nhật'),
+            builder: (dialogContext) => MlAlertDialog(
+              title: 'Lý do yêu cầu cập nhật',
               content: TextField(
                 controller: reasonController,
                 minLines: 2,
                 maxLines: 4,
               ),
               actions: [
-                TextButton(
+                MlButton(
+                  label: 'Hủy',
+                  variant: MlButtonVariant.ghost,
+                  size: MlButtonSize.compact,
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('Hủy'),
                 ),
-                FilledButton(
+                MlButton(
+                  label: 'Gửi yêu cầu',
+                  variant: MlButtonVariant.primary,
+                  size: MlButtonSize.compact,
                   onPressed: () => Navigator.pop(
                     dialogContext,
                     reasonController.text.trim(),
                   ),
-                  child: const Text('Gửi yêu cầu'),
                 ),
               ],
             ),
@@ -617,8 +621,10 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
       );
       await _load();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Đã lưu tin Zalo và bằng chứng.')),
+        showMlToast(
+          context,
+          'Đã lưu tin Zalo và bằng chứng.',
+          kind: MlStatusKind.success,
         );
       }
     } catch (error) {
@@ -653,10 +659,10 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
       );
       await _load();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Đã ghi đợt hàng và ảnh đến công trình.'),
-          ),
+        showMlToast(
+          context,
+          'Đã ghi đợt hàng và ảnh đến công trình.',
+          kind: MlStatusKind.success,
         );
       }
     } catch (error) {
@@ -862,8 +868,8 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
     final amountController = TextEditingController();
     final amount = await showDialog<int>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Giá trị hợp đồng'),
+      builder: (dialogContext) => MlAlertDialog(
+        title: 'Giá trị hợp đồng',
         content: TextField(
           controller: amountController,
           keyboardType: TextInputType.number,
@@ -873,16 +879,20 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
           ),
         ),
         actions: [
-          TextButton(
+          MlButton(
+            label: 'Hủy',
+            variant: MlButtonVariant.ghost,
+            size: MlButtonSize.compact,
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Hủy'),
           ),
-          FilledButton(
+          MlButton(
+            label: 'Lưu',
+            variant: MlButtonVariant.primary,
+            size: MlButtonSize.compact,
             onPressed: () => Navigator.pop(
               dialogContext,
               int.tryParse(amountController.text.replaceAll(',', '').trim()),
             ),
-            child: const Text('Lưu'),
           ),
         ],
       ),
@@ -992,24 +1002,28 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
     final reason = decision == 'RETIRE'
         ? await showDialog<String>(
             context: context,
-            builder: (dialogContext) => AlertDialog(
-              title: const Text('Lý do loại mẫu BM-11'),
+            builder: (dialogContext) => MlAlertDialog(
+              title: 'Lý do loại mẫu BM-11',
               content: TextField(
                 controller: reasonController,
                 minLines: 2,
                 maxLines: 4,
               ),
               actions: [
-                TextButton(
+                MlButton(
+                  label: 'Hủy',
+                  variant: MlButtonVariant.ghost,
+                  size: MlButtonSize.compact,
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('Hủy'),
                 ),
-                FilledButton(
+                MlButton(
+                  label: 'Xác nhận',
+                  variant: MlButtonVariant.primary,
+                  size: MlButtonSize.compact,
                   onPressed: () => Navigator.pop(
                     dialogContext,
                     reasonController.text.trim(),
                   ),
-                  child: const Text('Xác nhận'),
                 ),
               ],
             ),
@@ -1137,7 +1151,7 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'Thanh toán hợp đồng',
+                  'Ghi nhận số liệu & chứng từ thanh toán',
                   style: theme.typography.headline.copyWith(
                     color: colors.label,
                   ),
@@ -2100,19 +2114,19 @@ class _MaintenanceTemplateDialogState
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Tạo mẫu BM-11'),
+  Widget build(BuildContext context) => MlAlertDialog(
+    title: 'Tạo mẫu BM-11',
     content: SizedBox(
       width: 480,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          DropdownButtonFormField<String>(
-            initialValue: _elevatorType,
-            decoration: const InputDecoration(labelText: 'Loại thang'),
-            items: const [
-              DropdownMenuItem(value: 'GLASS', child: Text('Thang kính')),
-              DropdownMenuItem(value: 'MASONRY', child: Text('Thang hố gạch')),
+          MlPickerField<String>(
+            label: 'Loại thang',
+            value: _elevatorType,
+            options: const [
+              MlPickerOption(value: 'GLASS', label: 'Thang kính'),
+              MlPickerOption(value: 'MASONRY', label: 'Thang hố gạch'),
             ],
             onChanged: (value) =>
                 setState(() => _elevatorType = value ?? 'GLASS'),
@@ -2137,13 +2151,17 @@ class _MaintenanceTemplateDialogState
       ),
     ),
     actions: [
-      TextButton(
+      MlButton(
+        label: 'Hủy',
+        variant: MlButtonVariant.ghost,
+        size: MlButtonSize.compact,
         onPressed: () => Navigator.pop(context),
-        child: const Text('Hủy'),
       ),
-      FilledButton(
+      MlButton(
+        label: 'Gửi TP Kỹ thuật duyệt',
+        variant: MlButtonVariant.primary,
+        size: MlButtonSize.compact,
         onPressed: _submit,
-        child: const Text('Gửi TP Kỹ thuật duyệt'),
       ),
     ],
   );
@@ -2248,30 +2266,27 @@ class _PaymentDialogState extends State<_PaymentDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Ghi nhận khoản thanh toán'),
+  Widget build(BuildContext context) => MlAlertDialog(
+    title: 'Ghi nhận khoản thanh toán',
     content: SizedBox(
       width: 480,
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            DropdownButtonFormField<String>(
-              initialValue: _installment,
-              decoration: const InputDecoration(labelText: 'Đợt thanh toán'),
-              items: const [
-                DropdownMenuItem(value: 'DEPOSIT', child: Text('Cọc 30 triệu')),
-                DropdownMenuItem(
-                  value: 'PRODUCTION',
-                  child: Text('Sau L4 · 40%'),
-                ),
-                DropdownMenuItem(
+            MlPickerField<String>(
+              label: 'Đợt thanh toán',
+              value: _installment,
+              options: const [
+                MlPickerOption(value: 'DEPOSIT', label: 'Cọc 30 triệu'),
+                MlPickerOption(value: 'PRODUCTION', label: 'Sau L4 · 40%'),
+                MlPickerOption(
                   value: 'DELIVERY',
-                  child: Text('Trước khi hàng về · đủ 90%'),
+                  label: 'Trước khi hàng về · đủ 90%',
                 ),
-                DropdownMenuItem(
+                MlPickerOption(
                   value: 'HANDOVER',
-                  child: Text('Sau kiểm định · đủ 100%'),
+                  label: 'Sau kiểm định · đủ 100%',
                 ),
               ],
               onChanged: (value) =>
@@ -2293,23 +2308,29 @@ class _PaymentDialogState extends State<_PaymentDialog> {
               ),
             ),
             const SizedBox(height: 6),
-            OutlinedButton.icon(
+            MlButton(
+              label: 'Thời điểm nhận: ${_receivedAt.toLocal()}',
+              icon: Icons.schedule_outlined,
+              variant: MlButtonVariant.secondary,
+              size: MlButtonSize.compact,
               onPressed: _chooseDateTime,
-              icon: const Icon(Icons.schedule_outlined),
-              label: Text('Thời điểm nhận: ${_receivedAt.toLocal()}'),
             ),
             Wrap(
               spacing: 8,
               children: [
-                OutlinedButton.icon(
+                MlButton(
+                  label: 'Chụp chứng từ',
+                  icon: Icons.photo_camera_outlined,
+                  variant: MlButtonVariant.secondary,
+                  size: MlButtonSize.compact,
                   onPressed: () => _chooseImage(ImageSource.camera),
-                  icon: const Icon(Icons.photo_camera_outlined),
-                  label: const Text('Chụp chứng từ'),
                 ),
-                OutlinedButton.icon(
+                MlButton(
+                  label: 'Chọn ảnh',
+                  icon: Icons.photo_library_outlined,
+                  variant: MlButtonVariant.secondary,
+                  size: MlButtonSize.compact,
                   onPressed: () => _chooseImage(ImageSource.gallery),
-                  icon: const Icon(Icons.photo_library_outlined),
-                  label: const Text('Chọn ảnh'),
                 ),
               ],
             ),
@@ -2324,11 +2345,18 @@ class _PaymentDialogState extends State<_PaymentDialog> {
       ),
     ),
     actions: [
-      TextButton(
+      MlButton(
+        label: 'Hủy',
+        variant: MlButtonVariant.ghost,
+        size: MlButtonSize.compact,
         onPressed: () => Navigator.pop(context),
-        child: const Text('Hủy'),
       ),
-      FilledButton(onPressed: _submit, child: const Text('Ghi khoản thu')),
+      MlButton(
+        label: 'Ghi khoản thu',
+        variant: MlButtonVariant.primary,
+        size: MlButtonSize.compact,
+        onPressed: _submit,
+      ),
     ],
   );
 }
@@ -2980,8 +3008,8 @@ class _WorkflowFormDialogState extends State<_WorkflowFormDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text('${widget.formCode} · lượt ${widget.sequenceNumber}'),
+  Widget build(BuildContext context) => MlAlertDialog(
+    title: '${widget.formCode} · lượt ${widget.sequenceNumber}',
     content: SizedBox(
       width: 520,
       child: SingleChildScrollView(
@@ -3040,29 +3068,21 @@ class _WorkflowFormDialogState extends State<_WorkflowFormDialog> {
                 ),
             ],
             if (widget.formCode == 'BM-01') ...[
-              DropdownButtonFormField<String>(
-                initialValue: _houseType,
-                decoration: const InputDecoration(labelText: 'Loại nhà'),
-                hint: const Text('Chọn loại nhà'),
-                items: const [
-                  DropdownMenuItem(value: 'NEW', child: Text('Nhà xây mới')),
-                  DropdownMenuItem(
-                    value: 'RENOVATION',
-                    child: Text('Nhà cải tạo'),
-                  ),
+              MlPickerField<String>(
+                label: 'Loại nhà',
+                value: _houseType,
+                options: const [
+                  MlPickerOption(value: 'NEW', label: 'Nhà xây mới'),
+                  MlPickerOption(value: 'RENOVATION', label: 'Nhà cải tạo'),
                 ],
                 onChanged: (value) => setState(() => _houseType = value),
               ),
-              DropdownButtonFormField<String>(
-                initialValue: _elevatorType,
-                decoration: const InputDecoration(labelText: 'Loại thang'),
-                hint: const Text('Chọn loại thang'),
-                items: const [
-                  DropdownMenuItem(value: 'GLASS', child: Text('Thang kính')),
-                  DropdownMenuItem(
-                    value: 'MASONRY',
-                    child: Text('Thang hố gạch'),
-                  ),
+              MlPickerField<String>(
+                label: 'Loại thang',
+                value: _elevatorType,
+                options: const [
+                  MlPickerOption(value: 'GLASS', label: 'Thang kính'),
+                  MlPickerOption(value: 'MASONRY', label: 'Thang hố gạch'),
                 ],
                 onChanged: (value) => setState(() => _elevatorType = value),
               ),
@@ -3072,41 +3092,43 @@ class _WorkflowFormDialogState extends State<_WorkflowFormDialog> {
                 decoration: const InputDecoration(labelText: 'Số tầng'),
               ),
               const SizedBox(height: 10),
-              OutlinedButton.icon(
+              MlButton(
+                label:
+                    _structuralDrawing?.name ?? 'Chọn bản vẽ kết cấu (PDF/ảnh)',
+                icon: Icons.architecture_outlined,
+                variant: MlButtonVariant.secondary,
+                size: MlButtonSize.compact,
                 onPressed: () async {
                   final file = await _pickDrawing();
                   if (file != null && mounted) {
                     setState(() => _structuralDrawing = file);
                   }
                 },
-                icon: const Icon(Icons.architecture_outlined),
-                label: Text(
-                  _structuralDrawing?.name ?? 'Chọn bản vẽ kết cấu (PDF/ảnh)',
-                ),
               ),
-              OutlinedButton.icon(
+              MlButton(
+                label:
+                    _architecturalDrawing?.name ??
+                    'Chọn bản vẽ kiến trúc (PDF/ảnh)',
+                icon: Icons.map_outlined,
+                variant: MlButtonVariant.secondary,
+                size: MlButtonSize.compact,
                 onPressed: () async {
                   final file = await _pickDrawing();
                   if (file != null && mounted) {
                     setState(() => _architecturalDrawing = file);
                   }
                 },
-                icon: const Icon(Icons.map_outlined),
-                label: Text(
-                  _architecturalDrawing?.name ??
-                      'Chọn bản vẽ kiến trúc (PDF/ảnh)',
-                ),
               ),
               if (_houseType == 'RENOVATION') ...[
                 const SizedBox(height: 8),
-                OutlinedButton.icon(
+                MlButton(
+                  label: _evidenceFiles.isEmpty
+                      ? 'Đính kèm ảnh/PDF đo hiện trạng'
+                      : 'Đã chọn ${_evidenceFiles.length} bằng chứng hiện trạng',
+                  icon: Icons.add_photo_alternate_outlined,
+                  variant: MlButtonVariant.secondary,
+                  size: MlButtonSize.compact,
                   onPressed: _pickEvidence,
-                  icon: const Icon(Icons.add_photo_alternate_outlined),
-                  label: Text(
-                    _evidenceFiles.isEmpty
-                        ? 'Đính kèm ảnh/PDF đo hiện trạng'
-                        : 'Đã chọn ${_evidenceFiles.length} bằng chứng hiện trạng',
-                  ),
                 ),
               ],
             ],
@@ -3171,15 +3193,12 @@ class _WorkflowFormDialogState extends State<_WorkflowFormDialog> {
                 onChanged: (value) => setState(() => _flags[entry.key] = value),
               ),
             if (widget.formCode == 'BM-07' && _elevatorType == 'MASONRY')
-              DropdownButtonFormField<String>(
-                initialValue: _masonrySurfaceType,
-                decoration: const InputDecoration(
-                  labelText: 'Bề mặt cửa hố gạch',
-                ),
-                hint: const Text('Chọn ốp gạch hoặc ốp đá'),
-                items: const [
-                  DropdownMenuItem(value: 'TILE', child: Text('Ốp gạch')),
-                  DropdownMenuItem(value: 'STONE', child: Text('Ốp đá')),
+              MlPickerField<String>(
+                label: 'Bề mặt cửa hố gạch',
+                value: _masonrySurfaceType,
+                options: const [
+                  MlPickerOption(value: 'TILE', label: 'Ốp gạch'),
+                  MlPickerOption(value: 'STONE', label: 'Ốp đá'),
                 ],
                 onChanged: (value) =>
                     setState(() => _masonrySurfaceType = value),
@@ -3210,14 +3229,14 @@ class _WorkflowFormDialogState extends State<_WorkflowFormDialog> {
                   ),
                 ),
             if (widget.formCode != 'BM-01')
-              OutlinedButton.icon(
+              MlButton(
+                label: _evidenceFiles.isEmpty
+                    ? 'Đính kèm ảnh/PDF bằng chứng'
+                    : 'Đã chọn ${_evidenceFiles.length} bằng chứng',
+                icon: Icons.attach_file_outlined,
+                variant: MlButtonVariant.secondary,
+                size: MlButtonSize.compact,
                 onPressed: _pickEvidence,
-                icon: const Icon(Icons.attach_file_outlined),
-                label: Text(
-                  _evidenceFiles.isEmpty
-                      ? 'Đính kèm ảnh/PDF bằng chứng'
-                      : 'Đã chọn ${_evidenceFiles.length} bằng chứng',
-                ),
               ),
             for (final file in _evidenceFiles)
               ListTile(
@@ -3240,22 +3259,28 @@ class _WorkflowFormDialogState extends State<_WorkflowFormDialog> {
       ),
     ),
     actions: [
-      TextButton(
+      MlButton(
+        label: 'Hủy',
+        variant: MlButtonVariant.ghost,
+        size: MlButtonSize.compact,
         onPressed: _submitting ? null : () => Navigator.pop(context),
-        child: const Text('Hủy'),
       ),
-      TextButton(
+      MlButton(
+        label: 'Lưu nháp',
+        variant: MlButtonVariant.ghost,
+        size: MlButtonSize.compact,
         onPressed: _submitting
             ? null
             : () {
                 _submit = false;
                 _save();
               },
-        child: const Text('Lưu nháp'),
       ),
-      FilledButton(
+      MlButton(
+        label: _submitting ? 'Đang gửi…' : 'Gửi biểu mẫu',
+        variant: MlButtonVariant.primary,
+        size: MlButtonSize.compact,
         onPressed: _submitting ? null : _save,
-        child: Text(_submitting ? 'Đang gửi…' : 'Gửi biểu mẫu'),
       ),
     ],
   );
@@ -3283,25 +3308,21 @@ class _AssignmentDialogState extends State<_AssignmentDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(
-      widget.replacing ? 'Thay Kỹ thuật viên' : 'Phân công Kỹ thuật viên',
-    ),
+  Widget build(BuildContext context) => MlAlertDialog(
+    title: widget.replacing ? 'Thay Kỹ thuật viên' : 'Phân công Kỹ thuật viên',
     content: SizedBox(
       width: 440,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          DropdownButtonFormField<String>(
-            initialValue: _selected,
-            decoration: const InputDecoration(labelText: 'Kỹ thuật viên'),
-            items: [
+          MlPickerField<String>(
+            label: 'Kỹ thuật viên',
+            value: _selected,
+            options: [
               for (final user in widget.technicians)
-                DropdownMenuItem(
+                MlPickerOption(
                   value: WorkspaceData.idFrom(user, 'technicianId'),
-                  child: Text(
-                    WorkspaceData.firstValue(user, const ['displayName']),
-                  ),
+                  label: WorkspaceData.firstValue(user, const ['displayName']),
                 ),
             ],
             onChanged: (value) => setState(() => _selected = value),
@@ -3322,11 +3343,16 @@ class _AssignmentDialogState extends State<_AssignmentDialog> {
       ),
     ),
     actions: [
-      TextButton(
+      MlButton(
+        label: 'Hủy',
+        variant: MlButtonVariant.ghost,
+        size: MlButtonSize.compact,
         onPressed: () => Navigator.pop(context),
-        child: const Text('Hủy'),
       ),
-      FilledButton(
+      MlButton(
+        label: 'Lưu phân công',
+        variant: MlButtonVariant.primary,
+        size: MlButtonSize.compact,
         onPressed: () {
           if (_selected == null ||
               (widget.replacing &&
@@ -3340,7 +3366,6 @@ class _AssignmentDialogState extends State<_AssignmentDialog> {
             'handoverNotes': _handover.text.trim(),
           });
         },
-        child: const Text('Lưu phân công'),
       ),
     ],
   );
@@ -3370,35 +3395,29 @@ class _ReconcileDialogState extends State<_ReconcileDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Đối chiếu hồ sơ cũ'),
+  Widget build(BuildContext context) => MlAlertDialog(
+    title: 'Đối chiếu hồ sơ cũ',
     content: SizedBox(
       width: 480,
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            DropdownButtonFormField<String>(
-              initialValue: _houseType,
-              decoration: const InputDecoration(labelText: 'Loại nhà'),
-              items: const [
-                DropdownMenuItem(value: 'NEW', child: Text('Nhà xây mới')),
-                DropdownMenuItem(
-                  value: 'RENOVATION',
-                  child: Text('Nhà cải tạo'),
-                ),
+            MlPickerField<String>(
+              label: 'Loại nhà',
+              value: _houseType,
+              options: const [
+                MlPickerOption(value: 'NEW', label: 'Nhà xây mới'),
+                MlPickerOption(value: 'RENOVATION', label: 'Nhà cải tạo'),
               ],
               onChanged: (value) => setState(() => _houseType = value ?? 'NEW'),
             ),
-            DropdownButtonFormField<String>(
-              initialValue: _elevatorType,
-              decoration: const InputDecoration(labelText: 'Loại thang'),
-              items: const [
-                DropdownMenuItem(value: 'GLASS', child: Text('Thang kính')),
-                DropdownMenuItem(
-                  value: 'MASONRY',
-                  child: Text('Thang hố gạch'),
-                ),
+            MlPickerField<String>(
+              label: 'Loại thang',
+              value: _elevatorType,
+              options: const [
+                MlPickerOption(value: 'GLASS', label: 'Thang kính'),
+                MlPickerOption(value: 'MASONRY', label: 'Thang hố gạch'),
               ],
               onChanged: (value) =>
                   setState(() => _elevatorType = value ?? 'GLASS'),
@@ -3408,31 +3427,29 @@ class _ReconcileDialogState extends State<_ReconcileDialog> {
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(labelText: 'Số tầng'),
             ),
-            DropdownButtonFormField<String>(
-              decoration: const InputDecoration(
-                labelText: 'Kỹ thuật phụ trách',
-              ),
-              items: [
+            MlPickerField<String>(
+              label: 'Kỹ thuật phụ trách',
+              value: null,
+              options: [
                 for (final user in widget.technicians)
-                  DropdownMenuItem(
+                  MlPickerOption(
                     value: WorkspaceData.idFrom(user, 'technicianId'),
-                    child: Text(
-                      WorkspaceData.firstValue(user, const ['displayName']),
-                    ),
+                    label: WorkspaceData.firstValue(user, const [
+                      'displayName',
+                    ]),
                   ),
               ],
               onChanged: (value) => setState(() => _technicianId = value),
             ),
-            DropdownButtonFormField<int>(
-              initialValue: _currentStep,
-              decoration: const InputDecoration(labelText: 'Bước hiện hành'),
-              items: [
+            MlPickerField<int>(
+              label: 'Bước hiện hành',
+              value: _currentStep,
+              options: [
                 for (var step = 1; step <= 16; step++)
-                  DropdownMenuItem(
+                  MlPickerOption(
                     value: step,
-                    child: Text(
-                      '$step · ${_SiteWorkflowScreenState._stepNames[step - 1]}',
-                    ),
+                    label:
+                        '$step · ${_SiteWorkflowScreenState._stepNames[step - 1]}',
                   ),
               ],
               onChanged: (value) => setState(() => _currentStep = value ?? 1),
@@ -3451,11 +3468,16 @@ class _ReconcileDialogState extends State<_ReconcileDialog> {
       ),
     ),
     actions: [
-      TextButton(
+      MlButton(
+        label: 'Hủy',
+        variant: MlButtonVariant.ghost,
+        size: MlButtonSize.compact,
         onPressed: () => Navigator.pop(context),
-        child: const Text('Hủy'),
       ),
-      FilledButton(
+      MlButton(
+        label: 'Xác nhận đối chiếu',
+        variant: MlButtonVariant.primary,
+        size: MlButtonSize.compact,
         onPressed: () {
           final floors = int.tryParse(_floorCount.text.trim());
           if (floors == null ||
@@ -3479,7 +3501,6 @@ class _ReconcileDialogState extends State<_ReconcileDialog> {
             'confirmation': _confirmation.text.trim(),
           });
         },
-        child: const Text('Xác nhận đối chiếu'),
       ),
     ],
   );
@@ -3559,25 +3580,19 @@ class _NoticeDialogState extends State<_NoticeDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Ghi tin Zalo đã gửi'),
+  Widget build(BuildContext context) => MlAlertDialog(
+    title: 'Ghi tin Zalo đã gửi',
     content: SizedBox(
       width: 460,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          DropdownButtonFormField<String>(
-            initialValue: _recipient,
-            decoration: const InputDecoration(labelText: 'Nhóm nhận'),
-            items: const [
-              DropdownMenuItem(
-                value: 'CUSTOMER',
-                child: Text('Nhóm Zalo khách hàng'),
-              ),
-              DropdownMenuItem(
-                value: 'COMPANY',
-                child: Text('Nhóm Zalo công ty'),
-              ),
+          MlPickerField<String>(
+            label: 'Nhóm nhận',
+            value: _recipient,
+            options: const [
+              MlPickerOption(value: 'CUSTOMER', label: 'Nhóm Zalo khách hàng'),
+              MlPickerOption(value: 'COMPANY', label: 'Nhóm Zalo công ty'),
             ],
             onChanged: (value) =>
                 setState(() => _recipient = value ?? 'CUSTOMER'),
@@ -3593,22 +3608,29 @@ class _NoticeDialogState extends State<_NoticeDialog> {
             maxLines: 5,
             decoration: const InputDecoration(labelText: 'Nội dung bằng chữ'),
           ),
-          OutlinedButton.icon(
+          MlButton(
+            label: _image == null
+                ? 'Chọn ảnh chụp tin Zalo'
+                : 'Đổi ảnh bằng chứng',
+            icon: Icons.image_outlined,
+            variant: MlButtonVariant.secondary,
+            size: MlButtonSize.compact,
             onPressed: _pick,
-            icon: const Icon(Icons.image_outlined),
-            label: Text(
-              _image == null ? 'Chọn ảnh chụp tin Zalo' : 'Đổi ảnh bằng chứng',
-            ),
           ),
         ],
       ),
     ),
     actions: [
-      TextButton(
+      MlButton(
+        label: 'Hủy',
+        variant: MlButtonVariant.ghost,
+        size: MlButtonSize.compact,
         onPressed: () => Navigator.pop(context),
-        child: const Text('Hủy'),
       ),
-      FilledButton(
+      MlButton(
+        label: 'Lưu bằng chứng',
+        variant: MlButtonVariant.primary,
+        size: MlButtonSize.compact,
         onPressed: _image == null || _message.text.trim().isEmpty
             ? null
             : () {
@@ -3625,7 +3647,6 @@ class _NoticeDialogState extends State<_NoticeDialog> {
                   ),
                 );
               },
-        child: const Text('Lưu bằng chứng'),
       ),
     ],
   );
@@ -3656,8 +3677,8 @@ class _TaskInstructionDialogState extends State<_TaskInstructionDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.review ? widget.title : 'Giao việc · ${widget.title}'),
+  Widget build(BuildContext context) => MlAlertDialog(
+    title: widget.review ? widget.title : 'Giao việc · ${widget.title}',
     content: TextField(
       controller: _instructions,
       minLines: 3,
@@ -3668,11 +3689,16 @@ class _TaskInstructionDialogState extends State<_TaskInstructionDialog> {
       ),
     ),
     actions: [
-      TextButton(
+      MlButton(
+        label: 'Hủy',
+        variant: MlButtonVariant.ghost,
+        size: MlButtonSize.compact,
         onPressed: () => Navigator.pop(context),
-        child: const Text('Hủy'),
       ),
-      FilledButton(
+      MlButton(
+        label: widget.review ? 'Lưu rà soát' : 'Giao việc',
+        variant: MlButtonVariant.primary,
+        size: MlButtonSize.compact,
         onPressed: () {
           final value = _instructions.text.trim();
           if (value.length < 5) {
@@ -3681,7 +3707,6 @@ class _TaskInstructionDialogState extends State<_TaskInstructionDialog> {
           }
           Navigator.pop(context, value);
         },
-        child: Text(widget.review ? 'Lưu rà soát' : 'Giao việc'),
       ),
     ],
   );
@@ -3723,8 +3748,8 @@ class _TaskSentDialogState extends State<_TaskSentDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Ghi nhận đã gửi bên ngoài'),
+  Widget build(BuildContext context) => MlAlertDialog(
+    title: 'Ghi nhận đã gửi bên ngoài',
     content: SizedBox(
       width: 460,
       child: Column(
@@ -3739,20 +3764,27 @@ class _TaskSentDialogState extends State<_TaskSentDialog> {
               labelText: 'Mã đơn hoặc tham chiếu ngoài (nếu có)',
             ),
           ),
-          OutlinedButton.icon(
+          MlButton(
+            label: _evidence?.name ?? 'Chọn ảnh/PDF bằng chứng',
+            icon: Icons.attach_file_outlined,
+            variant: MlButtonVariant.secondary,
+            size: MlButtonSize.compact,
             onPressed: _pickEvidence,
-            icon: const Icon(Icons.attach_file_outlined),
-            label: Text(_evidence?.name ?? 'Chọn ảnh/PDF bằng chứng'),
           ),
         ],
       ),
     ),
     actions: [
-      TextButton(
+      MlButton(
+        label: 'Hủy',
+        variant: MlButtonVariant.ghost,
+        size: MlButtonSize.compact,
         onPressed: () => Navigator.pop(context),
-        child: const Text('Hủy'),
       ),
-      FilledButton(
+      MlButton(
+        label: 'Lưu đã gửi',
+        variant: MlButtonVariant.primary,
+        size: MlButtonSize.compact,
         onPressed: _evidence == null
             ? null
             : () => Navigator.pop(
@@ -3764,7 +3796,6 @@ class _TaskSentDialogState extends State<_TaskSentDialog> {
                       : _externalReference.text.trim(),
                 ),
               ),
-        child: const Text('Lưu đã gửi'),
       ),
     ],
   );
@@ -3809,18 +3840,18 @@ class _DeliveryDialogState extends State<_DeliveryDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Ghi đợt hàng đến'),
+  Widget build(BuildContext context) => MlAlertDialog(
+    title: 'Ghi đợt hàng đến',
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        DropdownButtonFormField<String>(
-          initialValue: _type,
-          decoration: const InputDecoration(labelText: 'Loại hàng'),
-          items: const [
-            DropdownMenuItem(value: 'FRAME', child: Text('Khung')),
-            DropdownMenuItem(value: 'ELEVATOR', child: Text('Thang')),
-            DropdownMenuItem(value: 'GLASS', child: Text('Kính')),
+        MlPickerField<String>(
+          label: 'Loại hàng',
+          value: _type,
+          options: const [
+            MlPickerOption(value: 'FRAME', label: 'Khung'),
+            MlPickerOption(value: 'ELEVATOR', label: 'Thang'),
+            MlPickerOption(value: 'GLASS', label: 'Kính'),
           ],
           onChanged: (value) => setState(() => _type = value ?? 'ELEVATOR'),
         ),
@@ -3832,15 +3863,19 @@ class _DeliveryDialogState extends State<_DeliveryDialog> {
         Wrap(
           spacing: 8,
           children: [
-            OutlinedButton.icon(
+            MlButton(
+              label: 'Chụp hàng',
+              icon: Icons.photo_camera_outlined,
+              variant: MlButtonVariant.secondary,
+              size: MlButtonSize.compact,
               onPressed: () => _pickPhoto(ImageSource.camera),
-              icon: const Icon(Icons.photo_camera_outlined),
-              label: const Text('Chụp hàng'),
             ),
-            OutlinedButton.icon(
+            MlButton(
+              label: 'Chọn ảnh',
+              icon: Icons.photo_library_outlined,
+              variant: MlButtonVariant.secondary,
+              size: MlButtonSize.compact,
               onPressed: () => _pickPhoto(ImageSource.gallery),
-              icon: const Icon(Icons.photo_library_outlined),
-              label: const Text('Chọn ảnh'),
             ),
           ],
         ),
@@ -3853,11 +3888,16 @@ class _DeliveryDialogState extends State<_DeliveryDialog> {
       ],
     ),
     actions: [
-      TextButton(
+      MlButton(
+        label: 'Hủy',
+        variant: MlButtonVariant.ghost,
+        size: MlButtonSize.compact,
         onPressed: () => Navigator.pop(context),
-        child: const Text('Hủy'),
       ),
-      FilledButton(
+      MlButton(
+        label: 'Lưu đợt hàng',
+        variant: MlButtonVariant.primary,
+        size: MlButtonSize.compact,
         onPressed: () {
           final sequence = int.tryParse(_sequence.text.trim());
           if (sequence == null || sequence < 1 || _image == null) {
@@ -3869,7 +3909,6 @@ class _DeliveryDialogState extends State<_DeliveryDialog> {
             _DeliveryDraft(_type, sequence, DateTime.now(), _image!),
           );
         },
-        child: const Text('Lưu đợt hàng'),
       ),
     ],
   );
@@ -3978,25 +4017,22 @@ class _IssueUpdateDialogState extends State<_IssueUpdateDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Cập nhật phát sinh BM-10'),
+  Widget build(BuildContext context) => MlAlertDialog(
+    title: 'Cập nhật phát sinh BM-10',
     content: SizedBox(
       width: 460,
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            DropdownButtonFormField<String>(
-              initialValue: _status,
-              decoration: const InputDecoration(labelText: 'Tình trạng'),
-              items: const [
-                DropdownMenuItem(value: 'OPEN', child: Text('Mới mở')),
-                DropdownMenuItem(
-                  value: 'IN_PROGRESS',
-                  child: Text('Đang xử lý'),
-                ),
-                DropdownMenuItem(value: 'DONE', child: Text('Đã hoàn tất')),
-                DropdownMenuItem(value: 'CANCELLED', child: Text('Đã hủy')),
+            MlPickerField<String>(
+              label: 'Tình trạng',
+              value: _status,
+              options: const [
+                MlPickerOption(value: 'OPEN', label: 'Mới mở'),
+                MlPickerOption(value: 'IN_PROGRESS', label: 'Đang xử lý'),
+                MlPickerOption(value: 'DONE', label: 'Đã hoàn tất'),
+                MlPickerOption(value: 'CANCELLED', label: 'Đã hủy'),
               ],
               onChanged: (value) => setState(() => _status = value ?? 'OPEN'),
             ),
@@ -4004,10 +4040,12 @@ class _IssueUpdateDialogState extends State<_IssueUpdateDialog> {
               controller: _owner,
               decoration: const InputDecoration(labelText: 'Người xử lý'),
             ),
-            OutlinedButton.icon(
+            MlButton(
+              label: 'Ngày hẹn: ${_dueDate.toLocal()}',
+              icon: Icons.event_outlined,
+              variant: MlButtonVariant.secondary,
+              size: MlButtonSize.compact,
               onPressed: _chooseDueDate,
-              icon: const Icon(Icons.event_outlined),
-              label: Text('Ngày hẹn: ${_dueDate.toLocal()}'),
             ),
             TextField(
               controller: _cost,
@@ -4032,11 +4070,18 @@ class _IssueUpdateDialogState extends State<_IssueUpdateDialog> {
       ),
     ),
     actions: [
-      TextButton(
+      MlButton(
+        label: 'Hủy',
+        variant: MlButtonVariant.ghost,
+        size: MlButtonSize.compact,
         onPressed: () => Navigator.pop(context),
-        child: const Text('Hủy'),
       ),
-      FilledButton(onPressed: _submit, child: const Text('Lưu cập nhật')),
+      MlButton(
+        label: 'Lưu cập nhật',
+        variant: MlButtonVariant.primary,
+        size: MlButtonSize.compact,
+        onPressed: _submit,
+      ),
     ],
   );
 }
@@ -4066,8 +4111,8 @@ class _IssueDialogState extends State<_IssueDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Ghi phát sinh BM-10'),
+  Widget build(BuildContext context) => MlAlertDialog(
+    title: 'Ghi phát sinh BM-10',
     content: SizedBox(
       width: 460,
       child: SingleChildScrollView(
@@ -4122,11 +4167,16 @@ class _IssueDialogState extends State<_IssueDialog> {
       ),
     ),
     actions: [
-      TextButton(
+      MlButton(
+        label: 'Hủy',
+        variant: MlButtonVariant.ghost,
+        size: MlButtonSize.compact,
         onPressed: () => Navigator.pop(context),
-        child: const Text('Hủy'),
       ),
-      FilledButton(
+      MlButton(
+        label: 'Lưu BM-10',
+        variant: MlButtonVariant.primary,
+        size: MlButtonSize.compact,
         onPressed: _summary.text.trim().isEmpty || _owner.text.trim().isEmpty
             ? null
             : () => Navigator.pop(
@@ -4140,7 +4190,6 @@ class _IssueDialogState extends State<_IssueDialog> {
                   double.tryParse(_gap.text.trim()),
                 ),
               ),
-        child: const Text('Lưu BM-10'),
       ),
     ],
   );
@@ -4173,8 +4222,8 @@ class _MeasurementPlanDialogState extends State<_MeasurementPlanDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Lượt khảo sát riêng'),
+  Widget build(BuildContext context) => MlAlertDialog(
+    title: 'Lượt khảo sát riêng',
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -4194,11 +4243,16 @@ class _MeasurementPlanDialogState extends State<_MeasurementPlanDialog> {
       ],
     ),
     actions: [
-      TextButton(
+      MlButton(
+        label: 'Hủy',
+        variant: MlButtonVariant.ghost,
+        size: MlButtonSize.compact,
         onPressed: () => Navigator.pop(context),
-        child: const Text('Hủy'),
       ),
-      FilledButton(
+      MlButton(
+        label: 'Lưu kế hoạch',
+        variant: MlButtonVariant.primary,
+        size: MlButtonSize.compact,
         onPressed: () {
           final values =
               _floors.text
@@ -4218,7 +4272,6 @@ class _MeasurementPlanDialogState extends State<_MeasurementPlanDialog> {
             _MeasurementPlanDraft(values, _reason.text.trim()),
           );
         },
-        child: const Text('Lưu kế hoạch'),
       ),
     ],
   );
@@ -4250,8 +4303,8 @@ class _GapDecisionDialogState extends State<_GapDecisionDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Kết luận khe hở từ 50 mm'),
+  Widget build(BuildContext context) => MlAlertDialog(
+    title: 'Kết luận khe hở từ 50 mm',
     content: SizedBox(
       width: 560,
       height: 420,
@@ -4285,7 +4338,8 @@ class _GapDecisionDialogState extends State<_GapDecisionDialog> {
                     5 => 'L3 · OH',
                     _ => 'Bước $step',
                   };
-                  return Card(
+                  return MlCard(
+                    padding: EdgeInsets.zero,
                     child: Padding(
                       padding: const EdgeInsets.all(10),
                       child: Column(
@@ -4311,33 +4365,23 @@ class _GapDecisionDialogState extends State<_GapDecisionDialog> {
                   );
                 },
               ),
-            DropdownButtonFormField<String>(
-              initialValue: _assessment,
-              decoration: const InputDecoration(
-                labelText: 'Tình trạng chứng cứ',
-              ),
-              items: const [
-                DropdownMenuItem(value: 'COMPLETE', child: Text('Đầy đủ')),
-                DropdownMenuItem(
-                  value: 'INCOMPLETE',
-                  child: Text('Chưa đầy đủ'),
-                ),
-                DropdownMenuItem(
-                  value: 'CONFLICTING',
-                  child: Text('Mâu thuẫn'),
-                ),
+            MlPickerField<String>(
+              label: 'Tình trạng chứng cứ',
+              value: _assessment,
+              options: const [
+                MlPickerOption(value: 'COMPLETE', label: 'Đầy đủ'),
+                MlPickerOption(value: 'INCOMPLETE', label: 'Chưa đầy đủ'),
+                MlPickerOption(value: 'CONFLICTING', label: 'Mâu thuẫn'),
               ],
               onChanged: (value) =>
                   setState(() => _assessment = value ?? 'COMPLETE'),
             ),
-            DropdownButtonFormField<String>(
-              initialValue: _responsibility,
-              decoration: const InputDecoration(
-                labelText: 'Bên chịu trách nhiệm',
-              ),
-              items: const [
-                DropdownMenuItem(value: 'HOMEOWNER', child: Text('Chủ nhà')),
-                DropdownMenuItem(value: 'COMPANY', child: Text('Công ty')),
+            MlPickerField<String>(
+              label: 'Bên chịu trách nhiệm',
+              value: _responsibility,
+              options: const [
+                MlPickerOption(value: 'HOMEOWNER', label: 'Chủ nhà'),
+                MlPickerOption(value: 'COMPANY', label: 'Công ty'),
               ],
               onChanged: (value) =>
                   setState(() => _responsibility = value ?? 'HOMEOWNER'),
@@ -4357,11 +4401,16 @@ class _GapDecisionDialogState extends State<_GapDecisionDialog> {
       ),
     ),
     actions: [
-      TextButton(
+      MlButton(
+        label: 'Hủy',
+        variant: MlButtonVariant.ghost,
+        size: MlButtonSize.compact,
         onPressed: () => Navigator.pop(context),
-        child: const Text('Hủy'),
       ),
-      FilledButton(
+      MlButton(
+        label: 'Lưu kết luận',
+        variant: MlButtonVariant.primary,
+        size: MlButtonSize.compact,
         onPressed: _reason.text.trim().length < 10
             ? null
             : () => Navigator.pop(context, {
@@ -4369,7 +4418,6 @@ class _GapDecisionDialogState extends State<_GapDecisionDialog> {
                 'evidenceAssessment': _assessment,
                 'reason': _reason.text.trim(),
               }),
-        child: const Text('Lưu kết luận'),
       ),
     ],
   );

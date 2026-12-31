@@ -185,16 +185,14 @@ class _AdminEmployeeResponsibilityPanelState
             Row(
               children: [
                 Expanded(
-                  child: DropdownButtonFormField<String>(
-                    initialValue: _selected,
-                    dropdownColor: colors.surface,
-                    decoration: const InputDecoration(labelText: 'Chức trách'),
-                    items: [
+                  child: MlPickerField<String>(
+                    label: 'Chức trách',
+                    value: _selected,
+                    enabled: !_saving,
+                    searchable: false,
+                    options: [
                       for (final entry in _labels.entries)
-                        DropdownMenuItem(
-                          value: entry.key,
-                          child: Text(entry.value),
-                        ),
+                        MlPickerOption(value: entry.key, label: entry.value),
                     ],
                     onChanged: _saving
                         ? null

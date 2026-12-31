@@ -22,10 +22,32 @@ void main() {
       expect(Setting(environment: environment).databaseName, 'metalift.db');
     });
 
-    test('requires a loopback QA endpoint for non-release builds', () {
+    test('allows approved Dev3 endpoint from .env for non-release builds with test DB isolation', () {
+      final environment = Setting.resolveEnvironmentForBuild(
+        environment: _validEnvironment()
+          ..['APP_ENV'] = 'production'
+          ..['API_BASE_URL'] = 'https://metalift.s2w.click',
+        isReleaseBuild: false,
+        qaApiBaseUrl: '',
+      );
+
+      expect(environment['APP_ENV'], 'test');
+      expect(environment['API_BASE_URL'], 'https://metalift.s2w.click');
+    });
+
+    test('rejects non-approved .env endpoint for non-release builds without QA override', () {
       expect(
         () => Setting.resolveEnvironmentForBuild(
-          environment: _validEnvironment(),
+          environment: _validEnvironment()
+            ..['API_BASE_URL'] = 'https://prod.example.com',
+          isReleaseBuild: false,
+          qaApiBaseUrl: '',
+        ),
+        throwsA(isA<FormatException>()),
+      );
+      expect(
+        () => Setting.resolveEnvironmentForBuild(
+          environment: _validEnvironment()..['API_BASE_URL'] = '',
           isReleaseBuild: false,
           qaApiBaseUrl: '',
         ),

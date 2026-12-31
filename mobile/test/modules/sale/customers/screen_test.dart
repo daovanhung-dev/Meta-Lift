@@ -28,7 +28,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(controller.loadCount, 1);
-    await tester.tap(find.text('Tiếp nhận khách hàng mới'));
+    await tester.tap(find.byTooltip('Tiếp nhận khách hàng mới'));
     await tester.pumpAndSettle();
 
     expect(controller.loadCount, 2);

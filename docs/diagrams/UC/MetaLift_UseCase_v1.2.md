@@ -4,7 +4,7 @@
 
 **DocID:** ML-UC-01 · **Phiên bản:** 1.2 ứng viên rà soát · **Nguồn mô hình:** V1.1 inherited; provenance review pending
 **Ngày cập nhật:** 2026-12-26 · **Phạm vi:** Thiết kế logic
-**Nguồn BD:** [Basic Design V1.2 candidate](../../business/BasicDesign.md), dựa trên nguồn chính thức [docs/bd/bd.md](../../bd/bd.md). Không tìm thấy bd.txt.
+**Nguồn BD:** [Basic Design V1.2 candidate](../../business/BasicDesign.md), dựa trên nguồn chính thức [docs/bd/0.bd.md](../../bd/0.bd.md). Không tìm thấy bd.txt.
 **Biểu đồ đi kèm:** [MetaLift_UseCase_v1.2.drawio](MetaLift_UseCase_v1.2.drawio)
 **Tình trạng:** Ứng viên rà soát; chưa được phê duyệt phát hành.  
 **Theo dõi:** [DecisionLog](../../governance/DecisionLog.md) · [OpenIssues](../../governance/OpenIssues.md) · [ReadinessMatrix](../../governance/ReadinessMatrix.md).

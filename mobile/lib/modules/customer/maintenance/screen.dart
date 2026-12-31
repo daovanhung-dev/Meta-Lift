@@ -30,7 +30,8 @@ class CustomerMaintenanceScreen extends StatelessWidget {
         subtitle: 'Lịch hẹn, kỹ thuật phụ trách và kết quả bảo trì định kỳ.',
         screenId: 'G05',
         endpointKey: 'guest.projects',
-        emptyMessage: 'Chưa có dữ liệu dự án được liên kết.',
+        emptyTitle: 'Chưa có lịch bảo trì',
+        emptyMessage: 'Lịch bảo trì định kỳ sẽ hiển thị khi công trình của bạn được liên kết.',
         onOpenRecord: (row) {
           final id = WorkspaceData.idFrom(row, 'projectId');
           if (id.isNotEmpty) onOpenProject(id);

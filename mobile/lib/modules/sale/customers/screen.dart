@@ -140,14 +140,6 @@ class _SaleCustomerListScreenState extends State<SaleCustomerListScreen> {
             onChanged: (value) => setState(() => _selectedPotential = value),
           ),
         ],
-        const SizedBox(height: MlSpacing.md),
-        MlButton(
-          label: 'Tiếp nhận khách hàng mới',
-          icon: Icons.person_add_alt_1_rounded,
-          variant: MlButtonVariant.tonal,
-          expand: true,
-          onPressed: _createLead,
-        ),
         const SizedBox(height: MlSpacing.lg),
         if (_loading && _records.isEmpty)
           const MlLoadingState(label: 'Đang tải danh sách khách hàng…')

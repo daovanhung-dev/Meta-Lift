@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/admin/assignment/controller.dart';
 import 'package:metalift_mobile/modules/admin/assignment/model.dart';
 import 'package:metalift_mobile/modules/admin/assignment/screen.dart';
@@ -73,7 +74,7 @@ void main() {
 
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.tap(find.byType(MlPickerField<String>));
     await tester.pumpAndSettle();
 
     expect(find.text('Thang kính · vQA-D2'), findsOneWidget);

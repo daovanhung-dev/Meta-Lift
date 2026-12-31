@@ -84,26 +84,33 @@ class MlGlassSurface extends StatelessWidget {
 
     final contentChild = Padding(padding: effectivePadding, child: child);
 
+    final specularGradient = _resolveSpecularGradient(
+      sheenAlpha: tier == MlGlassTier.opaqueFallback ? 0 : colors.sheenAlpha,
+      isClear: variant == MlGlassVariant.clear,
+    );
+    final innerContent = dimmingLayer && variant == MlGlassVariant.clear
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.glassDimLayer,
+              borderRadius: borderRadius,
+            ),
+            child: contentChild,
+          )
+        : contentChild;
+
+    // Flutter's BoxDecoration paints gradient *instead of* color, so layer the
+    // base tint underneath the specular sheen to preserve tinted glass buttons.
     final innerSurface = DecoratedBox(
-      decoration: BoxDecoration(
-        color: baseFill,
-        borderRadius: borderRadius,
-        gradient: _resolveSpecularGradient(
-          sheenAlpha: tier == MlGlassTier.opaqueFallback
-              ? 0
-              : colors.sheenAlpha,
-          isClear: variant == MlGlassVariant.clear,
-        ),
-      ),
-      child: dimmingLayer && variant == MlGlassVariant.clear
+      decoration: BoxDecoration(color: baseFill, borderRadius: borderRadius),
+      child: specularGradient != null
           ? DecoratedBox(
               decoration: BoxDecoration(
-                color: colors.glassDimLayer,
                 borderRadius: borderRadius,
+                gradient: specularGradient,
               ),
-              child: contentChild,
+              child: innerContent,
             )
-          : contentChild,
+          : innerContent,
     );
 
     final Widget surfaceBody = tier == MlGlassTier.opaqueFallback

@@ -136,9 +136,7 @@ def test_signed_project(tmp_path, monkeypatch, kind, floors):
             dict(fullName=owner["fullName"], address=owner["address"], floorCount=floors),
             st,
         )
-        initial = dict(
-            identifier=profile["username"], password=settings.constants.customer_initial_password
-        )
+        initial = dict(identifier=profile["username"], password=settings.customer_initial_password)
         call("auth/login", initial | {"identifier": phone}, code=401)
         ticket = call("auth/login", initial)
         assert ticket["mustChangePassword"] and "accessToken" not in ticket

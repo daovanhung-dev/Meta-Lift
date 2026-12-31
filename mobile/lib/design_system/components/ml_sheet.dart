@@ -18,6 +18,7 @@ Future<T?> showMlGlassSheet<T>({
   bool enableDrag = true,
 }) => showModalBottomSheet<T>(
   context: context,
+  useRootNavigator: true,
   isScrollControlled: true,
   isDismissible: isDismissible,
   enableDrag: enableDrag,
@@ -52,7 +53,8 @@ class _MlGlassSheetFrame extends StatelessWidget {
     final theme = context.ml;
     final colors = theme.colors;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-    final maxHeight = MediaQuery.sizeOf(context).height * 0.9;
+    final bottomSafe = MediaQuery.paddingOf(context).bottom;
+    final maxHeight = (MediaQuery.sizeOf(context).height - bottomSafe) * 0.9;
 
     return Padding(
       padding: EdgeInsets.only(bottom: bottomInset),
@@ -61,7 +63,12 @@ class _MlGlassSheetFrame extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: 640, maxHeight: maxHeight),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+            padding: EdgeInsets.fromLTRB(
+              10,
+              0,
+              10,
+              bottomInset > 0 ? 10 : bottomSafe + 10,
+            ),
             child: MlGlassSurface(
               variant: MlGlassVariant.text,
               borderRadius: MlShapes.panelRadius,
@@ -108,7 +115,7 @@ class _MlGlassSheetFrame extends StatelessWidget {
                                 Text(
                                   subtitle!,
                                   textAlign: TextAlign.center,
-                                  maxLines: 1,
+                                  maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.typography.caption1.copyWith(
                                     color: colors.secondaryLabel,
@@ -130,7 +137,10 @@ class _MlGlassSheetFrame extends StatelessWidget {
                         MlSpacing.lg,
                         MlSpacing.xl,
                       ),
-                      child: child,
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: child,
+                      ),
                     ),
                   ),
                 ],

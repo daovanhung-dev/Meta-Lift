@@ -414,27 +414,22 @@ class _EngineerInstallationScreenState
       ],
       stickyBottom: _loading
           ? null
-          : MlGlassSurface(
-              variant: MlGlassVariant.text,
-              borderRadius: MlShapes.pillRadius,
-              padding: const EdgeInsets.all(6),
-              child: MlButton(
-                label: plan.isEmpty
-                    ? 'Lưu thời gian lắp đặt'
-                    : isComplete
-                    ? 'Đã hoàn thành lắp đặt'
-                    : 'Chốt hoàn thành',
-                icon: plan.isEmpty
-                    ? Icons.event_available_outlined
-                    : Icons.verified_outlined,
-                isBusy: _busyKey == 'agreement' || _busyKey == 'plan',
-                expand: true,
-                onPressed: plan.isEmpty
-                    ? _saveAgreement
-                    : canCompletePlan
-                    ? _completePlan
-                    : null,
-              ),
+          : MlButton(
+              label: plan.isEmpty
+                  ? 'Lưu thời gian lắp đặt'
+                  : isComplete
+                  ? 'Đã hoàn thành lắp đặt'
+                  : 'Chốt hoàn thành',
+              icon: plan.isEmpty
+                  ? Icons.event_available_outlined
+                  : Icons.verified_outlined,
+              isBusy: _busyKey == 'agreement' || _busyKey == 'plan',
+              expand: true,
+              onPressed: plan.isEmpty
+                  ? _saveAgreement
+                  : canCompletePlan
+                  ? _completePlan
+                  : null,
             ),
       children: [
         WorkspaceHeroCard(

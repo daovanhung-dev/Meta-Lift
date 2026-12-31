@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/shared/site_workflow_controller.dart';
 import 'package:metalift_mobile/modules/shared/site_workflow_screen.dart';
 
@@ -23,8 +24,8 @@ void main() {
     await tester.tap(find.text('Ghi phát sinh BM-10'));
     await tester.pumpAndSettle();
 
-    final saveButton = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Lưu BM-10'),
+    final saveButton = tester.widget<MlButton>(
+      find.widgetWithText(MlButton, 'Lưu BM-10'),
     );
     expect(saveButton.onPressed, isNull);
 
@@ -38,8 +39,8 @@ void main() {
     );
     await tester.pump();
 
-    final enabledSaveButton = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Lưu BM-10'),
+    final enabledSaveButton = tester.widget<MlButton>(
+      find.widgetWithText(MlButton, 'Lưu BM-10'),
     );
     expect(enabledSaveButton.onPressed, isNotNull);
 

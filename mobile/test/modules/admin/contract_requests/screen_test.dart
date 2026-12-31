@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:metalift_mobile/design_system/design_system.dart';
 import 'package:metalift_mobile/modules/admin/contract_requests/controller.dart';
 import 'package:metalift_mobile/modules/admin/contract_requests/screen.dart';
 
@@ -14,12 +15,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Duyệt'));
+    await tester.tap(find.widgetWithText(MlButton, 'Duyệt'));
     await tester.pumpAndSettle();
     expect(find.text('Duyệt yêu cầu hợp đồng?'), findsOneWidget);
     expect(controller.decision, isNull);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Duyệt').last);
+    await tester.tap(find.widgetWithText(MlButton, 'Duyệt').last);
     await tester.pumpAndSettle();
 
     expect(controller.requestId, 'qa-contract-request');

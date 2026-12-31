@@ -34,7 +34,7 @@ def change_first_password(
     except (InvalidAccessToken, ValueError, KeyError, TypeError):
         return error_response(status_code=401, settings=settings)
     password = payload.newPassword.get_secret_value()
-    if not password.strip() or password.strip() == settings.constants.customer_initial_password:
+    if not password.strip() or password.strip() == settings.customer_initial_password:
         return error_response(status_code=422, message="Hãy chọn mật khẩu mới.", settings=settings)
     account = query_one(
         db,

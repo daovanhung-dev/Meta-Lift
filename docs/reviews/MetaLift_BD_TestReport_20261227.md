@@ -2,7 +2,7 @@
 
 **Ngày kiểm thử:** 27-12-2026  
 **Source:** `develop` · `a1e643a` · working tree ban đầu sạch  
-**Tiêu chí nghiệp vụ:** ưu tiên `docs/bd/QT-KT-01_Quy-trinh-ky-thuat_V261226.md` theo lựa chọn của người yêu cầu. Tài liệu này ghi rõ bản dự thảo lần 2. Khác biệt với BD gốc được đánh dấu.  
+**Tiêu chí nghiệp vụ:** ưu tiên `docs/bd/1.QT-KT-01_Quy-trinh-ky-thuat_V261226.md` theo lựa chọn của người yêu cầu. Tài liệu này ghi rõ bản dự thảo lần 2. Khác biệt với BD gốc được đánh dấu.  
 **Phạm vi:** chỉ kiểm thử và ghi nhận. Không sửa source hoặc triển khai lên dev3.
 
 ## Tóm tắt

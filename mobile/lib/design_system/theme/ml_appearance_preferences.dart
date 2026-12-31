@@ -18,7 +18,7 @@ enum MlGlassQuality {
 class MlAppearanceSettings {
   /// Tạo snapshot cài đặt giao diện và chất lượng kính.
   const MlAppearanceSettings({
-    this.themeMode = ThemeMode.system,
+    this.themeMode = ThemeMode.light,
     this.glassQuality = MlGlassQuality.auto,
   });
 
@@ -51,9 +51,9 @@ class MlAppearancePreferences {
       final glassRaw = prefs.getString(_glassQualityKey);
       return MlAppearanceSettings(
         themeMode: switch (themeRaw) {
-          'light' => ThemeMode.light,
           'dark' => ThemeMode.dark,
-          _ => ThemeMode.system,
+          'system' => ThemeMode.system,
+          _ => ThemeMode.light,
         },
         glassQuality: switch (glassRaw) {
           'full' => MlGlassQuality.full,

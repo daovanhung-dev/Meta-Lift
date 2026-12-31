@@ -32,6 +32,8 @@ services:
       - ./infra/migrations/20270108_commercial_worker_recovery.sql:/docker-entrypoint-initdb.d/017_commercial_worker_recovery.sql:ro
       - ./infra/migrations/20270109_service_feedback.sql:/docker-entrypoint-initdb.d/018_service_feedback.sql:ro
       - ./infra/migrations/20270110_production_readiness.sql:/docker-entrypoint-initdb.d/019_production_readiness.sql:ro
+      - ./infra/migrations/20270111_production_release_readiness.sql:/docker-entrypoint-initdb.d/020_production_release_readiness.sql:ro
+      - ./infra/migrations/20270112_admin_ai_chat.sql:/docker-entrypoint-initdb.d/021_admin_ai_chat.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U metalift_owner -d metalift"]
       interval: 5s
@@ -40,18 +42,28 @@ services:
     restart: unless-stopped
 
   server:
-    image: metalift-server:latest
+    image: metalift-server:${METALIFT_IMAGE_TAG:-latest}
     build: ./backend
     environment: &backend_env
       APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
       DATABASE_URL: postgresql+psycopg://metalift_app:${METALIFT_DB_PASSWORD}@postgres:5432/metalift
+      DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-5}
+      DATABASE_MAX_OVERFLOW: ${DATABASE_MAX_OVERFLOW:-10}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Configure JWT_SECRET_KEY in .env}
+      JWT_ISSUER: ${JWT_ISSUER:-metalift-api}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-metalift-client}
       REFRESH_TOKEN_PEPPER: ${REFRESH_TOKEN_PEPPER:?Configure REFRESH_TOKEN_PEPPER in .env}
       JWT_ACCESS_TOKEN_EXPIRE_MINUTES: ${JWT_ACCESS_TOKEN_EXPIRE_MINUTES:-15}
       REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-30}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-[]}
+      CUSTOMER_INITIAL_PASSWORD: ${CUSTOMER_INITIAL_PASSWORD:-1234567890}
       MEDIA_STORAGE_ROOT: /var/lib/metalift/media
       MEDIA_PUBLIC_BASE_URL: ${MEDIA_PUBLIC_BASE_URL:-http://127.0.0.1:${SERVER_PORT:-8000}}
+      OLLAMA_URL: ${OLLAMA_URL:-http://172.18.0.1:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b}
+      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-}
+      FCM_SERVICE_ACCOUNT_JSON: ${FCM_SERVICE_ACCOUNT_JSON:-}
     ports:
       - "127.0.0.1:${SERVER_PORT:-8000}:8000"
     volumes:
@@ -67,12 +79,10 @@ services:
     restart: unless-stopped
 
   worker:
-    image: metalift-server:latest
+    image: metalift-server:${METALIFT_IMAGE_TAG:-latest}
     command: ["python", "-m", "app.modules.maintenance.worker"]
     environment:
       <<: *backend_env
-      OLLAMA_URL: ${OLLAMA_URL:-http://172.18.0.1:11434}
-      FCM_SERVICE_ACCOUNT_JSON: ${FCM_SERVICE_ACCOUNT_JSON:-}
     volumes:
       - media_data:/var/lib/metalift/media
     depends_on:

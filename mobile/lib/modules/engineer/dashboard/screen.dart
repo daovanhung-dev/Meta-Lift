@@ -210,11 +210,23 @@ class _EngineerDashboardScreenState extends State<EngineerDashboardScreen> {
 
   IconData _metricIcon(String key) {
     final lower = key.toLowerCase();
-    if (lower.contains('project')) return Icons.apartment_rounded;
+    if (lower.contains('overdue')) return Icons.warning_amber_rounded;
+    if (lower.contains('unread') || lower.contains('notif')) {
+      return Icons.notifications_active_rounded;
+    }
+    if (lower.contains('report') || lower.contains('construction')) {
+      return Icons.engineering_rounded;
+    }
+    if (lower.contains('milestone') || lower.contains('incomplete')) {
+      return Icons.checklist_rounded;
+    }
+    if (lower.contains('visit')) return Icons.event_note_rounded;
+    if (lower.contains('project') || lower.contains('assignment')) {
+      return Icons.apartment_rounded;
+    }
     if (lower.contains('maint') || lower.contains('service')) {
       return Icons.build_rounded;
     }
-    if (lower.contains('overdue')) return Icons.warning_amber_rounded;
     return Icons.calendar_month_rounded;
   }
 }

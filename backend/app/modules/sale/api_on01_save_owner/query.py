@@ -8,6 +8,12 @@ SQL_01 = """SELECT p.customer_id,p.owner_phone,p.address_status,
                     WHERE c.project_id=p.id AND c.status='SIGNED')
         FOR UPDATE OF p"""
 
+SQL_FIND_EXISTING_BY_PHONE = """SELECT id, username, role, is_active
+        FROM metalift.user_accounts
+        WHERE phone=:phone
+        LIMIT 1
+        FOR UPDATE"""
+
 SQL_02 = """INSERT INTO metalift.user_accounts
                 (username,phone,display_name,role,password_hash,is_active,first_login_pending)
                 VALUES (:username,:phone,:fullName,'CUSTOMER',:password,true,true) RETURNING id"""

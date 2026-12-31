@@ -31,6 +31,9 @@ class EngineerProjectListScreen extends StatelessWidget {
     endpointKey: 'engineer.projects',
     queryParameters: const {'page': 1, 'pageSize': 100},
     searchEnabled: true,
+    emptyTitle: 'Chưa có công trình được giao',
+    emptyMessage:
+        'Công trình sẽ hiển thị tại đây ngay khi Admin phân công cho bạn.',
     headerWidgets: [
       MySiteWorkflowPanel(controller: siteWorkflow, onOpenSite: onOpenWorkflow),
       const SizedBox(height: MlSpacing.md),
@@ -62,6 +65,8 @@ class EngineerInstallationPickerScreen extends StatelessWidget {
     endpointKey: 'engineer.projects',
     queryParameters: const {'page': 1, 'pageSize': 100},
     searchEnabled: true,
+    emptyTitle: 'Chưa có công trình lắp đặt',
+    emptyMessage: 'Các công trình sẵn sàng theo dõi checklist lắp đặt sẽ xuất hiện tại đây.',
     onOpenRecord: (row) {
       final id = WorkspaceData.idFrom(row, 'projectId');
       if (id.isNotEmpty) onOpenProject(id);
@@ -104,32 +109,27 @@ class EngineerProjectDetailScreen extends StatelessWidget {
       ),
       const SizedBox(height: MlSpacing.md),
     ],
-    stickyFooter: MlGlassSurface(
-      variant: MlGlassVariant.text,
-      borderRadius: MlShapes.pillRadius,
-      padding: const EdgeInsets.all(6),
-      child: Row(
-        children: [
-          Expanded(
-            child: MlButton(
-              label: 'Lên lịch khảo sát',
-              icon: Icons.calendar_month_outlined,
-              variant: MlButtonVariant.secondary,
-              size: MlButtonSize.compact,
-              onPressed: onSchedule,
-            ),
+    stickyFooter: Row(
+      children: [
+        Expanded(
+          child: MlButton(
+            label: 'Lên lịch khảo sát',
+            icon: Icons.calendar_month_outlined,
+            variant: MlButtonVariant.secondary,
+            size: MlButtonSize.compact,
+            onPressed: onSchedule,
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: MlButton(
-              label: 'Lắp đặt',
-              icon: Icons.checklist_rtl_rounded,
-              size: MlButtonSize.compact,
-              onPressed: onInstallation,
-            ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: MlButton(
+            label: 'Lắp đặt',
+            icon: Icons.checklist_rtl_rounded,
+            size: MlButtonSize.compact,
+            onPressed: onInstallation,
           ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }

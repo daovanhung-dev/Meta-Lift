@@ -10,7 +10,7 @@ class AppStrings {
 
   final String password = 'Mật khẩu';
 
-  final String identifierHint = 'Nhập số điện thoại hoặc tên đăng nhập';
+  final String identifierHint = 'Số điện thoại hoặc tên đăng nhập';
 
   final String passwordHint = 'Nhập mật khẩu';
 

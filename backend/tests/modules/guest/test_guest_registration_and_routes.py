@@ -4,9 +4,10 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 
-# Kiểm tra các tuyến khách hàng và loại bỏ đăng ký công khai.
+# Kiểm tra các tuyến khách hàng bao gồm đăng ký công khai chờ Admin duyệt.
 def test_guest_router_contains_all_contract_endpoints(app: FastAPI) -> None:
     expected = {
+        ("/api/v1/guest/registrations", "POST"),
         ("/api/v1/guest/projects/{project_id}/address", "GET"),
         ("/api/v1/guest/projects/{project_id}/address", "POST"),
         ("/api/v1/guest/projects/{project}/maintenance", "GET"),

@@ -464,17 +464,12 @@ class _EngineerMaintenanceExecutionScreenState
           : 'Biểu mẫu BM-11 • v${WorkspaceData.firstValue(template, const ['version'])}',
       onRefresh: _load,
       stickyBottom: showBm11Form
-          ? MlGlassSurface(
-              variant: MlGlassVariant.text,
-              borderRadius: MlShapes.pillRadius,
-              padding: const EdgeInsets.all(6),
-              child: MlButton(
-                label: 'Lưu phiếu BM-11 & tạo lịch tiếp',
-                icon: Icons.task_alt_rounded,
-                isBusy: _saving,
-                expand: true,
-                onPressed: _complete,
-              ),
+          ? MlButton(
+              label: 'Lưu phiếu BM-11 & tạo lịch tiếp',
+              icon: Icons.task_alt_rounded,
+              isBusy: _saving,
+              expand: true,
+              onPressed: _complete,
             )
           : null,
       children: [

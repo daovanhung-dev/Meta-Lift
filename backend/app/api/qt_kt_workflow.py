@@ -58,6 +58,9 @@ from app.modules.qt_kt_workflow.api_wf30_update_workflow_issue.view import updat
 from app.modules.qt_kt_workflow.api_wf31_decide_gap_responsibility.view import (
     decide_gap_responsibility,
 )
+from app.modules.qt_kt_workflow.api_wf32_seed_maintenance_templates.view import (
+    seed_default_maintenance_templates,
+)
 
 router = APIRouter(tags=["qt-kt-workflow"])
 
@@ -137,6 +140,13 @@ router.add_api_route(
     methods=["POST"],
     response_model=ApiResponse,
     status_code=201,
+)
+router.add_api_route(
+    "/workflow/maintenance-templates/seed-defaults",
+    seed_default_maintenance_templates,
+    methods=["POST"],
+    response_model=ApiResponse,
+    status_code=200,
 )
 router.add_api_route(
     "/workflow/maintenance-templates/{template_id}/decision",

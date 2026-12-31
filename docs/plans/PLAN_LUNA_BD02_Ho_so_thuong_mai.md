@@ -4,7 +4,7 @@
 
 **Tình trạng:** Thực hiện theo pha; chưa đủ điều kiện phát hành chính thức vì mẫu khách hàng chưa được cung cấp.
 
-**Nguồn nghiệp vụ:** [BD-02](../bd/BD-02_Tu-dong-hoa-ho-so-kinh-doanh.md), [QT-KT-01 Draft 2](../bd/QT-KT-01_Quy-trinh-ky-thuat_V261226.md).
+**Nguồn nghiệp vụ:** [BD-02](../bd/2.BD-02_Tu-dong-hoa-ho-so-kinh-doanh.md), [QT-KT-01 Draft 2](../bd/1.QT-KT-01_Quy-trinh-ky-thuat_V261226.md).
 
 ## Mục tiêu
 
@@ -18,7 +18,7 @@ Mẫu báo giá, hợp đồng, bản vẽ, đề nghị thanh toán và phiếu
 
 ## Quy tắc phải giữ
 
-1. Đọc `AGENTS.md`, `.agents/workflows/project-workflow.md`, `.agents/INDEX.md`, `docs/bd/bd.md`, BD-02 và các phần QT-KT-01 liên quan trước mỗi phiên làm việc.
+1. Đọc `AGENTS.md`, `.agents/workflows/project-workflow.md`, `.agents/INDEX.md`, `docs/bd/0.bd.md`, BD-02 và các phần QT-KT-01 liên quan trước mỗi phiên làm việc.
 2. Ghi nhận Git state trước khi sửa. Giữ nguyên file và thay đổi của người dùng; không commit hoặc revert ngoài phạm vi.
 3. Giữ bảng giá và tài liệu có phiên bản. Báo giá lưu snapshot tiền, VAT, discount và dòng giá tại lúc lập.
 4. Chỉ Sale phụ trách Lead/hợp đồng được tạo và chia sẻ hồ sơ; Admin toàn hệ thống duyệt bảng giá/báo giá; Kế toán đối soát, phát hành đề nghị và xác nhận tiền; Trưởng phòng Kỹ thuật duyệt số liệu kỹ thuật theo workflow.

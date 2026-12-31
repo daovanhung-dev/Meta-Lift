@@ -4,14 +4,14 @@
 
 **DocID:** ML-CD-01 · **Phiên bản:** 1.2 ứng viên rà soát · **Nguồn mô hình:** V1.1 inherited; provenance review pending
 **Ngày cập nhật:** 2026-12-26 · **Phạm vi:** Thiết kế logic
-**Nguồn BD:** [Basic Design V1.2 candidate](../../business/BasicDesign.md), dựa trên nguồn chính thức [docs/bd/bd.md](../../bd/bd.md). Không tìm thấy bd.txt.
+**Nguồn BD:** [Basic Design V1.2 candidate](../../business/BasicDesign.md), dựa trên nguồn chính thức [docs/bd/0.bd.md](../../bd/0.bd.md). Không tìm thấy bd.txt.
 **Biểu đồ đi kèm:** [MetaLift_ClassDiagram_v1.2.drawio](MetaLift_ClassDiagram_v1.2.drawio)
 **Tình trạng:** Ứng viên rà soát; chưa được phê duyệt phát hành.  
 **Theo dõi:** [DecisionLog](../../governance/DecisionLog.md) · [OpenIssues](../../governance/OpenIssues.md) · [ReadinessMatrix](../../governance/ReadinessMatrix.md).
 
 ## 1. Nguồn, mục tiêu và phạm vi
 
-Nguồn nghiệp vụ là [Basic Design V1.2 candidate](../../business/BasicDesign.md), dựa trên [docs/bd/bd.md](../../bd/bd.md) đã được xác nhận là nguồn chính thức hiện có. Không tìm thấy bd.txt. CD mô tả lớp logic, không phải ERD, mô hình dữ liệu vật lý, API hoặc RBAC.
+Nguồn nghiệp vụ là [Basic Design V1.2 candidate](../../business/BasicDesign.md), dựa trên [docs/bd/0.bd.md](../../bd/0.bd.md) đã được xác nhận là nguồn chính thức hiện có. Không tìm thấy bd.txt. CD mô tả lớp logic, không phải ERD, mô hình dữ liệu vật lý, API hoặc RBAC.
 
 Kiểu, phương thức, bội số và phân rã là đề xuất mô hình, không phải mô hình dữ liệu vật lý. Q05 xác nhận một dự án tương ứng một hợp đồng và có thể có nhiều thang/công trình. R-27 được cập nhật để cho phép nhiều công trình; R-13 và R-40 vẫn cần rà soát trước DD.
 

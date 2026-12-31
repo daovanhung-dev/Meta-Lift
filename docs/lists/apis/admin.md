@@ -6,7 +6,7 @@
 
 **Ngày:** 2026-12-24
 
-**Căn cứ nghiệp vụ:** [`docs/bd/bd.md`](../../bd/bd.md); UC, AC, Class Diagram và Sequence Diagram V1.1 trong [`docs/diagrams/`](../../diagrams/)
+**Căn cứ nghiệp vụ:** [`docs/bd/0.bd.md`](../../bd/0.bd.md); UC, AC, Class Diagram và Sequence Diagram V1.1 trong [`docs/diagrams/`](../../diagrams/)
 
 ## 1. Mục tiêu và phạm vi
 

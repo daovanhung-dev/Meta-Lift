@@ -62,7 +62,11 @@ def submit_visit_feedback(
         )
         if visit is None:
             db.rollback()
-            return error_response(status_code=404, settings=settings)
+            return error_response(
+                status_code=404,
+                business_code=settings.constants.resource_not_found,
+                settings=settings,
+            )
         feedback = query_one(
             db,
             query.SQL_INSERT,

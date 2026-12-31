@@ -127,44 +127,9 @@ class _AdminProjectsScreenState extends State<AdminProjectsScreen> {
 
     return MlPageScaffold(
       title: 'Dự án',
-      subtitle:
-          '${widget.session.displayName} • Theo dõi bàn giao và tiến độ thi công.',
+      subtitle: 'Theo dõi bàn giao và tiến độ thi công các công trình.',
       showBackButton: false,
       onRefresh: _load,
-      actions: [
-        MlIconChip(
-          icon: Icons.notifications_none_rounded,
-          tooltip: 'Thông báo',
-          onPressed: () => openAdminNotifications(context),
-        ),
-        if (widget.onLogout != null)
-          MlGlassMenuButton<String>(
-            tooltip: 'Tài khoản',
-            items: const [
-              MlMenuItem(
-                value: 'chat',
-                label: 'Tin nhắn',
-                icon: Icons.chat_bubble_outline_rounded,
-              ),
-              MlMenuItem(
-                value: 'profile',
-                label: 'Hồ sơ cá nhân',
-                icon: Icons.person_outline_rounded,
-              ),
-              MlMenuItem(
-                value: 'logout',
-                label: 'Đăng xuất',
-                icon: Icons.logout_rounded,
-                destructive: true,
-              ),
-            ],
-            onSelected: (value) {
-              if (value == 'chat') context.push('/shared/chat');
-              if (value == 'profile') context.go('/admin/profile');
-              if (value == 'logout') widget.onLogout!();
-            },
-          ),
-      ],
       children: [
         MlSearchField(
           controller: _searchController,

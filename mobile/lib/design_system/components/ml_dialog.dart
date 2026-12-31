@@ -16,6 +16,7 @@ Future<bool> showMlConfirmDialog({
 }) async {
   final result = await showDialog<bool>(
     context: context,
+    useRootNavigator: true,
     builder: (dialogContext) => MlAlertDialog(
       title: title,
       message: message,
@@ -90,7 +91,14 @@ class MlAlertDialog extends StatelessWidget {
               ],
               if (content != null) ...[
                 const SizedBox(height: MlSpacing.lg),
-                Flexible(child: SingleChildScrollView(child: content)),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: content,
+                    ),
+                  ),
+                ),
               ],
               if (actions.isNotEmpty) ...[
                 const SizedBox(height: MlSpacing.xl),

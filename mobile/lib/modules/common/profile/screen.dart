@@ -170,9 +170,9 @@ class _CommonProfileScreenState extends State<CommonProfileScreen> {
               const SizedBox(height: 8),
               MlSegmentedControl<ThemeMode>(
                 options: const [
-                  MlSegmentOption(value: ThemeMode.system, label: 'Tự động'),
                   MlSegmentOption(value: ThemeMode.light, label: 'Sáng'),
                   MlSegmentOption(value: ThemeMode.dark, label: 'Tối'),
+                  MlSegmentOption(value: ThemeMode.system, label: 'Tự động'),
                 ],
                 selected: appearance.themeMode,
                 onChanged: (mode) => designScope?.onSettingsChanged(
@@ -188,7 +188,7 @@ class _CommonProfileScreenState extends State<CommonProfileScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Chọn “Giảm trong suốt” để tăng tối đa độ mượt và tiết kiệm pin trên máy cấu hình thấp.',
+                'Chọn “Giảm kính” để tăng tối đa độ mượt và tiết kiệm pin trên máy cấu hình thấp.',
                 style: theme.typography.caption1.copyWith(
                   color: colors.secondaryLabel,
                 ),
@@ -222,7 +222,16 @@ class _CommonProfileScreenState extends State<CommonProfileScreen> {
               icon: Icons.logout_rounded,
               destructive: true,
               showChevron: false,
-              onTap: widget.onLogout,
+              onTap: () async {
+                final confirmed = await showMlConfirmDialog(
+                  context: context,
+                  title: 'Đăng xuất?',
+                  message: 'Bạn sẽ cần đăng nhập lại để tiếp tục truy cập không gian làm việc.',
+                  confirmLabel: 'Đăng xuất',
+                  destructive: true,
+                );
+                if (confirmed) widget.onLogout();
+              },
             ),
           ],
         ),

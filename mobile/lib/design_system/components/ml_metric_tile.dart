@@ -46,26 +46,28 @@ class MlMetricTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               if (data.icon != null) ...[
                 Container(
-                  width: 28,
-                  height: 28,
+                  width: 30,
+                  height: 30,
                   decoration: BoxDecoration(
                     color: tint.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(9),
                   ),
-                  child: Icon(data.icon, size: 15, color: tint),
+                  child: Icon(data.icon, size: 16, color: tint),
                 ),
                 const SizedBox(width: 8),
               ],
               Expanded(
                 child: Text(
                   data.label,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.typography.caption1Emphasized.copyWith(
                     color: colors.secondaryLabel,
+                    height: 1.25,
                   ),
                 ),
               ),

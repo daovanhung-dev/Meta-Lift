@@ -12,6 +12,11 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.core.database import build_engine, build_session_factory, execute_query, query_one
+from app.modules.admin.ai_chat_reader import (
+    build_fallback_summary,
+    notify_global_admins,
+    read_readonly_snapshot,
+)
 from app.modules.commercial.jobs.documents import process_commercial_documents
 from app.modules.maintenance import worker_query as sql_queries
 from app.modules.notifications.push_delivery import process_push_outbox
@@ -306,6 +311,66 @@ def instructions(db: Session) -> None:
     db.commit()
 
 
+# Phát thông báo tóm tắt hằng ngày lúc 08:30 ICT nếu hệ thống có cảnh báo tồn đọng.
+def publish_daily_admin_ai_digest(db: Session, now: datetime) -> None:
+    if (now.hour, now.minute) < (8, 30):
+        return
+    day_title = f"Báo cáo tự động ngày {now.strftime('%d/%m/%Y')}"
+    existing = query_one(
+        db,
+        """SELECT id FROM metalift.ai_chat_sessions
+           WHERE title = :title LIMIT 1""",
+        {"title": day_title},
+    )
+    if existing is not None:
+        return
+    snapshot, sources, alerts = read_readonly_snapshot(
+        db,
+        ["overview", "leads", "projects", "maintenance"],
+    )
+    if not any(alert.get("severity") in {"warning", "error"} for alert in alerts):
+        return
+    admin = query_one(
+        db,
+        """SELECT id FROM metalift.user_accounts
+           WHERE role = 'ADMIN' AND admin_scope = 'GLOBAL' AND is_active = TRUE
+           ORDER BY created_at ASC LIMIT 1""",
+    )
+    if admin is None:
+        return
+    summary = build_fallback_summary(snapshot, alerts)
+    session_row = query_one(
+        db,
+        """INSERT INTO metalift.ai_chat_sessions (admin_id, title)
+           VALUES (:admin_id, :title) RETURNING id""",
+        {"admin_id": admin["id"], "title": day_title},
+    )
+    if session_row is None:
+        return
+    execute_query(
+        db,
+        """INSERT INTO metalift.ai_chat_messages
+           (session_id, sender, content, data_sources, alerts, notified_admins)
+           VALUES (:session_id, 'ASSISTANT', :content, CAST(:sources AS jsonb),
+                   CAST(:alerts AS jsonb), TRUE)""",
+        {
+            "session_id": session_row["id"],
+            "content": summary,
+            "sources": json.dumps(sources, ensure_ascii=False),
+            "alerts": json.dumps(alerts, ensure_ascii=False),
+        },
+    )
+    notify_global_admins(
+        db,
+        session_id=session_row["id"],
+        actor_id=admin["id"],
+        actor_role="ADMIN",
+        message=f"Báo cáo AI sáng {now.strftime('%d/%m')}: phát hiện {len(alerts)} mục cần chú ý.",
+        action="AI_CHAT_DAILY_DIGEST_SENT",
+    )
+    db.commit()
+
+
 # Chạy vòng lặp độc lập với API, dùng múi giờ nghiệp vụ cho lịch.
 def main() -> None:
     settings = get_settings()
@@ -314,6 +379,7 @@ def main() -> None:
         try:
             with factory() as db:
                 now = datetime.now(ZoneInfo(settings.constants.business_timezone))
+                publish_daily_admin_ai_digest(db, now)
                 if now.hour >= 9:
                     publish(db, now)
                 publish_follow_ups(db, now)

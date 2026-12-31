@@ -197,7 +197,7 @@ class _AdminOverviewScreenState extends State<AdminOverviewScreen> {
             children: [
               MlListRow(
                 title: 'Báo giá & Hồ sơ thương mại',
-                subtitle: 'Bảng giá, phê duyệt báo giá và pháp nhân (BD-02)',
+                subtitle: 'Bảng giá, phê duyệt báo giá và hồ sơ pháp nhân',
                 icon: Icons.request_quote_rounded,
                 iconColor: colors.gold,
                 iconBackground: colors.goldSoft,

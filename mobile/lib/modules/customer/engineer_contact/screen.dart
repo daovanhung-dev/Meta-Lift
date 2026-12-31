@@ -122,30 +122,25 @@ class _EngineerContactPosterViewState
       onRefresh: _load,
       stickyBottom: _data.isEmpty
           ? null
-          : MlGlassSurface(
-              variant: MlGlassVariant.text,
-              borderRadius: MlShapes.pillRadius,
-              padding: const EdgeInsets.all(6),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: MlButton(
-                      label: 'Gọi kỹ thuật',
-                      icon: Icons.call_rounded,
-                      onPressed: widget.onCall,
-                    ),
+          : Row(
+              children: [
+                Expanded(
+                  child: MlButton(
+                    label: 'Gọi kỹ thuật',
+                    icon: Icons.call_rounded,
+                    onPressed: widget.onCall,
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: MlButton(
-                      label: 'Nhắn tin',
-                      icon: Icons.chat_bubble_outline_rounded,
-                      variant: MlButtonVariant.secondary,
-                      onPressed: widget.onChat,
-                    ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: MlButton(
+                    label: 'Nhắn tin',
+                    icon: Icons.chat_bubble_outline_rounded,
+                    variant: MlButtonVariant.secondary,
+                    onPressed: widget.onChat,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
       children: [
         if (_loading)
