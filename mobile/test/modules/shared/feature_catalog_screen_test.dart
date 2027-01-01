@@ -60,7 +60,7 @@ void main() {
     );
     expect(
       engineerItems
-          .where((item) => item.title == 'Thực hiện bảo trì BM-11 & Checklist')
+          .where((item) => item.title == 'Thực hiện bảo trì định kỳ')
           .single
           .location,
       '/engineer/maintenance',

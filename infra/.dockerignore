@@ -1,0 +1,4 @@
+.git
+*.dump
+*.sql.bak
+*.log

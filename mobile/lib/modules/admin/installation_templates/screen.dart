@@ -58,7 +58,7 @@ class _AdminInstallationTemplatesScreenState
       if (mounted) {
         setState(
           () => _notice =
-              'Đã sẵn sàng ${rows.length} mẫu chuẩn QT-KT-01 (Thang kính & Hố gạch).',
+              'Đã sẵn sàng ${rows.length} mẫu lắp đặt tiêu chuẩn (Thang kính & Hố gạch).',
         );
       }
       await _load();
@@ -132,7 +132,7 @@ class _AdminInstallationTemplatesScreenState
         Align(
           alignment: Alignment.centerLeft,
           child: MlButton(
-            label: 'Khởi tạo mẫu chuẩn QT-KT-01',
+            label: 'Tạo mẫu tiêu chuẩn',
             icon: Icons.auto_fix_high_outlined,
             variant: MlButtonVariant.tonal,
             size: MlButtonSize.compact,
@@ -154,7 +154,7 @@ class _AdminInstallationTemplatesScreenState
         else if (_templates.isEmpty)
           MlEmptyState(
             title: 'Chưa có mẫu checklist lắp đặt',
-            message: 'Bấm "Khởi tạo mẫu chuẩn QT-KT-01" để tạo nhanh mẫu Thang kính và Hố gạch.',
+            message: 'Bấm "Tạo mẫu tiêu chuẩn" để thêm nhanh mẫu Thang kính và Hố gạch.',
             icon: Icons.checklist_rtl_rounded,
             actionLabel: 'Khởi tạo mẫu chuẩn',
             onAction: _busy ? null : _seedDefaults,

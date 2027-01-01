@@ -36,7 +36,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.textContaining('Chưa có mẫu lắp đặt hoạt động'),
+      find.textContaining('Chưa có mẫu lắp đặt đang áp dụng'),
       findsOneWidget,
     );
     await tester.tap(find.text('QA Technician'));

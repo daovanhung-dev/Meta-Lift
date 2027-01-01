@@ -22,7 +22,10 @@ class AdminSystemConfigurationScreen extends StatelessWidget {
           eyebrow: 'Thiết lập vận hành',
           title: 'Danh mục hệ thống Meta Lift',
           subtitle: 'Các danh mục tiêu chuẩn áp dụng thống nhất cho toàn bộ quy trình Sale, Kỹ thuật và Bảo trì.',
-          trailing: MlStatusBadge(label: 'Chỉ đọc', kind: MlStatusKind.neutral),
+          trailing: MlStatusBadge(
+            label: 'Đang áp dụng',
+            kind: MlStatusKind.success,
+          ),
         ),
         const SizedBox(height: MlSpacing.md),
         MlBanner(

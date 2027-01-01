@@ -134,6 +134,8 @@ class ServiceApi {
     Map<String, Object?>? queryParameters,
     Map<String, Object?>? headers,
     ResponseType? responseType,
+    Duration? receiveTimeout,
+    CancelToken? cancelToken,
   }) async {
     final client = _clients[server];
     if (client == null) {
@@ -162,10 +164,12 @@ class ServiceApi {
         path,
         data: data,
         queryParameters: queryParameters,
+        cancelToken: cancelToken,
         options: Options(
           method: method,
           headers: requestHeaders,
           responseType: responseType,
+          receiveTimeout: receiveTimeout,
           extra: {if (kIsWeb && _isWebAuthPath(path)) 'withCredentials': true},
         ),
       );
@@ -173,7 +177,8 @@ class ServiceApi {
     } on DioException catch (error, stackTrace) {
       if (authSession == null ||
           !usesSessionToken ||
-          error.response?.statusCode != 401) {
+          error.response?.statusCode != 401 ||
+          cancelToken?.isCancelled == true) {
         Error.throwWithStackTrace(error, stackTrace);
       }
 
@@ -187,10 +192,12 @@ class ServiceApi {
         path,
         data: data,
         queryParameters: queryParameters,
+        cancelToken: cancelToken,
         options: Options(
           method: method,
           headers: requestHeaders,
           responseType: responseType,
+          receiveTimeout: receiveTimeout,
           extra: {if (kIsWeb && _isWebAuthPath(path)) 'withCredentials': true},
         ),
       );

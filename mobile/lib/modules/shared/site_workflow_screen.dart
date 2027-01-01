@@ -756,7 +756,7 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
         'gapMillimeters': draft.gapMillimeters,
         'evidenceRefs': const <String>[],
       },
-      successMessage: 'Đã ghi phát sinh vào BM-10.',
+      successMessage: 'Đã ghi nhận phát sinh công trình.',
     );
   }
 
@@ -765,7 +765,7 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
     final notes = await showDialog<String>(
       context: context,
       builder: (_) => const _TaskInstructionDialog(
-        title: 'Rà soát tuần BM-10',
+        title: 'Rà soát phát sinh hàng tuần',
         review: true,
       ),
     );
@@ -774,7 +774,7 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
       'workflow.issue.review',
       pathParameters: {'siteId': widget.siteId},
       data: {'notes': notes},
-      successMessage: 'Đã lưu kết quả rà soát BM-10.',
+      successMessage: 'Đã lưu kết quả rà soát phát sinh.',
     );
   }
 
@@ -798,7 +798,7 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
         'actualCost': draft.actualCost,
         'reason': draft.reason,
       },
-      successMessage: 'Đã cập nhật dòng BM-10.',
+      successMessage: 'Đã cập nhật phát sinh.',
     );
   }
 
@@ -989,7 +989,7 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
     await _command(
       'workflow.maintenance.template.create',
       data: {'elevatorType': draft.elevatorType, 'items': draft.items},
-      successMessage: 'Đã gửi mẫu BM-11 cho TP Kỹ thuật duyệt.',
+      successMessage: 'Đã gửi mẫu bảo trì để duyệt.',
     );
   }
 
@@ -1003,7 +1003,7 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
         ? await showDialog<String>(
             context: context,
             builder: (dialogContext) => MlAlertDialog(
-              title: 'Lý do loại mẫu BM-11',
+              title: 'Lý do từ chối mẫu bảo trì',
               content: TextField(
                 controller: reasonController,
                 minLines: 2,
@@ -1036,8 +1036,8 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
       pathParameters: {'templateId': WorkspaceData.idFrom(template, 'id')},
       data: {'decision': decision, 'reason': reason},
       successMessage: decision == 'APPROVE'
-          ? 'Đã duyệt mẫu BM-11.'
-          : 'Đã loại mẫu BM-11.',
+          ? 'Đã duyệt mẫu bảo trì.'
+          : 'Đã từ chối mẫu bảo trì.',
     );
   }
 
@@ -1053,7 +1053,7 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'Mẫu bảo trì BM-11',
+                  'Mẫu kiểm tra bảo trì',
                   style: theme.typography.headline.copyWith(
                     color: colors.label,
                   ),
@@ -1070,7 +1070,7 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
           const SizedBox(height: MlSpacing.sm),
           if (_maintenanceTemplates.isEmpty)
             Text(
-              'Chưa có mẫu BM-11 cho loại thang này.',
+              'Chưa có mẫu kiểm tra cho loại thang này.',
               style: theme.typography.footnote.copyWith(
                 color: colors.secondaryLabel,
               ),
@@ -1114,7 +1114,7 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
           if (_responsibilities.contains('MAINTENANCE')) ...[
             const SizedBox(height: MlSpacing.md),
             MlButton(
-              label: 'Tạo phiên bản BM-11',
+              label: 'Tạo mẫu bảo trì',
               icon: Icons.playlist_add_outlined,
               variant: MlButtonVariant.tonal,
               size: MlButtonSize.compact,
@@ -1437,7 +1437,7 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
     ]);
 
     return MlPageScaffold(
-      title: 'Quy trình QT-KT-01',
+      title: 'Quy trình thi công',
       subtitle: siteTitle.isEmpty
           ? 'Điều hành kỹ thuật 16 bước tiêu chuẩn Meta Lift.'
           : siteTitle,
@@ -1456,7 +1456,7 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
           MlErrorState(message: _error!, onRetry: _load)
         else ...[
           MlHeroCard(
-            eyebrow: 'Bước $currentStep / 16 • QT-KT-01',
+            eyebrow: 'Bước $currentStep / 16',
             title: _stepNames[currentStep - 1],
             subtitle: [
               if (siteTitle.isNotEmpty) siteTitle,
@@ -1516,7 +1516,7 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
                       if (currentStep == 4 && _canEditForm('BM-03'))
                         for (final floor in _measurementSequences())
                           MlButton(
-                            label: 'Ghi BM-03 · T$floor',
+                            label: 'Đo tầng $floor',
                             icon: Icons.description_outlined,
                             variant: MlButtonVariant.secondary,
                             size: MlButtonSize.compact,
@@ -1604,7 +1604,7 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
                         ),
                       if (_canWriteIssues)
                         MlButton(
-                          label: 'Ghi phát sinh BM-10',
+                          label: 'Ghi phát sinh',
                           icon: Icons.report_gmailerrorred_outlined,
                           variant: MlButtonVariant.secondary,
                           size: MlButtonSize.compact,
@@ -1697,7 +1697,8 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
           if (forms.isEmpty)
             const MlEmptyState(
               title: 'Chưa có biểu mẫu được lưu',
-              message: 'Sử dụng các thao tác ở trên để tạo và gửi biểu mẫu BM-01…BM-09.',
+              message:
+                  'Sử dụng các thao tác ở trên để lập và gửi phiếu công trình.',
               icon: Icons.assignment_outlined,
             )
           else
@@ -1758,7 +1759,7 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
           if (!widget.readOnly) ...[
             const SizedBox(height: MlSpacing.xl),
             MlSectionHeader(
-              'Phát sinh BM-10',
+              'Phát sinh công trình',
               subtitle: _canManageTechnical
                   ? (_data['lastIssueReview'] == null
                         ? 'Chưa rà soát sổ phát sinh'
@@ -1776,7 +1777,7 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
             if (issues.isEmpty)
               const MlEmptyState(
                 title: 'Chưa ghi phát sinh',
-                message: 'Các phát sinh kỹ thuật BM-10 tại công trình sẽ hiển thị tại đây.',
+                message: 'Các phát sinh tại công trình sẽ hiển thị tại đây.',
                 icon: Icons.verified_outlined,
               )
             else
@@ -1831,7 +1832,7 @@ class _SiteWorkflowScreenState extends State<SiteWorkflowScreen> {
                       if (_canUpdateIssues)
                         MlIconChip(
                           icon: Icons.edit_outlined,
-                          tooltip: 'Cập nhật BM-10',
+                          tooltip: 'Cập nhật phát sinh',
                           useGlass: false,
                           onPressed: _saving ? null : () => _updateIssue(issue),
                         ),
@@ -2115,7 +2116,7 @@ class _MaintenanceTemplateDialogState
 
   @override
   Widget build(BuildContext context) => MlAlertDialog(
-    title: 'Tạo mẫu BM-11',
+    title: 'Tạo mẫu bảo trì',
     content: SizedBox(
       width: 480,
       child: Column(
@@ -2408,7 +2409,7 @@ class _WorkflowFormDialogState extends State<_WorkflowFormDialog> {
     'BM-01': {
       'ownerName': 'Họ tên chủ nhà',
       'ownerPhone': 'Số điện thoại',
-      'xDPhone': 'Số điện thoại XD',
+      'xDPhone': 'Số điện thoại thợ xây dựng',
       'technicianPhone': 'Số điện thoại Kỹ thuật phụ trách',
       'siteAddress': 'Địa chỉ công trình',
       'floorCount': 'Số tầng',
@@ -2416,11 +2417,12 @@ class _WorkflowFormDialogState extends State<_WorkflowFormDialog> {
       'elevatorSpecs': 'Thông số thang',
       'constructionStartDate': 'Ngày khởi công',
       'renovationSurveyMeasuredAt':
-          'Thời điểm đo hiện trạng (ISO 8601, có múi giờ)',
+          'Thời điểm đo hiện trạng (vd: 2026-12-31T09:00+07:00)',
       'renovationSurveyNotes': 'Số đo và ghi chú hiện trạng nhà cải tạo',
     },
     'BM-02': {
-      'concreteCompletedAt': 'Thời điểm đổ bê tông xong (ISO 8601)',
+      'concreteCompletedAt':
+          'Thời điểm đổ bê tông xong (vd: 2026-12-31T09:00+07:00)',
       'verifiedAddress': 'Địa chỉ thực tế đã xác nhận',
       'pitLengthMm': 'Chiều dài pit (mm)',
       'pitWidthMm': 'Chiều rộng pit (mm)',
@@ -2442,7 +2444,7 @@ class _WorkflowFormDialogState extends State<_WorkflowFormDialog> {
   static const _flagNames = <String, Map<String, String>>{
     'BM-01': {
       'pitGuidanceSentAt': 'Đã gửi hướng dẫn pit',
-      'customerAcknowledgedAt': 'Khách/XD xác nhận đã hiểu',
+      'customerAcknowledgedAt': 'Chủ nhà / thợ xây xác nhận đã hiểu',
     },
     'BM-02': {
       'siteAddressConfirmed': 'Đã xác nhận địa chỉ thực tế',
@@ -2451,7 +2453,8 @@ class _WorkflowFormDialogState extends State<_WorkflowFormDialog> {
   };
   static const _checklistLabels = <String, Map<String, String>>{
     'BM-01': {
-      'saleVisitedBeforePlan': 'KD đã khảo sát trước khi thống nhất phương án',
+      'saleVisitedBeforePlan':
+          'Sale đã khảo sát trước khi thống nhất phương án',
       'technicianVisitedBeforePlan':
           'Kỹ thuật đã khảo sát trước khi thống nhất phương án',
     },
@@ -2477,7 +2480,7 @@ class _WorkflowFormDialogState extends State<_WorkflowFormDialog> {
       'evidenceShared': 'Đã gửi số đo và ảnh lên nhóm công ty',
     },
     'BM-04': {
-      'ohAgreed': 'Đã chốt OH với chủ nhà và XD',
+      'ohAgreed': 'Đã chốt điểm gác máy (OH) với chủ nhà & thợ xây',
       'machineRoom3dShared': 'Đã gửi ảnh 3D phòng máy',
       'overhead3dShared': 'Đã gửi ảnh 3D gác máy',
       'roofChecked': 'Quy cách tum đạt bản vẽ',
@@ -2541,18 +2544,18 @@ class _WorkflowFormDialogState extends State<_WorkflowFormDialog> {
       'wallGapTrimDone': 'Nẹp khe hở cạnh tường đạt',
       'ceilingTrimDone': 'Keo trần và nẹp trần đạt',
       'cabinGlassClean': 'Đã vệ sinh vách kính cabin',
-      'saleAppearanceReviewed': 'KD đã xem hình thức',
+      'saleAppearanceReviewed': 'Sale đã kiểm tra hình thức',
     },
     'BM-09': {
       'manualRunPassed': 'Điện lần 1: thang đã chạy UD',
       'automaticRunPassed': 'Điện hoàn thiện: thang tự động qua mọi tầng',
       'doorsRunNormally': 'Cửa tầng và cabin đóng mở bình thường',
       'safetyDevicesConnected': 'Thiết bị an toàn lắp và đấu nối đủ',
-      'inspectionScheduled': 'Đã báo đơn vị kiểm định, KD và chủ nhà',
+      'inspectionScheduled': 'Đã báo đơn vị kiểm định, Sale và chủ nhà',
       'inspectionPassed': 'Kiểm định đạt, KT đã báo xong',
-      'customerHandoverComplete': 'KD đã bàn giao cho chủ nhà',
+      'customerHandoverComplete': 'Sale đã bàn giao cho chủ nhà',
       'paymentRequested': 'Kế toán đã báo thu tiền',
-      'paymentComplete': 'KD đã báo thu đủ tiền',
+      'paymentComplete': 'Sale đã xác nhận thu đủ tiền',
     },
   };
 
@@ -4018,7 +4021,7 @@ class _IssueUpdateDialogState extends State<_IssueUpdateDialog> {
 
   @override
   Widget build(BuildContext context) => MlAlertDialog(
-    title: 'Cập nhật phát sinh BM-10',
+    title: 'Cập nhật phát sinh',
     content: SizedBox(
       width: 460,
       child: SingleChildScrollView(
@@ -4112,7 +4115,7 @@ class _IssueDialogState extends State<_IssueDialog> {
 
   @override
   Widget build(BuildContext context) => MlAlertDialog(
-    title: 'Ghi phát sinh BM-10',
+    title: 'Ghi phát sinh',
     content: SizedBox(
       width: 460,
       child: SingleChildScrollView(
@@ -4174,7 +4177,7 @@ class _IssueDialogState extends State<_IssueDialog> {
         onPressed: () => Navigator.pop(context),
       ),
       MlButton(
-        label: 'Lưu BM-10',
+        label: 'Lưu phát sinh',
         variant: MlButtonVariant.primary,
         size: MlButtonSize.compact,
         onPressed: _summary.text.trim().isEmpty || _owner.text.trim().isEmpty

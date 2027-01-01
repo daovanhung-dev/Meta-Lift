@@ -172,7 +172,7 @@ class _AdminAssignmentScreenState extends State<AdminAssignmentScreen> {
             const MlSectionHeader('Mẫu checklist lắp đặt'),
             if (data.templates.isEmpty)
               const MlBanner(
-                message: 'Chưa có mẫu lắp đặt hoạt động. Bạn vẫn có thể phân công Kỹ thuật; checklist lắp đặt chưa khả dụng.',
+                message: 'Chưa có mẫu lắp đặt đang áp dụng. Bạn vẫn có thể phân công Kỹ thuật trước và bổ sung danh mục kiểm tra sau.',
                 kind: MlStatusKind.info,
               )
             else

@@ -222,7 +222,7 @@ class _AdminOverviewScreenState extends State<AdminOverviewScreen> {
               ),
               MlListRow(
                 title: 'Mẫu checklist lắp đặt',
-                subtitle: 'Quản lý mẫu thang kính và thang hố gạch QT-KT-01',
+                subtitle: 'Quản lý mẫu kiểm tra thang kính và thang hố gạch',
                 icon: Icons.checklist_rtl_rounded,
                 iconColor: colors.systemTeal,
                 iconBackground: colors.systemTeal.withValues(alpha: 0.14),
@@ -230,7 +230,8 @@ class _AdminOverviewScreenState extends State<AdminOverviewScreen> {
               ),
               MlListRow(
                 title: 'Nhân sự & Chức trách',
-                subtitle: 'Hiệu suất Sale, Kỹ thuật và phân quyền QT-KT-01',
+                subtitle:
+                    'Hiệu suất kinh doanh, kỹ thuật và phân quyền chuyên môn',
                 icon: Icons.groups_rounded,
                 iconColor: colors.systemGreen,
                 iconBackground: colors.successSoft,

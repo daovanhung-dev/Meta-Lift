@@ -80,7 +80,14 @@ class _SaleContractConfirmationScreenState
         });
       }
     } catch (error) {
-      if (mounted) setState(() => _error = 'Không mở được camera: $error');
+      if (mounted) {
+        setState(
+          () => _error = WorkspaceData.userFriendlyError(
+            error,
+            fallback: 'Không thể mở camera. Vui lòng kiểm tra quyền camera.',
+          ),
+        );
+      }
     }
   }
 

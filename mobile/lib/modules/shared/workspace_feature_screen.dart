@@ -250,7 +250,11 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
       await widget.onActionCompleted?.call();
     } catch (error) {
       if (mounted) {
-        showMlToast(context, error.toString(), kind: MlStatusKind.error);
+        showMlToast(
+          context,
+          WorkspaceData.userFriendlyError(error),
+          kind: MlStatusKind.error,
+        );
       }
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -394,7 +398,10 @@ class _RoleFeatureScreenState extends State<RoleFeatureScreen> {
         if (_loading)
           const MlLoadingState()
         else if (_error != null)
-          MlErrorState(message: _error.toString(), onRetry: _load)
+          MlErrorState(
+            message: WorkspaceData.userFriendlyError(_error!),
+            onRetry: _load,
+          )
         else if (widget.endpointKey == null && widget.action != null)
           ..._renderForm(const <String, Object?>{})
         else if (widget.endpointKey == null)

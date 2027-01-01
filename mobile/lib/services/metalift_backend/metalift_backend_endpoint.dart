@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:metalift_mobile/core/service_api.dart';
 
 /// Gửi request tới một endpoint Meta Lift và trả response data RAW.
@@ -7,11 +8,15 @@ abstract class MetaliftBackendEndpoint {
     required this.serviceApi,
     required this.path,
     required this.method,
+    this.receiveTimeout,
+    this.responseType,
   });
 
   final ServiceApi serviceApi;
   final String path;
   final String method;
+  final Duration? receiveTimeout;
+  final ResponseType? responseType;
 
   /// Gửi request với path/query/body tùy endpoint và trả response data nguyên bản.
   Future<Object?> call({
@@ -19,6 +24,7 @@ abstract class MetaliftBackendEndpoint {
     Map<String, Object?>? queryParameters,
     Object? data,
     Map<String, Object?>? headers,
+    CancelToken? cancelToken,
   }) {
     var resolvedPath = path;
     for (final parameter in pathParameters.entries) {
@@ -41,6 +47,9 @@ abstract class MetaliftBackendEndpoint {
       data: data,
       queryParameters: queryParameters,
       headers: headers,
+      receiveTimeout: receiveTimeout,
+      responseType: responseType,
+      cancelToken: cancelToken,
     );
   }
 }

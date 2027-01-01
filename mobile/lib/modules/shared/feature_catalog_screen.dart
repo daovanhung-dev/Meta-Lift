@@ -61,7 +61,7 @@ class RoleFeatureCatalog {
       'Dự án và công trình': [
         RoleFeatureCatalogItem(
           title: 'Dự án và yêu cầu bàn giao',
-          description: 'Theo dõi yêu cầu, QT-KT-01 và lịch sử bảo trì.',
+          description: 'Theo dõi yêu cầu, tiến độ thi công và lịch sử bảo trì.',
           status: 'Có thể sử dụng',
           icon: Icons.apartment_rounded,
           location: '/admin/projects',
@@ -146,9 +146,10 @@ class RoleFeatureCatalog {
           location: '/sale/customers',
         ),
         RoleFeatureCatalogItem(
-          title: 'Gọi điện và ghi âm trong ứng dụng',
-          description: 'Kết nối qua trình gọi điện của thiết bị và lưu ghi chú chăm sóc.',
-          status: 'Một phần',
+          title: 'Gọi điện từ thiết bị',
+          description:
+              'Mở trình gọi điện của điện thoại và lưu ghi chú chăm sóc.',
+          status: 'Có thể sử dụng',
           icon: Icons.call_rounded,
           location: '/sale/customers',
         ),
@@ -193,7 +194,7 @@ class RoleFeatureCatalog {
         RoleFeatureCatalogItem(
           title: 'Hiệu suất chăm sóc',
           description: 'Xem các chỉ số hiệu suất chăm sóc đã ghi nhận.',
-          status: 'Một phần',
+          status: 'Có thể sử dụng',
           icon: Icons.insights_rounded,
           location: '/sale/performance',
         ),
@@ -204,7 +205,7 @@ class RoleFeatureCatalog {
         RoleFeatureCatalogItem(
           title: 'Lịch trình và nhắc lịch',
           description: 'Xem lịch khảo sát và lịch công trình.',
-          status: 'Một phần',
+          status: 'Có thể sử dụng',
           icon: Icons.calendar_today_rounded,
           location: '/engineer',
         ),
@@ -224,14 +225,15 @@ class RoleFeatureCatalog {
         ),
         RoleFeatureCatalogItem(
           title: 'Check-in GPS và cập nhật hiện trạng',
-          description: 'Chọn lịch khảo sát để xác minh GPS và nhập số đo.',
-          status: 'Một phần',
+          description: 'Chọn lịch khảo sát để xác minh vị trí và nhập số đo.',
+          status: 'Có thể sử dụng',
           icon: Icons.my_location_rounded,
           location: '/engineer',
         ),
         RoleFeatureCatalogItem(
-          title: 'Nhắc lịch tự động D-3 đến D-1',
-          description: 'Hệ thống tự gửi nhắc lịch khảo sát & bảo trì lúc 09:00 hằng ngày.',
+          title: 'Nhắc lịch tự động trước ngày hẹn',
+          description:
+              'Tự động nhắc lịch khảo sát và bảo trì lúc 09:00 hằng ngày.',
           status: 'Có thể sử dụng',
           icon: Icons.notifications_active_rounded,
           location: '/engineer',
@@ -254,8 +256,8 @@ class RoleFeatureCatalog {
       'Lắp đặt và bảo trì': [
         RoleFeatureCatalogItem(
           title: 'Theo dõi lắp đặt',
-          description: 'Ghi nhận thỏa thuận, tiến độ và checklist.',
-          status: 'Một phần',
+          description: 'Ghi nhận thỏa thuận, tiến độ và danh mục kiểm tra.',
+          status: 'Có thể sử dụng',
           icon: Icons.precision_manufacturing_rounded,
           location: '/engineer/installation',
         ),
@@ -274,9 +276,9 @@ class RoleFeatureCatalog {
           location: '/engineer/maintenance',
         ),
         RoleFeatureCatalogItem(
-          title: 'Thực hiện bảo trì BM-11 & Checklist',
+          title: 'Thực hiện bảo trì định kỳ',
           description:
-              'Check-in GPS, chụp 5 ảnh hiện trạng, ký 2 bên và tạo kỳ sau.',
+              'Check-in vị trí, chụp 5 ảnh hiện trạng, ký 2 bên và hẹn kỳ sau.',
           status: 'Có thể sử dụng',
           icon: Icons.verified_rounded,
           location: '/engineer/maintenance',
@@ -301,8 +303,8 @@ class RoleFeatureCatalog {
         ),
         RoleFeatureCatalogItem(
           title: 'Liên hệ kỹ thuật phụ trách',
-          description: 'Xem kỹ thuật và chuyển sang gọi điện hoặc chat.',
-          status: 'Một phần',
+          description: 'Xem thông tin kỹ thuật, gọi điện hoặc nhắn tin.',
+          status: 'Có thể sử dụng',
           icon: Icons.engineering_rounded,
           location: '/customer/engineer',
         ),
@@ -340,7 +342,7 @@ class RoleFeatureCatalogScreen extends StatelessWidget {
     final groups = RoleFeatureCatalog.groups[role] ?? const {};
     return MlPageScaffold(
       title: 'Tính năng',
-      subtitle: 'Tất cả phân hệ dành cho $role theo quy trình Meta Lift.',
+      subtitle: 'Danh sách chức năng dành cho $role.',
       showBackButton: false,
       children: [
         for (final group in groups.entries) ...[
@@ -358,13 +360,7 @@ class RoleFeatureCatalogScreen extends StatelessWidget {
                   iconBackground: item.isAvailable
                       ? colors.accentSoft
                       : colors.fill,
-                  trailing: item.status == 'Một phần'
-                      ? const MlStatusBadge(
-                          label: 'Một phần',
-                          kind: MlStatusKind.warning,
-                          showIcon: false,
-                        )
-                      : null,
+                  trailing: null,
                   showChevron: item.isAvailable,
                   onTap: item.isAvailable
                       ? () => context.go(item.location!)

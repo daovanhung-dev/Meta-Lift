@@ -21,11 +21,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Ghi phát sinh BM-10'));
+    await tester.tap(find.text('Ghi phát sinh'));
     await tester.pumpAndSettle();
 
     final saveButton = tester.widget<MlButton>(
-      find.widgetWithText(MlButton, 'Lưu BM-10'),
+      find.widgetWithText(MlButton, 'Lưu phát sinh'),
     );
     expect(saveButton.onPressed, isNull);
 
@@ -40,11 +40,11 @@ void main() {
     await tester.pump();
 
     final enabledSaveButton = tester.widget<MlButton>(
-      find.widgetWithText(MlButton, 'Lưu BM-10'),
+      find.widgetWithText(MlButton, 'Lưu phát sinh'),
     );
     expect(enabledSaveButton.onPressed, isNotNull);
 
-    await tester.tap(find.text('Lưu BM-10'));
+    await tester.tap(find.text('Lưu phát sinh'));
     await tester.pumpAndSettle();
 
     expect(controller.submittedKey, 'workflow.issue.create');
@@ -79,7 +79,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Tạo phiên bản BM-11'));
+    await tester.tap(find.text('Tạo mẫu bảo trì'));
     await tester.pumpAndSettle();
     final itemsField = find.byType(TextField).last;
     await tester.enterText(itemsField, 'Kiểm tra cửa tầng\nKiểm tra cửa tầng');
@@ -118,7 +118,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Tạo phiên bản BM-11'));
+    await tester.tap(find.text('Tạo mẫu bảo trì'));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byType(TextField).last,
@@ -152,8 +152,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Mẫu bảo trì BM-11'), findsOneWidget);
-    expect(find.text('Tạo phiên bản BM-11'), findsNothing);
+    expect(find.text('Mẫu kiểm tra bảo trì'), findsOneWidget);
+    expect(find.text('Tạo mẫu bảo trì'), findsNothing);
   });
 }
 

@@ -79,7 +79,7 @@ class _SiteWorkflowSitesPanelState extends State<SiteWorkflowSitesPanel> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const MlSectionHeader('Quy trình kỹ thuật QT-KT-01'),
+            const MlSectionHeader('Quy trình thi công'),
             MlInsetGroup(
               children: [
                 for (final site in rows)
@@ -137,13 +137,13 @@ class _MySiteWorkflowPanelState extends State<MySiteWorkflowPanel> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const MlLoadingState(
-            label: 'Đang tải công trình QT-KT-01…',
+            label: 'Đang tải danh sách công trình…',
             skeletonCount: 0,
           );
         }
         if (snapshot.hasError) {
           return MlBanner(
-            title: 'Công trình QT-KT-01',
+            title: 'Công trình thi công',
             message: snapshot.error.toString(),
             kind: MlStatusKind.warning,
           );
@@ -155,7 +155,7 @@ class _MySiteWorkflowPanelState extends State<MySiteWorkflowPanel> {
             : const <Map<String, Object?>>[];
         if (sites.isEmpty) {
           return const MlEmptyState(
-            title: 'Công trình QT-KT-01',
+            title: 'Công trình thi công',
             message: 'Chưa có công trình trong phạm vi tài khoản.',
             icon: Icons.apartment_rounded,
           );
@@ -164,7 +164,7 @@ class _MySiteWorkflowPanelState extends State<MySiteWorkflowPanel> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             MlSectionHeader(
-              'Công trình QT-KT-01',
+              'Công trình thi công',
               trailingText: '${sites.length} công trình',
             ),
             MlInsetGroup(

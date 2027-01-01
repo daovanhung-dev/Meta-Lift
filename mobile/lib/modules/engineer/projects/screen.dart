@@ -25,8 +25,7 @@ class EngineerProjectListScreen extends StatelessWidget {
   Widget build(BuildContext context) => RoleFeatureScreen(
     controller: controller,
     title: 'Công trình',
-    subtitle:
-        'Các công trình và quy trình kỹ thuật QT-KT-01 bạn đang phụ trách.',
+    subtitle: 'Các công trình và tiến độ thi công bạn đang phụ trách.',
     screenId: 'E02',
     endpointKey: 'engineer.projects',
     queryParameters: const {'page': 1, 'pageSize': 100},

@@ -6,5 +6,9 @@ class PostAdminAiChatMessageApi extends MetaliftBackendEndpoint {
   PostAdminAiChatMessageApi({
     required super.serviceApi,
     required Setting setting,
-  }) : super(path: setting.metaLiftApi.adminAiChatSend, method: 'POST');
+  }) : super(
+         path: setting.metaLiftApi.adminAiChatSend,
+         method: 'POST',
+         receiveTimeout: const Duration(seconds: 45),
+       );
 }

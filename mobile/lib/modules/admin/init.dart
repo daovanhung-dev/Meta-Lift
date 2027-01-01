@@ -12,6 +12,8 @@ import 'package:metalift_mobile/modules/admin/projects/controller.dart';
 import 'package:metalift_mobile/modules/admin/reviews/controller.dart';
 import 'package:metalift_mobile/modules/admin/system_configuration/controller.dart';
 import 'package:metalift_mobile/modules/shared/site_workflow_controller.dart';
+import 'package:metalift_mobile/services/metalift_backend/delete_admin_ai_chat_session_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/get_admin_ai_chat_briefing_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_ai_chat_messages_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_ai_chat_sessions_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_admin_ai_findings_api.dart';
@@ -40,9 +42,11 @@ import 'package:metalift_mobile/services/metalift_backend/get_admin_templates_ap
 import 'package:metalift_mobile/services/metalift_backend/get_admin_visit_feedback_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_maintenance_technicians_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/get_media_access_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/patch_admin_ai_chat_session_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/patch_admin_employee_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_ai_chat_message_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_ai_chat_notify_api.dart';
+import 'package:metalift_mobile/services/metalift_backend/post_admin_ai_chat_stream_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_ai_instruction_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_assignment_api.dart';
 import 'package:metalift_mobile/services/metalift_backend/post_admin_create_employee_api.dart';
@@ -256,7 +260,23 @@ class AdminModule {
            serviceApi: serviceApi,
            setting: setting,
          ),
+         aiChatStreamApi: PostAdminAiChatStreamApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
          aiChatNotifyApi: PostAdminAiChatNotifyApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         aiChatBriefingApi: GetAdminAiChatBriefingApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         aiChatUpdateSessionApi: PatchAdminAiChatSessionApi(
+           serviceApi: serviceApi,
+           setting: setting,
+         ),
+         aiChatDeleteSessionApi: DeleteAdminAiChatSessionApi(
            serviceApi: serviceApi,
            setting: setting,
          ),

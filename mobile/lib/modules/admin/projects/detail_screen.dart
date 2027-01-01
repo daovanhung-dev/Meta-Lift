@@ -255,7 +255,7 @@ class _AdminProjectDetailScreenState extends State<AdminProjectDetailScreen> {
                       runSpacing: 8,
                       children: [
                         MlButton(
-                          label: 'Quy trình QT-KT-01',
+                          label: 'Quy trình thi công',
                           icon: Icons.alt_route_rounded,
                           variant: MlButtonVariant.tonal,
                           size: MlButtonSize.compact,
@@ -581,7 +581,7 @@ class _MaintenanceHistoryCard extends StatelessWidget {
                   if (notes != null && notes.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Text(
-                      'Ghi chú BM-11: $notes',
+                      'Ghi chú bảo trì: $notes',
                       style: theme.typography.footnote.copyWith(
                         color: colors.label,
                       ),
@@ -590,7 +590,7 @@ class _MaintenanceHistoryCard extends StatelessWidget {
                   if (checklist.isNotEmpty) ...[
                     const SizedBox(height: 10),
                     Text(
-                      'Hạng mục BM-11',
+                      'Hạng mục kiểm tra',
                       style: theme.typography.caption1Emphasized.copyWith(
                         color: colors.label,
                       ),

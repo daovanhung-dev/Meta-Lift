@@ -168,7 +168,7 @@ class _EngineerDashboardScreenState extends State<EngineerDashboardScreen> {
             MlHeroCard(
               eyebrow: 'Kỹ thuật Meta Lift',
               title: 'Lịch trình hiện trường gọn gàng',
-              subtitle: 'Mở danh sách công trình để xem tiến độ 16 bước QT-KT-01 hoặc lịch bảo trì.',
+              subtitle: 'Mở danh sách công trình để theo dõi 16 bước thi công hoặc lịch bảo trì.',
               bottom: MlButton(
                 label: 'Mở công trình của tôi',
                 icon: Icons.apartment_rounded,

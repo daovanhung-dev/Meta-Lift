@@ -40,7 +40,7 @@ void main() {
       expect(WorkspaceData.labelFor('requestId'), 'Mã yêu cầu');
       expect(WorkspaceData.labelFor('submittedAt'), 'Ngày gửi');
       expect(WorkspaceData.labelFor('signedAt'), 'Thời điểm ký');
-      expect(WorkspaceData.labelFor('nationalIdMasked'), 'CCCD (đã ẩn)');
+      expect(WorkspaceData.labelFor('nationalIdMasked'), 'CCCD');
       expect(WorkspaceData.humanizeValue('INITIAL_SURVEY'), 'Khảo sát ban đầu');
       expect(WorkspaceData.humanizeValue('CONFIRMED'), 'Đã xác nhận');
       expect(WorkspaceData.humanizeValue('PIT'), 'Kiểm tra hố PIT');

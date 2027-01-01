@@ -247,7 +247,8 @@ class _EngineerMaintenanceExecutionScreenState
         : const <String>[];
     if (templateId.isEmpty || items.isEmpty) {
       setState(() {
-        _notice = 'Chưa có mẫu BM-11 đang hiệu lực cho loại thang này.';
+        _notice =
+            'Chưa có mẫu kiểm tra bảo trì đang áp dụng cho loại thang này.';
         _noticeIsError = true;
       });
       return;
@@ -316,7 +317,7 @@ class _EngineerMaintenanceExecutionScreenState
         pathParameters: {'serviceScheduleId': widget.scheduleId},
         data: {
           'notes': _notes.text.trim().isEmpty
-              ? 'Hoàn tất checklist BM-11.'
+              ? 'Hoàn tất kiểm tra bảo trì định kỳ.'
               : _notes.text.trim(),
           'templateId': templateId,
           'checklist': [
@@ -336,7 +337,7 @@ class _EngineerMaintenanceExecutionScreenState
       if (mounted) {
         setState(() {
           _data = {..._data, 'status': 'COMPLETED'};
-          _notice = 'Đã lưu BM-11 và tạo lịch kỳ tiếp theo: $nextDate.';
+          _notice = 'Đã lưu phiếu bảo trì và tạo lịch kỳ tiếp theo: $nextDate.';
           _noticeIsError = false;
         });
       }
@@ -460,12 +461,12 @@ class _EngineerMaintenanceExecutionScreenState
     return MlPageScaffold(
       title: 'Thực hiện bảo trì',
       subtitle: templateId.isEmpty
-          ? 'Biểu mẫu bảo trì định kỳ BM-11'
-          : 'Biểu mẫu BM-11 • v${WorkspaceData.firstValue(template, const ['version'])}',
+          ? 'Biểu mẫu bảo trì định kỳ'
+          : 'Biểu mẫu bảo trì • v${WorkspaceData.firstValue(template, const ['version'])}',
       onRefresh: _load,
       stickyBottom: showBm11Form
           ? MlButton(
-              label: 'Lưu phiếu BM-11 & tạo lịch tiếp',
+              label: 'Lưu phiếu & tạo lịch kỳ tiếp',
               icon: Icons.task_alt_rounded,
               isBusy: _saving,
               expand: true,
@@ -474,10 +475,10 @@ class _EngineerMaintenanceExecutionScreenState
           : null,
       children: [
         if (_loading)
-          const MlLoadingState(label: 'Đang tải phiếu bảo trì BM-11…')
+          const MlLoadingState(label: 'Đang tải phiếu bảo trì…')
         else ...[
           MlHeroCard(
-            eyebrow: 'Phiếu bảo trì BM-11',
+            eyebrow: 'Phiếu bảo trì định kỳ',
             title: address.isEmpty ? 'Công trình bảo trì' : address,
             subtitle: [
               if (WorkspaceData.firstValue(owner, const [
@@ -566,14 +567,14 @@ class _EngineerMaintenanceExecutionScreenState
           if (checkin == 'PENDING')
             const MlBanner(
               title: 'Đang chờ phê duyệt check-in',
-              message: 'Check-in đang chờ Admin xác minh ảnh và lý do trước khi thực hiện phiếu BM-11.',
+              message: 'Check-in đang chờ Admin xác minh ảnh và lý do trước khi thực hiện phiếu bảo trì.',
               kind: MlStatusKind.warning,
             ),
           if (checkin == 'APPROVED' && active) ...[
             if (items.isEmpty)
               const MlBanner(
-                title: 'Chưa có mẫu BM-11 hiệu lực',
-                message: 'Cần Trưởng phòng Kỹ thuật phê duyệt mẫu BM-11 cho loại thang này trước khi thực hiện.',
+                title: 'Chưa có mẫu bảo trì hiệu lực',
+                message: 'Cần Trưởng phòng Kỹ thuật phê duyệt mẫu kiểm tra bảo trì cho loại thang này trước khi thực hiện.',
                 kind: MlStatusKind.warning,
               )
             else ...[
@@ -587,7 +588,7 @@ class _EngineerMaintenanceExecutionScreenState
                   children: [
                     MlStepProgressBar(
                       progress: _checked.length / items.length,
-                      label: 'Tiến độ kiểm tra BM-11',
+                      label: 'Tiến độ kiểm tra',
                       trailingLabel:
                           '${(_checked.length * 100 / items.length).round()}%',
                     ),
@@ -697,7 +698,7 @@ class _EngineerMaintenanceExecutionScreenState
           if (status == 'COMPLETED')
             const MlBanner(
               title: 'Đã hoàn tất bảo trì',
-              message: 'Phiếu BM-11 đã được lưu và lịch bảo trì định kỳ tiếp theo đã được hệ thống tạo tự động.',
+              message: 'Phiếu bảo trì đã được lưu và lịch định kỳ tiếp theo đã được tạo tự động.',
               kind: MlStatusKind.success,
               icon: Icons.check_circle_outline_rounded,
             ),

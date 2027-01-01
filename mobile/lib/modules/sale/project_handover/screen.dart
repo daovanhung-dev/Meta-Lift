@@ -29,7 +29,7 @@ class SaleProjectHandoverScreen extends StatelessWidget {
   Widget build(BuildContext context) => RoleFeatureScreen(
     controller: controller,
     title: 'Bàn giao dự án',
-    subtitle: 'Theo dõi hồ sơ bàn giao và quy trình công trình QT-KT-01.',
+    subtitle: 'Theo dõi hồ sơ bàn giao và tiến độ công trình.',
     screenId: 'S06',
     endpointKey: 'sale.project.requests',
     queryParameters: const {'page': 1, 'pageSize': 100},

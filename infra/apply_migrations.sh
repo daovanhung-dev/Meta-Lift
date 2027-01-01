@@ -56,6 +56,7 @@ MIGRATIONS=(
   "20270110_production_readiness.sql"
   "20270111_production_release_readiness.sql"
   "20270112_admin_ai_chat.sql"
+  "20270113_ai_chat_experience.sql"
 )
 
 for filename in "${MIGRATIONS[@]}"; do

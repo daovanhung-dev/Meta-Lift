@@ -18,7 +18,7 @@ class EngineerMaintenanceListScreen extends StatelessWidget {
   Widget build(BuildContext context) => RoleFeatureScreen(
     controller: controller,
     title: 'Lịch bảo trì',
-    subtitle: 'Các lượt bảo trì định kỳ BM-11 được giao cho bạn.',
+    subtitle: 'Các lượt bảo trì định kỳ được giao cho bạn.',
     screenId: 'E06',
     endpointKey: 'engineer.service.schedules',
     queryParameters: const {'page': 1, 'pageSize': 100},

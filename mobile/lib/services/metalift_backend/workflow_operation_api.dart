@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:metalift_mobile/services/metalift_backend/metalift_backend_endpoint.dart';
 
 /// Bọc một thao tác quy trình dùng HTTP method và path đã cấu hình.
@@ -16,6 +17,7 @@ class WorkflowOperationApi extends MetaliftBackendEndpoint {
     Map<String, Object?>? queryParameters,
     Object? data,
     Map<String, Object?>? headers,
+    CancelToken? cancelToken,
   }) => super.call(
     pathParameters: {
       for (final entry in pathParameters.entries)
@@ -27,6 +29,7 @@ class WorkflowOperationApi extends MetaliftBackendEndpoint {
     queryParameters: queryParameters,
     data: data,
     headers: headers,
+    cancelToken: cancelToken,
   );
 
   /// Chuẩn hóa một khóa camelCase thành snake_case.

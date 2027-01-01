@@ -132,7 +132,7 @@ class _AdminEmployeeResponsibilityPanelState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Chức trách nội bộ',
+            'Phân quyền chuyên môn',
             style: theme.typography.headline.copyWith(color: colors.label),
           ),
           const SizedBox(height: MlSpacing.sm),
@@ -160,7 +160,9 @@ class _AdminEmployeeResponsibilityPanelState
                 children: [
                   for (final responsibility in _responsibilities)
                     MlListRow(
-                      title: _labels[responsibility] ?? responsibility,
+                      title:
+                          _labels[responsibility] ??
+                          WorkspaceData.humanizeValue(responsibility),
                       leading: Icon(
                         Icons.verified_user_outlined,
                         color: colors.accent,

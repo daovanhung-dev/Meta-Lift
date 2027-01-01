@@ -99,6 +99,18 @@ from app.modules.admin.api_ad60_send_ai_chat_message.view import (
 from app.modules.admin.api_ad61_notify_ai_chat_message.view import (
     notify_ai_chat_message,
 )
+from app.modules.admin.api_ad62_stream_ai_chat_message.view import (
+    stream_ai_chat_message,
+)
+from app.modules.admin.api_ad63_update_ai_chat_session.view import (
+    update_ai_chat_session,
+)
+from app.modules.admin.api_ad64_delete_ai_chat_session.view import (
+    delete_ai_chat_session,
+)
+from app.modules.admin.api_ad65_get_ai_chat_briefing.view import (
+    get_ai_chat_briefing,
+)
 from app.modules.admin.shared import get_global_admin
 from app.modules.auth.api_au01_login.models import LoginRequest
 from app.modules.auth.api_au01_login.view import login
@@ -428,6 +440,38 @@ router.add_api_route(
     "/admin/ai/chat/messages/{messageId}/notify",
     notify_ai_chat_message,
     methods=["POST"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/ai/chat/sessions/messages/stream",
+    stream_ai_chat_message,
+    methods=["POST"],
+    response_model=None,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/ai/chat/briefing",
+    get_ai_chat_briefing,
+    methods=["GET"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/ai/chat/sessions/{sessionId}",
+    update_ai_chat_session,
+    methods=["PATCH"],
+    response_model=ApiResponse,
+    status_code=200,
+    tags=["admin"],
+)
+router.add_api_route(
+    "/admin/ai/chat/sessions/{sessionId}",
+    delete_ai_chat_session,
+    methods=["DELETE"],
     response_model=ApiResponse,
     status_code=200,
     tags=["admin"],

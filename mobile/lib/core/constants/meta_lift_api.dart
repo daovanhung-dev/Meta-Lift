@@ -36,11 +36,16 @@ class MetaLiftApi {
   final String adminProjectMaintenanceHistory =
       '/api/v1/admin/projects/{projectId}/maintenance-history';
   final String adminAiChatSessions = '/api/v1/admin/ai/chat/sessions';
+  final String adminAiChatSession =
+      '/api/v1/admin/ai/chat/sessions/{sessionId}';
   final String adminAiChatMessages =
       '/api/v1/admin/ai/chat/sessions/{sessionId}/messages';
   final String adminAiChatSend = '/api/v1/admin/ai/chat/sessions/messages';
+  final String adminAiChatStream =
+      '/api/v1/admin/ai/chat/sessions/messages/stream';
   final String adminAiChatNotify =
       '/api/v1/admin/ai/chat/messages/{messageId}/notify';
+  final String adminAiChatBriefing = '/api/v1/admin/ai/chat/briefing';
   final String adminMaintenanceCheckinReview =
       '/api/v1/admin/maintenance-schedules/{scheduleId}/review';
   final String chatThreads = '/api/v1/chat/threads';

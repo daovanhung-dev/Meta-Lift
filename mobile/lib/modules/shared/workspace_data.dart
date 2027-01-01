@@ -87,7 +87,7 @@ abstract final class WorkspaceData {
     'phoneMasked': 'Số điện thoại',
     'ownerPhone': 'Số điện thoại chủ nhà',
     'nationalId': 'CCCD',
-    'nationalIdMasked': 'CCCD (đã ẩn)',
+    'nationalIdMasked': 'CCCD',
     'ownerFullName': 'Chủ nhà',
     'floorCount': 'Số tầng',
     'email': 'Email',
@@ -199,13 +199,36 @@ abstract final class WorkspaceData {
     'INSTALLATION': 'Lắp đặt',
     'MESSAGE': 'Tin nhắn',
     'CALL': 'Cuộc gọi',
-    'IN_APP': 'Nội bộ ứng dụng',
+    'IN_APP': 'Ứng dụng',
     'TECHNICIAN': 'Kỹ thuật',
     'ENGINEER': 'Kỹ thuật',
     'GLOBAL': 'Toàn hệ thống',
+    'SALES_MANAGER': 'Quản lý kinh doanh',
+    'TECHNICAL_MANAGER': 'Trưởng phòng Kỹ thuật',
+    'ACCOUNTING': 'Kế toán',
+    'MATERIALS': 'Phụ trách vật tư',
+    'MAINTENANCE': 'Bảo trì',
     'CUSTOMER': 'Khách hàng',
     'SALE': 'Sale',
     'ADMIN': 'Admin',
+    'PROJECT': 'Dự án',
+    'PROJECT_REQUEST': 'Yêu cầu bàn giao',
+    'CONTRACT_REQUEST': 'Yêu cầu hợp đồng',
+    'LEAD': 'Khách hàng tiềm năng',
+    'CONVERSATION': 'Hội thoại chăm sóc',
+    'SITE_VISIT': 'Lượt khảo sát',
+    'LOCATION_REVIEW': 'Xác minh vị trí GPS',
+    'SCHEDULE_CHANGE_REQUEST': 'Yêu cầu đổi lịch',
+    'SERVICE_SCHEDULE': 'Lịch bảo trì',
+    'CUSTOMER_REGISTRATION': 'Khách tự đăng ký',
+    'AI_FINDING': 'Phát hiện vận hành',
+    'AI_INSTRUCTION_REQUEST': 'Yêu cầu chỉ thị',
+    'AI_CHAT_REPORT': 'Báo cáo từ Trợ lý AI',
+    'AI_CHAT_SESSION': 'Phiên Trợ lý AI',
+    'OUT_OF_RANGE': 'Lệch vị trí',
+    'IN_RANGE': 'Đúng vị trí',
+    'NO_GPS': 'Chưa có tín hiệu GPS',
+    'MISSING_GPS': 'Thiếu vị trí GPS',
   };
 
   /// Chuyển map JSON động sang map có khóa chuỗi; input khác trả map rỗng.
@@ -271,7 +294,31 @@ abstract final class WorkspaceData {
       RegExp(r'([a-z0-9])([A-Z])'),
       (match) => '${match[1]} ${match[2]}',
     );
-    return separated.replaceAll('_', ' ').trim();
+    final cleaned = separated.replaceAll('_', ' ').trim();
+    if (cleaned.isEmpty) return cleaned;
+    return cleaned[0].toUpperCase() + cleaned.substring(1);
+  }
+
+  /// Chuyển lỗi kỹ thuật (mạng, thiết bị, định dạng) thành thông báo ngắn gọn cho người dùng cuối.
+  static String userFriendlyError(
+    Object error, {
+    String fallback = 'Không thể hoàn tất thao tác. Vui lòng thử lại.',
+  }) {
+    final text = error.toString().trim();
+    if (text.isEmpty ||
+        text.contains('DioException') ||
+        text.contains('SocketException') ||
+        text.contains('TimeoutException') ||
+        text.contains('FormatException') ||
+        text.contains('PlatformException') ||
+        text.contains('TypeError') ||
+        text.contains("type '") ||
+        text.contains('Exception:') ||
+        text.contains('Instance of ') ||
+        text.contains('HttpException')) {
+      return fallback;
+    }
+    return text;
   }
 
   /// Lọc field scalar để summary card không lộ ID kỹ thuật hoặc object lồng.

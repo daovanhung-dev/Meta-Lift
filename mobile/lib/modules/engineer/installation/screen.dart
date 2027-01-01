@@ -255,7 +255,10 @@ class _EngineerInstallationScreenState
         if (mounted) {
           setState(() {
             _busyKey = null;
-            _error = 'Tải ảnh minh chứng thất bại: $error';
+            _error = WorkspaceData.userFriendlyError(
+              error,
+              fallback: 'Không thể tải ảnh minh chứng lên. Vui lòng thử lại.',
+            );
           });
         }
         return;
